@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界树 · 管理后台 | 绿洲工区组织氛围与 AI First 驾驶舱</title>
+  <link rel="stylesheet" href="admin_styles.css?v=32.6" />
+</head>
+<body class="wt-admin-body">
+  <!-- ==================================================================== -->
+  <!-- Executive Role + Password Login Gate Overlay (Crisp solid canvas)  -->
+  <!-- ==================================================================== -->
+  <div
+    class="admin-auth-gate-overlay"
+    id="adminAuthGateOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adminAuthGateTitle"
+  >
+    <div class="admin-auth-card">
+      <div class="auth-card-brand-row">
+        <div class="auth-brand-crest" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="#0F1C36" stroke="#34D399" stroke-width="1.5"/>
+            <path d="M16 6C11.3 6 8.2 9.3 8.2 13.4C8.2 16.3 9.9 18.7 12.6 19.7L14.3 20.3V25H11.6C11 25 10.6 25.4 10.6 26C10.6 26.6 11 27 11.6 27H20.4C21 27 21.4 26.6 21.4 26C21.4 25.4 21 25 20.4 25H17.7V20.3L19.4 19.7C22.1 18.7 23.8 16.3 23.8 13.4C23.8 9.3 20.7 6 16 6Z" fill="#10B981"/>
+            <circle cx="13.2" cy="12.4" r="1.5" fill="#D1FAE5"/>
+            <circle cx="18.6" cy="11.8" r="1.3" fill="#A7F3D0"/>
+            <circle cx="16.1" cy="15.4" r="1.4" fill="#ECFDF5"/>
+          </svg>
+        </div>
+        <div class="auth-card-brand-copy">
+          <h1 class="auth-card-title" id="adminAuthGateTitle">🔐 世界树 · 管理后台权限验证</h1>
+          <p class="auth-card-subtitle" id="adminAuthGateSubtitle">请选择你的管理视角并输入对应密码（后续接入团队IM SSO 自动鉴权）</p>
+        </div>
+        <div class="admin-lang-pill" id="authLangSwitcher" data-admin-lang-switcher="gate" role="group" aria-label="Language Switcher">
+          <span class="admin-lang-globe" aria-hidden="true">🌐</span>
+          <button type="button" class="admin-lang-btn active" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="admin-lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="admin-lang-btn" data-set-lang="ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <div class="auth-section-label" id="adminAuthStep1Label">第一步：选择管理视角</div>
+      <div class="auth-role-grid" id="authRoleCardGrid" role="radiogroup" aria-label="选择管理视角">
+        <button
+          type="button"
+          class="auth-role-card active"
+          data-auth-role="director"
+          role="radio"
+          aria-checked="true"
+        >
+          <span class="auth-role-card-badge hidden" data-role-unlocked-badge="director">✓ 已解锁</span>
+          <span class="auth-role-card-title" data-auth-card-title="director">👑 总监（全 BU）</span>
+          <span class="auth-role-card-desc" data-auth-card-desc="director">全 BU 组织氛围与健康度总览</span>
+        </button>
+
+        <button
+          type="button"
+          class="auth-role-card"
+          data-auth-role="dept_lead"
+          role="radio"
+          aria-checked="false"
+        >
+          <span class="auth-role-card-badge hidden" data-role-unlocked-badge="dept_lead">✓ 已解锁</span>
+          <span class="auth-role-card-title" data-auth-card-title="dept_lead">🧭 部门负责人（本部门）</span>
+          <span class="auth-role-card-desc" data-auth-card-desc="dept_lead">本部门聚合心声与 5 日回应台</span>
+        </button>
+
+        <button
+          type="button"
+          class="auth-role-card"
+          data-auth-role="bp"
+          role="radio"
+          aria-checked="false"
+        >
+          <span class="auth-role-card-badge hidden" data-role-unlocked-badge="bp">✓ 已解锁</span>
+          <span class="auth-role-card-title" data-auth-card-title="bp">🛡️ BP（氛围运营）</span>
+          <span class="auth-role-card-desc" data-auth-card-desc="bp">私密回音匣 · 调研拆分 · 核销台</span>
+        </button>
+      </div>
+
+      <form id="adminAuthForm" class="auth-form" autocomplete="off">
+        <label for="adminPasswordInput" class="auth-section-label" id="adminPasswordLabel">
+          第二步：输入「总监（全 BU）」访问密码
+        </label>
+        <div class="auth-password-wrap">
+          <input
+            type="password"
+            id="adminPasswordInput"
+            class="auth-password-input"
+            placeholder="请输入对应视角访问密码，按回车提交…"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="auth-pwd-toggle-btn"
+            id="adminPwdToggleBtn"
+            aria-label="显示或隐藏密码"
+            title="显示/隐藏密码"
+          >
+            👁️
+          </button>
+        </div>
+
+        <div class="auth-error-banner hidden" id="adminAuthError" role="alert"></div>
+
+        <button type="submit" class="auth-submit-btn" id="adminAuthSubmitBtn">
+          🔓 验证进入管理后台
+        </button>
+      </form>
+
+      <details class="auth-hint-details">
+        <summary class="auth-hint-summary">💡 查看试用默认密码（支持登录后自助修改）</summary>
+        <div class="auth-hint-body">
+          <div>💡 试用默认密码：总监 <code>oasis-director</code> ｜ 负责人 <code>oasis-lead</code> ｜ BP <code>oasis-hrbp</code></div>
+          <div class="auth-hint-note">进入后台后可随时点击右上角「⚙️ 修改密码」自定义当前视角密码，修改后立即持久化生效。</div>
+        </div>
+      </details>
+
+      <div
+        class="person-isolation-denied-box hidden"
+        id="personIsolationDeniedBox"
+        role="status"
+        style="margin:14px 0 18px;padding:16px 18px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:0.9rem;line-height:1.7;"
+      ></div>
+
+      <div class="auth-card-footer">
+        <a href="index.html" class="auth-back-link" id="authGateBackLink">&lt; 返回员工端（绿洲工区）</a>
+        <button
+          type="button"
+          class="auth-cancel-btn hidden"
+          id="authGateCancelBtn"
+          data-action="close-auth-gate"
+        >
+          ← 返回当前已解锁视角
+        </button>
+        <span class="auth-privacy-pill" id="authPrivacyPill">🛡️ 零个人隐私追踪 · 不足 7 人强制雾中</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wt-app-shell is-auth-locked" id="wtAppShell" aria-hidden="true">
+    <!-- ================================================================== -->
+    <!-- Left Fixed Dark Navy Sidebar (#0f1c36, width 220px)                -->
+    <!-- ================================================================== -->
+    <aside class="wt-sidebar" aria-label="管理后台主导航">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect x="1" y="1" width="30" height="30" rx="8" fill="#16284C" stroke="#34D399" stroke-width="1.5"/>
+              <path d="M16 6C11.3 6 8.2 9.3 8.2 13.4C8.2 16.3 9.9 18.7 12.6 19.7L14.3 20.3V25H11.6C11 25 10.6 25.4 10.6 26C10.6 26.6 11 27 11.6 27H20.4C21 27 21.4 26.6 21.4 26C21.4 25.4 21 25 20.4 25H17.7V20.3L19.4 19.7C22.1 18.7 23.8 16.3 23.8 13.4C23.8 9.3 20.7 6 16 6Z" fill="#10B981"/>
+              <circle cx="13.2" cy="12.4" r="1.5" fill="#D1FAE5"/>
+              <circle cx="18.6" cy="11.8" r="1.3" fill="#A7F3D0"/>
+              <circle cx="16.1" cy="15.4" r="1.4" fill="#ECFDF5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sidebar-brand-title" id="sidebarBrandTitle">世界树 · 管理后台</div>
+            <div class="sidebar-brand-ver" id="sidebarBrandVer">绿洲工区 · 组织氛围治理</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="后台模块菜单">
+          <button type="button" class="side-nav-item active" data-nav="overview">
+            <span class="side-nav-label">📊 本周概览</span>
+          </button>
+          <button type="button" class="side-nav-item" data-nav="pending">
+            <span class="side-nav-label">💬 待我回应</span>
+            <span class="side-pill-red" id="sideBadgePending">0</span>
+          </button>
+          <button type="button" class="side-nav-item" data-nav="issues">
+            <span class="side-nav-label">🚩 本周问题</span>
+          </button>
+          <button type="button" class="side-nav-item" data-nav="replied">
+            <span class="side-nav-label">🕒 我回过的</span>
+            <span class="side-pill-emerald" id="sideBadgeAnsweredRate">82%</span>
+          </button>
+          <button type="button" class="side-nav-item" data-nav="survey">
+            <span class="side-nav-label">📊 季度调研数据</span>
+          </button>
+
+          <!-- BP Exclusive Section (Shown only when Role === 'bp') -->
+          <div id="sidebarBpGroup" class="sidebar-bp-group hidden">
+            <div class="sidebar-group-title">BP 专属</div>
+            <button type="button" class="side-nav-item" data-nav="bp_ops">
+              <span class="side-nav-label">🖥️ 运营中心</span>
+              <span class="side-pill-red" id="sideBadgeBpOps">3</span>
+            </button>
+            <button type="button" class="side-nav-item" data-nav="bp_trends">
+              <span class="side-nav-label">📈 历史趋势</span>
+            </button>
+            <button type="button" class="side-nav-item" data-nav="bp_announce">
+              <span class="side-nav-label">📢 全服公告</span>
+            </button>
+            <button type="button" class="side-nav-item" data-nav="bp_economy">
+              <span class="side-nav-label">💰 经济与抽卡</span>
+            </button>
+            <button type="button" class="side-nav-item" data-nav="bp_agent">
+              <span class="side-nav-label">🤖 运营 Agent</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <a href="index.html" class="sidebar-back-link" id="linkBackEmployee">
+          &lt; 回员工端 (绿洲世界树)
+        </a>
+
+        <!-- Permanent Privacy Iron-Law Box -->
+        <div class="privacy-ironlaw-box" id="privacyIronlawBox" role="note" aria-label="隐私保护铁律">
+          <div class="ironlaw-title" id="ironlawTitle">这里看不到：</div>
+          <ul class="ironlaw-list" id="ironlawList">
+            <li>· 谁写的、谁点了同感</li>
+            <li>· 任何个人的状态和参与记录</li>
+            <li>· 团队之间的横向排名</li>
+            <li>· 不足 7 人强制显示“雾中”</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================== -->
+    <!-- Right Main Workspace                                               -->
+    <!-- ================================================================== -->
+    <div class="wt-workspace">
+      <!-- Top Header & 3-Role Permission Matrix -->
+      <header class="wt-topbar" role="banner">
+        <div class="topbar-team-scope" id="teamScopeMount">
+          <!-- Dynamically renders 看的团队 single-select (Director/BP) OR static locked badge (Dept Lead) -->
+        </div>
+
+        <div class="topbar-right-controls">
+          <div class="admin-lang-pill" id="topbarLangSwitcher" data-admin-lang-switcher="topbar" role="group" aria-label="Language Switcher">
+            <span class="admin-lang-globe" aria-hidden="true">🌐</span>
+            <button type="button" class="admin-lang-btn active" data-set-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="admin-lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="admin-lang-btn" data-set-lang="ja" aria-pressed="false">日本語</button>
+          </div>
+
+          <span
+            class="pill pill-green hidden"
+            id="personIsolationBadge"
+            style="padding:6px 12px;font-size:0.8rem;font-weight:700;border:1px solid #34d399;background:#ecfdf5;color:#065f46;border-radius:999px;white-space:nowrap;"
+          >🛡️ 按账号自动权限隔离 · HRBP 专属视角</span>
+
+          <div class="role-matrix-bar" id="roleMatrixBar" role="tablist" aria-label="当前角色视角切换">
+            <button
+              type="button"
+              class="role-pill-btn active"
+              data-role="director"
+              role="tab"
+              aria-selected="true"
+            >
+              总监（全BU）
+            </button>
+            <button
+              type="button"
+              class="role-pill-btn"
+              data-role="dept_lead"
+              role="tab"
+              aria-selected="false"
+            >
+              部门负责人（本部门）
+            </button>
+            <button
+              type="button"
+              class="role-pill-btn"
+              data-role="bp"
+              role="tab"
+              aria-selected="false"
+            >
+              BP（氛围运营）
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="sync-pill-btn"
+            id="btnSyncLive"
+            title="点击立即同步最新后端聚合数据"
+          >
+            <span class="sync-dot" id="syncDotIndicator"></span>
+            <span id="syncTextIndicator">🔄 实时同步</span>
+          </button>
+
+          <button
+            type="button"
+            class="topbar-auth-btn"
+            id="btnOpenChangePwd"
+            data-action="open-change-pwd-drawer"
+            title="修改当前视角访问密码"
+          >
+            ⚙️ 修改密码
+          </button>
+
+          <button
+            type="button"
+            class="topbar-lock-btn"
+            id="btnLockAdmin"
+            data-action="lock-admin-session"
+            title="锁定管理后台并切换视角账号"
+          >
+            🔒 锁定/切换账号
+          </button>
+        </div>
+      </header>
+
+      <!-- Context Compliance & World Tree Ecological Banner -->
+      <div class="wt-subbanner" id="subbannerMount" role="status" aria-live="polite"></div>
+
+      <!-- Main Dynamic View Canvas -->
+      <main class="wt-main-canvas" id="mainCanvasMount"></main>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- Slide-Over Reply Drawer (`署名回答 / 统一回应`)                       -->
+  <!-- ==================================================================== -->
+  <div class="drawer-backdrop hidden" id="replyDrawerBackdrop" aria-hidden="true">
+    <aside
+      class="reply-drawer-panel"
+      id="replyDrawerPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="replyDrawerHeading"
+    >
+      <div id="replyDrawerContentMount"></div>
+    </aside>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- Slide-Over Change Password Drawer (`⚙️ 修改当前视角密码`)             -->
+  <!-- ==================================================================== -->
+  <div class="drawer-backdrop hidden" id="changePwdDrawerBackdrop" aria-hidden="true">
+    <aside
+      class="reply-drawer-panel change-pwd-drawer-panel"
+      id="changePwdDrawerPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="changePwdDrawerHeading"
+    >
+      <div id="changePwdDrawerContentMount"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="wtToastContainer" class="wt-toast-container" aria-live="polite"></div>
+
+  <script src="modules/cloud_runtime_bridge.js?v=32.6"></script>
+  <script src="modules/i18n.js?v=32.6"></script>
+  <script src="modules/admin_dashboard.js?v=32.6"></script>
+</body>
+</html>

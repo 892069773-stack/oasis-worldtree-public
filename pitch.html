@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>《绿洲工区 · 咱组的世界树 v22.0 极简清朗版》25屏过会汇报简报 — 去职级徽章 · Skill 压缩包同步 iAgent · 匿名品牌礼遇与故事化灯塔</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --card: rgba(16, 25, 42, 0.96);
+      --border: rgba(251, 211, 141, 0.28);
+      --border-hi: rgba(56, 189, 248, 0.58);
+      --ink: #fffdf7;
+      --sub: #cbd5e1;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background:
+        radial-gradient(980px 540px at 14% -5%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(900px 480px at 52% 0%, rgba(251, 191, 36, 0.11), transparent 68%),
+        radial-gradient(920px 500px at 88% 105%, rgba(16, 185, 129, 0.15), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Nunito", "Quicksand", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #deck-particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .deck-top {
+      position: relative; z-index: 2;
+      height: 58px; padding: 0 28px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(12, 17, 29, 0.96);
+    }
+    .deck-brand { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      padding: 3px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.38);
+    }
+    .badge.amber {
+      background: rgba(251, 191, 36, 0.16); color: #fde68a; border-color: rgba(251, 191, 36, 0.42);
+    }
+    .badge.pink {
+      background: rgba(56, 189, 248, 0.18); color: #bae6fd; border-color: rgba(56, 189, 248, 0.44);
+    }
+    .deck-actions { display: flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; }
+    .btn {
+      padding: 7px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 12.5px; font-weight: 700;
+      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap; flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fde68a; color: #1c1917; }
+    .btn.amber { background: linear-gradient(135deg, rgba(217, 119, 6, 0.34), rgba(245, 158, 11, 0.24)); border-color: rgba(251, 191, 36, 0.62); color: #fef3c7; }
+    .btn.emerald { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25); }
+    .pitch-toast {
+      position: fixed; top: 68px; right: 24px; z-index: 50;
+      padding: 9px 16px; border-radius: 16px; font-size: 12.5px; font-weight: 700;
+      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #34d399; color: #a7f3d0;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); pointer-events: none;
+      opacity: 0; transform: translateY(-6px); transition: all 0.22s ease;
+    }
+    .pitch-toast.show { opacity: 1; transform: translateY(0); }
+
+    .stage {
+      position: relative; z-index: 2;
+      height: calc(100vh - 116px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px 38px;
+    }
+    .slide {
+      display: none; width: min(1240px, 100%); max-height: 100%; overflow-y: auto;
+      padding-right: 4px;
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide::-webkit-scrollbar { width: 6px; }
+    .slide::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.28); border-radius: 99px; }
+    .slide.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.992); }
+      to { opacity: 1; transform: none; }
+    }
+    .kicker {
+      color: var(--amber); font-size: 12px; font-weight: 800; letter-spacing: 0.6px;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+    }
+    h1 { margin: 0 0 10px; font-size: 27px; font-weight: 800; line-height: 1.28; color: #fffbeb; }
+    .lead { margin: 0 0 16px; font-size: 14px; color: var(--sub); line-height: 1.6; max-width: 1120px; }
+    .lead b { color: #fde68a; }
+
+    .grid-7 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px; padding: 15px 17px;
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.09);
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .card:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+    .card h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .card h3 > span:first-child { white-space: nowrap; }
+    .card p, .card li { font-size: 12.5px; color: #e2e8f0; line-height: 1.58; margin: 0; }
+    .card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+
+    .diorama-tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15); color: #fde68a; white-space: nowrap;
+    }
+
+    .flow-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+    .flow-step {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 14px 16px;
+    }
+    .flow-num { font-size: 11px; font-weight: 800; color: var(--amber); margin-bottom: 4px; }
+
+    .deck-foot {
+      position: relative; z-index: 2;
+      height: 58px; padding: 0 28px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(12, 17, 29, 0.96);
+    }
+    .dots { display: flex; gap: 4px; align-items: center; }
+    .dot {
+      height: 7px; width: 10px; border-radius: 99px; background: rgba(255,255,255,0.20);
+      border: 0; cursor: pointer; transition: all 0.2s ease; padding: 0;
+    }
+    .dot.active { width: 26px; background: linear-gradient(90deg, var(--cyan), var(--amber), var(--emerald)); }
+
+    @media (max-width: 1520px) {
+      .deck-brand .badge:nth-of-type(3) { display: none; }
+    }
+
+    @media (max-width: 1360px), (max-height: 780px) {
+      .deck-top { height: 50px; padding: 0 18px; gap: 8px; }
+      .deck-brand { font-size: 13.5px; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+      .deck-brand .badge:nth-of-type(2), .deck-brand .badge:nth-of-type(3) { display: none; }
+      .badge { padding: 2px 8px; font-size: 10px; }
+      .btn { padding: 5px 11px; font-size: 11.5px; }
+      .deck-foot { height: 48px; padding: 0 18px; }
+      .stage { height: calc(100vh - 98px); padding: 12px 22px; }
+      .kicker { font-size: 11px; margin-bottom: 4px; }
+      h1 { font-size: 21.5px; margin: 0 0 6px; }
+      .lead { font-size: 12.6px; margin: 0 0 10px; line-height: 1.48; }
+      .grid-7, .grid-6, .grid-4, .flow-strip { gap: 9px; }
+      .grid-2 { gap: 12px; }
+      .card, .flow-step { padding: 11px 13px; border-radius: 16px; }
+      .card h3 { font-size: 13.2px; margin: 0 0 4px; }
+      .card p, .card li { font-size: 11.6px; line-height: 1.46; }
+      .card ul { margin: 4px 0 0; gap: 4px; }
+      .diorama-tag { font-size: 9.8px; padding: 1px 7px; }
+    }
+
+    @media (max-width: 1180px) {
+      .deck-brand .badge { display: none; }
+      .stage { padding: 10px 18px; }
+      .card, .flow-step { padding: 10px 11px; }
+      .card h3 { font-size: 12.2px; gap: 4px; }
+      .diorama-tag { font-size: 9px; padding: 1px 6px; }
+      .dot { width: 7px; height: 6px; }
+      .dot.active { width: 18px; }
+    }
+
+    @media (max-width: 1020px) {
+      .grid-7, .grid-6, .grid-4, .grid-2, .flow-strip { grid-template-columns: 1fr; }
+      .deck-brand .badge:nth-of-type(3) { display: none; }
+      h1 { font-size: 20px; }
+      .stage { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="deck-particles"></canvas>
+
+  <div class="pitch-toast" id="pitch-toast" aria-live="polite"></div>
+
+  <header class="deck-top">
+    <div class="deck-brand">
+      <span>🌳 绿洲工区 · 咱组的世界树｜极简清朗版汇报 (v22.0)</span>
+      <span class="badge pink">✨ 去职级徽章 · 单焦点极简</span>
+      <span class="badge amber">📦 Skill包同步iAgent · Web Coding Agent</span>
+      <span class="badge">🎁 品牌周边 · ANON-OASIS真匿名码</span>
+    </div>
+    <div class="deck-actions">
+      <span id="slide-counter" style="font-size:12px;color:var(--sub);font-weight:700">01 / 25</span>
+      <button class="btn amber" id="btn-copy-script" onclick="window.copyPitchScript()">🎤 复制3分钟过会逐字稿</button>
+      <a class="btn emerald" href="index.html">🎮 进极简清朗实机体验 →</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- Slide 01: v22.0 Minimalist Clarity Executive Upgrade -->
+    <section class="slide active">
+      <div class="kicker">01 / 段昭妍周五实机评审定稿总纲（v22.0）· 极简清朗、去职级徽章、iAgent 对接与匿名品牌礼遇</div>
+      <h1>做减法提清朗质感，通平台去人工运维，以真匿名礼遇与温暖陪伴凝聚团队</h1>
+      <p class="lead">完整落实段昭妍周五实机评审意见并同步 <b>Ray &amp; 研发团队</b> 平台对接路线，坚守<b>每日 5–10 分钟克制促活</b>完成四大升级：</p>
+      <div class="grid-4">
+        <div class="card" style="border-color:rgba(56,189,248,0.52)">
+          <h3><span style="color:#38bdf8">✨ 极简清朗去职级</span><span class="diorama-tag">正向徽章</span></h3>
+          <p>移除工位冗余盲盒与层叠胶囊，<b>取消敏感职级评级展示</b>，头顶仅留角色名（<code>BizDriver / Architect / ProdBuilder</code>），改以<b>🌱/🌟/🏅 正向成就徽章</b>激励。</p>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,0.52)">
+          <h3><span style="color:#fcd34d">📦 Skill包同步iAgent</span><span class="diorama-tag">免人工收集</span></h3>
+          <p>上传 <code>Skill / Rules / Memory</code> 压缩包，AI 初评并归档 <b>iAgent 资产池</b>供 <code>Architect</code> 组复用；同步脱敏异常日志自动出攻防考题。</p>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,0.52)">
+          <h3><span style="color:#34d399">🎁 品牌周边真匿名</span><span class="diorama-tag">ANON-OASIS</span></h3>
+          <p>全线切换<b>绿洲数创品牌周边</b>，凭一次性匿名兑换码 <code>ANON-OASIS-XXXX</code> 核销，<b>领奖后台与发声账号物理隔离</b>彻底消除顾虑！</p>
+        </div>
+        <div class="card" style="border-color:rgba(244,114,182,0.52)">
+          <h3><span style="color:#f472b6">🏮 故事化暖心灯塔</span><span class="diorama-tag">公共网关</span></h3>
+          <p>西门<b>守塔老爷爷故事化情感陪伴</b>升级三步寻因；东门炼金炉对接 <b>Web Coding Agent</b>；正式版统一切换<b>组织级公共 AI 网关</b>。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 02: 6-Map Star-Hub Minimalist Spatial Topology -->
+    <section class="slide">
+      <div class="kicker">02 / 空间拓扑全景 ·「1 中心 + 五门六图星枢」单焦点极简减负与清晰分工</div>
+      <h1>剔除工位杂讯盲盒与画布层叠胶囊，六图高信噪比各司其职、一秒直达</h1>
+      <p class="lead">大面积留白让 2.5D 轻全息手绘空间自由呼吸，每扇星枢门承接一项真实可落地的业务与平台闭环：</p>
+      <div class="grid-6">
+        <div class="card" style="border-color:rgba(56,189,248,0.48)">
+          <h3><span style="color:#38bdf8">💻 中心办公大厅</span><span class="diorama-tag">极简清朗</span></h3>
+          <p>36 座团队IM正向状态 + <b>右侧咖啡角品牌茶饮秒兑</b> + 原地换装；<b>移除冗余圆桌、工位盲盒与层叠胶囊</b>，头顶仅留角色名。</p>
+        </div>
+        <div class="card">
+          <h3><span style="color:#34d399">⬆️ 正北 · 世界树</span><span class="diorama-tag">sanctuary</span></h3>
+          <p>公共流程卡点墙（7 层护隐匿名）+ <b>「👍 +1 我也卡在这」</b>免打字共鸣加速 14 天主管阳光回信。</p>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,0.56)">
+          <h3><span style="color:#fcd34d">↗️ 东北 · 知识画廊</span><span class="diorama-tag">同步iAgent</span></h3>
+          <p>上传 <code>Skill / Rules / Memory</code> 压缩包！银狐 <b>80% 严选</b>，Top 20% 挂<b>「👑 殿堂典藏」</b>并归档 <b>iAgent 资产池</b>。</p>
+        </div>
+        <div class="card">
+          <h3><span style="color:#a78bfa">➡️ 正东 · 基建基地</span><span class="diorama-tag">Web Coding</span></h3>
+          <p>走入式传送门免弹窗穿 6 部 + 老墨初评 Skill 包入 <b>iAgent</b> + <b>Web Coding Agent</b> 驱动 AI 宠物炼金炉。</p>
+        </div>
+        <div class="card">
+          <h3><span style="color:#f472b6">⬇️ 正南 · 珍宝殿</span><span class="diorama-tag">ANON-OASIS</span></h3>
+          <p><b>正向成就徽章 × 有效共建</b>双门槛核销<b>绿洲数创品牌周边</b>，签发一次性匿名兑换码物理隔离发声账号。</p>
+        </div>
+        <div class="card">
+          <h3><span style="color:#fbcfe8">⬅️ 正西 · 匿名灯塔</span><span class="diorama-tag">故事陪伴</span></h3>
+          <p><b>守塔老爷爷故事化暖心陪伴</b>引导三步寻因，生成 1v1 加密《真问题寻因卡》直达真人 HRBP，<code>&lt;7人</code>强制合并。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 03: Zero Sensitive Grading Labels & Opening 3-Role Onboarding -->
+    <section class="slide">
+      <div class="kicker">03 / 去职级徽章与开局三角色立身 · 头顶仅留角色名，删早安 60s 考试给足定心丸</div>
+      <h1>取消敏感职级评级展示，改以正向绿洲成就徽章与星光激励温和牵引成长</h1>
+      <p class="lead">直面季度心气（<code>-2.6%</code> 近 6 季最低）与留任（<code>-3.2%</code>）波动，彻底去除游戏内敏感考核观感，保护跨界试水热情：</p>
+      <div class="grid-2">
+        <div class="card" style="border-color:rgba(56,189,248,0.52)">
+          <h3 style="color:#38bdf8">✨ 取消敏感职级展示 · 头顶仅留极简角色名</h3>
+          <ul>
+            <li><b>零敏感评级压力：</b>取消敏感职级评级展示，改以正向成就徽章（<code>🌱 绿洲探索徽章 / 🌟 星枢巧匠徽章 / 🏅 殿堂共创宗师徽章</code>）与星光激励映射高阶礼遇兑换资格。</li>
+            <li><b>画布极简清爽：</b>角色头顶仅展示角色名（<code>BizDriver / Architect / ProdBuilder</code>），废除生硬早安 60s 选择题考试，行动自然点亮 <b>Think × Build × AI first × Own</b>。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,0.52)">
+          <h3 style="color:#fcd34d">🛡️ 明确标注「非正式职级 · 不绑绩效」+ 60% 稳健底盘</h3>
+          <ul>
+            <li><b>大胆跨界零防御：</b>醒目标注<b>「项目组队角色 · 非正式职级，支持跨界试水，绝不直接绑死绩效」</b>，研发可试 <code>BizDriver</code>、运营可练 <code>ProdBuilder</code>。</li>
+            <li><b>传递 绿洲确定性定心丸：</b>清晰传达<b>「60% Video+F 联盟稳健底盘 + 3~5 人小队跨多产品复用不裁员」</b>，稳住海外与一线人才信心。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 04: Async Pizza Squad & iAgent Auto-Sourced Error Flow Challenge -->
+    <section class="slide">
+      <div class="kicker">04 / 异步组队攻防 · 定时同步 iAgent 脱敏异常对话日志作为「👾 驯服野生 AI」考题来源</div>
+      <h1>无需人工出题！用真实脱敏异常日志演练 Error Flow 兜底，立住「人站在 AI 之上」钢印</h1>
+      <p class="lead">3–5 人异角色同事在茶歇碎片时间异步合击，直接把团队线上踩过的真实 AI 险情变成高含金量的趣味演练场：</p>
+      <div class="grid-2">
+        <div class="card" style="border-color:rgba(167,139,250,0.52)">
+          <h3 style="color:#c4b5fd">🔄 对接国际化 iAgent 异常日志 · 零人工出题运维</h3>
+          <ul>
+            <li><b>真实线上险情定时同步：</b>定时从国际化 <b>iAgent 平台</b>拉取经严格脱敏清洗的异常对话日志（幻觉误导、多工具超时雪崩、越权边界），自动生成周赛攻防题。</li>
+            <li><b>彻底告别人工编题枯竭：</b>题目永远贴近 绿洲真实业务痛点，既省去团队持续运营出题负担，又让演练经验直接反哺线上护栏质量。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,0.52)">
+          <h3 style="color:#34d399">🤝 3–5 人异角色异步接力 · 通关享双倍星光建材掉落</h3>
+          <ul>
+            <li><b>三角色互补把控边界：</b><code>BizDriver</code> 划定价值与风险红线，<code>Architect</code> 布设 Eval 评测集与回滚兜底，<code>ProdBuilder</code> 闭环交互提示。</li>
+            <li><b>零开会负担异步通关：</b>队友各自提交一步护栏策略即触发协同合击，通关即享<b>双倍星光与建材掉落</b>并累计正向成就徽章进度！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 05: Knowledge Gallery - Skill/Rules/Memory Package 80% Curation & iAgent Pool -->
+    <section class="slide">
+      <div class="kicker">05 / 东北门知识画廊 · 上传 Skill / Rules / Memory 压缩包 80% 严选并同步 iAgent 资产池</div>
+      <h1>淘汰 80% 单点水贴，Top 20% 压缩包挂皇冠金章并自动归档 iAgent 供 Architect 组复用</h1>
+      <p class="lead">把员工散落本地的高价值工程配置转化为全司可一键复用的硬通货，<b>彻底取代人工四处催稿与整理收集</b>：</p>
+      <div class="grid-2">
+        <div class="card" style="border-color:rgba(251,191,36,0.56)">
+          <h3 style="color:#fcd34d">📦 支持 Skill / Rules / Memory 压缩包 + 银狐 80% 严选</h3>
+          <ul>
+            <li><b>直接上传实战工程包：</b>员工可打包上传自己打磨的 <code>Skill / Rules / Memory</code> 压缩包（上传前本地先过 15 类凭证自动脱敏自检）。</li>
+            <li><b>严守 80% 高标淘汰线：</b>缺乏量化提效、异常兜底（Error Flow）或跨组迁移说明的单点水贴温和退回并给改进建议，仅 <b>Top 20% 精品</b>入画！</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(56,189,248,0.52)">
+          <h3 style="color:#38bdf8">🌐 自动归档 iAgent 资产池 · 推 Architect 组评估推广</h3>
+          <ul>
+            <li><b>皇冠典藏双端高光：</b>过审佳作敲槌拍出 <code>140~320✨</code> 星光，画框永久挂上<b>「👑 殿堂典藏 · 已售」</b>金章并点亮 <b>🏅 殿堂共创宗师徽章</b>。</li>
+            <li><b>全司复用免人工收集：</b>压缩包自动归档同步至国际化 <b>iAgent 组织资产池</b>，直推 <code>Architect</code> 组评估后一键辐射全司各产品线！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 06: East Gate Lao Mo - AI Auto-Eval & iAgent Asset Archival -->
+    <section class="slide">
+      <div class="kicker">06 / 正东门游走商人老墨升级 · Skill 压缩包 AI 自动初评与 iAgent 资产池前置辅导</div>
+      <h1>上传即获「业务40% + 护栏30% + 复用30%」温暖初评，无缝归档 iAgent 资产池</h1>
+      <p class="lead">老墨接入真实大模型推理，充当员工沉淀 AI 资产的“第一站暖心打磨教练”，告别“比谁堆砌更多工具名词”的浮躁：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#34d399">⚖️ 三维自动初评 · 用正向成就徽章替代敏感职级打分</h3>
+          <ul>
+            <li><b>紧扣实战含金量：</b>围绕<b>业务结果（40%）+ 异常护栏（30%）+ 跨组复用（30%）</b>自动解析 <code>Skill / Rules / Memory</code> 压缩包并输出具体打磨清单。</li>
+            <li><b>温和点亮正向徽章：</b>初评达标即可点亮<b>🌟 星枢巧匠徽章</b>，全程无任何敏感职级评级标签，让一线同学毫无顾虑分享真干货。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#fcd34d">🚀 一键归档 iAgent &amp; 冲刺画廊典藏 · 守住建材底线</h3>
+          <ul>
+            <li><b>自动流转取代人工收集：</b>优质压缩包经老墨初评后自动同步入 <b>iAgent 资产池</b>并可一键送审东北门画廊冲刺 Top 20% 皇冠金章。</li>
+            <li><b>严守经济防通胀铁律：</b>老墨左手仍保持<code>🪵木/🍃叶/💧水/💎晶/📜图</code>纯建材以物易物与砍一刀，严禁建材倒卖换星光。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 07: Web Coding Agent Pet Forge & Walk-in Cross-Dept Portal -->
+    <section class="slide">
+      <div class="kicker">07 / 正东门全员共创彩蛋 · 对接 Web Coding Agent 驱动「🔥 AI 宠物造物炼金炉」与走入式传送门</div>
+      <h1>提示词或轻量源码即刻锻造守菜/串门 AI 灵宠，踏入光阵免弹窗秒穿六大部门</h1>
+      <p class="lead">致敬《海天一路》全员共创“大肥鱼”高人气体验，接入 <b>Web Coding Agent</b> 把 AI 造物乐趣与跨组破冰合二为一：</p>
+      <div class="grid-2">
+        <div class="card" style="border-color:rgba(251,191,36,0.55)">
+          <h3 style="color:#fbbf24">⚡ Web Coding Agent 驱动「AI 宠物造物炼金炉」</h3>
+          <ul>
+            <li><b>提示词或源码实时造宠：</b>输入自然语言创意（如<i>“披全息星泡盾的赛博大肥鱼”</i>）或轻量源码片段，由 <b>Web Coding Agent</b> 在安全沙箱编译生成专属灵宠。</li>
+            <li><b>守菜护苗 + 串门摘果双加成：</b>定制灵宠既可<b>驻守本组菜园防偷护果</b>，又能随主跨组串门帮忙采收溢出果实，触发额外星露掉落加成！</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(56,189,248,0.52)">
+          <h3 style="color:#38bdf8">🌀 走入式跨部门传送门 · 免弹窗直接秒穿 6 大兄弟部门</h3>
+          <ul>
+            <li><b>丝滑穿行零打断：</b>取消确认弹窗！操控小人直接走入传送光阵，瞬间抵达搜索、智能体、增长、多模态、狮城合规、基建六大署名基地。</li>
+            <li><b>🛂 6/6 串门护照集章：</b>带自创 AI 灵宠逛遍六部集齐印章即领【串门外交官紫水晶礼盒】，自然消融跨部门协作壁垒。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 08: Dual-Track Attribution & Story-Driven Lighthouse Keeper -->
+    <section class="slide">
+      <div class="kicker">08 / 双轨定性寻因升级 · 北门「👍 +1」共鸣 × 西门守塔老爷爷故事化暖心陪伴</div>
+      <h1>公共堵点靠 +1 加速回信，深层心声靠守塔老爷爷故事化陪伴温和寻因</h1>
+      <p class="lead">直面 235/235 季度调研四维承压（<b>风气 <code>-2.3%</code>、士气 <code>-2.0%</code>、心气 <code>-2.6%</code>、留任 <code>-3.2%</code></b>），让每次发声都被温柔接住：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#34d399">🌳 正北门世界树：公共卡点墙 +「👍 +1 我也卡在这」</h3>
+          <ul>
+            <li><b>免打字轻点聚共识：</b>7 层护隐脱敏上墙的研发与排期堵点，同事路过轻点<b>「👍 +1 我也卡在这」</b>即可零负担表达同感。</li>
+            <li><b>热度提速阳光回信：</b>高频 <code>+1</code> 卡点自动置顶并加速触发 <b>14 天主管阳光回信</b>闭环，解决完由全员不记名验收打分。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(244,114,182,0.52)">
+          <h3 style="color:#fbcfe8">🏮 正西门灯塔：守塔老爷爷故事化陪伴 × 三步寻因</h3>
+          <ul>
+            <li><b>告别冰冷问卷表单：</b>守塔老爷爷伴随海岬灯火与暖心故事叙事，温和陪伴走完<code>①卡在哪一环 ➔ ②维度与去留心声 ➔ ③期望具体动作</code>三步漏斗。</li>
+            <li><b>1v1 加密直达 + <code>&lt;7人</code>合并：</b>生成《真问题寻因卡》<b>1v1 加密直达真人 HRBP</b>（绝不贴墙），后台不足 7 人小队强制向上合并护隐！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 09: Ray & Tech Team Platform API Integration Roadmap -->
+    <section class="slide">
+      <div class="kicker">09 / Ray &amp; 技术研发团队平台 API 对接路线图 · iAgent × Web Coding Agent × 团队IM × 公共 AI 网关</div>
+      <h1>四条清晰可落地的企业平台对接通道：去人工运维、公费网关统管、零明文凭证</h1>
+      <p class="lead">面向 <b>Ray &amp; 技术研发团队</b> 梳理标准接口边界，确保上线后免人工收集、免人工出题且 100% 符合企业安全合规：</p>
+      <div class="grid-2">
+        <div class="card" style="border-color:rgba(251,191,36,0.52)">
+          <h3 style="color:#fcd34d">🌐 国际化 iAgent 双向 API + ⚡ Web Coding Agent</h3>
+          <ul>
+            <li><b>iAgent 资产上行归档：</b>东门老墨 / 知识画廊上传 <code>Skill / Rules / Memory</code> 压缩包 ➔ AI 初评并归档 <b>iAgent 资产池</b>供 <code>Architect</code> 组评估复用。</li>
+            <li><b>iAgent 异常日志下行出题：</b>定时同步脱敏线上异常对话日志，自动转化为「👾 驯服野生 AI」攻防考题（免人工出题）。</li>
+            <li><b>Web Coding Agent 造宠接口：</b>驱动东门炼金炉，将提示词或轻量源码编译为定制守菜/串门 AI 灵宠。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,0.55)">
+          <h3 style="color:#34d399">💬 团队IM状态同步 + 🏢 企业公共 AI 网关合规铁律</h3>
+          <ul>
+            <li><b>团队IM正向状态只读同步：</b>大厅 36 座实时呈现正向工作态，严格禁止任何加班超时变红负向信号。</li>
+            <li><b>组织级公共 AI 网关统管：</b>演示连内部 AI Gateway（<code>gpt-4o-mini</code>），<b>正式版统一切换组织级公共 AI 网关账号（严禁个人账号额度）</b>！</li>
+            <li><b>零明文密钥 + 4.5s 双引擎兜底：</b>全链路零明文密钥（仅示 <code>org-gw••••</code>），<code>4.5s Promise.race</code> 超时熔断毫秒级切本地规则引擎。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Executive & Employee Key Q&A -->
+    <section class="slide">
+      <div class="kicker">10 / 评审与一线最关心的四道必答题（去职级 · 真匿名领奖 · 免人工运营 · 防挂机公费网关）</div>
+      <h1>把员工信任顾虑与研发运维痛点前置做成架构级硬约束，零模糊地带</h1>
+      <p class="lead">每一条评审关切均已固化为产品机制与平台接口契约：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#38bdf8">✨ 问 1：游戏内展示能力层级会不会引发员工敏感职级焦虑？</h3>
+          <p>彻底消除！已<b>取消所有敏感职级评级展示</b>，头顶<b>仅展示角色名（BizDriver / Architect / ProdBuilder）</b>，改以<b>🌱/🌟/🏅 正向成就徽章</b>与星光激励映射礼遇资格，绝不绑绩效。</p>
+        </div>
+        <div class="card">
+          <h3 style="color:#f472b6">🎫 问 2：拿实名领奖品，会不会被反查匿名吐槽变成“假匿名”？</h3>
+          <p>物理隔离！核销品牌周边时仅签发<b>一次性匿名兑换码（<code>ANON-OASIS-XXXX</code>）</b>，<b>领奖后台与匿名发声账号物理隔离</b>，核销端只验证码真伪，绝不可反查发声与寻因记录！</p>
+        </div>
+        <div class="card">
+          <h3 style="color:#fcd34d">📦 问 3：AI 资产收集和攻防题库会不会耗费团队大量人工维护？</h3>
+          <p>全自动流转！对接国际化 <b>iAgent 平台</b>：员工上传 <code>Skill / Rules / Memory</code> 压缩包自动初评归档资产池供 <code>Architect</code> 组评估；定时同步脱敏异常对话日志自动出题，<b>0 人工收集与出题</b>！</p>
+        </div>
+        <div class="card">
+          <h3 style="color:#34d399">🏢 问 4：AI 调用额度谁买单？如何防止纯挂机领走高阶周边？</h3>
+          <p>正式版统一走<b>部门/组织级企业公共 AI 网关</b>（严禁个人额度）；南门品质数码与团建礼遇硬校验<b>「正向成就徽章 × 真实发声与 Skill 复用动作」</b>，纯挂机 0 资格！</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: Deep Dive 1 - Minimalist Center Studio Hall & Coffee Corner -->
+    <section class="slide">
+      <div class="kicker">11 / 专题深潜 ① · 中心办公大厅（studio）：单焦点极简减负、团队IM正向状态与右侧咖啡角</div>
+      <h1>拿掉工位冗余盲盒与层叠胶囊，一眼清朗：36 座同步团队IM正向状态，右侧咖啡角茶饮秒兑</h1>
+      <p class="lead">承接周五实机评审视觉减负建议，让中心大厅回归清爽通透的 <b>2.5D 轻全息手绘空间</b>，每日 5–10 分钟零压迫感：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#34d399">✨ 单焦点视觉清朗 · 🟢 团队IM正向状态严禁加班变红</h3>
+          <ul>
+            <li><b>彻底清退画布杂讯：</b>移除工位冗余早安盲盒弹窗与画布层叠悬浮胶囊，角色头顶<b>仅展示角色名（<code>BizDriver / Architect / ProdBuilder</code>）</b>，空间通透不杂乱。</li>
+            <li><b>正向协作零内卷：</b>36 座对接团队IM正向态（<code>🟢 在线专注 / 💬 讨论 / 🚀 AI结对 / ☕ 小憩</code>），严禁加班变红，晚 19:00 及公假准点亮起星光护眠罩。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,0.52)">
+          <h3 style="color:#fcd34d">☕ 大厅右侧治愈咖啡角 · 品牌茶饮券零门槛秒兑</h3>
+          <ul>
+            <li><b>砍掉大厅冗余大圆桌：</b>释放视线空间，在主厅右侧常驻温暖飘香的<b>轻全息咖啡角</b>，与南门珍宝殿日常档实时互通。</li>
+            <li><b>首日即享真实小确幸：</b>打开工位提效台省下半小时工时，顺步走到右侧咖啡角即可零附加门槛秒兑<b>品牌茶饮券 / 现磨咖啡券</b>（附匿名兑换码）！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: Deep Dive 2 - Click-Self Wardrobe, Minimal Role Head Tag & Polaroid -->
+    <section class="slide">
+      <div class="kicker">12 / 专题深潜 ② · 原地 108 套换装、极简头顶角色名与拍立得直贴团队IM</div>
+      <h1>点一下自己原地换遍 108 套潮服，头顶只留简洁角色名，拍立得直贴团队IM破冰</h1>
+      <p class="lead">无需切入冗余试衣间地图！点击画面里的自己即可呼出单焦点随身面板，个性表达与跨界角色认同一步到位：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#f472b6">👗 108 套潮服原地上身 · 🧭 极简三角色自由跨界</h3>
+          <ul>
+            <li><b>四态全检零偏移：</b>开局免费送 68 套（共 108 套），支持中文词秒筛、和谐盲搭、红心收藏与穿搭口令秒传好友。</li>
+            <li><b>头顶清爽无敏感标签：</b>自由跨界切换 <code>BizDriver / Architect / ProdBuilder</code>，画布头顶<b>仅展示角色名</b>，绝不堆叠任何敏感职级评级符号。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#38bdf8">📸 720×920 拍立得印制正向徽章 · 一键直贴团队IM</h3>
+          <ul>
+            <li><b>四款手绘背景单双人合拍：</b>拉上异步 Pizza 小队搭子合拍，相纸底部印制花名、角色签名与点亮的绿洲正向成就徽章。</li>
+            <li><b>📋 一键复制贴团队IM群：</b>点击即写入剪贴板直发团队IM群破冰（内网受限时 100% 零报错静默回退下载高清 <code>.png</code>）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 13: Deep Dive 3 - Oasis Achievement Badges (Zero Sensitive Grading) -->
+    <section class="slide">
+      <div class="kicker">13 / 专题深潜 ③ · 正向绿洲成就徽章体系（取消敏感职级评级展示）与高阶礼遇映射</div>
+      <h1>取消敏感职级评级展示，用三枚正向成就徽章与星光激励自然牵引实干共创</h1>
+      <p class="lead">以温和鼓励替代敏感定级，让每一位不同起点的同学都能通过真实提效、共鸣发声与 Skill 沉淀收获看得见的回馈：</p>
+      <div class="flow-strip" style="margin-top:8px">
+        <div class="flow-step">
+          <div class="flow-num">正向徽章 ① · 轻松起步</div>
+          <b style="color:#6ee7b7">🌱 绿洲探索徽章</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1">开局立身即点亮！善用工位减负工具与日常 `+1` 共鸣，零门槛秒兑<b>品牌茶饮券</b>，攒星光换<b>星光水獭手办盲盒</b>。</p>
+        </div>
+        <div class="flow-step" style="border-color:rgba(56,189,248,0.52)">
+          <div class="flow-num">正向徽章 ② · 实战闭环</div>
+          <b style="color:#7dd3fc">🌟 星枢巧匠徽章</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1">上传 <code>Skill/Rules/Memory</code> 压缩包通过老墨初评入 <b>iAgent</b>，解锁<b>定制机械键盘、联名双肩包与降噪耳机</b>。</p>
+        </div>
+        <div class="flow-step" style="border-color:rgba(251,191,36,0.58)">
+          <div class="flow-num">正向徽章 ③ · 跨组引领</div>
+          <b style="color:#fde68a">🏅 殿堂共创宗师徽章</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1">压缩包入选画廊 Top 20% 典藏并经 <code>Architect</code> 组在 <b>iAgent</b> 评估推广，解锁<b>年度数码与团建礼遇</b>！</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">铁律护栏 · 零职级焦虑</div>
+          <b style="color:#c4b5fd">🛡️ 头顶仅展示角色名</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1">画布头顶<b>仅示 BizDriver / Architect / ProdBuilder</b>，成就徽章仅映射礼遇兑换资格，绝不绑绩效。</p>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px">
+        <div class="card">
+          <h3 style="color:#fcd34d">🧠 锚定实战价值，告别“敏感打分”与“工具集邮”</h3>
+          <p>成就点亮完全看<b>「真业务提效 + Error Flow 异常护栏 + 可同步 iAgent 的跨组资产复用」</b>，正向激励不内耗。</p>
+        </div>
+        <div class="card">
+          <h3 style="color:#34d399">🔁 支撑 3–5 人小队跨多产品活水复用</h3>
+          <p>通过 <code>iAgent</code> 资产池沉淀，让一套优质 Skill / Rules 包同时服务 Video、F 联盟、C Club、输入法与 MeFree。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 14: Deep Dive 4 - North Sanctuary +1 Resonance -->
+    <section class="slide">
+      <div class="kicker">14 / 专题深潜 ④ · 正北门部门世界树（sanctuary）：公共卡点墙与「👍 +1 我也卡在这」</div>
+      <h1>不说场面话、不贴大字报：轻点「+1 我也卡在这」让高频流程痛点优先获解</h1>
+      <p class="lead">散步推开正北门探望本部门世界树——聚焦<b>对事不对人</b>的公共研发、排期与跨国协同堵点，让沉默大多数零负担发声：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#34d399">👍 「+1 我也卡在这」共鸣加速 14 天主管阳光回信</h3>
+          <ul>
+            <li><b>7 层护隐改写安全上墙：</b>发帖前自动抹除手机号、工位号、具体人名与个人口头禅，支持实时预览脱敏效果，与匿名领奖账号物理隔离。</li>
+            <li><b>共鸣热度决定响应优先级：</b>同事路过无需重复码字，轻点<b>「👍 +1 我也卡在这」</b>即可加速点亮共鸣进度，直接开启 14 天阳光回信闭环！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#fcd34d">🌿 正向四态世界树 &amp; 漫天银杏樱瓣茶话会</h3>
+          <ul>
+            <li><b>剔除熬夜火星负向惩罚：</b>当团队共鸣顺畅、14 天阳光回信好评高（全员不记名投“真解决了”）、准点下班护眠时，大树繁花盛开。</li>
+            <li><b>周会前 3 分钟破冰仪式：</b>按 <code>[E]</code> 举办全组树下茶话会洒下漫天暖金花雨，每次发声与共鸣均累计礼遇有效共建动作。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 15: Deep Dive 5 - Northeast Knowledge Gallery × Lao Mo × iAgent Pool -->
+    <section class="slide">
+      <div class="kicker">15 / 专题深潜 ⑤ · 知识画廊（gallery）× 东门老墨 × 国际化 iAgent 资产池三端贯通</div>
+      <h1>上传 Skill / Rules / Memory 压缩包自动初评入池，Architect 组一键评估全司复用</h1>
+      <p class="lead">彻底取代人工拉群催稿与文档搬运，构建“上传压缩包 ➔ AI 初评打磨 ➔ Top 20% 典藏 ➔ <b>iAgent 资产池全司复用</b>”自动化飞轮：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#fcd34d">🏛️ 80% 严选淘汰把关 + 本地 15 类凭证脱敏护航</h3>
+          <ul>
+            <li><b>先脱敏再上传安全无忧：</b>压缩包上传前先经本地 15 类凭证打码自检，杜绝把密钥、内网域名误打包进公共资产池。</li>
+            <li><b>毒辣而温暖的银狐鉴赏官：</b>未入选的 80% 作品获具体打磨建议与 <code>+15✨</code> 鼓励奖；Top 20% 敲槌 <code>140~320✨</code> 挂<b>「👑 殿堂典藏 · 已售」</b>！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#38bdf8">🌐 自动归档 iAgent 资产池 · 赋能 Architect 组复用评审</h3>
+          <ul>
+            <li><b>免人工收集自动入库：</b>通过初评与典藏的 <code>Skill / Rules / Memory</code> 压缩包自动附带结构化评测报告同步入 <b>iAgent 资产池</b>。</li>
+            <li><b>复用一次、双双加分：</b>经 <code>Architect</code> 组评审上架全司目录后，兄弟团队每次一键拉取并点「亲测好用」，原作者与复用者同步收获星光！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 16: Deep Dive 6 - East Workshop Base, Lu Ban, Web Coding Agent Pet Forge & Portal -->
+    <section class="slide">
+      <div class="kicker">16 / 专题深潜 ⑥ · 正东门 AI 基建基地（workshop）：鲁班工坊、Web Coding Agent 炼金炉与走入式传送</div>
+      <h1>本院鲁班智能盖房种菜，Web Coding Agent 锻宠护园，走入式传送门一秒串遍六部</h1>
+      <p class="lead">正东门基地把<b>部门基建协同、Web Coding Agent 全员造物乐趣与跨部门串门外交</b>浓缩在一座清朗有活力的院落中：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#fbbf24">📐 鲁班最划算建造 + ⚡ Web Coding Agent 定制灵宠</h3>
+          <ul>
+            <li><b>鲁班管家省心向导：</b>自动计算回本最快的空台或升级项，相邻工坊触发 <code>+20%</code> 协同产能加成，亲手盖起【💌 同心信物小铺】。</li>
+            <li><b>大肥鱼等定制灵宠巡航护园：</b>通过 <b>Web Coding Agent</b> 用提示词或轻量源码打造的守菜灵宠全天候防偷护苗，晚 19:00 更有星光护眠罩兜底。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#34d399">🌀 走入式免弹窗传送门 · 带宠串访六部采收加成</h3>
+          <ul>
+            <li><b>一步踏入光阵秒切基地：</b>免弹窗直穿【搜索金柑 / 智能体兰花 / 增长蜜桃 / 多模态蓝莓 / 狮城斑兰 / 基建灵木】六大署名部门基地。</li>
+            <li><b>灵宠随行摘果额外加成：</b>带着 <b>Web Coding Agent</b> 生成的定制灵宠帮兄弟部门采收溢出果实，额外触发 <code>+18%~45%</code> 星露积分与跨组下午茶进度！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 17: Deep Dive 7 - South Royal Starlight Palace Oasis Studio Brand Merch & ANON-OASIS-XXXX -->
+    <section class="slide">
+      <div class="kicker">17 / 专题深潜 ⑦ · 正南门皇家星光珍宝殿（palace）：绿洲数创品牌周边 × 一次性匿名兑换码</div>
+      <h1>全线切换务实绿洲数创品牌周边，凭 ANON-OASIS-XXXX 匿名码领奖与发声账号物理隔离</h1>
+      <p class="lead">告别不接地气的虚高噱头，严选同事真正爱用且便于采购统筹的<b>绿洲数创品牌周边</b>，以<b>正向徽章×共建双门槛</b>防挂机：</p>
+      <div class="flow-strip" style="margin-top:8px">
+        <div class="flow-step">
+          <div class="flow-num">🌱 绿洲探索 · 零附加门槛</div>
+          <b style="color:#6ee7b7">☕ 品牌茶饮券 / 现磨咖啡</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1"><code>60~200✨</code>（每日立减 <code>30✨</code>），<b>大厅咖啡角同享秒兑</b>，首日即可轻松兑换！</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">🌱~🌟 品牌文创 · 人气常驻</div>
+          <b style="color:#7dd3fc">🧸 星光萌宠盲盒 / 🎒 联名双肩包</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1"><code>1,200~8,800✨</code> 含<b>⌨️ 定制机械键盘</b>，完成有效 `+1` 共鸣或 Skill 分享即解锁。</p>
+        </div>
+        <div class="flow-step" style="border-color:rgba(244,114,182,0.52)">
+          <div class="flow-num">🌟 星枢巧匠 · 季度品质数码</div>
+          <b style="color:#fbcfe8">🎧 主动降噪耳机套装</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1"><code>18,000~36,000✨</code>，需<b>🌟 星枢巧匠徽章 + Skill 包入 iAgent 获跨组复用</b>！</p>
+        </div>
+        <div class="flow-step" style="border-color:rgba(251,191,36,0.62)">
+          <div class="flow-num">🏅 共创宗师 · 年度尊享</div>
+          <b style="color:#fde68a">💻 年度数码与团建礼遇</b>
+          <p style="margin-top:5px;font-size:12px;color:#cbd5e1"><code>68,000~88,000✨</code>，需<b>🏅 殿堂共创宗师徽章 + 画廊典藏 / iAgent 标杆</b>，防挂机！</p>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px">
+        <div class="card" style="border-color:rgba(52,211,153,0.52)">
+          <h3 style="color:#34d399">🔐 一次性匿名兑换码（ANON-OASIS-XXXX）物理隔离机制</h3>
+          <p>兑换仅签发唯一一次性码 <code>ANON-OASIS-XXXX</code>，<b>领奖后台与匿名发声账号物理隔离</b>（仅核销码有效性、绝不反查发言），彻底消除“实名领奖=假匿名”顾虑！</p>
+        </div>
+        <div class="card">
+          <h3 style="color:#fbbf24">🛑 正向成就徽章×共建动作双门槛 · 规则阳光透明</h3>
+          <p>商品卡透明展示<code>✨ 星光余额</code>、<code>🏅 正向成就徽章</code>与<code>🤝 有效共建动作</code>三项进度，严守建材禁卖积分铁律。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 18: Deep Dive 8 - West Anonymous Lighthouse Story-Driven Grandpa Keeper -->
+    <section class="slide">
+      <div class="kicker">18 / 专题深潜 ⑧ · 正西门海边匿名灯塔（lighthouse）：守塔老爷爷故事化暖心陪伴与三步寻因</div>
+      <h1>120Hz 跨过海岬石拱桥：守塔老爷爷用故事与灯火温暖陪伴，三步凝成 1v1 加密寻因卡</h1>
+      <p class="lead">把冰冷的匿名问卷升级为有温度的情感港湾——喝下摸鱼替身药水暂离工位，在老爷爷的海岬灯火故事里安全吐露真实心声：</p>
+      <div class="grid-2">
+        <div class="card" style="border-color:rgba(251,191,36,0.52)">
+          <h3 style="color:#fbbf24">🏮 守塔老爷爷故事化情感陪伴 × 三步寻因漏斗</h3>
+          <ul>
+            <li><b>有故事、有温度的倾听对话：</b>每一步寻因都由守塔老爷爷以温暖海岬灯塔故事与共情寄语轻轻托举，告别冷冰冰的表单审问感。</li>
+            <li><b>三步温和提炼真问题：</b>顺着<code>①卡在哪一环 ➔ ②影响维度与去留心声 ➔ ③期望具体动作</code>，自动凝练对事不对人的结构化《真问题寻因卡》。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(56,189,248,0.52)">
+          <h3 style="color:#38bdf8">🔒 1v1 加密直达真人 HRBP · 绝不公开贴墙零留痕</h3>
+          <ul>
+            <li><b>双层物理护隐：</b>寻因卡<b>仅 1v1 加密投递真人 HRBP</b>（72 小时温和响应），且与领奖码 <code>ANON-OASIS-XXXX</code> 完全隔离、面板零公开留痕。</li>
+            <li><b>🐚 12 枚海岬暖心海螺陪伴：</b>只想静静喘口气时，拾起海边海螺即可倾听 12 条治愈灯塔故事与准点下班回音（首听 <code>+10✨</code>）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 19: Deep Dive 9 - Manager & HRBP Attribution Crystal Ball -->
+    <section class="slide">
+      <div class="kicker">19 / 专题深潜 ⑨ · 管理者/HRBP 归因水晶球：235/235 水位对照、&lt;7人合并与 A4 打印简报</div>
+      <h1>一屏统览「四维定量基准 × 北门+1热榜 × 灯塔寻因趋势 × iAgent 资产热力」</h1>
+      <p class="lead">走近灯塔旁<b>「🔮 组织气象与定性归因水晶球」</b>，管理者与 HRBP 无需手工爬表即可导出高管过会级单文件简报：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#fcd34d">📊 紧扣 235/235 四维水位 + 强制 &lt;7人向上合并锁</h3>
+          <ul>
+            <li><b>定量与定性同屏印证：</b>对照<b>风气 <code>-2.3%</code>、士气 <code>-2.0%</code>、心气 <code>-2.6%</code>、留任 <code>-3.2%</code></b>，直观呈现高频 `+1` 堵点与 14 天回信解决率。</li>
+            <li><b>严守小团队护隐铁律：</b><b>凡不足 7 人的小团队（含 3–5 人 Pizza 小队）100% 自动向上合并至满员上级部门聚合展示</b>，严禁部门倒数排名！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#34d399">🖨️ 零外联单文件简报 (.html) · 三段式团队IM摘要秒贴</h3>
+          <ul>
+            <li><b>一键打印 A4 管理简报：</b>导出的单文件 <code>.html</code> 内置原生打印排版工具条，支持一键导出高清 A4 PDF（外部网络请求 <code>0</code> 次）。</li>
+            <li><b>📋 三段式团队IM周会摘要：</b>一秒复制「本周高频卡点与+1热度 · 14天回信进展 · iAgent Skill 资产入池与画廊典藏亮点」直贴管理群。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 20: Deep Dive 10 - Friend Token, Complementary Role Pairing & Teh Tarik -->
+    <section class="slide">
+      <div class="kicker">20 / 专题深潜 ⑩ · 同心信物私密好友、异角色 Pizza 搭子招募与拉茶碰杯破冰</div>
+      <h1>送一枚同心信物认出互补角色：凑齐 3–5 人异步小队迎战 iAgent 异常题，拉茶破冰</h1>
+      <p class="lead">未加好友前仅展示趣味花名零社交压力；在东门小铺兑出<b>🤝同心信物</b>结交后，跨部门找搭子水到渠成：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#fbbf24">💛 仅你可见私密名片 · 一眼认出互补角色（零敏感职级）</h3>
+          <ul>
+            <li><b>清爽呈现互补角色：</b>结交后头顶亮起仅你可见暖金标识，清晰显示对方部门、团队IM正向态与极简角色名（<code>BizDriver / Architect / ProdBuilder</code>）。</li>
+            <li><b>一键邀约异步攻防：</b>差一位 <code>Architect</code> 补齐 Error Flow 护栏？从好友列表一键邀请入队迎战 <b>iAgent 脱敏异常日志考题</b>！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#f472b6">🧋 喊好友小跑过来碰杯喝拉茶 · 修复跨组风气 (-2.3%)</h3>
+          <ul>
+            <li><b>12 类日常话题 × 6 大部门性格：</b>聊 Skill 压缩包技巧、海外需求或团队趣事，均能触发贴合对方部门特质的鲜活互动回话。</li>
+            <li><b>实时起身小跑碰杯动画：</b>在中心大厅点请喝拉茶，好友即刻从工位小跑至桌旁碰杯绽放暖金星花并回赠建材小礼。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 21: Deep Dive 11 - Singapore Care & A1 Compliance Link -->
+    <section class="slide">
+      <div class="kicker">21 / 专题深潜 ⑪ · 新加坡（SGT）本地关怀：狮城首周 6 步安家表、A1 合规联动与护眠罩</div>
+      <h1>初到狮城第一周安家办证不迷茫，签证清税提醒与公假护眠稳住海外留任 (-3.2%)</h1>
+      <p class="lead">贴合 绿洲新加坡（SGT / UTC+8）与跨国团队真实生活与合规刚需，移除打卡盲盒负担，把组织温度落到实处：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#34d399">🧳 新同学狮城落地首周 6 步安家打勾表</h3>
+          <ul>
+            <li><b>六件安家大事逐项核对：</b>覆盖<code>Singpass 激活 / PayNow 绑卡 / 手机卡实名 / 租房印花税核对 / 门诊医疗卡激活 / 紧急联系人登记</code>（首勾 <code>+5✨</code>）。</li>
+            <li><b>一键复制发新伙伴：</b>支持将清爽安家清单直接复制到团队IM发给新入职同事，省去初来乍到四处打听的慌乱。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#38bdf8">🇸🇬 联动【A1 新加坡合规管家】+ MOM 公假星光罩</h3>
+          <ul>
+            <li><b>EP/DP 续签与 IR21 清税提醒：</b>关键时间窗口自动温和提醒并支持一键跳转 A1 合规管家台账核查。</li>
+            <li><b>公假与每晚 19:00 准点护眠：</b>内置新加坡 MOM 法定公假日历与每晚 19:00–09:00 全站星光保护罩，移除工位盲盒打卡、零断签焦虑。</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn emerald" href="index.html">🚀 进极简清朗六图星枢体验【去职级徽章】【Skill同步iAgent】与【ANON-OASIS匿名码】 →</a>
+        <a class="btn" href="https://a1-sg-compliance-new.surge.sh/?v=5" target="_blank" rel="noopener">🔗 打开联动系统：A1 新加坡合规与风险管家 ↗</a>
+      </div>
+    </section>
+
+    <!-- Slide 22: Deep Dive 12 - D-08 15-Class Enterprise Credential & Skill Package Scrubber -->
+    <section class="slide">
+      <div class="kicker">22 / 专题深潜 ⑫ · D-08 工位提效台（一）：15 类企业研发凭证与 Skill 压缩包本地脱敏器</div>
+      <h1>上传 Skill / Rules / Memory 入 iAgent 或喂大模型前，15 类敏感凭证本地一秒脱敏</h1>
+      <p class="lead">坐在专属工位 <b>D-08</b> 按 <b>[E]</b> 即可纯浏览器本地秒级清洗配置片段与报错栈，与组织级公共 AI 网关形成双重安全闭环：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#fb7185">🧹 精准拦截会话凭证、带密码仓库地址与私钥块</h3>
+          <ul>
+            <li><b>在线登录会话串秒抹除：</b>自动识别请求头与配置中的 <code>BDUSS / STOKEN / SESSIONID</code> 等会话令牌并替换为安全掩码。</li>
+            <li><b>仓库内嵌密码与私钥全拦截：</b>精准剥离 <code>https://user:pass@host</code> 凭证串及 <code>BEGIN PRIVATE KEY / ssh-rsa</code> 私钥证书块！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#38bdf8">🔍 护航 Skill 压缩包入池 iAgent · 100% 本地零上传</h3>
+          <ul>
+            <li><b>云与大模型接口令牌全覆盖：</b>同步清洗 <code>Bearer</code> 授权头、主流云与模型接口令牌、数据库连接串及 <code>.oasis-internal.example</code> 内网域名。</li>
+            <li><b>跨国隐私一键净化：</b>手机号、邮箱、准证护照号与银行卡号本地一键脱敏，清晰统计每类命中处数后安心上传 <b>iAgent</b>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 23: Deep Dive 13 - Dual-Format Weekly Report & 30s Handover -->
+    <section class="slide">
+      <div class="kicker">23 / 专题深潜 ⑬ · D-08 工位提效台（二）：双格式周五周报与 30 秒双语休假交接单</div>
+      <h1>契合「每日 5–10 分钟」克制理念：把繁琐周报与休假交接压缩到 30 秒轻松搞定</h1>
+      <p class="lead">用高频刚需减负工具自然留住员工——每天省下真实半小时，顺手攒下星光并点亮正向绿洲成就徽章：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#fcd34d">📝 周五周报【团队IM纯文本 / 文档列表版】同排秒切</h3>
+          <ul>
+            <li><b>三件套待办自动汇成果：</b>日常随手勾选三件重点待办，周五一键汇总为条理清晰的成果周报（首用奖 <code>+25✨</code>）。</li>
+            <li><b>双排版零折腾复制：</b>同排提供【📋 团队IM纯文本版】（直发工作群）与【📝 文档列表版】（标准标题列表直贴知识库）一秒切换！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#34d399">🤝 30 秒双语休假交接单 · 同步团队IM免打扰状态</h3>
+          <ul>
+            <li><b>自动拉取未完事项零遗漏：</b>自动读取工位未勾完待办，支持选择年假、法定公假或半天暂离时段。</li>
+            <li><b>点选好友秒出中英双语卡：</b>一键选定大厅已加好友作为代班搭子，秒出得体中英双语交接单并同步团队IM休假状态签名！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 24: Deep Dive 14 - 15-Min Meeting Card, 8 Bilingual Polishers & Minimalist 2.75K Visuals -->
+    <section class="slide">
+      <div class="kicker">24 / 专题深潜 ⑭ · 15 分钟短会拍板卡、8 场景双语润色与 2.75K 极简清朗视效</div>
+      <h1>专治跨时区拖堂会与沟通摩擦，2.5× Retina 极简清朗六图零盲盒杂讯、零黑边撞栏</h1>
+      <p class="lead">既把跨国协同效率拉满，又以单焦点减法美学适配每一块办公屏幕，安静陪伴不抢注意力：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:#38bdf8">⏱️ 三地护眠排会钟 + 15m 拍板卡 + 8 场景双语润色</h3>
+          <ul>
+            <li><b>防拖堂与护眠双管齐下：</b>同屏比对【中新 × 伦敦 × 美西】黄金窗口（标红 19:00 后休息区），秒出 <code>3m看材料➔8m拍板➔4m定责</code> 纪要卡。</li>
+            <li><b>8 大跨国棘手场景地道回话：</b>覆盖排期顺延、公假免扰、索要复现、委婉拒加塞等八大场景，中英双栏对照一键复制。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:#6ee7b7">✨ 2.75K Retina 极简清朗漫游 · 四档视口零黑边</h3>
+          <ul>
+            <li><b>极简减负一眼清朗：</b>去除工位盲盒与画布层叠胶囊、头顶仅示角色名，<code>1080×680</code> 分屏至 <code>1920×1080</code> 大屏 100% 铺满零黑边、顶栏净空 <code>≥25px</code>。</li>
+            <li><b>🔇 开放工区一键 100% 静音：</b>点一下静音即刻阻断全部音频振荡器零漏音；按 <code>[H]</code> 随时呼出六图星枢快捷导览。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 25: Final Certification -->
+    <section class="slide">
+      <div class="kicker">25 / 终章压轴认证 · 🛡️ v22.0 极简清朗 · 去职级徽章、iAgent 对接与真匿名礼遇磐石认证</div>
+      <h1>视觉极简清朗、平台无缝对接、领奖物理真匿名、灯塔温暖陪伴：具备全量落地条件</h1>
+      <p class="lead">100% 落实段昭妍周五实机评审共识并交付 Ray &amp; 研发团队标准平台集成契约，全栈压测零报错通过：</p>
+      <div class="grid-4">
+        <div class="card" style="border-color:rgba(56,189,248,0.52)">
+          <h3 style="color:#38bdf8">✨ 极简清朗去职级</h3>
+          <p>移除工位冗余盲盒与层叠胶囊，<b>取消敏感职级评级展示</b>，头顶仅示角色名，改以<b>🌱/🌟/🏅 正向成就徽章</b>激励。</p>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,0.52)">
+          <h3 style="color:#fbbf24">📦 iAgent &amp; Web Coding</h3>
+          <p><code>Skill / Rules / Memory</code> 压缩包自动初评入 <b>iAgent 资产池</b>供 <code>Architect</code> 组复用；脱敏异常日志自动出题；<b>Web Coding Agent</b> 驱动炼金炉。</p>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,0.52)">
+          <h3 style="color:#34d399">🎁 品牌周边真匿名</h3>
+          <p>全线采用<b>绿洲数创品牌周边</b>，凭 <code>ANON-OASIS-XXXX</code> 一次性匿名码领奖，<b>与匿名发声账号物理隔离</b>彻底打消顾虑！</p>
+        </div>
+        <div class="card" style="border-color:rgba(244,114,182,0.52)">
+          <h3 style="color:#f472b6">🏮 温暖灯塔与公共网关</h3>
+          <p>西门<b>守塔老爷爷故事化陪伴</b> + <code>&lt;7人</code>向上合并护隐；同步团队IM正向状态，正式版统一切换<b>组织级公共 AI 网关</b>零明文密钥。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="deck-foot">
+    <div style="font-size:12px;color:var(--sub)">⌨️ 按键盘 <b>← / → / 空格键</b> 翻页 · 随时切回 v22.0 极简清朗版实机演示</div>
+    <div class="dots" id="dots"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="step(-1)">← 上一页</button>
+      <button class="btn primary" onclick="step(1)">下一页 →</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      window.PITCH_VERSION = '22.0.0-minimal-clarity-iagent';
+      const PITCH_SCRIPT_3MIN = [
+        '【🌳《绿洲工区 · 咱组的世界树 v22.0 极简清朗版》3分钟过会演讲逐字稿】',
+        '',
+        '各位老师、昭妍、Ray 和研发伙伴好！今天用 3 分钟汇报最新定稿的《绿洲工区 · 咱组的世界树 v22.0 极简清朗版》。这一版我们 100% 吸收了段昭妍周五实机评审的全部建议，并同步对齐了 Ray 与技术团队的平台对接路线，在坚守每日 5 到 10 分钟克制促活的前提下，完成了四项关键落地升级：',
+        '',
+        '第一，极简清朗视觉减负，彻底取消敏感职级评级展示：',
+        '我们对全站画面做了大刀阔斧的单焦点减负——移除了工位冗余早安盲盒杂讯与画布层叠胶囊标签，保留中心轻全息大厅与五扇星枢门的高信噪比空间。更重要的是，我们彻底取消了所有敏感职级评级展示，画布头顶仅展示极简角色名（BizDriver / Architect / ProdBuilder），改以「🌱 绿洲探索徽章」「🌟 星枢巧匠徽章」「🏅 殿堂共创宗师徽章」三枚正向成就徽章与星光激励来映射高阶礼遇兑换资格，绝不绑死绩效，彻底打消员工防御心理。',
+        '',
+        '第二，向 Ray 与技术团队交出清晰的平台 API 对接路线，彻底告别人工收集与人工出题：',
+        '首先是对接国际化 iAgent 平台：员工在东门老墨或东北门知识画廊直接上传 Skill / Rules / Memory 压缩包（本地先过 15 类凭证自动脱敏），AI 自动初评并归档同步至 iAgent 组织资产池，交由 Architect 组评估全司推广复用，彻底取代人工催稿收集；同时定时从 iAgent 同步脱敏后的线上异常对话日志，自动生成「👾 驯服野生 AI · Error Flow 攻防挑战」考题，无需人工出题！其次是对接 Web Coding Agent 驱动东门「🔥 AI 宠物造物炼金炉」，员工用提示词或轻量源码就能锻造守菜与串门 AI 灵宠。第三是只读同步团队IM正向在线状态（严禁加班变红），并且正式上线统一切换部门/组织级企业公共 AI 网关账号，严禁个人账号额度、全仓零明文密钥暴露。',
+        '',
+        '第三，全线切换务实的绿洲数创品牌周边，并用一次性匿名兑换码实现物理真匿名：',
+        '我们把所有高价噱头奖品全部替换为易于统筹、员工真爱用的绿洲数创品牌周边——包括品牌茶饮券、星光水獭手办盲盒、联名双肩包、定制机械键盘、主动降噪耳机以及年度数码与团队团建礼遇，配合正向成就徽章与有效共建双门槛防挂机。同时首创一次性匿名兑换码机制（ANON-OASIS-XXXX），领奖后台与匿名发声账号物理隔离，核销端只验码不反查发言记录，彻底消除员工对“实名领奖等于假匿名”的顾虑！',
+        '',
+        '第四，双轨定性寻因升级守塔老爷爷故事化温暖陪伴：',
+        '北门世界树用「👍 +1 我也卡在这」加速 14 天主管阳光回信；西门海边灯塔把冷冰冰的三步表单升级为守塔老爷爷的故事化暖心情感陪伴，温和引出 1v1 加密《真问题寻因卡》直达真人 HRBP，后台硬锁不足 7 人小团队强制向上合并展示。下面我直接切进 v22.0 极简清朗实机为大家演示！'
+      ].join('\n');
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsBox = document.getElementById('dots');
+      const counter = document.getElementById('slide-counter');
+      const toastEl = document.getElementById('pitch-toast');
+      let cur = 0;
+      let toastTimer = null;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      function fallbackExecCopy(text) {
+        if (!text || !document.body) return false;
+        const prev = document.activeElement;
+        const ta = document.createElement('textarea');
+        ta.value = String(text);
+        ta.setAttribute('readonly', '');
+        ta.setAttribute('aria-hidden', 'true');
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
+        let ok = false;
+        try {
+          document.body.appendChild(ta);
+          ta.focus({ preventScroll: true });
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          ok = Boolean(document.execCommand && document.execCommand('copy'));
+        } catch (_) {
+          ok = false;
+        } finally {
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+          if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+            try { prev.focus({ preventScroll: true }); } catch (_) {}
+          }
+        }
+        return ok;
+      }
+
+      function onScriptCopied() {
+        const btn = document.getElementById('btn-copy-script');
+        if (btn) {
+          btn.textContent = '✅ 已复制3分钟逐字稿';
+          setTimeout(() => { btn.textContent = '🎤 复制3分钟过会逐字稿'; }, 2400);
+        }
+        showToast('🎤 v22.0 极简清朗版 3 分钟演讲逐字稿已复制，可直接粘贴到团队IM或提词器！');
+      }
+
+      window.getPitchScriptText = function () {
+        return PITCH_SCRIPT_3MIN;
+      };
+
+      window.copyPitchScript = function () {
+        try {
+          if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            const p = navigator.clipboard.writeText(PITCH_SCRIPT_3MIN);
+            if (p && typeof p.then === 'function') {
+              return p.then(
+                () => { onScriptCopied(); return true; },
+                () => { const ok = fallbackExecCopy(PITCH_SCRIPT_3MIN); onScriptCopied(); return ok; }
+              );
+            }
+            onScriptCopied();
+            return Promise.resolve(true);
+          }
+        } catch (_) {
+          const ok = fallbackExecCopy(PITCH_SCRIPT_3MIN);
+          onScriptCopied();
+          return Promise.resolve(ok);
+        }
+        const ok = fallbackExecCopy(PITCH_SCRIPT_3MIN);
+        onScriptCopied();
+        return Promise.resolve(ok);
+      };
+
+      function render() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+        dotsBox.innerHTML = slides.map((_, i) =>
+          `<button class="dot ${i === cur ? 'active' : ''}" aria-label="第 ${i + 1} 页" onclick="window.goSlide(${i})"></button>`
+        ).join('');
+        if (counter) counter.textContent = `${pad2(cur + 1)} / ${pad2(slides.length)}`;
+      }
+
+      window.goSlide = function (i) {
+        cur = (i + slides.length) % slides.length;
+        render();
+      };
+      window.step = function (d) {
+        window.goSlide(cur + d);
+      };
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          window.step(1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          window.step(-1);
+        }
+      });
+
+      render();
+
+      const cvs = document.getElementById('deck-particles');
+      const ctx = cvs.getContext('2d');
+      let w = 0, h = 0, dpr = 1;
+      const resize = () => {
+        dpr = Math.min(3, window.devicePixelRatio || 1);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        cvs.width = Math.round(w * dpr);
+        cvs.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      window.addEventListener('resize', resize);
+      resize();
+
+      const pts = Array.from({ length: 46 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.4 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -0.15 - Math.random() * 0.30,
+        hue: Math.random() > 0.6 ? '56, 189, 248' : (Math.random() > 0.45 ? '251, 191, 36' : '16, 185, 129'),
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function tick(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of pts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          const alpha = 0.16 + 0.26 * (0.5 + 0.5 * Math.sin(t * 0.002 + p.phase));
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(${p.hue}, ${alpha.toFixed(3)})`;
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

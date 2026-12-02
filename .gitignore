@@ -1,0 +1,31 @@
+# Local secrets & environment overrides (NEVER commit!)
+local_env.js
+.env
+.env.*
+
+# macOS, Editor & Node noise
+.DS_Store
+.vscode/
+.idea/
+*.log
+node_modules/
+
+# Live Co-op SQLite runtime state & Python bytecode (NEVER commit!)
+data/*.db
+data/*.db-*
+*.db
+*.db-*
+__pycache__/
+*.pyc
+.pytest_cache/
+.agents/
+
+# Local runtime roster overrides (NEVER commit!)
+local_secrets/
+*.xls
+*.csv
+*org_roster*.real.*
+*org_roster*.local.*
+*org_roster*.runtime.*
+!config/org_roster_mock.xlsx
+!sprites/**/*.png

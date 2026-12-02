@@ -1,0 +1,4391 @@
+{
+  "meta": {
+    "schemaVersion": "1.0.0",
+    "isMock": true,
+    "piiFree": true,
+    "hashAlgorithm": "HMAC-SHA256-32hex",
+    "generatedAt": "2026-12-01T12:32:21Z",
+    "locales": [
+      "zh",
+      "en",
+      "ja"
+    ],
+    "fogPrivacyMinMembers": 7,
+    "stats": {
+      "totalEmployees": 326,
+      "o3Count": 11,
+      "o3FogCount": 2,
+      "o4Count": 25,
+      "o4FogCount": 5,
+      "o5Count": 3,
+      "o5FogCount": 1,
+      "managerRoleCount": 11
+    }
+  },
+  "departments": [
+    {
+      "id": "dept_o3_01",
+      "level": "O-3",
+      "gardenMapSlot": 1,
+      "name": "星云智能体研发部（示例）",
+      "nameI18n": {
+        "zh": "星云智能体研发部（示例）",
+        "en": "Nebula Agent Engineering (Mock)",
+        "ja": "ネビュラ・エージェント開発部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 74,
+      "directMemberCount": 1,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": true,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 1
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_01_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_01",
+          "name": "星云核心框架组",
+          "nameI18n": {
+            "zh": "星云核心框架组",
+            "en": "Nebula Core Framework",
+            "ja": "コアフレームワーク組"
+          },
+          "memberCount": 33,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": [
+            {
+              "id": "dept_o3_01_o4_01_o5_01",
+              "level": "O-5",
+              "parentId": "dept_o3_01_o4_01",
+              "name": "推理编排小组",
+              "nameI18n": {
+                "zh": "推理编排小组",
+                "en": "Reasoning Orchestration Pod",
+                "ja": "推論オーケストレーション班"
+              },
+              "memberCount": 14,
+              "fogMasked": false,
+              "mergeIntoParent": false
+            },
+            {
+              "id": "dept_o3_01_o4_01_o5_02",
+              "level": "O-5",
+              "parentId": "dept_o3_01_o4_01",
+              "name": "工具协议小组",
+              "nameI18n": {
+                "zh": "工具协议小组",
+                "en": "Tool Protocol Pod",
+                "ja": "ツールプロトコル班"
+              },
+              "memberCount": 5,
+              "fogMasked": true,
+              "mergeIntoParent": true
+            }
+          ]
+        },
+        {
+          "id": "dept_o3_01_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_01",
+          "name": "多端交互体验组",
+          "nameI18n": {
+            "zh": "多端交互体验组",
+            "en": "Cross-Platform Experience",
+            "ja": "クロスプラットフォーム体験組"
+          },
+          "memberCount": 27,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_01_o4_03",
+          "level": "O-4",
+          "parentId": "dept_o3_01",
+          "name": "评测与基准组",
+          "nameI18n": {
+            "zh": "评测与基准组",
+            "en": "Evaluation & Benchmarks",
+            "ja": "評価・ベンチマーク組"
+          },
+          "memberCount": 11,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_01_o4_04",
+          "level": "O-4",
+          "parentId": "dept_o3_01",
+          "name": "前沿探索小队",
+          "nameI18n": {
+            "zh": "前沿探索小队",
+            "en": "Frontier Exploration Pod",
+            "ja": "先端探索チーム"
+          },
+          "memberCount": 2,
+          "fogMasked": true,
+          "mergeIntoParent": true,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_02",
+      "level": "O-3",
+      "gardenMapSlot": 2,
+      "name": "极光平台架构部（示例）",
+      "nameI18n": {
+        "zh": "极光平台架构部（示例）",
+        "en": "Aurora Platform Architecture (Mock)",
+        "ja": "オーロラ基盤アーキテクチャ部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 64,
+      "directMemberCount": 2,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 2
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_02_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_02",
+          "name": "分布式引擎组",
+          "nameI18n": {
+            "zh": "分布式引擎组",
+            "en": "Distributed Engine",
+            "ja": "分散エンジン組"
+          },
+          "memberCount": 22,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_02_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_02",
+          "name": "实时网关组",
+          "nameI18n": {
+            "zh": "实时网关组",
+            "en": "Realtime Gateway",
+            "ja": "リアルタイムGW組"
+          },
+          "memberCount": 11,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_02_o4_03",
+          "level": "O-4",
+          "parentId": "dept_o3_02",
+          "name": "云原生运维组",
+          "nameI18n": {
+            "zh": "云原生运维组",
+            "en": "Cloud-Native SRE",
+            "ja": "クラウドネイティブSRE組"
+          },
+          "memberCount": 10,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_02_o4_04",
+          "level": "O-4",
+          "parentId": "dept_o3_02",
+          "name": "存储与检索组",
+          "nameI18n": {
+            "zh": "存储与检索组",
+            "en": "Storage & Retrieval",
+            "ja": "ストレージ検索組"
+          },
+          "memberCount": 8,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_02_o4_05",
+          "level": "O-4",
+          "parentId": "dept_o3_02",
+          "name": "效能工具链组",
+          "nameI18n": {
+            "zh": "效能工具链组",
+            "en": "Developer Productivity",
+            "ja": "開発生産性ツール組"
+          },
+          "memberCount": 7,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_02_o4_06",
+          "level": "O-4",
+          "parentId": "dept_o3_02",
+          "name": "容量规划小队",
+          "nameI18n": {
+            "zh": "容量规划小队",
+            "en": "Capacity Planning Pod",
+            "ja": "キャパシティ計画班"
+          },
+          "memberCount": 4,
+          "fogMasked": true,
+          "mergeIntoParent": true,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_03",
+      "level": "O-3",
+      "gardenMapSlot": 3,
+      "name": "苍穹多模态实验室（示例）",
+      "nameI18n": {
+        "zh": "苍穹多模态实验室（示例）",
+        "en": "Skyline Multimodal Lab (Mock)",
+        "ja": "スカイライン・マルチモーダル研（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 47,
+      "directMemberCount": 1,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 3
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_03_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_03",
+          "name": "视觉生成组",
+          "nameI18n": {
+            "zh": "视觉生成组",
+            "en": "Visual Generation",
+            "ja": "視覚生成組"
+          },
+          "memberCount": 21,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": [
+            {
+              "id": "dept_o3_03_o4_01_o5_01",
+              "level": "O-5",
+              "parentId": "dept_o3_03_o4_01",
+              "name": "渲染管线小组",
+              "nameI18n": {
+                "zh": "渲染管线小组",
+                "en": "Rendering Pipeline Pod",
+                "ja": "描画パイプライン班"
+              },
+              "memberCount": 8,
+              "fogMasked": false,
+              "mergeIntoParent": false
+            }
+          ]
+        },
+        {
+          "id": "dept_o3_03_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_03",
+          "name": "语音交互组",
+          "nameI18n": {
+            "zh": "语音交互组",
+            "en": "Speech Interaction",
+            "ja": "音声インタラクション組"
+          },
+          "memberCount": 12,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_03_o4_03",
+          "level": "O-4",
+          "parentId": "dept_o3_03",
+          "name": "跨模态理解组",
+          "nameI18n": {
+            "zh": "跨模态理解组",
+            "en": "Cross-Modal Understanding",
+            "ja": "クロスモーダル理解組"
+          },
+          "memberCount": 7,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_03_o4_04",
+          "level": "O-4",
+          "parentId": "dept_o3_03",
+          "name": "数据标注小队",
+          "nameI18n": {
+            "zh": "数据标注小队",
+            "en": "Data Curation Pod",
+            "ja": "データキュレーション班"
+          },
+          "memberCount": 6,
+          "fogMasked": true,
+          "mergeIntoParent": true,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_04",
+      "level": "O-3",
+      "gardenMapSlot": 4,
+      "name": "海风国际产品部（示例）",
+      "nameI18n": {
+        "zh": "海风国际产品部（示例）",
+        "en": "Seabreeze Global Product (Mock)",
+        "ja": "シーブリーズ国際プロダクト部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 38,
+      "directMemberCount": 1,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 4
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_04_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_04",
+          "name": "核心产品设计组",
+          "nameI18n": {
+            "zh": "核心产品设计组",
+            "en": "Core Product Design",
+            "ja": "コアプロダクト設計組"
+          },
+          "memberCount": 18,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_04_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_04",
+          "name": "本地化体验组",
+          "nameI18n": {
+            "zh": "本地化体验组",
+            "en": "Localization Experience",
+            "ja": "ローカライズ体験組"
+          },
+          "memberCount": 8,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_04_o4_03",
+          "level": "O-4",
+          "parentId": "dept_o3_04",
+          "name": "用户研究组",
+          "nameI18n": {
+            "zh": "用户研究组",
+            "en": "User Research",
+            "ja": "ユーザーリサーチ組"
+          },
+          "memberCount": 7,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_04_o4_04",
+          "level": "O-4",
+          "parentId": "dept_o3_04",
+          "name": "原型孵化小队",
+          "nameI18n": {
+            "zh": "原型孵化小队",
+            "en": "Prototype Incubation Pod",
+            "ja": "プロトタイプ開発班"
+          },
+          "memberCount": 4,
+          "fogMasked": true,
+          "mergeIntoParent": true,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_05",
+      "level": "O-3",
+      "gardenMapSlot": 5,
+      "name": "晨曦商业增长部（示例）",
+      "nameI18n": {
+        "zh": "晨曦商业增长部（示例）",
+        "en": "Dawn Commercial Growth (Mock)",
+        "ja": "ドーン商業グロース部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 28,
+      "directMemberCount": 0,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 5
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_05_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_05",
+          "name": "增长策略组",
+          "nameI18n": {
+            "zh": "增长策略组",
+            "en": "Growth Strategy",
+            "ja": "グロース戦略組"
+          },
+          "memberCount": 21,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_05_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_05",
+          "name": "渠道合作组",
+          "nameI18n": {
+            "zh": "渠道合作组",
+            "en": "Channel Partnerships",
+            "ja": "チャネル連携組"
+          },
+          "memberCount": 7,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_06",
+      "level": "O-3",
+      "gardenMapSlot": 6,
+      "name": "青岚数据智能部（示例）",
+      "nameI18n": {
+        "zh": "青岚数据智能部（示例）",
+        "en": "Breeze Data Intelligence (Mock)",
+        "ja": "ブリーズ・データインテリジェンス部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 25,
+      "directMemberCount": 4,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 6
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_06_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_06",
+          "name": "指标治理组",
+          "nameI18n": {
+            "zh": "指标治理组",
+            "en": "Metrics Governance",
+            "ja": "指標ガバナンス組"
+          },
+          "memberCount": 8,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_06_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_06",
+          "name": "实验平台组",
+          "nameI18n": {
+            "zh": "实验平台组",
+            "en": "Experimentation Platform",
+            "ja": "実験プラットフォーム組"
+          },
+          "memberCount": 7,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_06_o4_03",
+          "level": "O-4",
+          "parentId": "dept_o3_06",
+          "name": "商业分析小队",
+          "nameI18n": {
+            "zh": "商业分析小队",
+            "en": "BI Analytics Pod",
+            "ja": "BI分析班"
+          },
+          "memberCount": 6,
+          "fogMasked": true,
+          "mergeIntoParent": true,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_07",
+      "level": "O-3",
+      "gardenMapSlot": 7,
+      "name": "灯塔安全合规部（示例）",
+      "nameI18n": {
+        "zh": "灯塔安全合规部（示例）",
+        "en": "Lighthouse Trust & Safety (Mock)",
+        "ja": "ライトハウス安全コンプライアンス部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 22,
+      "directMemberCount": 0,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 7
+      },
+      "subTeams": [
+        {
+          "id": "dept_o3_07_o4_01",
+          "level": "O-4",
+          "parentId": "dept_o3_07",
+          "name": "隐私与合规组",
+          "nameI18n": {
+            "zh": "隐私与合规组",
+            "en": "Privacy & Compliance",
+            "ja": "プライバシー・法令対応組"
+          },
+          "memberCount": 13,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        },
+        {
+          "id": "dept_o3_07_o4_02",
+          "level": "O-4",
+          "parentId": "dept_o3_07",
+          "name": "风控护栏组",
+          "nameI18n": {
+            "zh": "风控护栏组",
+            "en": "Safety Guardrails",
+            "ja": "セーフティガードレール組"
+          },
+          "memberCount": 9,
+          "fogMasked": false,
+          "mergeIntoParent": false,
+          "subTeams": []
+        }
+      ]
+    },
+    {
+      "id": "dept_o3_08",
+      "level": "O-3",
+      "gardenMapSlot": 8,
+      "name": "晴空亚太运营部（示例）",
+      "nameI18n": {
+        "zh": "晴空亚太运营部（示例）",
+        "en": "ClearSky APAC Operations (Mock)",
+        "ja": "クリアスカイAPAC運営部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 11,
+      "directMemberCount": 11,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 8
+      },
+      "subTeams": []
+    },
+    {
+      "id": "dept_o3_09",
+      "level": "O-3",
+      "gardenMapSlot": 9,
+      "name": "微光开发者生态部（示例）",
+      "nameI18n": {
+        "zh": "微光开发者生态部（示例）",
+        "en": "Glimmer Developer Ecosystem (Mock)",
+        "ja": "グリマー開発者エコシステム部（サンプル）"
+      },
+      "group": "O-3 部门",
+      "groupI18n": {
+        "zh": "O-3 部门",
+        "en": "O-3 Division",
+        "ja": "O-3 部門"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 8,
+      "directMemberCount": 8,
+      "fogMasked": false,
+      "mergeIntoParent": false,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 9
+      },
+      "subTeams": []
+    },
+    {
+      "id": "dept_o3_10",
+      "level": "O-3",
+      "gardenMapSlot": 10,
+      "name": "森屿创新孵化组（示例·雾中）",
+      "nameI18n": {
+        "zh": "森屿创新孵化组（示例·雾中）",
+        "en": "ForestIsle Incubation Pod (Mock · Fog)",
+        "ja": "フォレスト新規企画チーム（サンプル・霧中）"
+      },
+      "group": "直属小队（雾中保护）",
+      "groupI18n": {
+        "zh": "直属小队（雾中保护）",
+        "en": "Direct Squad (Fog Protected)",
+        "ja": "直属チーム（霧中保護）"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 6,
+      "directMemberCount": 6,
+      "fogMasked": true,
+      "mergeIntoParent": true,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 10
+      },
+      "subTeams": []
+    },
+    {
+      "id": "dept_o3_11",
+      "level": "O-3",
+      "gardenMapSlot": 11,
+      "name": "星港直属专项组（示例·雾中）",
+      "nameI18n": {
+        "zh": "星港直属专项组（示例·雾中）",
+        "en": "Starport Direct Taskforce (Mock · Fog)",
+        "ja": "スターポート直属タスクフォース（サンプル・霧中）"
+      },
+      "group": "直属小队（雾中保护）",
+      "groupI18n": {
+        "zh": "直属小队（雾中保护）",
+        "en": "Direct Squad (Fog Protected)",
+        "ja": "直属チーム（霧中保護）"
+      },
+      "lead": "部门负责人",
+      "leadI18n": {
+        "zh": "部门负责人",
+        "en": "Department Lead",
+        "ja": "部門責任者"
+      },
+      "memberCount": 3,
+      "directMemberCount": 3,
+      "fogMasked": true,
+      "mergeIntoParent": true,
+      "isPilot": false,
+      "baseConfig": {
+        "dailyWorkTarget": 2,
+        "gardenMapSlot": 11
+      },
+      "subTeams": []
+    }
+  ],
+  "rosterSyncPayload": {
+    "fogPrivacyMinMembers": 7,
+    "departments": [
+      {
+        "id": "dept_o3_01",
+        "name": "星云智能体研发部（示例）",
+        "nameI18n": {
+          "zh": "星云智能体研发部（示例）",
+          "en": "Nebula Agent Engineering (Mock)",
+          "ja": "ネビュラ・エージェント開発部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 74,
+        "fogMasked": false,
+        "isPilot": true,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 1
+        }
+      },
+      {
+        "id": "dept_o3_02",
+        "name": "极光平台架构部（示例）",
+        "nameI18n": {
+          "zh": "极光平台架构部（示例）",
+          "en": "Aurora Platform Architecture (Mock)",
+          "ja": "オーロラ基盤アーキテクチャ部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 64,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 2
+        }
+      },
+      {
+        "id": "dept_o3_03",
+        "name": "苍穹多模态实验室（示例）",
+        "nameI18n": {
+          "zh": "苍穹多模态实验室（示例）",
+          "en": "Skyline Multimodal Lab (Mock)",
+          "ja": "スカイライン・マルチモーダル研（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 47,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 3
+        }
+      },
+      {
+        "id": "dept_o3_04",
+        "name": "海风国际产品部（示例）",
+        "nameI18n": {
+          "zh": "海风国际产品部（示例）",
+          "en": "Seabreeze Global Product (Mock)",
+          "ja": "シーブリーズ国際プロダクト部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 38,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 4
+        }
+      },
+      {
+        "id": "dept_o3_05",
+        "name": "晨曦商业增长部（示例）",
+        "nameI18n": {
+          "zh": "晨曦商业增长部（示例）",
+          "en": "Dawn Commercial Growth (Mock)",
+          "ja": "ドーン商業グロース部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 28,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 5
+        }
+      },
+      {
+        "id": "dept_o3_06",
+        "name": "青岚数据智能部（示例）",
+        "nameI18n": {
+          "zh": "青岚数据智能部（示例）",
+          "en": "Breeze Data Intelligence (Mock)",
+          "ja": "ブリーズ・データインテリジェンス部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 25,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 6
+        }
+      },
+      {
+        "id": "dept_o3_07",
+        "name": "灯塔安全合规部（示例）",
+        "nameI18n": {
+          "zh": "灯塔安全合规部（示例）",
+          "en": "Lighthouse Trust & Safety (Mock)",
+          "ja": "ライトハウス安全コンプライアンス部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 22,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 7
+        }
+      },
+      {
+        "id": "dept_o3_08",
+        "name": "晴空亚太运营部（示例）",
+        "nameI18n": {
+          "zh": "晴空亚太运营部（示例）",
+          "en": "ClearSky APAC Operations (Mock)",
+          "ja": "クリアスカイAPAC運営部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 11,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 8
+        }
+      },
+      {
+        "id": "dept_o3_09",
+        "name": "微光开发者生态部（示例）",
+        "nameI18n": {
+          "zh": "微光开发者生态部（示例）",
+          "en": "Glimmer Developer Ecosystem (Mock)",
+          "ja": "グリマー開発者エコシステム部（サンプル）"
+        },
+        "group": "O-3 部门",
+        "groupI18n": {
+          "zh": "O-3 部门",
+          "en": "O-3 Division",
+          "ja": "O-3 部門"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 8,
+        "fogMasked": false,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 9
+        }
+      },
+      {
+        "id": "dept_o3_10",
+        "name": "森屿创新孵化组（示例·雾中）",
+        "nameI18n": {
+          "zh": "森屿创新孵化组（示例·雾中）",
+          "en": "ForestIsle Incubation Pod (Mock · Fog)",
+          "ja": "フォレスト新規企画チーム（サンプル・霧中）"
+        },
+        "group": "直属小队（雾中保护）",
+        "groupI18n": {
+          "zh": "直属小队（雾中保护）",
+          "en": "Direct Squad (Fog Protected)",
+          "ja": "直属チーム（霧中保護）"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 6,
+        "fogMasked": true,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 10
+        }
+      },
+      {
+        "id": "dept_o3_11",
+        "name": "星港直属专项组（示例·雾中）",
+        "nameI18n": {
+          "zh": "星港直属专项组（示例·雾中）",
+          "en": "Starport Direct Taskforce (Mock · Fog)",
+          "ja": "スターポート直属タスクフォース（サンプル・霧中）"
+        },
+        "group": "直属小队（雾中保护）",
+        "groupI18n": {
+          "zh": "直属小队（雾中保护）",
+          "en": "Direct Squad (Fog Protected)",
+          "ja": "直属チーム（霧中保護）"
+        },
+        "lead": "部门负责人",
+        "leadI18n": {
+          "zh": "部门负责人",
+          "en": "Department Lead",
+          "ja": "部門責任者"
+        },
+        "memberCount": 3,
+        "fogMasked": true,
+        "isPilot": false,
+        "baseConfig": {
+          "dailyWorkTarget": 2,
+          "gardenMapSlot": 11
+        }
+      }
+    ]
+  },
+  "memberIndex": [
+    {
+      "empIdHash": "af96c89629d658bfdf3822a559c1a2e6",
+      "emailHash": "e0bfa783bd7139fbd4d1721f6caf16ba",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "5314fdae4f78b320825313480be4c137",
+      "emailHash": "aef65c0cf32eb9a7e8d7fa5d76b9402e",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "00b2656e273d2a660ab43e5ac8387a95",
+      "emailHash": "1383ceebc2f74422686324751e350b24",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2a101102992bcbaebb9109e28a7ae6eb",
+      "emailHash": "ccb9d924b495c2db5730049ac39d78e2",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "105032d9e1f0748a94274a07e84c959d",
+      "emailHash": "9b73ec0607e3bbdefdd3163e27d8f9ad",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "590718939678d46cc9475c380b202841",
+      "emailHash": "99e15b68133b895e1f979cf5fe515d4f",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9e18c6cfe0415968e2a14f577c254feb",
+      "emailHash": "f384fe0b07b367ff672483e5b2fd1cd7",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6947b4c1deadfde1024b8a8201612c34",
+      "emailHash": "2f1b92fbc07baf3acf5d1e3cd2231c27",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "761b540ec339d8f1ff35f7e0757ebd98",
+      "emailHash": "48d927e1ad0f703c572bdf01c6df9644",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "60121e037d0bf3fb5bcf770ad3094fba",
+      "emailHash": "ad0d4ac79291983a271f738c22c6eaa5",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "60377b1adb202d1d02b2d97ef5267cbf",
+      "emailHash": "c7217cc95291c82ebf0cf8b132df2ded",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "70ee4e59e9c4cf6b1dc14c0359e96291",
+      "emailHash": "d8b586bd37f6cc14e1f915db0013cea5",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "255da72a4a68297fc2bb4e22bb2c6106",
+      "emailHash": "25fb0eae2a5c93af8c47771bfd39648b",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "af4fd05a7e846929fe9601139a0909f3",
+      "emailHash": "29deeb14ca6d4b5aab2bd17a3e1f5fa1",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_01",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cc2b39d65cfea199390601149635a401",
+      "emailHash": "f106b426915e01b4bf78360848dbc95d",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_02",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "af2b545ef907819415fa49a03aacfbfe",
+      "emailHash": "bd894bad325b89506c0675cc82493a28",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_02",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0bff2b13dfb72a23034d0a6ac94931d2",
+      "emailHash": "5266c0b5056e12df95ec33fd2daeb2ac",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_02",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "544a0b6ece6fee82b07df4d649863433",
+      "emailHash": "15481e038b6cc2009571fa05c5c60ed4",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_02",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e5c13e4d860596eeae852d45ba547900",
+      "emailHash": "e2781f1885278ba5e85095255aa6da43",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": "dept_o3_01_o4_01_o5_02",
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "803e871f6d504e4dca22ffba61edda70",
+      "emailHash": "7f2d663453364f5a2a2e7866a873a40d",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "79f31eb213d33b2f821a6501a3422aa0",
+      "emailHash": "2f5da83d8d8237a739c74a960d647f68",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6ae540754436282b88790f0439ffebfe",
+      "emailHash": "50536eb33574799e9d72debf73e77675",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cf796609cfbafe247fd9ecf01a192b55",
+      "emailHash": "6a800be4a7eba8de3a55588cd9614b43",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3a090ebf7d59f5de2771e6efd9b93b81",
+      "emailHash": "e76b08bfbd199f541fad4654c2d784c0",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "053b66d0e98c6e4661d865a6634effbd",
+      "emailHash": "58a3101294d52b7b45ab44a5b6118432",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3df2e32ed22bf9410e1da9ffad5e2286",
+      "emailHash": "a856a741daaee43da7731205f74543aa",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fda594225bf13dfebb3e220f90caa8b3",
+      "emailHash": "8f6a2af8a29fe0b0589460503a15cf6d",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6dfac2a31a2d1fac0cd4f03811853126",
+      "emailHash": "95a8c1e578d727c22033f2506942e064",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ac00291ecf47ab0e9e3eb96586b4edee",
+      "emailHash": "7eb29b5b02721acfd2e0a217b50427cc",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9aaccf9e66d5b0c886cc8094a201e96d",
+      "emailHash": "d3f70bd8cce9ac78ea6b128e7f802757",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b1a3045efc07cf72d53883945507d12a",
+      "emailHash": "8ae84047085643bfc979060a5e7333de",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4929985e45ba9c41e12d137d7f3eeffe",
+      "emailHash": "b5c54882fabc8110b24556e876dbb1b7",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a63f5ce6d6f110e6b849bc5bf659747d",
+      "emailHash": "38d0cb6c97f130c0585adbc590d071e8",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_01",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b92d52827df21dccf50d9ffc33d21e4f",
+      "emailHash": "4534072444e489024064a20ecabecd3b",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "dda3611758fab28982dfe416f5ba7bdb",
+      "emailHash": "2492dc98e467c89aa6f88923947fc4d2",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "adbd5d588ff1f87af343c7a220a1e1cd",
+      "emailHash": "11ed0d382832b21a3c00238dea582dc6",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cc6f5b8f1869361487c0ce6afeb959e9",
+      "emailHash": "5d9627970ff1234c5730372b377a4ddd",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f1557a22622cfed67b5310c948ff0d48",
+      "emailHash": "9796974c38a25a8a05d9a90dc4ceeb9b",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4611ad68b0139e020e7fac5648f94778",
+      "emailHash": "8a04e396db05c90f920c8896e739a480",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "45cc5eaffc2a9d2d56e022dacadef4bd",
+      "emailHash": "3d7594a4294a43697d468af4df89a354",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3f586016a72c48c1db5cc623516cf8a5",
+      "emailHash": "eedccf42016a7d320aad1c924948f4e0",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6d1f640ec0665b2e0658ee03406b96e3",
+      "emailHash": "f356232f9c9f13e5fe0e8dec0245d559",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cc7fadbc74906bccc94de14c4e0553d5",
+      "emailHash": "298249f9f670b9d5845e25518e6700fc",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fd4937b2caa2cbf51d924c2524082240",
+      "emailHash": "b6ff7ea5de2dd27b8d032cc539c03f26",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "aa16d721773cea9a587c9f172358cf23",
+      "emailHash": "647976dfa61f4704b18a521318fd3275",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cbae1468dcf21a2e3e8dba40ff916b4e",
+      "emailHash": "08d24dbaca9e1ccf70bee3e0b7a93413",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "abb44082c66408bb62a2e90840ccf256",
+      "emailHash": "eb1dbd37554d781cb68a858879434a46",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "af1207fa62300cb47951d300e47b331e",
+      "emailHash": "baa4afe44d61869b11550af9e24702b6",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f90f52e21ebfd28ade92863351cdb337",
+      "emailHash": "bdd5179f46fb964dfb8e1eb6f65f2df8",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3d3fa5af9536a104081ecc4e3fafc4fb",
+      "emailHash": "498636d61a6ff4bc0e9c392363e3530f",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9a4e477ff83cb4c5097c4e1deb5ac4c6",
+      "emailHash": "1f7a3156a7cd5b865590e4e793d0fef2",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4a6a5bcdd805f6fa0388c1d5554c0f47",
+      "emailHash": "f058dae628c409ca410e1a3b895e16ed",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c18be2510ba6a185cd7e676a9e11b213",
+      "emailHash": "32a068443fc1e9321579478b693846b1",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f0f8c333f66b9dcb8a0f9c5928eaf2af",
+      "emailHash": "911515874d1c85fb1e6e5d67569e7bb2",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2adfce657083049a89b7364fb92b9cfc",
+      "emailHash": "5a15179f0137744a01972b7986eaf513",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9e92b0fb12f4fa396d53927c00162c48",
+      "emailHash": "55dd2e428edf608ccde22c8d0dcd8206",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d326470cab13980bf80f113df85cc5e8",
+      "emailHash": "88f43700c5f044dafc6c4f160623c1bb",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4578db22ede6a3d558a3cbacc9d45dd7",
+      "emailHash": "0b6541ac0c87c93c495b91409f19d355",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "80fad50d3a13682e20295e5d4c8cb333",
+      "emailHash": "cf9273ef104a73bc3ffe90333d92485c",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "923ede4e426813b5e9a868149865906b",
+      "emailHash": "f8c70b2e97547d62425ce451876daf2d",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_02",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5934bbb4a5b197e640674f8ff0c7ccdf",
+      "emailHash": "40a7257f77e8dd1597cad3d8d4f932fd",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "47d09b4ddc6679f5215183e248dd8bfd",
+      "emailHash": "e3612e7e9d58ddd5e97b79ec13a836a8",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d2aa8497c05bc48547569744a88204fd",
+      "emailHash": "7f2f6dd7ecbea8f3769a7c328639d3fb",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0d30404e82c00e4b34f18c0fafea24fd",
+      "emailHash": "102e3d8013e8fbbb02f569efe112ac3e",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "06ccaa782e8883ff8d19d4ba899e532a",
+      "emailHash": "097914b7fd556840fd0f1e21ccb22861",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d839211c58ed5ab0b4e14fa1f7c0bf11",
+      "emailHash": "d769ac84877861a13b9372871a02fdce",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0860254115f534fd37dc7dcde54c17cc",
+      "emailHash": "3ab6dc8c7cba260bc17d66f2b0c4bc5e",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "100602a3c9b35916243f5fc805c7eb56",
+      "emailHash": "601758e4c3b6f3537e033fa3fc7d2dc2",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bd9967e6a518db982d9d4ad27dba58ed",
+      "emailHash": "25fdb66bdef49da341b59c2c80639aa3",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6542efd2533510a6de7864850c656da1",
+      "emailHash": "30577ca0397e567754ce0af9d52269f0",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ad09f90c0f58667b2cb348129dd2c8eb",
+      "emailHash": "0466148bd4951d4be173916e0fe1cdda",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_03",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bf87c6dea549ca142bdfda7bddf3f12d",
+      "emailHash": "51c57c13f373227aff494cdaa69bc1a9",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_04",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e616f65dc09652ef737f9381448e30aa",
+      "emailHash": "b822360b624b17076aebf46acb66dfd9",
+      "deptId": "dept_o3_01",
+      "o4Id": "dept_o3_01_o4_04",
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9c02be8acc7f74074b3a99b7644b144a",
+      "emailHash": "feb87b15a2531cf244da9b7c02c389d6",
+      "deptId": "dept_o3_01",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "188097f7388b1b184d91a4367b0e2906",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "03efde676f782707d69d97baae6351e8",
+      "emailHash": "4f43f2de1eb35e37dacfffe155ce0ab9",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "78aa537a1f3af8b90b2070513aaff461",
+      "emailHash": "9e73ca8fdb08786a900932864ef7e01e",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b9359cc33e6903de7052e01920bd988a",
+      "emailHash": "b2dfe4d93b6b288d8776aeb5a5819f80",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9c508486a981c67d2e28d51b2b25dd2c",
+      "emailHash": "ba047b5b04e9a6150e1cc70bfbe8cbf4",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "11e575526fcc84d2d3a9c62b66b5907c",
+      "emailHash": "c78cfbf9d33b9f5f771f78d3aed87e2a",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "80ed71ad69f69b6eca76cf945b6c00d9",
+      "emailHash": "542e506359f5e830c5ec5e1811cb6d5f",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "69ab4b9bd867720e9a7fc7d1666d41f6",
+      "emailHash": "b8f26ceefc54772c841f392f3f3cf032",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "763fb64a5c6db961b591c8b15b8209d0",
+      "emailHash": "23d27aa36c69705e540c0fa2cbc7f69a",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "15aafd3c710ea705aa87d1e60f89a8a3",
+      "emailHash": "28dc05b6360069ed14b80eee9059cf2c",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c906881b2bcdabe070d83542fe7dae31",
+      "emailHash": "fa8d3ca5da780501077d2d4f203d5439",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bac33d1a3bd1521c0ab8199a165589d0",
+      "emailHash": "3526007c3387ec409310339e8417cef2",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a6f1d229eb7829bf137ad41fcc3a60b7",
+      "emailHash": "ce5f592f5be6fc705f617ad22671249d",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3dc338b6c54db5d15df47d65b3c1932f",
+      "emailHash": "544aa1888dbe5975e0dae2de7fce6667",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "37903246c622543ad8c005c15f5c4f64",
+      "emailHash": "83be3ad17c3d888e770be09b934ecfc1",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "47bf8325cdcdf0d221653c3efad84fab",
+      "emailHash": "818f19510f8d9287e08d34dc2c2c5adf",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "93452a1a2da2cfa9f146e2c96333314e",
+      "emailHash": "f9bf7abf84d6864cc141a02024d59aa4",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "831c2a61eeb6e347559f1966f743f6e6",
+      "emailHash": "fe09138db726c55d8bddcda767ac7588",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b4a2166a8393dac2732c6c8a513de014",
+      "emailHash": "604b2c9258cbe49f617eac0f5daeabef",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fb9b33143a462a235b546c2da7e7c5e7",
+      "emailHash": "5241f6b2dc87089d4e361ac67b37dc1c",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e30feeb843d9c067fd378c7ff4c8ca15",
+      "emailHash": "a41cbf66c5548dd3776d4e36a4f6f286",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e3e934339da62311afbdb3beca35c70e",
+      "emailHash": "ff28e22961c3ca33d8e4ac41d3a613f5",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "61272c16721f2f74645462866b1855fe",
+      "emailHash": "f5051e0e8e2a62c83aeb0a2b940fc19a",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_01",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "102326ea1891f61ea5a10a263ab979a3",
+      "emailHash": "0b2e9e3b182e46249f26249634beb860",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d3bd932fc5acd30d329ca6c15c5b263e",
+      "emailHash": "1c8745b3835bde42141d98d3a023d8ce",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fe10d0dc88c9548931d8964c27e3d12c",
+      "emailHash": "340200ae4d0282d1cb776689d20c4eb3",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a5ade563c324c0a861995f6a819a07b3",
+      "emailHash": "9b9303ba63d7f7ba31682151a024c6d6",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c296cb6e6a552e2bb4a6c7db934821e4",
+      "emailHash": "7f1f4995c6cda7ca962feee73e5351f5",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "12ace136179267376319b1c85034fe51",
+      "emailHash": "5c844ce8a276fa212ad31fd94ccd12a6",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d0095f2b140f59c44d034b47a697819d",
+      "emailHash": "1dd21aefeeb3c71cd9f1da64c84b164b",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e3e7dc9eac61ae813f6469ed179bcd9f",
+      "emailHash": "4457d529f758ba1b5c5a75ec2de41b7e",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0af588353991a0728b005a90fe365c4d",
+      "emailHash": "cc3df8adcf4d413dd119eda48ad2759c",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8500c012af51c7f744fce4171bb5083d",
+      "emailHash": "9c8ffeaa8284bfea404968a25d059f67",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a4a008c9c1dd4739a5ef50ca836cf374",
+      "emailHash": "152246eca1882f36c0666c97decf4ee9",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_02",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c017e4b7cd1ddf81aaca16c2ae1f6383",
+      "emailHash": "1233364af178875dd2f7b4c57e2e7779",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ba866f387fcf9ce59a6cc22e29ff7e7f",
+      "emailHash": "eb43eeb4f557b21a5a96ed62a178785b",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cbefa7c73cee446666af66801385d03a",
+      "emailHash": "6fbd53a1f0f7276fe56c81921a85c1ce",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6acfae03bb6722d308c0ea82c31dffcd",
+      "emailHash": "e900d646b56f02d1f8e3b63b75276479",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b415db581a7ffd45c518c7e603e3c3ea",
+      "emailHash": "41d487bf0b24d91e69efb92a994603b9",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c619f3c16e3adabf051e2813bf9186ba",
+      "emailHash": "3ebbd46eb87d0333a05a77abd48a1e0b",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0b7b934850ac3fda58449d66d3b5424d",
+      "emailHash": "8ed709df61f97d5f9d7fd4cbf5f8b4fb",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "1f453829e5d5ba6e717ef691b4815e9b",
+      "emailHash": "db61bc833635eaf628eed3be4982e274",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "532c27aab4222bacb51a5e0208bc9e30",
+      "emailHash": "ffea927be8c5dcfd3b31379fbf67cd02",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6d4d6bb547ea5df5a64b7c0c5e1a8cf0",
+      "emailHash": "4cc473482c7b1ccb95c53069c4b78393",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_03",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bfc3de376b73f37bedbbef591e16b5c9",
+      "emailHash": "0af72300f8064567c824ba950703ad13",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cbf5fa7a9637238c121d927b13e9c944",
+      "emailHash": "45275947eff813b44c6f44ecf5ab01ba",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c8c1dee69c06cca6099ba0a6c2ab908d",
+      "emailHash": "69770ace9a1a59a08d2f72c6b9666814",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "670f44e46c610f75b6833e11319a7b76",
+      "emailHash": "a6ea2ef9f0011d6a779ac0dbc188c447",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e608c3c29cfb96552ae7e54cc7b1b7a4",
+      "emailHash": "7bcc9648182a1fb11328e4d9522fa16d",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3a890728b7540d7327c7f94992458224",
+      "emailHash": "d626e2c99eb9ffff2b963db01d787d41",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b9c0db7beaf0c5210d12fa35e0e3781f",
+      "emailHash": "5bf0804d946e8c9fae7b264defa8d6c2",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "50fe23a31990e6548a129f048106e51b",
+      "emailHash": "8b36283e109e1d2e2fe86fca2c648128",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_04",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5bf14781378d33728850f5bb63c36a88",
+      "emailHash": "4ed0afd72fbeecd46e48a7dc8128ff72",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "47f0b4de2a2f548fa3eb5d80b70bb6cf",
+      "emailHash": "43afda894af2b6af2adbc7933730bca7",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f221dc4cb805d725d71808af40884bb8",
+      "emailHash": "b46a40b302c81c2bb0d3add09ee7d672",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "04ec03d99e6a7b653fb181ffb906d4e3",
+      "emailHash": "6885195565c26ad82cfe1c611c1bc628",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "1b0d0878ae1630c9e87cb6d5500a2a96",
+      "emailHash": "9105662009974b3e01a7b620e74f5e31",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c3d5160fc3593f01498d7749f1636b9b",
+      "emailHash": "6f98dccd623773ba02a3961ca4c04a19",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "575505280eeaf04f287a14ebc7591f54",
+      "emailHash": "8c2195f170a801b6afacafd320aae5d0",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_05",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0b20e4902af6f2ebd5bf82c25016171d",
+      "emailHash": "6a1babc7395630d981542233d032752b",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_06",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3c8f0b62fe5756898b3992ac2f052920",
+      "emailHash": "db5d75ee608be07f86c30197fc092234",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_06",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5c5dfe8ec23aa477ebde94e0e7198bdb",
+      "emailHash": "0bd11e59d36c303962a64b9ce1b4810e",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_06",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c6221df77e4075fa678885c42c141693",
+      "emailHash": "000ebe336d65533f8252ed8468ff506c",
+      "deptId": "dept_o3_02",
+      "o4Id": "dept_o3_02_o4_06",
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b5e1a1f45e858743f406c905904ef49b",
+      "emailHash": "9b44c5c9070ab8e41fae7a41e70f1630",
+      "deptId": "dept_o3_02",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "772f752c634fdae951e7bb9205c33ddd",
+      "emailHash": "b150bd5c5cdce23b478c169841900be8",
+      "deptId": "dept_o3_02",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "ae0fc604f8397fe4a976c52111a50249",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "33724d7d482877da03b40c6158f65fe2",
+      "emailHash": "1337f14ae25f031b4f115446d6ae4f23",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "32a00ddc18663771116b95fadb60c407",
+      "emailHash": "0e02ecb8d1444bf08e046499dea2c2e2",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5432f527f5c70de236e63baeefaaa490",
+      "emailHash": "f0025dd01f700e6c7f8885ba144907d7",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "024a7708950e76e894c7ab50191ba022",
+      "emailHash": "f618229859e3c5ec95c56b08ab2b5950",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5777772f8cc40e374e85ccac55d02f9a",
+      "emailHash": "ab3bbcda064e2c9bfa98da01b973d759",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "7b16a5f1eb2cb832776dd15a097d9b75",
+      "emailHash": "c94d4fb3ca041e5614a14444573c9911",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f7c3e6342fc309d5403c518e0c7a44bb",
+      "emailHash": "edf3238432a6ad71ccae7e30feb4f611",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "7a33f0a615d07f68f6860249f75dca3c",
+      "emailHash": "7dd8d4e7c991a812a1f71e1728033673",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": "dept_o3_03_o4_01_o5_01",
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ae496fb06275b110ad7dd307c7769e99",
+      "emailHash": "51be3aae54bc97940753387d2e9453fa",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c4db23715c96a72b25f1d3da89be9f95",
+      "emailHash": "473a52115de8fa26265a6f118a70a2fe",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3aeb1996b7bfaaad1e10e4d2929cdcb0",
+      "emailHash": "e05a64bfff13f178719415f0ce82eef9",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6d9d1698ac9ffcef12cd49fce437c027",
+      "emailHash": "3ad3ba5f17ed010cfd8f444bbaef5521",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "daddd924d434792721e24265683e40fe",
+      "emailHash": "2004f49cb3e7c06613f55fdd89ea3bc2",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2457dadb84440810763bf14cb4ed1810",
+      "emailHash": "7fd13fbea3d264f50521ae06be976744",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9fdf9c1c99bbb948c9922ffe73d8ca40",
+      "emailHash": "2db736fd373931a4c393bc756dbdaedb",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e87a09acdf1cf41f0d9923500a18ddb1",
+      "emailHash": "58fc185b612d7b55b01fa03a7b7c679f",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c03af46b1a2e02ede0e7890d7fc58079",
+      "emailHash": "606486df7384ea0ef36d41bf85c53f78",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d0a3dc65fe6b9e0a3f8db281f561d437",
+      "emailHash": "9d718943100c58b8979150ba2dfd718f",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c6d595009e8f5183ce9b8f0481b71e59",
+      "emailHash": "121518aff1e89fe07cf1c6018d1ef923",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9dd5bee45d20f83e78f31038c4e6f98f",
+      "emailHash": "aa1dd49709eb853a4e594af45f971fe3",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f85faf453204cb26a2b7714e9359c208",
+      "emailHash": "abdf0c398e602634b688e30f7ecf1b22",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_01",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d6a05c39ee3791c1b9c7c3b7322f1c9c",
+      "emailHash": "734a6c92c58c9f4353b95e1f055552af",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8b818403536cca7721c71d76fc461334",
+      "emailHash": "b819bec80bfee2be4ad334b9722a7130",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6d8402ba5ba42c648295008b5f01cfbc",
+      "emailHash": "cc3e9d6829a0d9d74edcbca53120ef53",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4302655a64f7dcf497b10acc5839adbf",
+      "emailHash": "40b0e1ef163122e6e4376e6199a73bf0",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "42914b16d63e05486098fc607f5c37ae",
+      "emailHash": "1b4c02e01c44bdc1449b05a99182d7e9",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4aa08d2dcc23e0e466dae33ff7ea0d92",
+      "emailHash": "ef6d094605a165d9d6cc48f55bf99b2e",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "939b8c47705d6c227a2bf4c469f99896",
+      "emailHash": "bdd48d97297d6920284df046f4a6e40e",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ae82cf9d804547f87461d2b9f2200a04",
+      "emailHash": "8a0bb3e5b64d3b1481a51588616cfad0",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bd69f65d0746161399c23c74a31c9f0c",
+      "emailHash": "81c5e226baedabd94357a9c0546b4c4e",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3ac8d981c6c0db190eca4affec35ff9d",
+      "emailHash": "21e28413e3dfd80b1c22a6f60acd38ab",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5645b4912c4d1bf436773e17cc972ef7",
+      "emailHash": "6a3d6ee57199fb95b8da30ee8619cff0",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a10a60de63cbd81f6d2cf2009760c4cd",
+      "emailHash": "bbcfecbd0e1b3833328825d2f9845626",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_02",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3d9214cccb1eb37ef6d7143f9ee9b533",
+      "emailHash": "c9df5871eafd70411ad6f8f2b1b09bfd",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "7ccdacf4e8f0008213e54798a08bd020",
+      "emailHash": "347006dc2f133f2819d832c6f021259b",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8f5ff2fc7e69f4e93fa4cb0d2318d037",
+      "emailHash": "8ef6159b5bc16c53fd0336ee8b39c035",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "617ef4cba3b3a7ae1892f48a972579a0",
+      "emailHash": "c1972e20b5f3ca00b67a4ae8cc1ffd84",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "1b679552d8c21090228cd851171204ae",
+      "emailHash": "7df30e52267ecef65caa42c4de5008f8",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "7e893d2cf2c09fc880635daa98dd1650",
+      "emailHash": "8844561985dd678c7782d23b2cab044a",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bdb117ae23f56c53d7ffd970a7aefa59",
+      "emailHash": "b5ff84f8fdec4405cd8de4ef948876d9",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_03",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "27f62c371f3b52b5ab2a4df86ea0e4e5",
+      "emailHash": "44439885208b518432c903645225a5e3",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_04",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5f9e3eec8264930b3b11de0df3b2ddfd",
+      "emailHash": "74779ec250f1ca54d7984bd8dd1dbc83",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_04",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "06ccc4fb64e52206242ab0d31f47098c",
+      "emailHash": "567c659ad0c41767c1bb1ea5d36f2836",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_04",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2e387116b645e97c5e292a25f6f00641",
+      "emailHash": "5dfcfb00557f2c1c47828870dd21c31d",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_04",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8af872754899a604d736bceb7bf0ff6f",
+      "emailHash": "d2e35a3a4d1b51f2defc5108649b72d8",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_04",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "64461157bdc13d84af283757dc174a12",
+      "emailHash": "79c5f980021dc92a7e5e89079e86e3fa",
+      "deptId": "dept_o3_03",
+      "o4Id": "dept_o3_03_o4_04",
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "612352d026020bc3f920696ae2927a99",
+      "emailHash": "08d885879548d0ad03b86806943c8b70",
+      "deptId": "dept_o3_03",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "3330a5e59091869fbd444cfc9e669b34",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4fb08f736ebe147b114815c8e68186c4",
+      "emailHash": "36c88944b8f3074221ece2c600877f2c",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "934af35fb1a0ddbf74ced092ee6be9a1",
+      "emailHash": "d142d91e0bf9f106c92c573494765ce4",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ee1a560923b35042be390190be21e834",
+      "emailHash": "55cab677b052a23dc11613e1a9e8a75e",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "aafc9b1186fdf4257d9bb8dac778a88f",
+      "emailHash": "903ec8d63f94d97c5df2bce8ce24d3be",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4317a9f26a4ad050b1db38e494bfba05",
+      "emailHash": "1d4b10555aa22885fe4710a567e8c1da",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "626202b6f0e595a39df1229ddf90d322",
+      "emailHash": "288b991bb6e2afda3ad9862ef1791e91",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "28871fc92ee92959998a6a62567a6964",
+      "emailHash": "dfe85fa78907148c09abec8583dc3e14",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "def3df6849867ac52c80549ad274f623",
+      "emailHash": "bddfe24c746b32eeb99c7333616366f2",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e4a5fa7829279ea7dcb7a677a0a866b1",
+      "emailHash": "a29b3afbb3066b83274cf563cb88fed8",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fcf4069ce15a312b67fda4cd7cbbccb2",
+      "emailHash": "ff512a5f0fa08b3d50227ff8879981c3",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d1b639be5866ab99de977ae4ec67be01",
+      "emailHash": "9ca5bca97e1f1af6c4a63d0d97ba379b",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4be6aea1bcc6be71c84a26cd27fcd4f7",
+      "emailHash": "3e9d649b5c38b721b7c41d83bfe39f91",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "7fb6512ce90fa2b5134b55277ba466ed",
+      "emailHash": "9e078c1e09f210a127f76fa7dc58378d",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "324dc0ffcfc9aba49271ef61879bdb6f",
+      "emailHash": "0d2ec651682ece3cbd3a1a5b08b017b1",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8aef77878368372367139fe185c7d485",
+      "emailHash": "38ad2f7c8982a8de61b532f10515b34d",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b51ea6107158785a40f0eb68dd5f668a",
+      "emailHash": "8bc34612e5cdaabd0d8fef3ac00ee042",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ac6b8f9096256e0bb72e22293dbc7619",
+      "emailHash": "6e6d29ac3478609cff32d4f055a5b7f5",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "83a490d83db051a4df0ec0dfc2447d72",
+      "emailHash": "0009817ea7e219e3c110c73fe445c881",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_01",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "49e3a6358e438cbcac0e2f52973b626a",
+      "emailHash": "675610054a88be8bc86eadd35cefc819",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8f14d472b849d299f42f510e498625c0",
+      "emailHash": "340e78fd280f5de41ff65a5660429a68",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fcefe230295344972c5499bbf2237c73",
+      "emailHash": "1a80ddfb0b90c9a4b9e4ee0feae36e55",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "881efd67e78828b8d2059333bb61b2ef",
+      "emailHash": "301f75c3f0bae7277453f73d811104eb",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b351d9f9968e809d240795fdabb43fab",
+      "emailHash": "b5304fcab4f259aad254b46d8e8cb170",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a7aad22938c9ba0b8be660ade25c1434",
+      "emailHash": "28d201a12262d62cf4902331dfdf2f75",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "495d30f1d07e20fab591cd5649a9dfc6",
+      "emailHash": "6ee887fe6317b80be3ed8b8ea173e530",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "79aaf4ec18df0a0563309c78e5c86ee5",
+      "emailHash": "8dacad90d057ba96a1ceee9d3630ddba",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_02",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bb21146d6d0883baeb1f0b86b48b5ce9",
+      "emailHash": "e2d27b38aab0e53d28b49e378eaddb61",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b06963efc5b52fe4207369e33ac30d9a",
+      "emailHash": "f1addfcc7a86f3f8c2f2dc908de46b00",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "94b52c6d94888a69de8807a9322c8b14",
+      "emailHash": "da9f7b48c539274cc014786289a73e46",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "16914b258a8fe2c552a8ea9f40bef7f9",
+      "emailHash": "d910829900295d879c08eedbf9587b52",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "18d2db1d42f74e86f1c14b49b5ab3c69",
+      "emailHash": "e71dce27a592182669449c54a94e7f42",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e80b4bc48310d4d299f5975b293a1c7e",
+      "emailHash": "8e23a88e6bb3573f3b134c0288ba2e1c",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3ac36233d673ab63b9c75a85aec933ec",
+      "emailHash": "16f302c0a0db7c8ea7fe77bae0f97159",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_03",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f9925ee8d46b5a3d0bb2311f39e9c7cb",
+      "emailHash": "de48ad25e261e285a0924ee0d109765d",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_04",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "553d185960ef549827f3e3b09e5313ba",
+      "emailHash": "0498823d8f952ea5ed01fcf80be348cb",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_04",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fc0ae5b0fa18d8bae632ec68f8377723",
+      "emailHash": "e81617fd2b93b2eaafd90608b93102bf",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_04",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "39b5a7b3b51121f3c1c95277ca446b8e",
+      "emailHash": "27657fb9120894cc16d992911acc5cc7",
+      "deptId": "dept_o3_04",
+      "o4Id": "dept_o3_04_o4_04",
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "320713f6ad96ce721f817ccfed9f5c41",
+      "emailHash": "d6558fe2741209979209493649afdbd2",
+      "deptId": "dept_o3_04",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "5b05815faba14c72083712aff19a7e59",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b07721cd4ff4a0282aa388c758461e07",
+      "emailHash": "7868367eddbad991dc4e5678df8a388a",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "f4df683d98f09ab1350f122f94d542df",
+      "emailHash": "76a41797f5415442c5dabb4768f94273",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2c1dcba2f7d8660f969711fd904919c3",
+      "emailHash": "fd1566c8b09baddcda8391fc4a9b3bc8",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6678ea80e622db19d22c3eb91f859666",
+      "emailHash": "3ba276ba81bde72c13ffae6a90c14e2a",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4f0e23033107a53e0684a1304c2a7687",
+      "emailHash": "76b4c9e9e074b49e7fe68318fea9ebb9",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "42af6bd0c715b8f13e2ce1d6d779608d",
+      "emailHash": "1c20a2eb7346c25ed1f371c92026f957",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8c86f9a46f5503ea506ff13fb0a4a1b7",
+      "emailHash": "d7caf696c73325e59bfefc5fff92e68d",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3b77958f7de1790f1bc4555ea8775068",
+      "emailHash": "c289518de717f385b64ae24b0c37f883",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "20a9210893fc09fb9f2095ac30f4895d",
+      "emailHash": "0a1234f2d8339d0a82c5a1e72f433f11",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "1a9d1d7ab96063d11ad294c4e4a3cf82",
+      "emailHash": "8affb9e6993ccab3c975a784103b59f3",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0d1a191cf37af6e65686caa0ca6ec407",
+      "emailHash": "de18f77c546eea9dd57f55b6b426ff83",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "79d308a22c8d6e16a6ddd44a225ce41c",
+      "emailHash": "e749b72b701d2e6ff93158ebd55ff3ae",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6b22ca0f71331df923e7cd6d3e2c7f48",
+      "emailHash": "6e99d04f08b535801de791cc7293d6f2",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6f13363331f10703bfb455853f3b9631",
+      "emailHash": "7c2be8fed4d4a7d4bbd96a6fe178582b",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "68c8e7880701902651faa0aa356e72ea",
+      "emailHash": "5e3dec37754d0d9f899c531bf3e46683",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "aacb3e5cb56a03a1ad6b982b54b38d44",
+      "emailHash": "752ed5da299d5e52ccc6a63ff1fd0bfd",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "efc83e63a86588a35453f3ada8940908",
+      "emailHash": "e12413434d60e48e20e06fb78ddb0975",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c7be2fc62986cfa4b6de76ce3a04d4b0",
+      "emailHash": "72ff75e4706aec60d13780b45422b869",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "abf7bbc152ea07b94b0427822738450e",
+      "emailHash": "3501fe8a9bfaffbec501fe1e21ad4e9a",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "dc9bdeb7db1d2a968a14fe8686311d2b",
+      "emailHash": "d440b4c8ffa78049548a93c39e695821",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "7cdf68c07c4448ca1c7762d707e1e241",
+      "emailHash": "adfad8afad048d84fb6373d8fd949e26",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_01",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c45a6c5dfa81b6d7aa030c526da1e201",
+      "emailHash": "68f7de612a8f2f5785fc2ad8d5b04fb1",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4a1edc97690be0f6a9e93de63d39c4c0",
+      "emailHash": "19adf9f8304489ad5584292a0663498e",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "aebbf4e41daacb9bf6981a6dcfb6ab7b",
+      "emailHash": "28385c420ad41bba6e1471f60fe4cf7c",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9a5f009ea19c42dc7ce4a580f4525e91",
+      "emailHash": "5d71c9dbc9f09dd794bf805eba0c89f7",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "1bfa9d33c0d2fa91776b986ba8c76a30",
+      "emailHash": "4bd33b98884ca63a5b25e930b4c50fe6",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "359b6639036f0d092cf8333dc8512bf4",
+      "emailHash": "4fac57436e86177af16ed8bdadf204b0",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9c6f9d1e270af4e36396ce72a1508082",
+      "emailHash": "99e5c9dea6089bc0279576d2687bec21",
+      "deptId": "dept_o3_05",
+      "o4Id": "dept_o3_05_o4_02",
+      "o5Id": null,
+      "managerHash": "779dfce672472f94bb1465dc28627a14",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "70a167ff5f96bb2ddef2707bea0d48c9",
+      "emailHash": "c01c60634f00a19f2c67cdc283d7b399",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "1b09cd0ecb1da3029ed0f68bb1ae18ec",
+      "emailHash": "08cb106e41a6177c3b775fed7245f5ff",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "70ec7b4f1fa6f0d932a1dfecccb72002",
+      "emailHash": "b092efc4eae1af37daf0f3627ae5112b",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b86d0b9cc2c82ed08f5f9feb7011670c",
+      "emailHash": "970a3f6f8bd3e63ff8cab8b5d4fcf413",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "035b405c4b2d67aa7ff956d514069a3d",
+      "emailHash": "21e7a443f48eeb6018d9a59aa76f48fb",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "af9bf19f707c469df4f3e1755388e32e",
+      "emailHash": "0c5221649a3d39812997378039d0cd45",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e4926547a2e20d57047d3d357fe3de4c",
+      "emailHash": "a5695d23e04db7161d416851107b49a7",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "572d31028f61be7fc6992446bb52e6e1",
+      "emailHash": "4f592fc852b78eb222b8fa53da29b0f9",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_01",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0ccbefef64133e52a160c22b132c9c06",
+      "emailHash": "549b0e041d8598db2a45cecd2eb4891d",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5bf85492c2b10d90d4eb22eed08136a8",
+      "emailHash": "ecae24eb7d1f27884fcbcb788afe2afb",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "058bc881a13a25140b59a7a09b02acad",
+      "emailHash": "65ed79cff9b5d999aaabe5264a385b05",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8dcb9cfdad3fafb0fd2b75f9a0b78f0f",
+      "emailHash": "ec4e88ab49c6e15ff9dd4fca4d1367b0",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "efc005fa5d43e3c59fc25e381f19914e",
+      "emailHash": "e8601bf1759fc89fd52428268bba442a",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "4652a713f046060631b388671d87e1f3",
+      "emailHash": "627cdf6eee5a449d8e43a7071de48e50",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5a93df82f876f1416e4b72df9e56423e",
+      "emailHash": "ffa85f1f49aad78afb973fd11a5aa25a",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_02",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e4b30551bea9c166f1d41685dbc595c8",
+      "emailHash": "dc0b0e6a0071ee57edf3b24072ed9a58",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_03",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "54e2ecbf3977fa1fa2d279070cd136f4",
+      "emailHash": "2664fdddab39cb5152be54c2bf48d0d8",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_03",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b79797e3dc34de1ac5e7fe29c443604f",
+      "emailHash": "1b62ad943ffaaad079c5515760695e94",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_03",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "994e79a34d52b7967f40fee95d3944c2",
+      "emailHash": "9aecb7559e414f01c9346fc3ccc66987",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_03",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2d614d91368055d15d0da7bfcea43997",
+      "emailHash": "fd55a2287f4c23694b4b2d2ca94633da",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_03",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "9a5954ab00063dc3a4bbca7ba28a88cd",
+      "emailHash": "287e009abcce4b6f60264f64e28d40f1",
+      "deptId": "dept_o3_06",
+      "o4Id": "dept_o3_06_o4_03",
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "26c2b05d3507448cee92366c8bf2053a",
+      "emailHash": "267dfe96f9cffaaf16bf469d14bf993e",
+      "deptId": "dept_o3_06",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "72a9e83d4a2dec68fbae2f97ee4ca931",
+      "emailHash": "7f9a76500dd2d118ddc0adc8b63c849d",
+      "deptId": "dept_o3_06",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3d5d2c9914158b4542e71bd4d07d2589",
+      "emailHash": "f125012c95e904b79bfe3ecbabd87ef4",
+      "deptId": "dept_o3_06",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ae58bc4c706647bf523abe0ca1bc470b",
+      "emailHash": "29c5b2f6acf054a29e57f6c5a895f0aa",
+      "deptId": "dept_o3_06",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "8c4327e353c0d9cb68ba5a64a32c94de",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "2e2f9ed81056f4dc2b44401ed7288f02",
+      "emailHash": "01515e3ab0067a66dfb54c05ddafaecf",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "fa700d3652d21c248de8d103a8729b01",
+      "emailHash": "b4124f4ae58d71f3e328afb2b2e83b17",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "91d518f654ed0b8010b833c822636f39",
+      "emailHash": "f0fd93d9def9312881c0fa9785ec4223",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e6a946b283388e45db497c813d346826",
+      "emailHash": "cb3f0aba9303638d116e14cbc41bf688",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f289fc88a51191e22aba0e76271b2dd9",
+      "emailHash": "26ff82b1083f3efa6606a59005bdf18a",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e9fd6b42a6b06fb0eca8d0aa44f1798d",
+      "emailHash": "4160ee68adae3b8ed1d4ad57a2ff9c02",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c3090aaa1aa176d9f99728a9a42a6aaf",
+      "emailHash": "638fee85545e00a3233e3f6144085d2b",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "461b1f4f904333d7e94d3d37726ec856",
+      "emailHash": "9a7355ea9ab2207a8fff705b309db74e",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "584c4af652d86afd408a1ad94a8f5436",
+      "emailHash": "cae6f9fb157c27f61e5703c0a684994a",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3a738a63130a4974151d65acb4c69b8d",
+      "emailHash": "62fba5f75783a12031ed79eeb8c49096",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8036d557804c4713d853eeac93fb6fc1",
+      "emailHash": "e4e3a11be79dfd439b316749c9613d32",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "023a295687eff008306bcab07b115a9b",
+      "emailHash": "cbde1ee53f242ac872c3b183c8c81112",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "d8835835a7c8944066c11f5b44be5053",
+      "emailHash": "d0e6cfae2eb72039a9f12c0d0cfec40a",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_01",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c07b0bbde67dd8cadeac91794ff9b334",
+      "emailHash": "3ba3171173b450ee6866ce2f7f21a740",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c3ff63d91c4a1acba02bee9d37c67462",
+      "emailHash": "808c38de4e7167daf0e4e3e7fdfcd246",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "83e653e7a7c9e2ccb29f8ff95b6d878f",
+      "emailHash": "0a9bf6249619fba9ca12bce794e094eb",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "ddf3d362b54c640ed69140893a64937b",
+      "emailHash": "d0999488d717016e2ecd96ac40b019bf",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "bb2d4833232cb5cc60d461748f3e0ee7",
+      "emailHash": "121c286820ec090e6934b72dc0861c6b",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "328db23a2b105aabec636567a4d7521c",
+      "emailHash": "6768098a35da3be9fc2942bdb202be52",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "8745ded9167c2a2640300d51b5478856",
+      "emailHash": "42bfeea8f165de5f88e7a705bcfccbc4",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e82c820a21c76ea21fbd17f9d98e4b2c",
+      "emailHash": "2e61fca312f63308b6dad38b4d5b0d7c",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "1642173fe741fadb7855a7232a55d0ec",
+      "emailHash": "585a5b01d33a838010bdf67afd407346",
+      "deptId": "dept_o3_07",
+      "o4Id": "dept_o3_07_o4_02",
+      "o5Id": null,
+      "managerHash": "3118db3f369c69a5163b61ecd20d5f0e",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "dc0291a6d1bafd645ed79cf63676c89b",
+      "emailHash": "169101b61ff8e8cde195b9ee55ce4427",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "78be096e057ae9acd1e88ff2f52c973c",
+      "emailHash": "f42a72d6bdaccf7af4d9cda91bf7aa4d",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c978f2a5a128a4a08bf1de652f0ae640",
+      "emailHash": "acfb05d83bad56a9e728a1ac36f5551d",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c5397a3a6a138751fbe862416c6d1711",
+      "emailHash": "8d5b5789f7a6be6b35979f991d41e43a",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "b8d86aa8d01bf204c13a4080e50ee848",
+      "emailHash": "8458bf8b100391c11fd67a442330f2d5",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "feaed4b1d6bb641334796ec8d1af9e61",
+      "emailHash": "a96835f5df90d9ab68420a4febc42178",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "3408fe6e04456f4d9e732782d6872c1f",
+      "emailHash": "8377f65a790a50442d4da4f9b57b1c04",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "6a712252e27c8dae6ab4911385faef79",
+      "emailHash": "89a6502bdbdf5a1cc8c04ae71bf55ab8",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "591119f76dc67d712b632dee9d889947",
+      "emailHash": "6c82c6f7a6cbfcf3a287b272158803ac",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "369f53bb264eafbaa84f9857b2d7a11f",
+      "emailHash": "a930374bddcc63d0aec49a5b9575364e",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "04dbb39e69c8a531d0c2c8c75d575a96",
+      "emailHash": "5c284993f1897064dcd81ae36522d3eb",
+      "deptId": "dept_o3_08",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "0269e1e0c9a386978780f691eb96303a",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "09a6030fa6bf4a1c301f9c97d87b51f4",
+      "emailHash": "6fb8bdea08e5101d2b00f951438a7d2c",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "770c0ba0c596e33749d93bf47c555efe",
+      "emailHash": "b6c00c6acc523696a5eaa10036104ea6",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5455a9b5afdec4d41a7c2f16484e9cca",
+      "emailHash": "36afc4d49ae2f14a0b803815ddc823dc",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "59565a0b89ec042e398bbdab85adabb4",
+      "emailHash": "bb248c83b093346789450f50e6b8a04a",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "5dc2c4cde18eb5989668be31aeeb0938",
+      "emailHash": "e9e9f96ef68bf978d8bd4c618e38ff2d",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "0db8c279c63d6b54eee271cdbdc62236",
+      "emailHash": "18b988dbc5ac04cf4bd483970c99d7c8",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "cb3e76f0f387b9b032cbca4d9265c95e",
+      "emailHash": "0ec78fa9dc4a1051ef0dbcdefd0ee37c",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "f909d6541393a5fe0772f4e0c7d9ba91",
+      "emailHash": "8db4b6dbaf7ccd08ad0f22cccd4abb61",
+      "deptId": "dept_o3_09",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "24e8946c66abdb0ffae21223f8f38e48",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "c281672602b201513977af5a03398a8c",
+      "emailHash": "761834423d1aeeab867305ca12e1bfa5",
+      "deptId": "dept_o3_10",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "bbf96b1ccfb3342460c5e2b8539fedc3",
+      "emailHash": "44d3b1fe0beda7d0cef623ad30362dec",
+      "deptId": "dept_o3_10",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "a390f16c561f87208990ee3738998cad",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "a9ec35b3eab51f793545ca819aed8396",
+      "emailHash": "788a59c89c267350e310cd1e26c80a8a",
+      "deptId": "dept_o3_10",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "a390f16c561f87208990ee3738998cad",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "75bf47e0d22932c0d76418aef040e5d1",
+      "emailHash": "56b47e6283b76856f8ac4812a0f6602b",
+      "deptId": "dept_o3_10",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "a390f16c561f87208990ee3738998cad",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "db17c1f505654163307fc260ef7033c4",
+      "emailHash": "eda363d613527bb8b0dc7960a479cb74",
+      "deptId": "dept_o3_10",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "a390f16c561f87208990ee3738998cad",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "fa1de057544d2e9be7d097ea0c4b4fd2",
+      "emailHash": "56ee025eafdcb610d7270cd4375f56b5",
+      "deptId": "dept_o3_10",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "a390f16c561f87208990ee3738998cad",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "22e5fb0b9d25c69c45b63d99fefd4c97",
+      "emailHash": "423dc729390b429c84b393e65bf64de7",
+      "deptId": "dept_o3_11",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "6548a18f5e6271fd2c3169afa4ddbc2e",
+      "isManager": true,
+      "role": "manager"
+    },
+    {
+      "empIdHash": "2454816e864cdf913f27e32a238c185d",
+      "emailHash": "1ea57db69029c969685012fc838f2e1d",
+      "deptId": "dept_o3_11",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "cbaf16562e65e7095812a778efe35fc8",
+      "isManager": false,
+      "role": "employee"
+    },
+    {
+      "empIdHash": "e3993fde8415cbc6d90cc581d77fef69",
+      "emailHash": "97917ec5d4b2add1b85364f0e52fd1ca",
+      "deptId": "dept_o3_11",
+      "o4Id": null,
+      "o5Id": null,
+      "managerHash": "cbaf16562e65e7095812a778efe35fc8",
+      "isManager": false,
+      "role": "employee"
+    }
+  ]
+}

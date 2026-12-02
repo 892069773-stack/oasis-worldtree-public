@@ -1,0 +1,65 @@
+{
+  "orgName": "绿洲核心业务线（示例配置 — 替换成 BP 今晚提供的真实组织名单）",
+  "fogPrivacyMinMembers": 7,
+  "replaceDefaults": true,
+  "notes": "填写完成后运行: python3 scripts/apply_real_org_roster.py --config data/real_org_config.json --wipe-test-data --keep-demo-seeds",
+  "departments": [
+    {
+      "id": "dept_agent",
+      "name": "智能体与核心引擎部",
+      "group": "O-3部门",
+      "o3Leader": "O-3 负责人姓名",
+      "o4Leader": "O-4 负责人姓名",
+      "memberCount": 58,
+      "isPilot": true
+    },
+    {
+      "id": "dept_search",
+      "name": "搜索与推荐架构部",
+      "group": "O-3部门",
+      "o3Leader": "O-3 负责人姓名",
+      "o4Leader": "O-4 负责人姓名",
+      "memberCount": 64
+    },
+    {
+      "id": "dept_product",
+      "name": "核心产品体验部",
+      "group": "O-3部门",
+      "o3Leader": "O-3 负责人姓名",
+      "o4Leader": "O-4 负责人姓名",
+      "memberCount": 42
+    },
+    {
+      "id": "dept_growth",
+      "name": "商业化与增长业务部",
+      "group": "O-3部门",
+      "o3Leader": "O-3 负责人姓名",
+      "o4Leader": "O-4 负责人姓名",
+      "memberCount": 46
+    },
+    {
+      "id": "dept_platform",
+      "name": "研发效能与评测平台部",
+      "group": "O-3部门",
+      "o3Leader": "O-3 负责人姓名",
+      "o4Leader": "O-4 负责人姓名",
+      "memberCount": 35
+    },
+    {
+      "id": "dept_overseas_sg",
+      "name": "海外·狮城研发中心",
+      "group": "海外大区",
+      "o3Leader": "O-3 负责人姓名",
+      "o4Leader": "O-4 负责人姓名",
+      "memberCount": 36
+    },
+    {
+      "id": "dept_direct",
+      "name": "总监直属敏捷小队",
+      "group": "直属小队",
+      "o3Leader": "业务线总监",
+      "o4Leader": "",
+      "memberCount": 5
+    }
+  ]
+}
