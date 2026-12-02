@@ -1,5 +1,5 @@
 /* ============================================================================
- * 《绿洲工区 · 世界树 v32.6》 Shared Trilingual (CN / EN / JA) I18N Module
+ * 《绿洲工区 · 世界树 v33.0》 Shared Trilingual (CN / EN / JA) I18N Module
  * File: modules/i18n.js
  * Global Export: window.OasisI18n & window.OasisModules.I18n
  * Spec: docs/ORG_ROSTER_SECURITY_SPEC.md Section 4.4
@@ -10,7 +10,7 @@
   'use strict';
 
   const MODULE_NAME = 'I18n';
-  const MODULE_VERSION = '32.6.0-trilingual';
+  const MODULE_VERSION = '33.0.0-trilingual';
   const STORAGE_KEY = 'oasis_lang';
   const STYLE_ID = 'oasis-i18n-switcher-style';
   const SUPPORTED_LANGS = Object.freeze(['zh', 'en', 'ja']);
@@ -79,6 +79,27 @@
     'landmark.exchangeSub':       { zh: '唯一兑换码换实物',     en: 'Redeem Company Swag',   ja: '匿名コードで景品交換' },
     'landmark.gacha':             { zh: '🎰 星光祈愿抽卡',      en: '🎰 Starlight Gacha',    ja: '🎰 スターライト祈願ガチャ' },
     'landmark.gachaSub':          { zh: '周边礼券·穿搭·稀有灵宠', en: 'Swag, Outfits & Pets', ja: '景品券・限定衣装・霊寵' },
+    'landmark.gachaHall':         { zh: '🎰 星光祈愿抽卡大厅',  en: '🎰 Starlight Gacha Hall', ja: '🎰 星光ガチャ聖殿' },
+    'landmark.gachaHallSub':      { zh: '传说时装 · 源码灵宠召唤', en: 'SSR Outfits & Code Pet Forge', ja: '伝説衣装・コード霊寵召喚' },
+    'gacha.hallTitle':            { zh: '星光祈愿抽卡大厅',     en: 'Starlight Gacha Hall',  ja: '星光ガチャ聖殿' },
+    'gacha.summonAltar':          { zh: '🌟 星盘祈愿召唤台',    en: '🌟 Astral Summon Altar', ja: '🌟 星盤祈願召喚台' },
+    'gacha.outfitStage':          { zh: '👑 传说高定展台',      en: '👑 Legendary Outfit Stage', ja: '👑 伝説衣装ステージ' },
+    'gacha.petCodeAltar':         { zh: '📜 传说级宠物自制券 · 上传源码召唤台', en: '📜 Legendary Pet DIY Ticket · Code Forge', ja: '📜 伝説級ペット自作券・コード召喚台' },
+    'gacha.legendaryTicket':      { zh: '📜 传说级宠物自制券',  en: '📜 Legendary Pet DIY Ticket', ja: '📜 伝説級ペット自作券' },
+    'gacha.legendaryTicketDesc':  { zh: '上传任意源码自定义召唤灵宠，必出 SR / SSR！', en: 'Upload source code to forge a custom pet — guaranteed SR or SSR!', ja: 'ソースコードでカスタム霊寵を鍛造（SR / SSR 確定）！' },
+    'gacha.ssrSwagTicket':        { zh: '🎁 实物周边礼品礼券',  en: '🎁 Physical Merch Gift Voucher', ja: '🎁 実物グッズ引換券' },
+    'pet.battleTitle':            { zh: '⚔️ 灵宠护园遭遇战',    en: '⚔️ Guardian Pet Battle', ja: '⚔️ 霊寵ガーデン遭遇戦' },
+    'pet.stealthSuccess':         { zh: '🐾 趁守园灵宠打盹/不在，静步潜行偷菜成功！', en: '🐾 Guardian pet is napping/away — stealth raid succeeded!', ja: '🐾 守護ペットの居眠り・不在中にこっそり収穫成功！' },
+    'pet.guardAlert':             { zh: '🛡️ 警戒护菜中',        en: '🛡️ Alert Guarding',     ja: '🛡️ 警戒パトロール中' },
+    'pet.guardRoaming':           { zh: '🍙 溜达喝水中',        en: '🍙 Strolling Away',     ja: '🍙 お散歩・水飲み中' },
+    'pet.guardSleeping':          { zh: '💤 打盹呼呼大睡',      en: '💤 Fast Asleep',        ja: '💤 ぐっすり居眠り中' },
+    'pet.battleWin':              { zh: '🏆 灵宠切磋获胜！成功采摘 Skill', en: '🏆 Pet Duel Won! Looted Skill', ja: '🏆 ペット対決勝利！スキル獲得' },
+    'pet.battleLose':             { zh: '💥 不敌对方守园灵宠，掉落 -8✨ 星光！', en: '💥 Repelled by Guardian Pet (-8✨ Starlight)!', ja: '💥 守護ペットに敗北（-8✨ スターライト減少）！' },
+    'guide.goldenTitle':          { zh: '✨ 实机金光指引',      en: '✨ Golden-Light Guide', ja: '✨ 黄金ライトガイド' },
+    'guide.goldenStart':          { zh: '✨ 开启实机金光指引',  en: '✨ Start Golden-Light Guide', ja: '✨ 黄金ライトガイドを開始' },
+    'guide.goldenSkip':           { zh: '⏭️ 跳过并关闭金光指引（自由探索）', en: '⏭️ Skip & Close Golden Guide (Free Explore)', ja: '⏭️ スキップしてガイドを閉じる（自由探索）' },
+    'guide.goldenLockedToast':    { zh: '✨ 金光指引进行中：请跟随金光完成当前步骤，或点击右上角「跳过关闭指引」自由探索', en: '✨ Golden Guide active: follow the golden beam, or click "Skip Guide" at top-right to explore freely', ja: '✨ 黄金ガイド進行中：光の道筋に従うか、右上の「スキップ」で自由探索へ切替できます' },
+    'npc.freeAiChat':             { zh: '💬 与 TA 自由对话（AI 实时在线）', en: '💬 Free Chat (Live AI Online)', ja: '💬 自由チャット（AIリアルタイム応答）' },
     'landmark.courtyard':         { zh: '🌸 后花园庭院',        en: '🌸 Scenic Courtyard',   ja: '🌸 後庭園ガーデン' },
     'landmark.courtyardSub':      { zh: '匿名朋友圈 & 唱片机',  en: 'Anon Moments & Jukebox', ja: '匿名モーメンツ＆蓄音機' },
     'courtyard.cn':               { zh: '🇨🇳 水墨山水庭院',      en: '🇨🇳 Ink-Wash Courtyard', ja: '🇨🇳 水墨山水庭園' },
@@ -109,6 +130,7 @@
     gallery_prod:      { zh: 'Top Skill · 产品创造馆', en: 'Top Skills · Product Wing',      ja: 'Global Product Division トップスキル・プロダクト館' },
     gallery_biz:       { zh: 'Top Skill · 业务增长馆', en: 'Top Skills · Growth Wing',       ja: 'Global Product Division トップスキル・グロース館' },
     palace:            { zh: '星光兑换殿堂',             en: 'Starlight Exchange Hall',           ja: 'スターライト交換殿堂' },
+    gacha_hall:        { zh: '星光祈愿抽卡大厅',         en: 'Starlight Gacha Hall',              ja: '星光ガチャ聖殿' },
     courtyard:         { zh: '四国后花园庭院',           en: 'Four-Country Scenic Courtyard',     ja: '四国後庭園ガーデン' },
   });
 
@@ -378,6 +400,25 @@
     ['🎁 星光兑换（唯一兑换码换实物）', '🎁 Starlight Exchange (Redeem Codes)', '🎁 スターライト交換（匿名コード景品）'],
     ['🎁 星光兑换 (唯一兑换码换实物)', '🎁 Starlight Exchange (Redeem Codes)', '🎁 スターライト交換（匿名コード景品）'],
     ['🎁 星光兑换 & 祈愿抽卡', '🎁 Starlight Exchange & Gacha', '🎁 スターライト交換＆祈願ガチャ'],
+    ['🎰 星光祈愿抽卡大厅 · 点击或按 [E] 进入', '🎰 Starlight Gacha Hall · Click or [E] to Enter', '🎰 星光ガチャ聖殿・クリック / [E] で入る'],
+    ['🎰 星光抽卡大厅 · 点击或按 [E] 进入', '🎰 Starlight Gacha Hall · Click or [E] to Enter', '🎰 星光ガチャ聖殿・クリック / [E] で入る'],
+    ['🎰 星光祈愿抽卡大厅', '🎰 Starlight Gacha Hall', '🎰 星光ガチャ聖殿'],
+    ['🎰 星光抽卡大厅', '🎰 Starlight Gacha Hall', '🎰 星光ガチャ聖殿'],
+    ['星光祈愿抽卡大厅', 'Starlight Gacha Hall', '星光ガチャ聖殿'],
+    ['星光抽卡大厅', 'Starlight Gacha Hall', '星光ガチャ聖殿'],
+    ['📜 传说级宠物自制券 · 上传源码召唤台', '📜 Legendary Pet DIY Ticket · Code Forge', '📜 伝説級ペット自作券・コード召喚台'],
+    ['📜 传说级宠物自制券', '📜 Legendary Pet DIY Ticket', '📜 伝説級ペット自作券'],
+    ['传说级宠物自制券', 'Legendary Pet DIY Ticket', '伝説級ペット自作券'],
+    ['🌟 星盘祈愿召唤台', '🌟 Astral Summon Altar', '🌟 星盤祈願召喚台'],
+    ['👑 传说高定展台', '👑 Legendary Outfit Stage', '👑 伝説衣装ステージ'],
+    ['⚔️ 灵宠护园遭遇战', '⚔️ Guardian Pet Battle', '⚔️ 霊寵ガーデン遭遇戦'],
+    ['🛡️ 警戒护菜中', '🛡️ Alert Guarding', '🛡️ 警戒パトロール中'],
+    ['🍙 溜达喝水中', '🍙 Strolling Away', '🍙 お散歩・水飲み中'],
+    ['💤 打盹呼呼大睡', '💤 Fast Asleep', '💤 ぐっすり居眠り中'],
+    ['⏭️ 跳过并关闭金光指引（自由探索）', '⏭️ Skip & Close Golden Guide (Free Explore)', '⏭️ スキップしてガイドを閉じる（自由探索）'],
+    ['⏭️ 跳过并关闭金光指引', '⏭️ Skip & Close Golden Guide', '⏭️ スキップしてガイドを閉じる'],
+    ['✨ 开启实机金光指引', '✨ Start Golden-Light Guide', '✨ 黄金ライトガイドを開始'],
+    ['💬 与 TA 自由对话（AI 实时在线）', '💬 Free Chat (Live AI Online)', '💬 自由チャット（AIリアルタイム応答）'],
     ['🎰 星光祈愿抽卡', '🎰 Starlight Gacha', '🎰 スターライト祈願ガチャ'],
     ['🎰 星光抽卡', '🎰 Starlight Gacha', '🎰 スターライトガチャ'],
     ['🏢 我的工区（绿洲数创）', '🏢 My Office Hub (Global Product Division)', '🏢 マイオフィス（GBU工区）'],

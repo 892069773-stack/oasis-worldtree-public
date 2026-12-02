@@ -72,10 +72,10 @@ function createBridgeSandbox(opts = {}) {
     setTimeout,
     clearTimeout,
     location: {
-      origin: 'https://oasis-worldtree-v32.surge.sh',
+      origin: 'https://oasis-worldtree.surge.sh',
       protocol: 'https:',
-      hostname: 'oasis-worldtree-v32.surge.sh',
-      href: 'https://oasis-worldtree-v32.surge.sh/',
+      hostname: 'oasis-worldtree.surge.sh',
+      href: 'https://oasis-worldtree.surge.sh/',
       search: '',
       pathname: '/',
     },
@@ -287,26 +287,34 @@ test('CT-04: CoreState & I18N wire all 4 courtyard themes & trilingual strings',
   assert.ok(sandbox.OasisI18n.t('landmark.courtyard').includes('後庭園'));
 });
 
-test('CT-05: 16 Courtyard Pixel Cameos exist on disk, roll daily non-repeating, reply in-character & trigger Ultimate', () => {
+test('CT-05: 52 Courtyard Pixel Cameos (jp=16 incl. romance, cn=16, us=16, sg>=4) exist on disk, reply in-character & trigger Ultimate', () => {
   const { sandbox } = createBridgeSandbox();
   vm.runInContext(fs.readFileSync(`${ROOT}/modules/courtyard_cameos.js`, 'utf8'), sandbox);
   const C = sandbox.OasisCourtyardCameos;
   assert.ok(C, 'OasisCourtyardCameos must attach to window');
 
+  assert.equal(C.CAMEO_ROSTER.jp.length, 16, 'Expected 16 cameos for jp');
+  assert.equal(C.CAMEO_ROSTER.cn.length, 16, 'Expected 16 cameos for cn');
+  assert.equal(C.CAMEO_ROSTER.us.length, 16, 'Expected 16 cameos for us');
+  assert.ok(C.CAMEO_ROSTER.sg.length >= 4, 'Expected >=4 cameos for sg');
+
+  // Verify romance anime icons exist in JP roster
+  for (const romanceId of ['jp_kaguya', 'jp_marin', 'jp_mitsuha', 'jp_sakura']) {
+    assert.ok(C.CAMEO_BY_ID[romanceId], `Missing JP romance anime cameo ${romanceId}`);
+  }
+
   let totalSprites = 0;
   for (const w of ['jp', 'us', 'cn', 'sg']) {
     const list = C.CAMEO_ROSTER[w];
-    assert.equal(list.length, 4, `Expected 4 cameos for ${w}`);
     for (const item of list) {
       const cleanRel = item.sprite.split('?')[0];
       assert.ok(fs.existsSync(`${ROOT}/${cleanRel}`), `Missing pixel sprite ${cleanRel}`);
       totalSprites += 1;
     }
-    // Verify daily deterministic selection changes when consecutive days would collide
     const d1 = C.getDailyCameoForWing(w);
     assert.ok(d1 && d1.wing === w);
   }
-  assert.equal(totalSprites, 16);
+  assert.ok(totalSprites >= 52, `Expected >=52 cameo sprites, got ${totalSprites}`);
 
   // Verify Gojo Satoru in-character reply + "放个大招" triggers Infinite Void ultimate!
   const gojo = C.CAMEO_BY_ID.jp_gojo;
@@ -661,4 +669,267 @@ test('CT-14: Rebalanced Starlight economy (initial === 30, tumbler >= 2000) & ze
   assert.equal(G.TEN_COST, 540);
   const gachaSrc = fs.readFileSync(`${ROOT}/modules/gacha_cinema.js`, 'utf8');
   assert.equal(/media\/gacha\/[^\s'"]+\.(mp4|webm|png)/i.test(gachaSrc), false, 'gacha_cinema.js must NEVER request excluded media/gacha/* files');
+});
+
+test('CT-15: v33 Normal Chinese text passes moderateUgcText & Moments 200 OK while "不想上班" returns 400', async () => {
+  const { sandbox } = createBridgeSandbox();
+  vm.runInContext(fs.readFileSync(`${ROOT}/ai_gateway.js`, 'utf8'), sandbox);
+  await sandbox.OasisCloudBridge.ready();
+
+  const normalChineseSentences = [
+    '今天江南庭院的风景真美呀！🌸',
+    '今天好忙呀，周三吃什么？想喝冰美式，求推荐歌单！',
+    '今天吃了妈妈的菜，天津大麻花配超大麻辣烫真香！',
+    '梅雨天衣服晾不干了，下班去逛逛庭院散心～',
+  ];
+  for (const text of normalChineseSentences) {
+    const mod = await sandbox.DioramaAI.moderateUgcText(text);
+    assert.equal(mod.allowed, true, `Normal Chinese must pass moderateUgcText: "${text}" -> ${JSON.stringify(mod)}`);
+    const res = await sandbox.fetch('/api/oasis/courtyard_moments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ wing: 'cn', category: 'life', authorAlias: '水墨水獭 #101', content: text }),
+    });
+    assert.equal(res.status, 200, `Normal Chinese must return 200 OK on /api/oasis/courtyard_moments: "${text}"`);
+  }
+
+  const badMod = await sandbox.DioramaAI.moderateUgcText('不想上班');
+  assert.equal(badMod.allowed, false, '"不想上班" must be blocked by moderateUgcText');
+  const badRes = await sandbox.fetch('/api/oasis/courtyard_moments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ wing: 'cn', content: '不想上班' }),
+  });
+  assert.equal(badRes.status, 400, '"不想上班" must still return 400 on /api/oasis/courtyard_moments');
+});
+
+test('CT-16: v33 Pet Rarity Ladder (Adopt=C, DIY in C..SR, Ticket in SR/SSR) & Lv.3 C > Lv.1 SR Combat Balance', async () => {
+  const { sandbox } = createBridgeSandbox();
+  sandbox.setInterval = () => 0;
+  sandbox.clearInterval = () => {};
+  const mkEl = () => ({
+    id: '',
+    style: {},
+    innerHTML: '',
+    textContent: '',
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute() {},
+    appendChild() {},
+    addEventListener() {},
+    removeEventListener() {},
+    remove() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  sandbox.document.createElement = mkEl;
+  sandbox.CustomEvent = function (t, d) { this.type = t; this.detail = d?.detail; };
+  sandbox.dispatchEvent = () => {};
+  vm.runInContext(fs.readFileSync(`${ROOT}/core_state.js`, 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(`${ROOT}/ai_gateway.js`, 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(`${ROOT}/modules/pet_garden_ai.js`, 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(`${ROOT}/modules/creative_forge_social.js`, 'utf8'), sandbox);
+
+  const P = sandbox.OasisModules.PetGardenAI;
+  const AI = sandbox.DioramaAI;
+
+  // 1. Direct free adoption === 'C', level 1
+  const adopted = P.adoptDefaultPet('shiba');
+  assert.equal(adopted.rarity, 'C', 'Direct adoption must always yield rarity C');
+  assert.equal(adopted.level, 1, 'Direct adoption must start at level 1');
+
+  // 2. Normal DIY rolls strictly in ['C','B','A','S','SR']; Legendary Ticket rolls strictly in ['SR','SSR']
+  for (let i = 0; i <= 100; i++) {
+    const sample = Math.min(0.99999, i / 100);
+    const rNorm = AI.rollPetForgeRarity(false, 120, () => sample);
+    assert.ok(['C', 'B', 'A', 'S', 'SR'].includes(rNorm), `Normal DIY rolled invalid rarity ${rNorm}`);
+    const rLeg = AI.rollPetForgeRarity(true, 120, () => sample);
+    assert.ok(['SR', 'SSR'].includes(rLeg), `Legendary Ticket DIY rolled invalid rarity ${rLeg}`);
+  }
+
+  // 3. Forging "宇智波佐助" with Legendary Ticket produces SR/SSR + 16x16 pixelGrid16x16
+  const sasuke = await AI.forgeCustomPetFromCode({
+    codeText: 'export async function chidoriBlade(target) { return await strike(target); }',
+    fileName: 'sasuke.js',
+    promptText: '宇智波佐助',
+    useLegendaryTicket: true,
+  });
+  assert.ok(['SR', 'SSR'].includes(sasuke.rarity), `Expected SR or SSR for Sasuke, got ${sasuke.rarity}`);
+  assert.equal(sasuke.visualSpec?.pixelGrid16x16?.length, 16, 'Sasuke visualSpec must contain 16-row pixelGrid16x16');
+
+  // 4. Combat balance: simulatePetBattle(lv3_C, lv1_SR).winner === 'attacker' & equal-level SSR > SR > S > A > B > C
+  const lv3_C = { name: '满级努力柴', rarity: 'C', level: 3 };
+  const lv1_SR = { name: '初阶星辉狐', rarity: 'SR', level: 1 };
+  const battle = P.simulatePetBattle(lv3_C, lv1_SR);
+  assert.equal(battle.winner, 'attacker', 'Lv.3 C pet MUST defeat Lv.1 SR pet!');
+
+  const ladder = ['C', 'B', 'A', 'S', 'SR', 'SSR'];
+  for (let i = 0; i < ladder.length - 1; i++) {
+    const lowCp = P.computePetCombatStats({ rarity: ladder[i], level: 1 }).cp;
+    const highCp = P.computePetCombatStats({ rarity: ladder[i + 1], level: 1 }).cp;
+    assert.ok(highCp > lowCp, `Equal-level ${ladder[i + 1]} (${highCp}) must exceed ${ladder[i]} (${lowCp})`);
+  }
+});
+
+test('CT-17: v33 Courtyard Jukebox POST/GET sync + Opt-Out toggle + JJK Gacha Hall BGM', async () => {
+  const { sandbox } = createBridgeSandbox();
+  sandbox.setInterval = () => 0;
+  sandbox.clearInterval = () => {};
+  sandbox.Audio = function (src) {
+    this.src = src || '';
+    this.play = async () => {};
+    this.pause = () => {};
+    this.addEventListener = () => {};
+    this.removeEventListener = () => {};
+    this.currentTime = 0;
+    this.duration = 180;
+    this.volume = 0.5;
+  };
+  sandbox.CustomEvent = function (t, d) { this.type = t; this.detail = d?.detail; };
+  sandbox.dispatchEvent = () => {};
+  vm.runInContext(fs.readFileSync(`${ROOT}/core_state.js`, 'utf8'), sandbox);
+  await sandbox.OasisCloudBridge.ready();
+  vm.runInContext(fs.readFileSync(`${ROOT}/modules/oasis_bgm_engine.js`, 'utf8'), sandbox);
+
+  const B = sandbox.OasisBgmEngine;
+  sandbox.DioramaState.state.currentMap = 'courtyard';
+  sandbox.DioramaState.state.countryWing = 'jp';
+
+  // Verify JJK Phantom Parade Gacha Hall BGM registered & exists on disk
+  assert.ok(B.TRACKS.gacha_hall, 'TRACKS.gacha_hall must be registered');
+  const jjkBgmRel = B.TRACKS.gacha_hall.src.split('?')[0];
+  assert.ok(fs.existsSync(`${ROOT}/${jjkBgmRel}`), `Missing JJK Gacha BGM ${jjkBgmRel}`);
+
+  // QQ Music share extraction
+  const parsed = B.extractSongQueryFromInput('周杰伦《晴天》 https://c6.y.qq.com/base/fcgi-bin/u?__=abc');
+  assert.ok(parsed.query.includes('晴天'), 'Must extract song title from QQ Music share string');
+
+  // Broadcast & poll sync
+  assert.equal(B.isListeningToSharedJukebox(), true, 'Listen to shared jukebox must default to true');
+  const bRes = await B.broadcastCourtyardJukebox({
+    wing: 'jp',
+    trackId: 'qq_qingtian',
+    title: '晴天',
+    artist: '周杰伦',
+    audioUrl: 'media/bgm/bgm_courtyard_jp.mp3?v=33.0',
+    djAlias: '樱花水獭DJ #108',
+  });
+  assert.equal(bRes.ok, true);
+
+  const polled = await B.pollCourtyardJukeboxOnce('jp');
+  assert.equal(polled, true);
+  assert.equal(B.getActiveSharedBroadcast()?.title, '晴天');
+
+  // Opt-out toggle persists in localStorage
+  B.setListenToSharedJukebox(false);
+  assert.equal(B.isListeningToSharedJukebox(), false);
+  assert.equal(sandbox.localStorage.getItem(B.OPT_OUT_STORAGE_KEY), '1');
+  B.toggleListenToSharedJukebox();
+  assert.equal(B.isListeningToSharedJukebox(), true);
+});
+
+test('CT-18: v33 getTopLikedPhotoMoment(wing) updates immediately on post, like & delete', async () => {
+  const events = [];
+  const { sandbox } = createBridgeSandbox();
+  sandbox.CustomEvent = function (t, d) { this.type = t; this.detail = d?.detail; };
+  sandbox.dispatchEvent = ev => events.push(ev.type);
+  await sandbox.OasisCloudBridge.ready();
+
+  const M = sandbox.OasisCourtyardMoments;
+  await M.refresh(true);
+
+  for (const w of ['jp', 'cn', 'sg', 'us']) {
+    const seedTop = M.getTopLikedPhotoMoment(w);
+    assert.ok(seedTop && seedTop.imageSrc, `Wing ${w} must have an initial photo moment for wooden board`);
+  }
+
+  const baseCn = M.getTopLikedPhotoMoment('cn');
+  const tok = M.getAuthorToken();
+  const created = await (await sandbox.fetch('/api/oasis/courtyard_moments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      wing: 'cn',
+      category: 'scenery',
+      authorAlias: '拍立得熊猫 #520',
+      authorToken: tok,
+      content: '水墨庭院荷塘月色拍立得！',
+      images: ['maps/map_courtyard_cn.webp?v=33.0'],
+    }),
+  })).json();
+  const mid = created.moment.momentId;
+
+  const targetLikes = (baseCn?.likesCount || 22) + 5;
+  for (let i = 0; i < targetLikes; i++) {
+    await sandbox.fetch('/api/oasis/courtyard_moments/like', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ momentId: mid, peerId: `liker_${i}` }),
+    });
+  }
+  await M.refresh(true);
+  const afterHighLikes = M.getTopLikedPhotoMoment('cn');
+  assert.equal(afterHighLikes.momentId, mid, 'Higher-liked photo must immediately overtake seed on CN board');
+  assert.equal(afterHighLikes.likesCount, targetLikes);
+
+  // Like via OasisCourtyardMoments.toggleLike -> immediate increment!
+  await M.toggleLike(mid);
+  assert.equal(M.getTopLikedPhotoMoment('cn').likesCount, targetLikes + 1, 'toggleLike must update getTopLikedPhotoMoment immediately');
+
+  // Delete via OasisCourtyardMoments.deleteMoment -> immediately reverts to previous top photo!
+  await M.deleteMoment(mid);
+  assert.notEqual(M.getTopLikedPhotoMoment('cn')?.momentId, mid, 'Deleted photo moment must immediately disappear from wooden board');
+  assert.ok(events.includes('oasis:momentsChanged'), 'Moments mutations must dispatch oasis:momentsChanged');
+});
+
+test('CT-19: v33 GoldenGuide strict lock/skip, AI Persona fallback & Hooded Elder / Gacha Hall assets', async () => {
+  assert.ok(fs.existsSync(`${ROOT}/maps/map_gacha_hall.webp`), 'Missing maps/map_gacha_hall.webp');
+  assert.ok(fs.existsSync(`${ROOT}/sprites/npcs/npc_bp_hooded_elder.png`), 'Missing sprites/npcs/npc_bp_hooded_elder.png');
+  assert.ok(fs.existsSync(`${ROOT}/media/sfx/ult_jp_naruto.mp3`), 'Missing media/sfx/ult_jp_naruto.mp3');
+  assert.ok(fs.existsSync(`${ROOT}/media/sfx/ult_us_ironman.mp3`), 'Missing media/sfx/ult_us_ironman.mp3');
+
+  const { sandbox } = createBridgeSandbox();
+  sandbox.setInterval = () => 0;
+  sandbox.clearInterval = () => {};
+  const mkEl = () => ({
+    id: '',
+    style: {},
+    innerHTML: '',
+    textContent: '',
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute() {},
+    appendChild() {},
+    addEventListener() {},
+    removeEventListener() {},
+    remove() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  sandbox.document.createElement = mkEl;
+  sandbox.CustomEvent = function (t, d) { this.type = t; this.detail = d?.detail; };
+  sandbox.dispatchEvent = () => {};
+  vm.runInContext(fs.readFileSync(`${ROOT}/core_state.js`, 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(`${ROOT}/ai_gateway.js`, 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(`${ROOT}/modules/visual_guide_carousel.js`, 'utf8'), sandbox);
+
+  const GG = sandbox.OasisGoldenGuide;
+  assert.ok(GG, 'OasisGoldenGuide must attach to window');
+  GG.reset();
+  GG.start();
+  assert.equal(GG.isActive(), true);
+  assert.equal(GG.isActionAllowed({ type: 'portal', toMap: 'plaza' }), false, 'GoldenGuide must block unrelated portal actions');
+  GG.skip();
+  assert.equal(GG.isActive(), false);
+  assert.equal(GG.isDone(), true);
+
+  const chatRes = await sandbox.DioramaAI.chatWithPersona({
+    npcId: 'xiaodu',
+    npcName: '小度',
+    personaPrompt: '你是温暖治愈的绿洲向导小度',
+    userText: '小度你好呀，今天有什么推荐的放松方式？',
+    lang: 'zh',
+    history: [],
+  });
+  assert.equal(chatRes.ok, true);
+  assert.equal(chatRes.blocked, false);
+  assert.ok(chatRes.reply && chatRes.reply.length > 4);
 });

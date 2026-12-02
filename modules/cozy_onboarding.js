@@ -51,6 +51,8 @@
     zh: {
       trackerTitle: '🐶 绿洲漫游向导',
       mapBtn: '🗺️ 导览图',
+      goldenBtn: '✨ 金光指引',
+      goldenFullBtn: '✨ 开启实机金光指引',
       collapseBtn: '收起',
       skipAllBtn: '全部跳过',
       skipStepBtn: '跳过本步',
@@ -76,12 +78,14 @@
       btnWorkshop: '🌱 本部门 Skill 基地',
       btnGallery: '🏆 Top Skill',
       btnCourtyard: '🌸 四国后花园',
-      btnGacha: '🎰 星光抽卡 (60✨)',
+      btnGacha: '🎰 星光抽卡大厅',
       btnPalace: '🎁 星光兑换',
     },
     en: {
       trackerTitle: '🐶 Oasis Tour',
       mapBtn: '🗺️ Map',
+      goldenBtn: '✨ Golden Guide',
+      goldenFullBtn: '✨ Start Golden In-Map Guide',
       collapseBtn: 'Collapse',
       skipAllBtn: 'Skip All',
       skipStepBtn: 'Skip Step',
@@ -107,12 +111,14 @@
       btnWorkshop: '🌱 Dept Skill Base',
       btnGallery: '🏆 Top Skill',
       btnCourtyard: '🌸 Courtyards',
-      btnGacha: '🎰 Gacha (60✨)',
+      btnGacha: '🎰 Gacha Hall',
       btnPalace: '🎁 Store',
     },
     ja: {
       trackerTitle: '🐶 オアシス案内',
       mapBtn: '🗺️ マップ',
+      goldenBtn: '✨ 金光案内',
+      goldenFullBtn: '✨ 実機金光ガイドを開始',
       collapseBtn: '折りたたむ',
       skipAllBtn: '全スキップ',
       skipStepBtn: 'このステップをスキップ',
@@ -138,7 +144,7 @@
       btnWorkshop: '🌱 自部門スキル基地',
       btnGallery: '🏆 Top Skill',
       btnCourtyard: '🌸 4つの庭園',
-      btnGacha: '🎰 星光ガチャ (60✨)',
+      btnGacha: '🎰 星光ガチャホール',
       btnPalace: '🎁 星光交換所',
     },
   };
@@ -227,17 +233,30 @@
       desc: '走出工区西门即可漫步四国主题庭院，点唱片机切歌、看匿名朋友圈或与彩蛋角色过招。',
     }),
     Object.freeze({
+      id: 'pub_gacha_hall',
+      mapKey: 'gacha_hall',
+      icon: '🎰',
+      name: '星光抽卡大厅（星盘召唤 & 传说源码锻宠）',
+      nameEn: 'Starlight Gacha Hall (Astrolabe & Legendary Code Pet)',
+      nameJa: '星光ガチャホール（星盤召喚＆伝説コードペット）',
+      subTitle: '工区东侧直达 · 5★传说羽翼/飞剑神装 · 传说宠物自制券',
+      subTitleEn: 'East of Studio · 5★ SSR Outfits · Legendary Pet DIY Ticket',
+      subTitleJa: 'スタジオ東門・5★伝説衣装・伝説ペット自作券',
+      lead: '星盘司祭向导',
+      desc: '走入式星光抽卡圣殿，可试穿 5★ 传说服装、撕裂咒印祈愿，或用传说自制券上传源码生成 SR/SSR 神宠！',
+    }),
+    Object.freeze({
       id: 'pub_palace',
       mapKey: 'palace',
       icon: '🎁',
-      name: '星光抽卡 & 星光兑换',
-      nameEn: 'Starlight Gacha & Store',
-      nameJa: '星光ガチャ＆交換所',
-      subTitle: '60✨单抽萌宠穿搭 · 880✨限定贴纸礼券 · 2,280✨星光萌宠随行杯',
-      subTitleEn: '60✨ Gacha Pulls · 880✨ Coffee · 2,280✨ Insulated Tumbler',
-      subTitleJa: '60✨ガチャ・880✨コーヒー券・2,280✨保温タンブラー',
+      name: '星光兑换店',
+      nameEn: 'Starlight Merch Store',
+      nameJa: '星光交換所',
+      subTitle: '880✨限定贴纸礼券 · 1,680✨桌垫 · 2,280✨星光萌宠随行杯',
+      subTitleEn: '880✨ Sticker Voucher · 1,680✨ Desk Mat · 2,280✨ Tumbler',
+      subTitleJa: '880✨ステッカー券・1,680✨デスクマット・2,280✨保温タンブラー',
       lead: '星光礼遇向导',
-      desc: '60✨抽高加成灵宠与小周边幸运券，长期参与攒够星光还能凭匿名兑换码领实物周边！',
+      desc: '长期参与攒够星光即可凭匿名兑换码领取实物周边！',
     }),
   ]);
 
@@ -569,10 +588,11 @@
       }
     }
 
-    // Step 5: Courtyard / Gacha / Palace visited
+    // Step 5: Courtyard / Gacha Hall / Palace visited
     if (!stepDone[5]) {
       const hasCourtyardOrPalace = Boolean(
         curMap === 'palace' ||
+        curMap === 'gacha_hall' ||
         curMap.startsWith('courtyard_') ||
         (Array.isArray(st.vouchers) && st.vouchers.length > 0)
       );
@@ -697,8 +717,13 @@
       return false;
     }
 
-    // Step 5: Courtyards, Starlight Gacha, or Redemption Store
+    // Step 5: Courtyards, Starlight Gacha Hall, or Redemption Store
     if (extraTarget === 'gacha') {
+      if (eng && typeof eng.switchScene === 'function') {
+        eng.switchScene('gacha_hall', { x: 0.500, y: 0.735 }, { force: true, skipPicker: true });
+        markStepCompleted(5);
+        return true;
+      }
       const gc = global.OasisModules && global.OasisModules.GachaCinema;
       if (gc && typeof gc.openModal === 'function') {
         gc.openModal();
@@ -920,6 +945,13 @@
   function shouldHideForModal() {
     if (typeof document === 'undefined' || !document.body) return true;
     if (document.body.classList.contains('dialogue-open')) return true;
+    if (document.body.classList.contains('oasis-golden-guide-active')) return true;
+    if (global.OasisGoldenGuide && typeof global.OasisGoldenGuide.isActive === 'function') {
+      try { if (global.OasisGoldenGuide.isActive()) return true; } catch (_) {}
+    }
+    if (global.OasisVisualGuide && typeof global.OasisVisualGuide.isOpen === 'function') {
+      try { if (global.OasisVisualGuide.isOpen()) return true; } catch (_) {}
+    }
     if (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function') {
       try { if (global.OasisDialogue.isOpen()) return true; } catch (_) {}
     }
@@ -1064,6 +1096,10 @@
           skip();
         } else if (act === 'map') {
           openHandbookModal('map');
+        } else if (act === 'golden-guide') {
+          if (global.OasisGoldenGuide && typeof global.OasisGoldenGuide.restart === 'function') {
+            global.OasisGoldenGuide.restart();
+          }
         } else if (act === 'skip-step') {
           skipStep(Number(btn.getAttribute('data-step') || curStep));
         } else if (act === 'mood') {
@@ -1117,6 +1153,7 @@
       '<div class="mvp-g-head">',
       `  <div class="mvp-g-title"><span>${esc(ui.trackerTitle)}</span><span class="mvp-g-prog">${doneCnt}/${TOTAL_STEPS}</span></div>`,
       '  <div style="display:flex;gap:4px;align-items:center;">',
+      `    <button type="button" class="mvp-g-hbtn" data-mvp-act="golden-guide" title="${esc(ui.goldenFullBtn)}">${esc(ui.goldenBtn)}</button>`,
       `    <button type="button" class="mvp-g-hbtn" data-mvp-act="map">${esc(ui.mapBtn)}</button>`,
       `    <button type="button" class="mvp-g-hbtn" data-mvp-act="collapse">${esc(ui.collapseBtn)}</button>`,
       '  </div>',
@@ -1224,6 +1261,7 @@
       '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2.5px solid #1E1B18;padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;">',
       `    <div style="font-size:18px;font-weight:900;">${esc(ui.handbookTitle)} <span style="font-size:12.5px;font-weight:800;color:#92400E;">（${esc(ui.progressLabel)} ${doneCnt}/${TOTAL_STEPS}）</span></div>`,
       '    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">',
+      `      <button type="button" data-hb-golden="1" style="padding:7px 13px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FEF08A;color:#78350F;font-size:12.5px;font-weight:900;cursor:pointer;">${esc(ui.goldenFullBtn)}</button>`,
       `      ${tabBtn('map', ui.tabMap)}`,
       `      ${tabBtn('quests', ui.tabQuests)}`,
       `      ${tabBtn('faq', ui.tabFaq)}`,
@@ -1250,6 +1288,14 @@
     wrap.addEventListener('click', e => {
       if (e.target === wrap || (e.target.closest && e.target.closest('[data-hb-close]'))) {
         closeHandbookModal();
+        return;
+      }
+      const goldenEl = e.target.closest && e.target.closest('[data-hb-golden]');
+      if (goldenEl) {
+        closeHandbookModal();
+        if (global.OasisGoldenGuide && typeof global.OasisGoldenGuide.restart === 'function') {
+          global.OasisGoldenGuide.restart();
+        }
         return;
       }
       const tabEl = e.target.closest && e.target.closest('[data-hb-tab]');
@@ -1331,6 +1377,9 @@
   }
 
   function drawGoldenGuidanceOnCanvas(ctx, mapW, mapH, mapId, player, t) {
+    if (global.OasisGoldenGuide && typeof global.OasisGoldenGuide.isActive === 'function' && global.OasisGoldenGuide.isActive()) {
+      return;
+    }
     if (!ctx || !player || !trailFollowingActive || isComplete()) return;
     const target = getActiveGuideTarget(mapId);
     if (!target) return;
@@ -1458,6 +1507,10 @@
       'tree:posted',
       'state:changed',
       'save:restored',
+      'goldenGuide:started',
+      'goldenGuide:skipped',
+      'goldenGuide:completed',
+      'goldenGuide:stepChanged',
     ];
     for (let i = 0; i < evs.length; i++) {
       ds.on(evs[i], () => syncProgressFromState());
@@ -1539,6 +1592,7 @@
     pauseXiaoduLeadWalking: () => { trailFollowingActive = false; return true; },
     drawGoldenGuidanceOnCanvas,
     drawBreadcrumbTrail: drawGoldenGuidanceOnCanvas,
+    startGoldenGuide: () => (global.OasisGoldenGuide && typeof global.OasisGoldenGuide.restart === 'function' ? global.OasisGoldenGuide.restart() : false),
     shouldDimPortal,
     skip,
     resetForDemo,
@@ -1546,6 +1600,72 @@
     teardown: destroy,
     esc,
   };
+
+  if (!global.OasisGoldenGuide) {
+    const FALLBACK_KEY = 'oasis_golden_guide_done_v1';
+    const FALLBACK_STEPS = Object.freeze([
+      Object.freeze({ index: 0, stepNumber: 1, id: 'step_mood', mapId: 'studio', x: 0.420, y: 0.440 }),
+      Object.freeze({ index: 1, stepNumber: 2, id: 'step_gacha_portal', mapId: 'studio', x: 0.935, y: 0.500, toMap: 'gacha_hall' }),
+      Object.freeze({ index: 2, stepNumber: 3, id: 'step_summon_or_explore', mapId: 'gacha_hall', x: 0.500, y: 0.500 }),
+    ]);
+    let fbActive = false;
+    let fbIdx = 0;
+    global.OasisGoldenGuide = {
+      STORAGE_KEY: FALLBACK_KEY,
+      SKIP_BTN_ID: 'oasis-golden-guide-skip-btn',
+      STEPS: FALLBACK_STEPS,
+      isActive: () => fbActive,
+      isDone: () => {
+        try { return Boolean(global.localStorage && global.localStorage.getItem(FALLBACK_KEY) === '1'); } catch (_) { return false; }
+      },
+      start: (opts = {}) => {
+        if (!opts.force && global.__OASIS_E2E_SKIP_GOLDEN_GUIDE__ === true) return false;
+        fbIdx = 0;
+        fbActive = true;
+        return true;
+      },
+      skip: () => {
+        fbActive = false;
+        try { if (global.localStorage) global.localStorage.setItem(FALLBACK_KEY, '1'); } catch (_) {}
+        return true;
+      },
+      complete: () => {
+        fbActive = false;
+        try { if (global.localStorage) global.localStorage.setItem(FALLBACK_KEY, '1'); } catch (_) {}
+        return true;
+      },
+      reset: () => {
+        fbActive = false;
+        fbIdx = 0;
+        try { if (global.localStorage) global.localStorage.removeItem(FALLBACK_KEY); } catch (_) {}
+        return true;
+      },
+      restart: function () { this.reset(); return this.start({ force: true }); },
+      getCurrentStep: () => (fbActive ? { ...FALLBACK_STEPS[fbIdx] } : null),
+      getCurrentStepId: () => (fbActive ? FALLBACK_STEPS[fbIdx].id : ''),
+      getCurrentTarget: () => (fbActive ? { stepId: FALLBACK_STEPS[fbIdx].id, ...FALLBACK_STEPS[fbIdx] } : null),
+      isActionAllowed: act => {
+        if (!fbActive) return true;
+        const s = String(act || '').toLowerCase();
+        if (s === 'skip' || s === 'walk' || s === 'oasis-golden-guide-skip-btn') return true;
+        if (fbIdx === 0) return s.includes('mood') || s.includes('desk') || s.includes('checkin');
+        if (fbIdx === 1) return s.includes('gacha');
+        return s.includes('summon') || s.includes('gacha');
+      },
+      notifyAction: () => {
+        if (!fbActive) return false;
+        if (fbIdx < 2) fbIdx += 1;
+        else { fbActive = false; try { global.localStorage?.setItem(FALLBACK_KEY, '1'); } catch (_) {} }
+        return true;
+      },
+      onStepAction: function (a) { return this.notifyAction(a); },
+      onMapChanged: toMap => {
+        if (fbActive && toMap === 'gacha_hall' && fbIdx < 2) { fbIdx = 2; return true; }
+        return false;
+      },
+      advanceStep: function () { return this.notifyAction('advance'); },
+    };
+  }
 
   global.OasisModules = global.OasisModules || {};
   if (typeof global.OasisModules.register === 'function') {

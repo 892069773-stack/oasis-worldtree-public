@@ -87,10 +87,25 @@
       glowBg: '#FFF4CC',
       pillBg: '#FDE68A',
       pillColor: '#92400E',
-      yieldBonus: 48,
-      guardBonus: 52,
-      weight: 13,
+      yieldBonus: 44,
+      guardBonus: 48,
+      weight: 10,
       alertText: '☀️ 炽阳金芒照亮整座部门 Skill 基地！高阶稀世灵宠马上降临！',
+    }),
+    SR: Object.freeze({
+      rank: 'SR',
+      glowTitle: 'SR · 绯紫超凡星芒',
+      badgeText: 'SR · 绯紫超凡灵兽',
+      eggShell: '#F3E8FF',
+      eggSpot: '#9333EA',
+      auraColor: '#C084FC',
+      glowBg: '#FAF5FF',
+      pillBg: '#F3E8FF',
+      pillColor: '#6B21A8',
+      yieldBonus: 54,
+      guardBonus: 58,
+      weight: 4,
+      alertText: '⚡ 绯紫超凡星芒破壳而出！战力高达 195 CP 的 SR 稀有灵宠降临！',
     }),
     SSR: Object.freeze({
       rank: 'SSR',
@@ -104,7 +119,7 @@
       pillColor: '#9E2F1B',
       yieldBonus: 65,
       guardBonus: 70,
-      weight: 7,
+      weight: 0,
       alertText: '🌈 七彩流光大货预警！整片世界树都在共鸣，快点破壳迎接传说灵宠！',
     }),
   });
@@ -961,13 +976,150 @@
   }
 
   function rollEggRarity(seedStr) {
-    // Weighted roll with slight excitement bias so players experience glowing rares naturally!
+    // Standard non-ticket rarity distribution: C (36%), B (30%), A (20%), S (10%), SR (4%)
+    const pg = getPetAI();
+    if (pg && typeof pg.rollNormalDiyPetRarity === 'function') {
+      return pg.rollNormalDiyPetRarity(String(seedStr || '').length);
+    }
     const r = Math.random() * 100;
-    if (r < 12) return 'SSR';
-    if (r < 30) return 'S';
-    if (r < 58) return 'A';
-    if (r < 82) return 'B';
-    return 'C';
+    if (r < 36) return 'C';
+    if (r < 66) return 'B';
+    if (r < 86) return 'A';
+    if (r < 96) return 'S';
+    return 'SR';
+  }
+
+  // Pet DIY Forge & AI Chat state (Items 4 & 6)
+  let petModalSubTab = 'diy'; // 'diy' | 'fusion'
+  let diyCodeText = '';
+  let diyFileName = 'pet_helper.py';
+  let diyPromptText = '';
+  let diyStatusMsg = '';
+  let diyBusy = false;
+  let cfsPetChatLog = [];
+  let cfsPetChatBusy = false;
+
+  function adoptDefaultPet(presetOpts = {}) {
+    const pg = getPetAI();
+    const ds = getDS();
+    let adopted;
+    if (pg && typeof pg.adoptDefaultPet === 'function') {
+      adopted = pg.adoptDefaultPet(Object.assign({ name: '暖阳小柴', emoji: '🐕' }, presetOpts));
+    } else {
+      adopted = {
+        id: 'pet_adopt_' + Date.now().toString(36),
+        name: String(presetOpts.name || '暖阳小柴'),
+        emoji: String(presetOpts.emoji || '🐕'),
+        rarity: 'C',
+        level: 1,
+        exp: 0,
+        directAdoption: true,
+        skillName: '🌱 初心护苗冲撞',
+      };
+      if (ds && typeof ds.saveCustomAiPet === 'function') ds.saveCustomAiPet(adopted);
+    }
+    diyStatusMsg = `🌱 领养成功！已获得默认灵宠【C级 Lv.1 · ${adopted.name}】（投喂或上传Skill升至Lv.3即可战胜Lv.1 SR）！`;
+    playSfx('chime');
+    if (activeModal === 'pet_fusion') renderActiveModal();
+    return adopted;
+  }
+
+  async function forgeNormalDiyPet(params = {}) {
+    const codeText = String(params.codeText !== undefined ? params.codeText : diyCodeText).trim();
+    const fileName = String(params.fileName || diyFileName || 'diy_pet.js').trim();
+    const promptText = String(params.promptText !== undefined ? params.promptText : (diyPromptText || '闪电机械小猫')).trim();
+    const pg = getPetAI();
+    const ds = getDS();
+    const gc = (global.OasisModules && global.OasisModules.GachaCinema) || null;
+
+    let forged = null;
+    if (gc && typeof gc.forgePetFromSourceCodeBridge === 'function') {
+      forged = await gc.forgePetFromSourceCodeBridge({
+        codeText,
+        fileName,
+        promptText,
+        useLegendaryTicket: false,
+      });
+    } else if (global.DioramaAI && typeof global.DioramaAI.forgeCustomPetFromCode === 'function') {
+      const res = await global.DioramaAI.forgeCustomPetFromCode({
+        codeText,
+        fileName,
+        promptText,
+        useLegendaryTicket: false,
+      });
+      const r = ['C', 'B', 'A', 'S', 'SR'].includes(String(res && res.rarity).toUpperCase())
+        ? String(res.rarity).toUpperCase()
+        : rollEggRarity(codeText);
+      forged = Object.assign({}, res, { rarity: r, level: 1, exp: 0, directAdoption: false });
+      if (pg && typeof pg.sanitizePetObject === 'function') forged = pg.sanitizePetObject(forged);
+    } else {
+      const r = rollEggRarity(codeText);
+      forged = {
+        id: 'pet_diy_' + Date.now().toString(36),
+        name: promptText.slice(0, 14) || '自制小灵宠',
+        emoji: '🐾',
+        rarity: r,
+        level: 1,
+        exp: 0,
+        directAdoption: false,
+        skillName: '⚡ 源码守护连击',
+      };
+      if (pg && typeof pg.sanitizePetObject === 'function') forged = pg.sanitizePetObject(forged);
+    }
+
+    if (!['C', 'B', 'A', 'S', 'SR'].includes(forged.rarity)) {
+      forged.rarity = rollEggRarity(codeText);
+    }
+    forged.level = 1;
+    forged.directAdoption = false;
+
+    if (ds && typeof ds.saveCustomAiPet === 'function') ds.saveCustomAiPet(forged);
+    if (ds && typeof ds.addPetToRoster === 'function') ds.addPetToRoster(forged);
+    playSfx('hatch');
+    diyStatusMsg = `🎉 源码锻造完成！诞生【${forged.rarity}级 Lv.1 · ${forged.name}】！`;
+    if (activeModal === 'pet_fusion') renderActiveModal();
+    return forged;
+  }
+
+  async function sendCfsPetChat(rawText) {
+    if (cfsPetChatBusy) return null;
+    const txt = String(rawText || '').trim();
+    if (!txt) return null;
+    const ds = getDS();
+    const pg = getPetAI();
+    const myPetObj = (ds && typeof ds.getCustomAiPet === 'function' && ds.getCustomAiPet()) || {
+      name: '小度暖阳柴',
+      emoji: '🐶',
+      rarity: 'C',
+      level: 1,
+    };
+    cfsPetChatBusy = true;
+    cfsPetChatLog.push({ role: 'user', text: txt });
+    renderActiveModal();
+    let reply = '';
+    try {
+      if (pg && typeof pg.chatWithMyPet === 'function') {
+        const res = await pg.chatWithMyPet(myPetObj, txt);
+        reply = res && res.reply ? res.reply : '';
+      } else if (global.DioramaAI && typeof global.DioramaAI.chatWithPersona === 'function') {
+        const res = await global.DioramaAI.chatWithPersona({
+          npcId: `pet_${myPetObj.id || 'default'}`,
+          npcName: myPetObj.name || '灵宠',
+          personaPrompt: myPetObj.personaPrompt || `你是玩家可爱的灵宠${myPetObj.name}，简短温暖回应主人。`,
+          userText: txt,
+          lang: 'zh',
+        });
+        reply = res && res.reply ? res.reply : '';
+      }
+    } catch (_) {}
+    if (!reply) {
+      reply = `${myPetObj.emoji || '🐾'}「收到啦主人！${myPetObj.name}会努力升级守护菜园的✨！」`;
+    }
+    cfsPetChatLog.push({ role: 'pet', name: myPetObj.name || '灵宠', emoji: myPetObj.emoji || '🐾', text: reply });
+    if (cfsPetChatLog.length > 10) cfsPetChatLog = cfsPetChatLog.slice(-10);
+    cfsPetChatBusy = false;
+    if (activeModal === 'pet_fusion') renderActiveModal();
+    return reply;
   }
 
   function startPetFusion() {
@@ -2410,16 +2562,89 @@
       `;
     }
 
+    const ds = getDS();
+    const curPetObj = (ds && typeof ds.getCustomAiPet === 'function' && ds.getCustomAiPet()) || null;
+    const curRarity = (curPetObj && curPetObj.rarity) || 'C';
+    const curLv = (curPetObj && curPetObj.level) || 1;
+    const diyStageHtml = `
+      <div class="ocfs-two-col" style="margin-bottom:12px">
+        <div class="ocfs-card warm">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span style="font-size:14px;font-weight:900">🌱 免费领养默认灵宠（固定 C级 Lv.1）</span>
+            <span class="ocfs-pill emerald">0 消耗 · 升至Lv.3可赢1级SR</span>
+          </div>
+          <div style="font-size:12px;color:#5C4A38;line-height:1.45">
+            新手直接免费领养的灵宠均为 <b>C级 Lv.1（基础战力 100 CP）</b>；通过投喂灵粮、上传原创 Skill 或护园切磋升到 <b>Lv.3（260 CP）</b> 即可稳稳击败 Lv.1 SR（195 CP）！
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ocfs-btn sm emerald" data-ocfs-act="adopt-default-c" data-pet-name="暖阳小柴" data-pet-emoji="🐕">🐕 领养默认 C级暖阳小柴</button>
+            <button type="button" class="ocfs-btn sm" data-ocfs-act="adopt-default-c" data-pet-name="晨露小水豚" data-pet-emoji="🍊">🍊 领养默认 C级小水豚</button>
+          </div>
+          <div style="margin-top:6px;padding-top:8px;border-top:1.5px dashed #C8B698;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:800;color:#6B21A8">📜 想要保底 SR / SSR 佐助等专属神宠？</span>
+            <button type="button" class="ocfs-btn sm violet" data-ocfs-act="open-legendary-forge">📜 去传说自制券锻造台</button>
+          </div>
+        </div>
+
+        <div class="ocfs-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span style="font-size:14px;font-weight:900">🔥 普通 DIY 源码自制灵宠（随机 C~SR）</span>
+            <span class="ocfs-pill">无需自制券 · C/B/A/S/SR</span>
+          </div>
+          <input type="text" id="ocfs-diy-pet-prompt" class="ocfs-input" maxlength="80"
+            placeholder="输入角色/萌宠描述（如：闪电机械小猫 / 烈焰小火龙）" value="${esc(diyPromptText)}" />
+          <textarea id="ocfs-diy-pet-code" class="ocfs-input" rows="2"
+            placeholder="可选：粘贴任意源代码片段，代码越丰富越容易出高阶品质（C 36% / B 30% / A 20% / S 10% / SR 4%）">${esc(diyCodeText)}</textarea>
+          <button type="button" class="ocfs-btn primary" style="width:100%" data-ocfs-act="forge-normal-diy" ${diyBusy ? 'disabled' : ''}>
+            ${diyBusy ? '⚡ 正在编译锻造灵宠…' : '🔨 普通源码锻造灵宠（随机 C / B / A / S / SR）'}
+          </button>
+          ${diyStatusMsg ? `<div style="font-size:12px;font-weight:800;color:#166534">${esc(diyStatusMsg)}</div>` : ''}
+        </div>
+      </div>
+    `;
+
+    const petChatBoxHtml = `
+      <div class="ocfs-card" style="margin-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span style="font-size:14px;font-weight:900">💬 和我的灵宠聊天（AI）</span>
+          <span class="ocfs-pill cream">${esc((curPetObj && curPetObj.emoji) || myPet.emoji)} ${esc((curPetObj && curPetObj.name) || myPet.name)} · ${esc(curRarity)} Lv.${curLv}</span>
+        </div>
+        <div id="ocfs-pet-chat-feed" style="display:flex;flex-direction:column;gap:6px;max-height:110px;overflow-y:auto;padding:8px 10px;background:#FAF3E3;border:1.5px solid #1E1B18;border-radius:10px;font-size:12.5px">
+          ${cfsPetChatLog.length
+            ? cfsPetChatLog.map(m => m.role === 'user'
+                ? `<div style="align-self:flex-end;background:#DBEAFE;border:1.5px solid #1E1B18;padding:4px 9px;border-radius:9px;font-weight:800">🧑‍💻 我：${esc(m.text)}</div>`
+                : `<div style="align-self:flex-start;background:#FFFDF7;border:1.5px solid #1E1B18;padding:4px 9px;border-radius:9px;font-weight:800">${esc(m.emoji || '🐾')} ${esc(m.name || '灵宠')}：${esc(m.text)}</div>`
+              ).join('')
+            : `<div style="color:#5C4A38;font-weight:700">${esc((curPetObj && curPetObj.emoji) || myPet.emoji)} ${esc((curPetObj && curPetObj.name) || myPet.name)}：主人好呀！和我聊聊天或者带我去菜园巡逻吧～</div>`
+          }
+        </div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="ocfs-pet-chat-input" class="ocfs-input" maxlength="120"
+            placeholder="对你的灵宠说句话吧（支持中文输入法回车发送）…" style="flex:1" />
+          <button type="button" class="ocfs-btn sm primary" data-ocfs-act="send-pet-chat" ${cfsPetChatBusy ? 'disabled' : ''}>
+            ${cfsPetChatBusy ? '思考中…' : '发送'}
+          </button>
+        </div>
+      </div>
+    `;
+
     return `
       <div class="ocfs-header">
         <div class="ocfs-header-left">
-          <h2 class="ocfs-title">🥚 双宠融合孵蛋巢</h2>
-          <span class="ocfs-pill emerald">双特质继承</span>
-          <span class="ocfs-pill terra">C / B / A / S / SSR 光晕预兆</span>
+          <h2 class="ocfs-title">🐾 灵宠领养 · 源码锻造 & 融合蛋巢</h2>
+          <span class="ocfs-pill emerald">C / B / A / S / SR / SSR 阶梯</span>
+          <span class="ocfs-pill terra">3级C 稳赢 1级SR</span>
         </div>
         <button type="button" class="ocfs-btn close-btn" data-ocfs-act="close">✕</button>
       </div>
-      <div class="ocfs-body">${stageHtml}</div>
+      <div class="ocfs-body">
+        <div class="ocfs-tabs" style="margin-bottom:10px">
+          <button type="button" class="ocfs-tab ${petModalSubTab === 'diy' ? 'active' : ''}" data-ocfs-ptab="diy">🐾 免费领养 & 源码自制 (C~SR)</button>
+          <button type="button" class="ocfs-tab ${petModalSubTab === 'fusion' ? 'active' : ''}" data-ocfs-ptab="fusion">🥚 双宠融合孵蛋巢</button>
+        </div>
+        ${petModalSubTab === 'diy' ? diyStageHtml : stageHtml}
+        ${petChatBoxHtml}
+      </div>
     `;
   }
 
@@ -2913,18 +3138,70 @@
   }
 
   function bindModalEvents(overlay) {
+    ['keydown', 'keyup', 'keypress'].forEach(evtName => {
+      overlay.addEventListener(evtName, (ev) => {
+        const t = ev.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
+          ev.stopPropagation();
+          if (evtName === 'keydown' && t.id === 'ocfs-pet-chat-input' && ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
+            ev.preventDefault();
+            sendCfsPetChat(t.value);
+          }
+        }
+      });
+    });
+
     overlay.addEventListener('click', (ev) => {
       if (ev.target === overlay) {
         closeModal();
         return;
       }
       const el = ev.target && ev.target.closest
-        ? ev.target.closest('[data-ocfs-act],[data-ocfs-partner],[data-ocfs-equip-pet],[data-ocfs-ftab],[data-ocfs-outfit-chip],[data-ocfs-outfit-tier],[data-ocfs-wear-outfit],[data-ocfs-anime-chip],[data-ocfs-equip-anime],[data-ocfs-praise],[data-ocfs-req-act]')
+        ? ev.target.closest('[data-ocfs-act],[data-ocfs-ptab],[data-ocfs-partner],[data-ocfs-equip-pet],[data-ocfs-ftab],[data-ocfs-outfit-chip],[data-ocfs-outfit-tier],[data-ocfs-wear-outfit],[data-ocfs-anime-chip],[data-ocfs-equip-anime],[data-ocfs-praise],[data-ocfs-req-act]')
         : null;
       if (!el) return;
 
+      const ptab = el.getAttribute('data-ocfs-ptab');
+      if (ptab === 'diy' || ptab === 'fusion') {
+        petModalSubTab = ptab;
+        renderActiveModal();
+        return;
+      }
+
       const act = el.getAttribute('data-ocfs-act');
       if (act === 'close') { closeModal(); return; }
+      if (act === 'adopt-default-c') {
+        adoptDefaultPet({
+          name: el.getAttribute('data-pet-name') || '暖阳小柴',
+          emoji: el.getAttribute('data-pet-emoji') || '🐕',
+        });
+        return;
+      }
+      if (act === 'forge-normal-diy') {
+        if (!diyBusy) {
+          diyBusy = true;
+          renderActiveModal();
+          forgeNormalDiyPet().finally(() => {
+            diyBusy = false;
+            renderActiveModal();
+          });
+        }
+        return;
+      }
+      if (act === 'open-legendary-forge') {
+        closeModal();
+        if (global.OasisModules?.GachaCinema?.openLegendaryPetForgeModal) {
+          global.OasisModules.GachaCinema.openLegendaryPetForgeModal();
+        }
+        return;
+      }
+      if (act === 'send-pet-chat') {
+        const inp = document.getElementById('ocfs-pet-chat-input');
+        if (inp && inp.value.trim()) {
+          sendCfsPetChat(inp.value);
+        }
+        return;
+      }
       if (act === 'start-fusion') { startPetFusion(); return; }
       if (act === 'hatch-egg') { hatchMysteryEgg(); return; }
       if (act === 'reset-nest') { resetFusionNest(); return; }
@@ -3019,6 +3296,8 @@
       if (!t || !t.id) return;
       if (t.id === 'ocfs-outfit-prompt') outfitPrompt = t.value;
       else if (t.id === 'ocfs-outfit-snippet') outfitSnippet = t.value;
+      else if (t.id === 'ocfs-diy-pet-prompt') diyPromptText = t.value;
+      else if (t.id === 'ocfs-diy-pet-code') diyCodeText = t.value;
       else if (t.id === 'ocfs-anime-prompt') {
         animePrompt = t.value;
         latestAnimeSkin = buildCustomAnimePixelSkin(animePrompt || ANIME_PROMPT_CHIPS[0], animeRefColors);
@@ -3143,8 +3422,15 @@
     ANIME_SKIN_COST,
     init,
     closeModal,
-    // 1. Dual-Pet Egg Fusion
+    // 1. Pet Adoption, Normal DIY Forge, AI Pet Chat & Dual-Pet Egg Fusion
     openPetFusionModal,
+    openDiyPetForgeModal: (opts = {}) => {
+      petModalSubTab = 'diy';
+      return openPetFusionModal(opts);
+    },
+    adoptDefaultPet,
+    forgeNormalDiyPet,
+    sendPetChat: sendCfsPetChat,
     applyPetFusionServerState,
     getActiveEgg: () => (fusionState.egg ? { ...fusionState.egg } : null),
     // 2. AI Outfit & Anime Character Studio (Material-Only!)

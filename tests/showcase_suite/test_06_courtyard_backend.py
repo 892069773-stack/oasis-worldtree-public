@@ -244,6 +244,73 @@ class CourtyardBackendUnitTests(unittest.TestCase):
         if tumbler is not None:
             self.assertGreaterEqual(int(tumbler.get("cost") or tumbler.get("points") or 0), 2000)
 
+    def test_09_v33_gacha_hall_map_and_normal_chinese_moments_pass(self):
+        self.assertIn("gacha_hall", self.srv.VALID_MAP_IDS)
+        self.assertEqual(self.srv._normalize_map_id("gacha_hall"), "gacha_hall")
+
+        normal_chinese_posts = [
+            "今天江南庭院的风景真美呀！🌸",
+            "今天好忙呀，想喝冰美式，求推荐歌单！",
+            "今天吃了妈妈的菜，天津大麻花配超大麻辣烫真香！",
+            "梅雨天衣服晾不干了，研究一下固体废物环保回收～",
+        ]
+        for idx, text in enumerate(normal_chinese_posts):
+            res = self.srv.handle_post_courtyard_moment(
+                {
+                    "wing": "cn",
+                    "category": "life",
+                    "authorAlias": f"江南水獭 #{300 + idx}",
+                    "content": text,
+                }
+            )
+            self.assertTrue(res["ok"], f"Normal Chinese sentence must pass: {text}")
+            self.assertEqual(res["moment"]["content"], text)
+
+        with self.assertRaises(self.srv.ApiClientError) as ctx_rant:
+            self.srv.handle_post_courtyard_moment(
+                {"wing": "cn", "content": "不想上班"}
+            )
+        self.assertEqual(ctx_rant.exception.status_code, 400)
+        self.assertTrue(ctx_rant.exception.payload.get("blocked"))
+
+    def test_10_v33_courtyard_jukebox_multiplayer_sync_and_stop(self):
+        init_res = self.srv.handle_get_courtyard_jukebox({"wing": ["jp"]})
+        self.assertTrue(init_res["ok"])
+        self.assertFalse(init_res["active"])
+
+        posted = self.srv.handle_post_courtyard_jukebox(
+            {
+                "wing": "jp",
+                "trackId": "qq_jay_qingtian",
+                "title": "晴天",
+                "artist": "周杰伦",
+                "audioUrl": "media/bgm/bgm_courtyard_jp.mp3?v=33.0",
+                "djAlias": "樱花DJ獭 #253",
+            }
+        )
+        self.assertTrue(posted["ok"])
+        self.assertTrue(posted["active"])
+        self.assertEqual(posted["broadcast"]["title"], "晴天")
+
+        polled = self.srv.handle_get_courtyard_jukebox({"wing": ["jp"]})
+        self.assertTrue(polled["ok"])
+        self.assertTrue(polled["active"])
+        self.assertEqual(polled["broadcast"]["title"], "晴天")
+        self.assertEqual(polled["broadcast"]["djAlias"], "樱花DJ獭 #253")
+        self.assertGreaterEqual(polled["broadcast"]["elapsedMs"], 0)
+
+        # Jukebox sync overlay must NEVER leak into Moments feed
+        feed = self.srv.handle_get_courtyard_moments({"peerId": ["peer_ut_1"]})
+        self.assertFalse(
+            any(str(m.get("momentId", "")).startswith("__jukebox_") for m in feed["moments"])
+        )
+
+        stopped = self.srv.handle_post_courtyard_jukebox({"wing": "jp", "action": "stop"})
+        self.assertTrue(stopped["ok"])
+        self.assertFalse(stopped["active"])
+        after_stop = self.srv.handle_get_courtyard_jukebox({"wing": ["jp"]})
+        self.assertFalse(after_stop["active"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -10730,13 +10730,20 @@
     const prevPet = getActiveCustomAiPet();
     const prevQuota = getPetGuardQuotaSummarySafe();
 
-    // Max 1 Active Pet Rule: replace active sprite/name cleanly while preserving accumulated Pet Level & guarded starlight progress!
-    const inheritedLevel = Math.max(
-      1,
-      Number(prevQuota && prevQuota.level) || 1,
-      Number(prevPet && prevPet.level) || 1,
-      Number(petRes.level) || 1
-    );
+    const isDirectCAdoption = Boolean(petRes.directAdoption);
+    const inheritedLevel = isDirectCAdoption
+      ? 1
+      : Math.max(
+          1,
+          Number(prevQuota && prevQuota.level) || 1,
+          Number(prevPet && !prevPet.directAdoption && prevPet.level) || 1,
+          Number(petRes.level) || 1
+        );
+    const resolvedRarity = isDirectCAdoption
+      ? 'C'
+      : (['C', 'B', 'A', 'S', 'SR', 'SSR'].includes(String(petRes.rarity || '').toUpperCase())
+          ? String(petRes.rarity).toUpperCase()
+          : 'C');
     const inheritedGuarded = Math.max(
       0,
       Number(prevQuota && (prevQuota.dailyGuardedToday ?? prevQuota.dailyGuardedStarlight)) || 0,
@@ -10750,7 +10757,10 @@
     const inheritedFollows = prevPet ? Boolean(prevPet.followsPlayer) : Boolean(petRes.followsPlayer);
 
     const mergedPet = Object.assign({}, petRes, {
+      rarity: resolvedRarity,
       level: inheritedLevel,
+      exp: isDirectCAdoption ? 0 : Math.max(0, Number(petRes.exp) || 0),
+      directAdoption: isDirectCAdoption,
       dailyGuardedStarlight: inheritedGuarded,
       affection: inheritedAffection,
       followsPlayer: inheritedFollows,
@@ -10794,7 +10804,19 @@
       if (mergedPet.skillDesc) finalPet.skillDesc = mergedPet.skillDesc;
       if (mergedPet.battleCry) finalPet.battleCry = mergedPet.battleCry;
     }
+    finalPet.rarity = resolvedRarity;
     finalPet.level = inheritedLevel;
+    finalPet.exp = isDirectCAdoption ? 0 : Math.max(0, Number(mergedPet.exp) || 0);
+    finalPet.directAdoption = isDirectCAdoption;
+    if (mergedPet.visualSpec && typeof mergedPet.visualSpec === 'object') {
+      finalPet.visualSpec = mergedPet.visualSpec;
+    }
+    if (Array.isArray(mergedPet.skills) && mergedPet.skills.length > 0) {
+      finalPet.skills = mergedPet.skills.slice();
+    }
+    if (mergedPet.personaPrompt) {
+      finalPet.personaPrompt = mergedPet.personaPrompt;
+    }
     finalPet.dailyGuardedStarlight = inheritedGuarded;
     finalPet.affection = inheritedAffection;
     finalPet.followsPlayer = inheritedFollows;
@@ -11040,15 +11062,57 @@
     pruneAndRefreshContainers('forge', { force: true });
     pruneAndRefreshContainers('pad', { force: true });
 
+    const isDirectAdopt = Boolean(isObjInput && optsOrPrompt.directAdoption);
     const hadPrevPet = Boolean(getActiveCustomAiPet());
     let petRes = null;
     try {
-      petRes = await safeForgeCustomAiPet({
-        promptOrCode: cleanPrompt,
-        bundleSpec: bundleSpec || null,
-        roleId: toGatewayRoleId(st && (st.pizzaRole || st.myRole)),
-        deptName: resolveMyHomeDeptFarmSafe().deptName || '本部门 Skill 基地',
-      });
+      const pg = global.OasisModules && global.OasisModules.PetGardenAI;
+      if (isDirectAdopt && pg && typeof pg.adoptDefaultPet === 'function') {
+        petRes = pg.adoptDefaultPet({
+          name: (bundleSpec && bundleSpec.name) || cleanPrompt.slice(0, 14),
+          emoji: (bundleSpec && bundleSpec.emoji) || '🐕',
+          prompt: cleanPrompt,
+          skillName: bundleSpec && bundleSpec.skillName,
+        });
+      } else {
+        petRes = await safeForgeCustomAiPet({
+          promptOrCode: cleanPrompt,
+          bundleSpec: bundleSpec || null,
+          roleId: toGatewayRoleId(st && (st.pizzaRole || st.myRole)),
+          deptName: resolveMyHomeDeptFarmSafe().deptName || '本部门 Skill 基地',
+        });
+        if (isDirectAdopt) {
+          petRes = Object.assign({}, petRes, { rarity: 'C', level: 1, exp: 0, directAdoption: true });
+        } else {
+          // Normal DIY AI Pet Forge rolls C (36%), B (30%), A (20%), S (10%), SR (4%)!
+          let codeRarity = null;
+          if (global.DioramaAI && typeof global.DioramaAI.forgeCustomPetFromCode === 'function') {
+            try {
+              const codeRes = await global.DioramaAI.forgeCustomPetFromCode({
+                codeText: cleanPrompt,
+                fileName: 'diy_forge.txt',
+                promptText: cleanPrompt,
+                useLegendaryTicket: false,
+              });
+              if (codeRes && typeof codeRes === 'object') {
+                codeRarity = String(codeRes.rarity || '').toUpperCase();
+                if (codeRes.visualSpec) petRes.visualSpec = codeRes.visualSpec;
+                if (Array.isArray(codeRes.skills) && codeRes.skills.length) petRes.skills = codeRes.skills;
+                if (codeRes.personaPrompt) petRes.personaPrompt = codeRes.personaPrompt;
+              }
+            } catch (_) {}
+          }
+          const validNormal = ['C', 'B', 'A', 'S', 'SR'];
+          const rolledRarity = validNormal.includes(codeRarity)
+            ? codeRarity
+            : (pg && typeof pg.rollNormalDiyPetRarity === 'function' ? pg.rollNormalDiyPetRarity(cleanPrompt.length) : 'B');
+          petRes = Object.assign({}, petRes, {
+            rarity: rolledRarity,
+            level: Number(petRes.level) || 1,
+            directAdoption: false,
+          });
+        }
+      }
       const savedWrap = saveCustomAiPetSafe(petRes);
       if (savedWrap && savedWrap.pet && typeof savedWrap.pet === 'object') {
         petRes = savedWrap.pet;
@@ -15401,7 +15465,23 @@
                 ${runtime.petForgeLoading ? '⏳ 召唤中…' : '🔥 脑洞召唤'}
               </button>
             </div>
-            <div class="econ-gov-foot">⚖️ 240点公平天平制：敏捷、守护、巧手三项总点恒定 240，既保留每只灵宠的拿手绝活，又绝不超模碾压</div>
+            <div class="econ-gov-foot">⚖️ 品质阶梯（C/B/A/S/SR/SSR）：免费领养默认 <b>C级 Lv.1</b>；普通脑洞/源码召唤随机出 <b>C~SR</b>；使用「📜 传说级宠物自制券」保底 <b>SR/SSR</b>！培养升至 <b>Lv.3 C级 (260 CP)</b> 即可稳赢 Lv.1 SR (195 CP)！</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px">
+              <span style="font-size:11.5px;color:#e9d5ff">📜 拥有传说自制券？可上传任意代码生成宇智波佐助等 SR/SSR 神宠！</span>
+              <button type="button" class="econ-chip-btn active" style="background:#7c3aed;border-color:#c084fc;color:#fff" data-econ-action="open-legendary-pet-forge">📜 开启传说源码锻宠台</button>
+            </div>
+            ${activePet ? `
+              <div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#111a2b;border:1px solid rgba(125,211,252,0.35)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap">
+                  <b style="font-size:12px;color:#bae6fd">💬 和我的灵宠聊天（AI）· ${esc(activePet.emoji || '🐾')} ${esc(activePet.name)} [${esc(activePet.rarity || 'C')}·Lv.${activePet.level || 1}]</b>
+                </div>
+                ${runtime.lastPetChatReply ? `<div style="font-size:12px;color:#fef3c7;padding:6px 9px;border-radius:8px;background:#1e293b;margin-bottom:6px">${esc(runtime.lastPetChatReply)}</div>` : ''}
+                <div style="display:grid;grid-template-columns:1fr auto;gap:6px">
+                  <input class="inp" data-econ-field="pet-ai-chat-inp" placeholder="和 ${esc(activePet.name)} 聊两句吧（支持中文输入法回车发送）…" style="width:100%;border-radius:8px;padding:5px 9px;font-size:12px">
+                  <button type="button" class="econ-cta-gold" style="padding:5px 12px;font-size:11.5px" data-econ-action="pet-ai-chat-send">发送</button>
+                </div>
+              </div>
+            ` : ''}
             ${runtime.lastPetForgeNotice ? `<div style="font-size:11.5px;color:#6ee7b7">${esc(runtime.lastPetForgeNotice)}</div>` : ''}
           </div>
         </div>
@@ -16336,36 +16416,40 @@
       try { global.OasisDialogue.close('goto_gacha_map'); } catch (_) {}
     }
     if (global.DioramaUI && typeof global.DioramaUI.gotoMap === 'function') {
-      return global.DioramaUI.gotoMap('gacha');
+      return global.DioramaUI.gotoMap('gacha_hall');
     }
     if (global.DioramaUI && typeof global.DioramaUI.quickTeleport === 'function') {
-      return global.DioramaUI.quickTeleport('gacha');
+      return global.DioramaUI.quickTeleport('gacha_hall');
     }
     if (typeof global.gotoMap === 'function') {
-      return global.gotoMap('gacha');
+      return global.gotoMap('gacha_hall');
     }
     const de = global.DioramaEngine;
     if (de && typeof de.switchScene === 'function') {
-      return de.switchScene('gacha', { x: 0.50, y: 0.72 }, { viaPortal: true });
+      return de.switchScene('gacha_hall', { x: 0.500, y: 0.735 }, { viaPortal: true });
     }
     const ds = getDS();
     if (ds && typeof ds.switchMap === 'function') {
-      return ds.switchMap('gacha', { viaPortal: true });
+      return ds.switchMap('gacha_hall', { viaPortal: true });
     }
     return false;
   }
 
   const STARLIGHT_GACHA_POOLS = Object.freeze({
     SSR: Object.freeze([
-      Object.freeze({ id: 'gacha_ssr_miniswag', rarity: 'SSR', ssrVariant: 'capybara', kind: 'voucher', goodId: 'g_grab', icon: '🎟️', name: '实物小周边幸运兑换券', costRef: 880, desc: '0.6% 稀世大奖（70抽保底）· 凭 OASIS 唯一匿名码找行政/BP 领限定小周边！' }),
+      Object.freeze({ id: 'ssr_legendary_pet_diy_ticket', rarity: 'SSR', ssrVariant: 'corgi_crit', kind: 'legendary_pet_ticket', icon: '📜', name: '传说级宠物自制券 · 源码召唤契约', costRef: 680, desc: '可在祈愿殿右侧符文铁砧上传任意源代码并召唤任意角色（如宇智波佐助），100% 保底锻造 SR/SSR 专属神宠！' }),
+      Object.freeze({ id: 'ssr_lucky_swag_ticket', rarity: 'SSR', ssrVariant: 'capybara', kind: 'voucher', goodId: 'g_grab', icon: '🎁', name: '实物周边礼品礼券', costRef: 880, desc: '0.6% 稀世大奖（70抽硬保底）· 凭 OASIS-GIFT-XXXX 唯一匿名码找行政/BP 领限定周边！' }),
+      Object.freeze({ id: 'outfit_091', rarity: 'SSR', ssrVariant: 'capybara', kind: 'outfit', outfitId: 'outfit_091', icon: '🪽', name: '苍穹星神·六翼圣辉礼装', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！自带舒展六翼圣辉羽翼与黄金星冕光环！' }),
+      Object.freeze({ id: 'outfit_096', rarity: 'SSR', ssrVariant: 'corgi_crit', kind: 'outfit', outfitId: 'outfit_096', icon: '⚡', name: '暗夜君王·黑闪咒力披风', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！行走间迸发红黑交织的「黒閃」雷霆电弧与暗金披风残影！' }),
+      Object.freeze({ id: 'outfit_101', rarity: 'SSR', ssrVariant: 'tehtaric', kind: 'outfit', outfitId: 'outfit_101', icon: '🗡️', name: '九天剑仙·御剑流光霓裳', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！周身环绕青霜飞剑阵列与九天流光仙霞飘带！' }),
+      Object.freeze({ id: 'outfit_107', rarity: 'SSR', ssrVariant: 'tehtaric', kind: 'outfit', outfitId: 'outfit_107', icon: '🛸', name: '赛博神明·霓虹浮游炮战甲', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！双肩悬浮全息霓虹浮游炮与量子神环！' }),
     ]),
     SR: Object.freeze([
-      Object.freeze({ id: 'gacha_sr_outfit_091', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_091', icon: '🌿', name: '世界树金叶守护礼服',   costRef: 260, desc: '4★ 限定服装直入衣橱！翠金冠冕环绕生机金叶，全场焦点穿搭' }),
       Object.freeze({ id: 'gacha_sr_outfit_092', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_092', icon: '🗼', name: '海角灯塔星冕披风',     costRef: 260, desc: '4★ 限定服装直入衣橱！深海星河长披风配温暖引航金提灯' }),
-      Object.freeze({ id: 'gacha_sr_outfit_096', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_096', icon: '✨', name: '狮城星耀丝绒晚礼服',   costRef: 280, desc: '4★ 限定服装直入衣橱！午夜蓝丝绒镶嵌璀璨星钻光泽' }),
-      Object.freeze({ id: 'gacha_sr_outfit_101', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_101', icon: '❄️', name: '极昼冰晶六翼圣羽衣',   costRef: 280, desc: '4★ 限定服装直入衣橱！层叠洁白羽翼散发柔和极光' }),
+      Object.freeze({ id: 'gacha_sr_outfit_021', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_021', icon: '✨', name: '狮城星耀丝绒晚礼服',   costRef: 280, desc: '4★ 限定服装直入衣橱！午夜蓝丝绒镶嵌璀璨星钻光泽' }),
+      Object.freeze({ id: 'gacha_sr_outfit_025', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_025', icon: '❄️', name: '极昼冰晶圣羽衣',       costRef: 280, desc: '4★ 限定服装直入衣橱！层叠洁白羽饰散发柔和极光' }),
       Object.freeze({ id: 'gacha_sr_outfit_102', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_102', icon: '🔥', name: '盛世霓凰赤金华服',     costRef: 290, desc: '4★ 限定服装直入衣橱！鎏金凤羽云肩配丹红长摆气场全开' }),
-      Object.freeze({ id: 'gacha_sr_outfit_107', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_107', icon: '🎻', name: '银河交响首席燕尾服',   costRef: 300, desc: '4★ 限定服装直入衣橱！黑金丝绒燕尾礼服手持星光指挥棒' }),
+      Object.freeze({ id: 'gacha_sr_outfit_029', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_029', icon: '🎻', name: '银河交响首席燕尾服',   costRef: 300, desc: '4★ 限定服装直入衣橱！黑金丝绒燕尾礼服手持星光指挥棒' }),
     ]),
     R: Object.freeze([
       Object.freeze({ id: 'gacha_r_pts10',    rarity: 'R', kind: 'starlight', amount: 10, icon: '✨', name: '星光微光返还 +10✨' }),
@@ -16405,6 +16489,11 @@
     const ds = getDS();
     const st = getState();
     if (!ds || !st || !item) return { grantNote: '已入账' };
+
+    if (item.kind === 'legendary_pet_ticket') {
+      const nextCnt = typeof ds.addLegendaryPetTicket === 'function' ? ds.addLegendaryPetTicket(1) : 1;
+      return { grantNote: `📜 传说级宠物自制券 +1（现持有 ${nextCnt} 张）`, legendaryTicketAdded: 1 };
+    }
 
     if (item.kind === 'voucher') {
       const code = makeAnonymousClaimCode();
@@ -17368,6 +17457,25 @@
       const focusedPlotIdx = Number.isInteger(Number(opts.plotIdx)) ? Number(opts.plotIdx) : -1;
       const focusedPlot = focusedPlotIdx >= 0 ? farmPlots16[focusedPlotIdx] : null;
       const raidPet = getActiveCustomAiPet();
+      const rawGuardInfo = global.OasisModules?.PetGardenAI?.getNeighborGuardState?.(activeDept.id, Date.now());
+      const guardMode = typeof rawGuardInfo === 'string'
+        ? rawGuardInfo
+        : String(rawGuardInfo?.state || rawGuardInfo?.mode || 'alert');
+      const guardBadgeLabel = guardMode === 'sleeping'
+        ? '💤 守园灵宠打盹呼呼大睡（现在偷菜可静步潜行免战成功！）'
+        : guardMode === 'roaming_away'
+          ? '🍙 守园灵宠溜达喝水中（远角田块可静步潜行！）'
+          : '🛡️ 守园灵宠警戒巡逻中（偷菜将触发灵宠护园遭遇战！）';
+      const guardBadgeBg = guardMode === 'sleeping'
+        ? 'rgba(56,189,248,0.18)'
+        : guardMode === 'roaming_away'
+          ? 'rgba(52,211,153,0.18)'
+          : 'rgba(248,113,113,0.18)';
+      const guardBadgeBorder = guardMode === 'sleeping'
+        ? 'rgba(125,211,252,0.55)'
+        : guardMode === 'roaming_away'
+          ? 'rgba(110,231,183,0.55)'
+          : 'rgba(252,165,165,0.55)';
 
       // 1 Featured Highlight Card
       const featuredCardHtml = `
@@ -17377,11 +17485,12 @@
               <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
                 <span class="econ-star-badge">⭐ 本组招牌作品</span>
                 <b style="font-size:14px;color:#fef3c7">《${esc(activeDept.topPrompt)}》</b>
+                ${activeDept.id !== resolveMyHomeDeptIdSafe() ? `<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${guardBadgeBg};border:1px solid ${guardBadgeBorder};color:#f8fafc">${esc(guardBadgeLabel)}</span>` : ''}
               </div>
               <div style="font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.5">
                 ${activeDept.stolen
                   ? `✅ 今日串门采风星光已领！本组全部作品包可无限次免费下载复用。`
-                  : `✨ 串门采风可领今日好礼：<b>+10✨ 星光 + ${matMeta.icon}${esc(matMeta.name)}×${activeDept.stealMatQty}</b>${raidPet ? `（随行灵宠 ${esc(raidPet.emoji || '🐾')}${esc(raidPet.name)} 协助采风）` : ''}。`
+                  : `✨ 串门采风可领今日好礼：<b>+10✨ 星光 + ${matMeta.icon}${esc(matMeta.name)}×${activeDept.stealMatQty}</b>${raidPet ? `（随行灵宠 ${esc(raidPet.emoji || '🐾')}${esc(raidPet.name)} [${esc(raidPet.rarity || 'C')}·Lv.${raidPet.level || 1}] 出战，战败将掉落 -8✨）` : '（未携带灵宠默认以 C级 Lv.1 出战，战败将掉落 -8✨）'}。`
                 }
               </div>
             </div>
@@ -17735,10 +17844,57 @@
         const chip = PET_FORGE_CHIPS.find(c => c.key === cKey) || PET_FORGE_CHIPS[0];
         if (chip) {
           runtime.petForgeDraft = chip.prompt;
-          forgeCustomAiPetAction({ promptOrCode: chip.prompt, bundleSpec: chip.bundleSpec });
+          forgeCustomAiPetAction({
+            promptOrCode: chip.prompt,
+            bundleSpec: chip.bundleSpec,
+            name: chip.name,
+            directAdoption: true,
+            rarity: 'C',
+            level: 1,
+          });
         } else {
           rerenderMounted(containerEl, meta);
         }
+        return;
+      }
+
+      if (act === 'open-legendary-pet-forge') {
+        const gc = global.OasisModules && global.OasisModules.GachaCinema;
+        if (gc && typeof gc.openLegendaryPetForgeModal === 'function') {
+          gc.openLegendaryPetForgeModal();
+        } else {
+          pushLog('📜 传说源码锻宠台加载中，请稍候再试～');
+        }
+        return;
+      }
+
+      if (act === 'pet-ai-chat-send') {
+        const inp = containerEl.querySelector('[data-econ-field="pet-ai-chat-inp"]');
+        const msg = inp ? String(inp.value || '').trim() : '';
+        if (!msg) return;
+        if (inp) inp.value = '';
+        runtime.lastPetChatReply = '💬 灵宠正在歪头思考…';
+        rerenderMounted(containerEl, meta);
+        const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
+        const activePet = getActiveCustomAiPet();
+        const chatPromise = (petAI && typeof petAI.chatWithMyPet === 'function')
+          ? petAI.chatWithMyPet(msg, activePet)
+          : (global.DioramaAI && typeof global.DioramaAI.chatWithPersona === 'function'
+            ? global.DioramaAI.chatWithPersona({
+                personaId: (activePet && activePet.id) || 'my_pet',
+                personaName: (activePet && activePet.name) || '灵宠',
+                systemPrompt: (activePet && activePet.personaPrompt) || '你是玩家的绿洲专属像素灵宠，说话活泼温暖简短（60字以内）。',
+                userMessage: msg,
+              })
+            : Promise.resolve({ reply: `${(activePet && activePet.emoji) || '🐾'} 收到啦！我会陪你一起守田升级的！` }));
+        Promise.resolve(chatPromise).then(res => {
+          const replyTxt = String((res && (res.reply || res.text || res.message)) || '🐾 嗷呜！今天也一起加油吧！').trim();
+          runtime.lastPetChatReply = `${(activePet && activePet.emoji) || '🐾'} ${(activePet && activePet.name) || '灵宠'}：${replyTxt}`;
+          rerenderMounted(containerEl, meta);
+        }).catch(() => {
+          runtime.lastPetChatReply = `${(activePet && activePet.emoji) || '🐾'} 嗷呜～刚刚走神啦，再和我说一句吧！`;
+          rerenderMounted(containerEl, meta);
+        });
         return;
       }
 
@@ -18464,6 +18620,39 @@
       if (act === 'neighbor-download-crop') {
         const dId = btn.getAttribute('data-dept-id') || getActiveNeighborDept().id;
         const pIdx = Number(btn.getAttribute('data-plot-idx') || 0);
+        const targetDept = getNeighborDeptById(dId) || getActiveNeighborDept();
+        const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
+        if (
+          targetDept &&
+          !targetDept.stolen &&
+          targetDept.id !== resolveMyHomeDeptIdSafe() &&
+          petAI &&
+          typeof petAI.attemptNeighborSkillRaid === 'function'
+        ) {
+          const plots = getNeighborFarm16Plots(dId);
+          const pObj = plots[Math.max(0, Math.min(NUM_GARDEN_PADS - 1, pIdx))];
+          petAI.attemptNeighborSkillRaid({
+            deptId: targetDept.id,
+            plotIdx: pIdx,
+            plotPos: pObj && pObj.pos ? pObj.pos : null,
+            skillWork: (pObj && pObj.cropWork) || null,
+            deptName: targetDept.deptName,
+            deptFlag: targetDept.flag,
+            onComplete(raidRes) {
+              if (raidRes && (raidRes.won === true || raidRes.stealth === true)) {
+                stealNeighbor({ deptId: targetDept.id, skipClashPoints: true });
+                downloadNeighborPlotCrop(dId, pIdx);
+              }
+              if (raidRes && raidRes.message) {
+                runtime.lastNeighborNotice = raidRes.message;
+                pushLog(raidRes.message);
+              }
+              refreshAllLiveStarlightBadges();
+              rerenderMounted(containerEl, meta);
+            },
+          });
+          return;
+        }
         downloadNeighborPlotCrop(dId, pIdx);
         rerenderMounted(containerEl, meta);
         return;
@@ -18500,18 +18689,27 @@
           targetDept &&
           !targetDept.stolen &&
           targetDept.id !== resolveMyHomeDeptIdSafe() &&
-          typeof document !== 'undefined' &&
-          document.body &&
           petAI &&
-          typeof petAI.launchCrossDeptPetClash === 'function'
+          typeof petAI.attemptNeighborSkillRaid === 'function'
         ) {
-          petAI.launchCrossDeptPetClash({
-            targetDeptId: targetDept.id,
-            targetDeptName: `${targetDept.flag} ${targetDept.deptName}`,
-            onResolved(clashRes) {
-              stealNeighbor({ deptId: targetDept.id, alsoDownloadZip: alsoDl, skipClashPoints: true });
-              if (clashRes && clashRes.message) {
-                runtime.lastNeighborNotice = clashRes.message;
+          petAI.attemptNeighborSkillRaid({
+            deptId: targetDept.id,
+            plotIdx: 0,
+            skillWork: {
+              id: `dept_pack_${targetDept.id}`,
+              title: targetDept.topPrompt || `${targetDept.deptName}代表作品包`,
+              body: targetDept.topPromptBody || targetDept.topPrompt || '',
+              deptName: targetDept.deptName,
+            },
+            deptName: targetDept.deptName,
+            deptFlag: targetDept.flag,
+            onComplete(raidRes) {
+              if (raidRes && (raidRes.won === true || raidRes.stealth === true)) {
+                stealNeighbor({ deptId: targetDept.id, alsoDownloadZip: alsoDl, skipClashPoints: true });
+              }
+              if (raidRes && raidRes.message) {
+                runtime.lastNeighborNotice = raidRes.message;
+                pushLog(raidRes.message);
               }
               refreshAllLiveStarlightBadges();
               rerenderMounted(containerEl, meta);
@@ -18624,6 +18822,11 @@
       }
       const el = ev.target;
       if (!el || !el.getAttribute) return;
+      const tag = String(el.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable) {
+        ev.stopPropagation();
+        if (ev.isComposing || ev.keyCode === 229) return;
+      }
       const field = el.getAttribute('data-econ-field');
       if (field === 'neighbor-note-inp' && ev.key === 'Enter') {
         ev.preventDefault();
@@ -18642,6 +18845,11 @@
           try { el.blur(); } catch (_) {}
         }
         forgeCustomAiPetAction(el.value);
+      } else if (field === 'pet-ai-chat-inp' && ev.key === 'Enter') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const sendBtn = containerEl.querySelector('[data-econ-action="pet-ai-chat-send"]');
+        if (sendBtn && typeof sendBtn.click === 'function') sendBtn.click();
       } else if (field === 'ai-upload-title' && ev.key === 'Enter') {
         ev.preventDefault();
         ev.stopPropagation();
@@ -19723,6 +19931,15 @@
     getAllNeighborDepts,
     getNeighborFarm16Plots,
     downloadNeighborPlotCrop,
+    downloadSkillBundleZip: downloadSkillZipBundle,
+    stealNeighborCrop: (deptId) => stealNeighbor({ deptId, skipClashPoints: true }),
+    attemptNeighborSkillRaid: (opts = {}) => {
+      const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
+      if (petAI && typeof petAI.attemptNeighborSkillRaid === 'function') {
+        return petAI.attemptNeighborSkillRaid(opts);
+      }
+      return stealNeighbor({ deptId: opts.deptId || opts.targetDeptId });
+    },
     teleportToDeptFarm,
     switchNeighborDept,
     stepNeighborDept,

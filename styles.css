@@ -4436,3 +4436,25 @@ body:has(.diorama-stage[data-scene^="gallery"]) .live-whisper {
   right: 342px !important;
   max-width: min(380px, calc(100vw - 660px)) !important;
 }
+
+/* v33.0 IME-Safe Editable Fields, Walkable Gacha Hall & Golden-Light Onboarding HUD */
+input[type="text"],
+input[type="search"],
+input[type="url"],
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  pointer-events: auto;
+}
+
+.quick-tp-btn.gacha-starlight[data-quick-map="gacha_hall"].active {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 4px 12px rgba(168, 85, 247, 0.32) !important;
+}
+
+.oasis-golden-guide-banner {
+  pointer-events: auto;
+  z-index: 9980;
+}
+

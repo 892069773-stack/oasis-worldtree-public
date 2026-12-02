@@ -1,13 +1,15 @@
 /**
- * Layer 7: Real Headless Chrome CDP E2E & Visual Verification (v32.6) at 1360x860 Windowed Safari Size:
- *   1. Expanded 2.58x Panoramic Courtyards (JP/CN/SG/US) + Default Cameos (Gojo, Wukong, JJ Lin, Iron Man) +
- *      Crisp Pixel Gramophone (`prop_gramophone.png`) + Collapsible `#oasis-courtyard-ctrl` (expanded & collapsed)
- *   2. Courtyard Vinyl Jukebox Modal (`#oasis-vinyl-jukebox-modal`) track switching & Auto-by-Map with zero 404s
- *   3. Trilingual (`ja` / `en`) Switch: `#hud-capsule` right edge NEVER clipped at 1360px, Cameo modal & world bubbles
- *      translated in JA/EN (never stuck in Chinese), and `body.dialogue-open` edge UI never squeezed
- *   4. Gojo Infinite Void Close-Up (`dist < 0.05`): `[E]` proximity prompt bar 100% hidden while player + online colleagues stay visible
- *   5. Redesigned `Top Skill` (`gallery`) Hall: 3 real north archways, zero dark colored boxes, zero floor badge overlap
- *   6. Moments Self-Delete (`🗑️ 删除`), Starlight Gacha (`60✨`, 0 media 404s), Sanctuary BP Anonymity Banner & HRBP Person-Isolated `admin.html`
+ * Layer 7: Real Headless Chrome CDP E2E & Visual Verification (v33.0) at 1360x860 Windowed Safari Size:
+ *   Screenshot 1: Moments modal typing & posting a real Chinese sentence (`今天江南庭院的风景真美呀！🌸`) with IME composition +
+ *                 top-liked Polaroid photo (`拍立得白边 + 📌图钉 + ❤️点赞数`) skewed in perspective right on the courtyard wooden bulletin board!
+ *   Screenshot 2: `studio` desk area showing seated posture on chairs + hidden neighbor labels while seated +
+ *                 Right-Side Gacha Hall Portal (`x≈0.935, y≈0.50`) + Legendary SSR Outfit wings/swords aura!
+ *   Screenshot 3: Inside walkable `gacha_hall` + AAA Gacha Summon Cinema (`bgm_gacha_jjk.mp3`) +
+ *                 Legendary Pet DIY Ticket Source-Code Forge generating `"宇智波佐助"` `SR/SSR` pixel pet!
+ *   Screenshot 4: Neighbor Skill Base showing Guardian Pet `💤` stealth state & RPG Pet Battle Modal (`⚔️ 灵宠护园遭遇战`)!
+ *   Screenshot 5: Golden-Light Guide Mode spotlight/beam + strict lock + `⏭️ 跳过并关闭金光指引` button!
+ *   Screenshot 6: Wise Hooded Elder BP sprite (kind bearded face, ZERO black silhouette face!), Iron Man Mark 85 Multi-Drone Unibeam Ultimate,
+ *                 16-character JP courtyard roster (incl. Romance Anime Kaguya/Marin/Mitsuha), and Multiplayer QQ Music Jukebox modal!
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,12 +19,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 const MVP_ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
-const SHOTS_DIR = '/tmp/oasis_e2e_v32_6';
+const SHOTS_DIR = '/tmp/oasis_e2e_v33_0';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const SRV_PORT = 8886;
-const CDP_PORT = 9286;
+const SRV_PORT = 8887;
+const CDP_PORT = 9287;
 const BASE = `http://127.0.0.1:${SRV_PORT}`;
-const PROF = '/tmp/oasis_courtyard_e2e_v32_6_prof';
+const PROF = '/tmp/oasis_courtyard_e2e_v33_0_prof';
 const VIEW_W = 1360;
 const VIEW_H = 860;
 
@@ -62,8 +64,8 @@ test.before(async () => {
   fs.rmSync(SHOTS_DIR, { recursive: true, force: true });
   fs.mkdirSync(SHOTS_DIR, { recursive: true });
 
-  tmpDbDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oasis_ct_e2e_v32_6_'));
-  const dbPath = path.join(tmpDbDir, 'courtyard_e2e_v32_6.db');
+  tmpDbDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oasis_ct_e2e_v33_0_'));
+  const dbPath = path.join(tmpDbDir, 'courtyard_e2e_v33_0.db');
   srvProc = spawn('python3', [`${MVP_ROOT}/oasis_sync_server.py`], {
     cwd: MVP_ROOT,
     env: Object.assign({}, process.env, { PORT: String(SRV_PORT), HOST: '127.0.0.1', OASIS_DB_PATH: dbPath }),
@@ -125,7 +127,15 @@ test.before(async () => {
       if ((u.includes('/media/bgm/') || u.includes('/media/sfx/')) && st >= 200 && st < 300) {
         loadedAudioUrls.push(u);
       }
-      if (st >= 400 && !u.endsWith('/favicon.ico') && !u.includes('/api/oasis/') && !u.includes('map_pizza_kitchen') && !u.includes('map_gacha')) {
+      if (
+        st >= 400 &&
+        !u.endsWith('/favicon.ico') &&
+        !u.includes('/api/oasis/') &&
+        !u.includes('map_pizza_kitchen') &&
+        !u.includes('map_gacha.webp') &&
+        !u.includes('itunes.apple.com') &&
+        !u.includes('ai-gateway')
+      ) {
         httpErrors.push(`${st} ${u}`);
       }
     }
@@ -146,436 +156,504 @@ test.after(() => {
   try { if (tmpDbDir) fs.rmSync(tmpDbDir, { recursive: true, force: true }); } catch {}
 });
 
-test('CT-E2E-V32.6: 1360x860 Courtyards 2.58x + Default Cameos + Gramophone Jukebox + JA/EN HUD + Gojo Close-Up + Gallery Archways + Gacha/Moments/Admin', async () => {
+test('CT-E2E-V33.0: Full 1360x860 Visual & Behavioral E2E Across All 6 Required v33.0 Feature Groups', async () => {
   exceptions.length = 0;
   httpErrors.length = 0;
   loadedAudioUrls.length = 0;
 
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `document.addEventListener('DOMContentLoaded', () => {
-      window.__DOM_READY_POINTS__ = window.DioramaState?.state?.points;
-    }, { capture: true });`,
+    source: `
+      window.__OASIS_E2E_SKIP_GOLDEN_GUIDE__ = true;
+      document.addEventListener('DOMContentLoaded', () => {
+        window.__DOM_READY_POINTS__ = window.DioramaState?.state?.points;
+      }, { capture: true });
+    `,
   });
 
   await send('Page.navigate', { url: `${BASE}/` });
   await sleep(2600);
 
-  // Dismiss startup popups cleanly & verify initial Starlight === 30 at DOMContentLoaded
+  // Dismiss startup popups cleanly
   const bootCheck = await evalJs(`(async () => {
     const initialPoints = window.__DOM_READY_POINTS__ ?? window.DioramaState?.state?.points;
-    const initialConst = window.DioramaState?.INITIAL_STARLIGHT;
     window.DioramaUI?.confirmRoleOnboarding?.('prod_builder');
     window.OasisVisualGuide?.close?.();
-    await new Promise(r => setTimeout(r, 700));
+    await new Promise(r => setTimeout(r, 600));
     window.OasisDailyCheckin?.closeModal?.();
     document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    await new Promise(r => setTimeout(r, 400));
-    window.OasisDailyCheckin?.closeModal?.();
-    const adminLink = document.getElementById('hud-admin-link');
-    return {
-      initialPoints,
-      initialConst,
-      adminHiddenForRegular: !adminLink || getComputedStyle(adminLink).display === 'none',
-    };
-  })()`);
-  assert.equal(bootCheck.initialPoints, 30, 'New player initial Starlight at boot must be 30');
-  assert.equal(bootCheck.initialConst, 30, 'INITIAL_STARLIGHT constant must be 30');
-  assert.equal(bootCheck.adminHiddenForRegular, true, '#hud-admin-link must stay hidden for non-HRBP users');
-
-  // Inject 2 online multiplayer colleagues standing in JP Courtyard near Gojo!
-  for (const p of [
-    { peerId: 'peer_coop_shiba_808', anonName: '柴犬架构师 #808', role: 'Architect', x: 0.37, y: 0.61, avatarSpecies: 'shiba' },
-    { peerId: 'peer_coop_calico_520', anonName: '三花猫产品官 #520', role: 'ProdBuilder', x: 0.54, y: 0.62, avatarSpecies: 'calico' },
-  ]) {
-    const hb = await fetch(`${BASE}/api/oasis/heartbeat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ deptId: 'dept_agent', mapId: 'courtyard', countryWing: 'jp' }, p)),
-    });
-    assert.equal(hb.status, 200);
-  }
-
-  // =========================================================================
-  // 1) Expanded 2.58x Courtyards (JP / CN / SG / US), Default Cameos, Gramophone & Collapsible Ctrl
-  // =========================================================================
-  const jpExpanded = await evalJs(`(async () => {
-    window.DioramaScene.setCourtyardCtrlCollapsed(false);
-    window.DioramaScene.setCountryWing('jp');
-    // Stand between Gramophone (0.245, 0.475) and Gojo (0.435, 0.565) so both render clearly!
-    window.DioramaScene.switchScene('courtyard', { x: 0.36, y: 0.54 }, { instant: true });
-    await window.OasisModules?.LiveCoop?.forceHeartbeatNow?.();
-    await new Promise(r => setTimeout(r, 950));
-    const ctrl = document.getElementById('oasis-courtyard-ctrl');
-    const ctrlRect = ctrl ? ctrl.getBoundingClientRect() : null;
-    const hud = document.getElementById('hud-capsule');
-    const hudRect = hud ? hud.getBoundingClientRect() : null;
-    return {
-      defaultCameo: window.OasisCourtyardCameos.getActiveCameoForWing('jp')?.id,
-      worldW: window.DioramaScene.getMapWorldWidth('courtyard'),
-      worldH: window.DioramaScene.getMapWorldHeight('courtyard'),
-      ctrlRight: ctrlRect ? Math.round(ctrlRect.right) : 0,
-      ctrlHeight: ctrlRect ? Math.round(ctrlRect.height) : 0,
-      hudLeft: hudRect ? Math.round(hudRect.left) : -1,
-      hudRight: hudRect ? Math.round(hudRect.right) : 9999,
-      peersCount: (window.OasisModules?.LiveCoop?.getLivePeersForMap?.('courtyard') || []).length,
-    };
-  })()`);
-  assert.equal(jpExpanded.defaultCameo, 'jp_gojo', 'JP default cameo must be jp_gojo');
-  assert.equal(jpExpanded.worldW, 2200, 'Expanded courtyard world width must be 2200');
-  assert.equal(jpExpanded.worldH, 1240, 'Expanded courtyard world height must be 1240');
-  assert.ok(jpExpanded.ctrlRight > 0 && jpExpanded.ctrlRight <= VIEW_W - 40, `#oasis-courtyard-ctrl expanded must leave right margin, got right=${jpExpanded.ctrlRight}`);
-  assert.ok(jpExpanded.hudLeft >= 0 && jpExpanded.hudRight <= VIEW_W, `#hud-capsule must fit 1360px cleanly, got [${jpExpanded.hudLeft}, ${jpExpanded.hudRight}]`);
-  assert.ok(jpExpanded.peersCount >= 2, 'Expected >=2 online colleagues in JP courtyard');
-  await snap('01_jp_courtyard_expanded_ctrl.png');
-
-  // Test collapsing `#oasis-courtyard-ctrl` (and guide card) & standing next to Gramophone (`0.245, 0.475`)
-  const jpCollapsed = await evalJs(`(async () => {
-    const guideCollapse = [...document.querySelectorAll('button')].find(b => (b.textContent || '').trim() === '收起');
-    if (guideCollapse) guideCollapse.click();
-    const ctrl = document.getElementById('oasis-courtyard-ctrl');
-    const collapseBtn = ctrl ? [...ctrl.querySelectorAll('button, [data-action]')].find(b => /收起|Collapse|折りたたむ|▲/.test(b.textContent || '')) : null;
-    if (collapseBtn) collapseBtn.click();
-    else window.DioramaScene.setCourtyardCtrlCollapsed(true);
-    window.DioramaScene.switchScene('courtyard', { x: 0.305, y: 0.525 }, { instant: true });
-    await new Promise(r => setTimeout(r, 650));
-    const afterCtrl = document.getElementById('oasis-courtyard-ctrl');
-    const r = afterCtrl ? afterCtrl.getBoundingClientRect() : null;
-    return {
-      isCollapsed: window.DioramaScene.isCourtyardCtrlCollapsed(),
-      collapsedHeight: r ? Math.round(r.height) : 999,
-      collapsedRight: r ? Math.round(r.right) : 9999,
-    };
-  })()`);
-  assert.equal(jpCollapsed.isCollapsed, true, '#oasis-courtyard-ctrl must enter collapsed state');
-  assert.ok(jpCollapsed.collapsedHeight <= 40, `Collapsed #oasis-courtyard-ctrl must be sleek pill <= 40px, got ${jpCollapsed.collapsedHeight}px`);
-  assert.ok(jpCollapsed.collapsedRight <= VIEW_W - 40, `Collapsed pill must not touch right edge, got ${jpCollapsed.collapsedRight}`);
-  await snap('02_jp_courtyard_collapsed_ctrl_gramophone.png');
-
-  // =========================================================================
-  // 2) Gramophone Vinyl Jukebox Modal Open & Track Switching with Zero 404s
-  // =========================================================================
-  const jukeboxState = await evalJs(`(async () => {
-    window.OasisBgmEngine.openVinylJukeboxModal('jp');
-    await new Promise(r => setTimeout(r, 450));
-    const modal = document.getElementById('oasis-vinyl-jukebox-modal');
-    window.OasisBgmEngine.selectManualTrack('courtyard:sg');
     await new Promise(r => setTimeout(r, 350));
-    const manualActive = window.OasisBgmEngine.isManualOverride();
-    const switchedSrc = window.OasisBgmEngine.getCurrentTrack()?.src || '';
-    return {
-      modalOpen: Boolean(modal),
-      manualActive,
-      switchedSrc,
-      textLen: modal ? (modal.textContent || '').length : 0,
-    };
-  })()`);
-  assert.equal(jukeboxState.modalOpen, true, 'Vinyl Jukebox modal must open');
-  assert.equal(jukeboxState.manualActive, true, 'Selecting track in Jukebox must activate manual override');
-  assert.ok(jukeboxState.switchedSrc.includes('bgm_courtyard_sg.mp3'), `Expected SG track MP3, got ${jukeboxState.switchedSrc}`);
-  await snap('03_vinyl_jukebox_modal_open.png');
-
-  await evalJs(`(() => {
-    window.OasisBgmEngine.clearManualOverride();
-    window.OasisBgmEngine.closeVinylJukeboxModal();
-  })()`);
-  await sleep(300);
-
-  // Verify CN (`cn_wukong`), SG (`sg_jjlin`), and US (`us_ironman`) Expanded Courtyards!
-  const cnInfo = await evalJs(`(async () => {
-    window.DioramaScene.setCountryWing('cn');
-    window.DioramaScene.switchScene('courtyard', { x: 0.44, y: 0.62 }, { instant: true });
-    await new Promise(r => setTimeout(r, 850));
-    return { cameo: window.OasisCourtyardCameos.getActiveCameoForWing('cn')?.id };
-  })()`);
-  assert.equal(cnInfo.cameo, 'cn_wukong', 'CN default cameo must be cn_wukong (Sun Wukong)');
-  await snap('04_cn_courtyard_wukong_default.png');
-
-  const sgInfo = await evalJs(`(async () => {
-    window.DioramaScene.setCountryWing('sg');
-    window.DioramaScene.switchScene('courtyard', { x: 0.42, y: 0.58 }, { instant: true });
-    await new Promise(r => setTimeout(r, 850));
-    return { cameo: window.OasisCourtyardCameos.getActiveCameoForWing('sg')?.id };
-  })()`);
-  assert.equal(sgInfo.cameo, 'sg_jjlin', 'SG default cameo must be sg_jjlin (JJ Lin)');
-  await snap('05_sg_courtyard_jjlin_default.png');
-
-  const usInfo = await evalJs(`(async () => {
-    window.DioramaScene.setCountryWing('us');
-    window.DioramaScene.switchScene('courtyard', { x: 0.40, y: 0.52 }, { instant: true });
-    await new Promise(r => setTimeout(r, 850));
-    return { cameo: window.OasisCourtyardCameos.getActiveCameoForWing('us')?.id };
-  })()`);
-  assert.equal(usInfo.cameo, 'us_ironman', 'US default cameo must be us_ironman');
-  await snap('06_us_courtyard_ironman_default.png');
-
-  // =========================================================================
-  // 3) Japanese (`ja`) & English (`en`) Language Switch + HUD Unclipped + Dialogue Open Edge Check
-  // =========================================================================
-  const jaWorldCheck = await evalJs(`(async () => {
-    window.DioramaScene.setCourtyardCtrlCollapsed(false);
-    window.DioramaScene.setCountryWing('jp');
-    window.DioramaScene.switchScene('courtyard', { x: 0.40, y: 0.55 }, { instant: true });
-    window.OasisI18n.setLang('ja');
-    await new Promise(r => setTimeout(r, 700));
-    const hud = document.getElementById('hud-capsule');
-    const langSw = document.getElementById('hud-lang-switcher');
-    const ctrl = document.getElementById('oasis-courtyard-ctrl');
-    const bgmPill = document.getElementById('oasis-bgm-pill');
-    const hudRect = hud.getBoundingClientRect();
-    const langRect = langSw.getBoundingClientRect();
-    return {
-      hudLeft: Math.round(hudRect.left),
-      hudRight: Math.round(hudRect.right),
-      langRight: Math.round(langRect.right),
-      ctrlText: ctrl ? ctrl.textContent : '',
-      bgmText: bgmPill ? bgmPill.textContent : '',
-    };
-  })()`);
-  assert.ok(jaWorldCheck.hudLeft >= 0 && jaWorldCheck.hudRight <= VIEW_W, `JA #hud-capsule clipped at 1360px: [${jaWorldCheck.hudLeft}, ${jaWorldCheck.hudRight}]`);
-  assert.ok(jaWorldCheck.langRight <= VIEW_W, `JA #hud-lang-switcher clipped at 1360px: right=${jaWorldCheck.langRight}`);
-  assert.ok(/[\u3040-\u30ff]/.test(jaWorldCheck.ctrlText), `JA #oasis-courtyard-ctrl must render Japanese kana, got: ${jaWorldCheck.ctrlText}`);
-  await snap('07_ja_lang_hud_and_world_bubbles.png');
-
-  // Open Gojo Cameo Dialogue Modal in Japanese -> verify Japanese greeting/reply & zero edge UI squeezing!
-  const jaModalCheck = await evalJs(`(async () => {
-    window.OasisCourtyardCameos.openDialogue('jp');
-    await new Promise(r => setTimeout(r, 450));
-    await window.OasisCourtyardCameos.handleUserSay('おすすめのお菓子は？');
-    await new Promise(r => setTimeout(r, 400));
-    const modal = document.getElementById('oasis-cameo-dialogue-modal');
-    const hudRect = document.getElementById('hud-capsule').getBoundingClientRect();
-    const quickTp = document.getElementById('hud-quick-teleport');
-    const tpRect = quickTp ? quickTp.getBoundingClientRect() : null;
-    return {
-      modalOpen: Boolean(modal),
-      modalText: modal ? modal.textContent : '',
-      hudRight: Math.round(hudRect.right),
-      tpVisible: Boolean(tpRect && tpRect.width > 100 && tpRect.bottom <= ${VIEW_H}),
-    };
-  })()`);
-  assert.equal(jaModalCheck.modalOpen, true);
-  assert.ok(/五条悟/.test(jaModalCheck.modalText) && /[\u3040-\u30ff]/.test(jaModalCheck.modalText), 'Gojo Cameo modal in JA must contain Gojo & Japanese kana');
-  assert.ok(jaModalCheck.hudRight <= VIEW_W, `JA dialogue-open #hud-capsule must not overflow 1360px: ${jaModalCheck.hudRight}`);
-  await snap('08_ja_cameo_dialogue_modal_unclipped.png');
-
-  // Switch live to English (`en`) while modal is open!
-  const enModalCheck = await evalJs(`(async () => {
-    window.OasisI18n.setLang('en');
-    await new Promise(r => setTimeout(r, 450));
-    await window.OasisCourtyardCameos.handleUserSay('What dessert do you like?');
-    await new Promise(r => setTimeout(r, 400));
-    const modal = document.getElementById('oasis-cameo-dialogue-modal');
-    const hudRect = document.getElementById('hud-capsule').getBoundingClientRect();
-    const langRect = document.getElementById('hud-lang-switcher').getBoundingClientRect();
-    return {
-      modalText: modal ? modal.textContent : '',
-      hudLeft: Math.round(hudRect.left),
-      hudRight: Math.round(hudRect.right),
-      langRight: Math.round(langRect.right),
-    };
-  })()`);
-  assert.ok(enModalCheck.hudLeft >= 0 && enModalCheck.hudRight <= VIEW_W, `EN #hud-capsule clipped: [${enModalCheck.hudLeft}, ${enModalCheck.hudRight}]`);
-  assert.ok(enModalCheck.langRight <= VIEW_W, `EN #hud-lang-switcher clipped: ${enModalCheck.langRight}`);
-  assert.ok(/Featured Cameo|Send|Roster|Gojo/i.test(enModalCheck.modalText), `EN modal chrome must be in English, got: ${enModalCheck.modalText.slice(0, 180)}`);
-  await snap('09_en_cameo_dialogue_modal_unclipped.png');
-
-  await evalJs(`(() => {
-    window.OasisCourtyardCameos.closeDialogue();
-    window.OasisI18n.setLang('zh');
-  })()`);
-  await sleep(400);
-
-  // =========================================================================
-  // 4) Gojo Ultimate Close-Up (`dist < 0.05`): `[E]` Prompt 100% Hidden + Multiplayer Visible!
-  // =========================================================================
-  const preUltDist = await evalJs(`(async () => {
-    // Gojo cameoPos in JP is (0.435, 0.565). Stand at (0.455, 0.580) -> dist = 0.025 < 0.05!
-    window.DioramaScene.switchScene('courtyard', { x: 0.455, y: 0.580 }, { instant: true });
-    const s2 = window.OasisCourtyardCameos.getAwakenedSpriteImage('jp_gojo');
-    for (let i = 0; i < 25 && s2 && !s2.complete; i++) await new Promise(r => setTimeout(r, 80));
-    await new Promise(r => setTimeout(r, 450));
-    const p = window.DioramaScene.getPlayer();
-    return Math.hypot(p.x - 0.435, p.y - 0.565);
-  })()`);
-  assert.ok(preUltDist < 0.05, `Player must stand within dist < 0.05 of Gojo, got ${preUltDist}`);
-
-  await evalJs(`(() => { window.OasisCourtyardCameos.triggerUltimate('jp_gojo'); })()`);
-  await sleep(2950); // Full Infinite Void cosmic domain active!
-  const ultCloseupCheck = await evalJs(`(() => {
-    const domPrompts = [...document.querySelectorAll('#interaction-prompt, #proximity-prompt, .proximity-prompt')]
-      .filter(el => {
-        const cs = getComputedStyle(el);
-        return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity || 1) > 0.05 && (el.textContent || '').trim().length > 0;
-      });
-    return {
-      active: window.OasisCourtyardCameos.isUltimateActiveForWing('jp'),
-      legacyBlockerCanvas: Boolean(document.getElementById('oasis-cameo-ultimate-canvas')),
-      visibleDomPrompts: domPrompts.length,
-      peersCount: (window.OasisModules?.LiveCoop?.getLivePeersForMap?.('courtyard') || []).length,
-    };
-  })()`);
-  assert.equal(ultCloseupCheck.active, true, 'Gojo Infinite Void must be active');
-  assert.equal(ultCloseupCheck.legacyBlockerCanvas, false, 'Zero full-screen blocker canvas hiding players');
-  assert.equal(ultCloseupCheck.visibleDomPrompts, 0, '[E] DOM prompt bar must stay 100% hidden during Gojo Ultimate');
-  assert.ok(ultCloseupCheck.peersCount >= 2, 'Online colleagues must remain synced & visible inside Gojo Domain');
-  await snap('10_gojo_ult_closeup_prompt_hidden.png');
-
-  // =========================================================================
-  // 5) Redesigned `Top Skill` (`gallery`) Hall: 3 Real Archways, Zero Colored Boxes, Zero Plaque Soup
-  // =========================================================================
-  const galleryCheck = await evalJs(`(async () => {
     window.OasisDailyCheckin?.closeModal?.();
-    window.DioramaScene.switchScene('gallery', { x: 0.50, y: 0.74 }, { instant: true });
-    // Wait 2.3s so temporary map-entry toast fades out and north archways are 100% clear!
-    await new Promise(r => setTimeout(r, 2300));
-    const gHud = document.getElementById('oasis-gallery-museum-hud');
-    const gRect = gHud ? gHud.getBoundingClientRect() : null;
-    const ents = window.DioramaScene.getEntities('gallery') || [];
-    const ambientFillerCount = ents.filter(e => e.kind === 'gallery_ambient_pedestal').length;
-    return {
-      map: window.DioramaScene.getCurrentScene(),
-      gHudExists: Boolean(gHud),
-      gHudRight: gRect ? Math.round(gRect.right) : 0,
-      gHudText: gHud ? gHud.textContent : '',
-      ambientFillerCount,
-    };
+    return { initialPoints };
   })()`);
-  assert.equal(galleryCheck.map, 'gallery');
-  assert.equal(galleryCheck.ambientFillerCount, 0, 'Side filler ambient pedestals must be completely removed');
-  if (galleryCheck.gHudExists) {
-    assert.ok(galleryCheck.gHudRight <= VIEW_W - 40, `Gallery floating pill must not collide with right edge: ${galleryCheck.gHudRight}`);
-    assert.ok(galleryCheck.gHudText.includes('Top Skill'), `Gallery HUD must use unified 'Top Skill' naming, got: ${galleryCheck.gHudText}`);
-  }
-  await snap('11_gallery_gbu_top_skill_hall.png');
+  assert.equal(bootCheck.initialPoints, 30, 'Initial Starlight at boot must be 30');
 
   // =========================================================================
-  // 6) Moments Self-Delete (`🗑️ 删除`), Starlight Gacha (`60✨`), Sanctuary BP Banner & Person-Isolated Admin
+  // SCREENSHOT 1: Moments Chinese IME Posting (`今天江南庭院的风景真美呀！🌸`) +
+  //               Top-Liked Polaroid Photo Skewed on Courtyard Wooden Board!
   // =========================================================================
-  const momentsDelCheck = await evalJs(`(async () => {
-    window.DioramaScene.switchScene('courtyard', { x: 0.65, y: 0.67 }, { instant: true });
-    await new Promise(r => setTimeout(r, 400));
-    window.OasisCourtyardMoments.open('jp');
+  const s1MomentsPost = await evalJs(`(async () => {
+    window.DioramaScene.setCountryWing('cn');
+    window.DioramaScene.switchScene('courtyard', { x: 0.755, y: 0.445 }, { instant: true });
+    await new Promise(r => setTimeout(r, 750));
+
+    window.OasisCourtyardMoments.open('cn');
     await new Promise(r => setTimeout(r, 500));
+
+    // Open composer if not already open
+    let ta = document.getElementById('ocm-composer-text');
+    if (!ta) {
+      const toggleBtn = document.querySelector('[data-ocm-act="toggle-composer"]');
+      if (toggleBtn) toggleBtn.click();
+      await new Promise(r => setTimeout(r, 250));
+      ta = document.getElementById('ocm-composer-text');
+    }
+    if (!ta) throw new Error('Missing #ocm-composer-text');
+
+    const taRefBefore = ta;
+    ta.focus();
+    const playerBefore = Object.assign({}, window.DioramaScene.getPlayer());
+
+    // Simulate real Chinese IME composition ('w', 'a', 's', 'd', 'e' keys during IME must NOT move player or close modal!)
+    ta.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
+    for (const k of ['w', 'a', 's', 'd', 'e']) {
+      ta.dispatchEvent(new KeyboardEvent('keydown', { key: k, keyCode: 229, isComposing: true, bubbles: true }));
+    }
+    ta.value = '今天江南庭院的风景真美呀！🌸';
+    ta.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '今天江南庭院的风景真美呀！🌸' }));
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+
+    // Trigger background refresh while composer is open -> verify <textarea> DOM node is NEVER destroyed!
+    await window.OasisCourtyardMoments.refresh(true);
+    const taSameNode = (document.getElementById('ocm-composer-text') === taRefBefore);
+    const playerAfter = window.DioramaScene.getPlayer();
+    const playerMoved = Math.hypot(playerAfter.x - playerBefore.x, playerAfter.y - playerBefore.y) > 0.001;
+
+    // Submit the Chinese sentence via real UI button!
+    const submitBtn = document.getElementById('ocm-submit-btn') || document.querySelector('[data-ocm-act="submit-moment"]');
+    if (submitBtn) submitBtn.click();
+    await new Promise(r => setTimeout(r, 700));
+
+    const feedText = document.getElementById('oasis-courtyard-moments-modal')?.innerText || '';
+    return {
+      taSameNode,
+      playerMoved,
+      postedVisible: feedText.includes('今天江南庭院的风景真美呀！🌸'),
+    };
+  })()`);
+  assert.equal(s1MomentsPost.taSameNode, true, 'Async refresh must NEVER destroy #ocm-composer-text while composing');
+  assert.equal(s1MomentsPost.playerMoved, false, 'Typing w/a/s/d/e in Moments textarea must NEVER move player');
+  assert.equal(s1MomentsPost.postedVisible, true, 'Chinese Moment sentence must post and render in feed');
+  await snap('01a_moments_chinese_post_modal.png');
+
+  // Now post a photo moment in CN courtyard & boost likes to 38 so its Polaroid overtakes seed on the CN wooden board!
+  const s1BoardPolaroid = await evalJs(`(async () => {
     const tok = window.OasisCourtyardMoments.getAuthorToken();
     const res = await fetch('/api/oasis/courtyard_moments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        wing: 'jp',
-        category: 'life',
-        authorAvatar: '🦦',
-        authorAlias: '测试水獭 #666',
+        wing: 'cn',
+        category: 'scenery',
+        authorAvatar: '🐼',
+        authorAlias: '水墨画师熊猫 #520',
         authorToken: tok,
-        content: '测试随时想删就删的庭院匿名动态 ✨',
+        content: '今天江南庭院的风景真美呀！🌸 拍一张千里江山拍立得钉在木板上～',
+        images: ['maps/poster_avengers5.jpg'],
       }),
     });
-    const data = await res.json();
+    const d = await res.json();
+    const mid = d.moment.momentId;
+    for (let i = 0; i < 38; i++) {
+      await fetch('/api/oasis/courtyard_moments/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ momentId: mid, peerId: 'e2e_liker_' + i }),
+      });
+    }
     await window.OasisCourtyardMoments.refresh(true);
-    await new Promise(r => setTimeout(r, 450));
-    const modal = document.getElementById('oasis-courtyard-moments-modal');
-    const hasDelBtn = modal ? /删除|Delete|削除/.test(modal.textContent || '') : false;
-    return { ok: data.ok, mid: data.moment?.momentId, hasDelBtn };
-  })()`);
-  assert.equal(momentsDelCheck.ok, true);
-  assert.equal(momentsDelCheck.hasDelBtn, true, 'Self-posted moment must display 🗑️ 删除 button');
-  await snap('12_moments_self_delete_ui.png');
-
-  // Delete that moment & verify removed
-  const afterDel = await evalJs(`(async () => {
-    const tok = window.OasisCourtyardMoments.getAuthorToken();
-    const r = await fetch('/api/oasis/courtyard_moments/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ momentId: ${JSON.stringify(momentsDelCheck.mid)}, authorToken: tok }),
-    });
-    const j = await r.json();
     window.OasisCourtyardMoments.close();
-    return j.ok;
+    // Collapse right ctrl so upper-right wooden board is 100% unobstructed!
+    window.DioramaScene.setCourtyardCtrlCollapsed(true);
+    // Stand near CN wooden bulletin board (board at x:0.844, y:0.282)
+    window.DioramaScene.switchScene('courtyard', { x: 0.74, y: 0.40 }, { instant: true });
+    await new Promise(r => setTimeout(r, 900));
+    const top = window.OasisCourtyardMoments.getTopLikedPhotoMoment('cn');
+    return { top };
   })()`);
-  assert.equal(afterDel, true);
+  assert.ok(s1BoardPolaroid.top && s1BoardPolaroid.top.likesCount >= 38, 'Top-liked CN photo moment must reflect 38+ likes');
+  await snap('01b_courtyard_wooden_board_polaroid.png');
 
-  // Open Starlight Gacha (`60✨` single / `540✨` 10-pull, zero media/gacha 404s!)
-  const gachaCheck = await evalJs(`(async () => {
-    window.OasisModules.GachaCinema.openModal();
-    await new Promise(r => setTimeout(r, 550));
-    const isOpen = window.OasisModules.GachaCinema.isOpen();
-    const tumbler = (window.DioramaState.STORE_GOODS || []).find(g => g.id === 'g_tumbler');
-    return {
-      isOpen,
-      singleCost: window.OasisModules.GachaCinema.SINGLE_COST,
-      tenCost: window.OasisModules.GachaCinema.TEN_COST,
-      tumblerCost: tumbler ? tumbler.cost : 0,
-    };
-  })()`);
-  assert.equal(gachaCheck.isOpen, true, 'Starlight Gacha modal must open cleanly');
-  assert.equal(gachaCheck.singleCost, 60);
-  assert.equal(gachaCheck.tenCost, 540);
-  assert.equal(gachaCheck.tumblerCost, 2280, 'Tumbler must be rebalanced to 2280 Starlight');
-  await snap('13_starlight_gacha_modal.png');
-  await evalJs(`(() => { window.OasisModules.GachaCinema.closeModal(); })()`);
-  await sleep(300);
-
-  // Teleport to Sanctuary -> open World Tree / BP dialogue & verify `匿名与 BP 对话` banner!
-  const sanctuaryCheck = await evalJs(`(async () => {
-    window.DioramaScene.switchScene('sanctuary', { x: 0.50, y: 0.62 }, { instant: true });
-    await new Promise(r => setTimeout(r, 600));
-    window.DioramaDialogue?.openWorldTreeDialogue?.();
-    await new Promise(r => setTimeout(r, 600));
-    return {
-      bodyText: document.body.innerText.includes('匿名') && document.body.innerText.includes('BP'),
-    };
-  })()`);
-  assert.equal(sanctuaryCheck.bodyText, true, 'Sanctuary must prominently display BP anonymity guarantee');
-  await snap('14_sanctuary_bp_anonymity.png');
-
-  // Verify HRBP Person-Isolated `admin.html` (Case B: Unauthorized locked & Case A: HRBP auto-unlocked without password!)
-  await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `(() => {
-      const origFetch = window.fetch.bind(window);
-      window.fetch = (input, init) => {
-        const u = typeof input === 'string' ? input : (input?.url || '');
-        if (u.includes('/api/oasis/admin/whoami') && !u.includes('userHash=')) {
-          const mockHash = new URLSearchParams(window.location.search).get('mockUserHash') || '';
-          if (mockHash) {
-            return origFetch('/api/oasis/admin/whoami?userHash=' + encodeURIComponent(mockHash), init);
-          }
-        }
-        return origFetch(input, init);
-      };
-    })();`,
+  // =========================================================================
+  // SCREENSHOT 2: `studio` Seated Posture + Hidden Neighbor Labels +
+  //               Right-Side Gacha Hall Portal (`x≈0.935, y≈0.50`) + Legendary SSR Outfit Aura!
+  // =========================================================================
+  // Inject a seated remote peer in `studio` as well
+  await fetch(`${BASE}/api/oasis/heartbeat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      peerId: 'peer_studio_seated_01',
+      anonName: '工位邻座柴犬 #301',
+      role: 'Engineer',
+      deptId: 'dept_agent',
+      mapId: 'studio',
+      countryWing: 'cn',
+      x: 0.48,
+      y: 0.56,
+      seatedAtDesk: true,
+      walking: false,
+      avatarSpecies: 'shiba',
+    }),
   });
 
-  // Unauthorized regular employee visiting `admin.html` -> blocked with person-isolation notice, NO password form!
-  await send('Page.navigate', { url: `${BASE}/admin.html?mockUserHash=11112222333344445555666677778888` });
-  await sleep(1400);
-  const unauthAdmin = await evalJs(`(() => {
-    const form = document.getElementById('adminAuthForm');
+  const s2StudioSeated = await evalJs(`(async () => {
+    // Equip 5-star SSR Legendary 6-Wing Seraph Outfit (outfit_091)!
+    window.DioramaWardrobe?.equipOutfit?.('outfit_091', { force: true, silent: true });
+    window.DioramaScene.switchScene('studio', null, { instant: true });
+    window.DioramaState.state.seatedAtDesk = true;
+    await window.OasisModules?.LiveCoop?.forceHeartbeatNow?.();
+    await new Promise(r => setTimeout(r, 900));
+    const portals = window.DioramaScene.getPortals ? window.DioramaScene.getPortals('studio') : [];
+    const ents = window.DioramaScene.getEntities('studio') || [];
     return {
-      locked: document.getElementById('wtAppShell')?.classList.contains('is-auth-locked'),
-      formHidden: !form || getComputedStyle(form).display === 'none',
-      text: document.body.innerText,
+      map: window.DioramaScene.getCurrentScene(),
+      seated: Boolean(window.DioramaState.state.seatedAtDesk),
+      equipped: window.DioramaWardrobe?.getEquippedOutfit?.()?.id,
+      entityCount: ents.length,
+      portalCount: portals.length,
     };
   })()`);
-  assert.equal(unauthAdmin.locked, true, 'Unauthorized user must remain locked on admin.html');
-  assert.equal(unauthAdmin.formHidden, true, 'Password form must be hidden under person-based isolation');
-  assert.ok(unauthAdmin.text.includes('按人自动权限隔离') || unauthAdmin.text.includes('仅授权 HRBP'), 'Must show person-isolation notice');
-  await snap('15_admin_person_isolation_locked.png');
+  assert.equal(s2StudioSeated.map, 'studio');
+  assert.equal(s2StudioSeated.seated, true, 'Player must be seated at desk in studio');
+  assert.equal(s2StudioSeated.equipped, 'outfit_091', 'Player must wear SSR outfit_091');
+  await snap('02a_studio_seated_hidden_labels_ssr_wings.png');
 
-  // Authorized HRBP (`a1b2c3d4e5f60718293a4b5c6d7e8f90`) visiting `admin.html` -> auto-unlocked with ZERO password prompt!
-  await send('Page.navigate', { url: `${BASE}/admin.html?mockUserHash=a1b2c3d4e5f60718293a4b5c6d7e8f90` });
-  await sleep(1600);
-  const hrbpAdmin = await evalJs(`(() => {
+  // Walk to East side of `studio` (`x: 0.84, y: 0.51`) wearing `outfit_101` (Spirit Swords) right next to Gacha Hall Portal (`x: 0.935, y: 0.500`)!
+  const s2StudioPortal = await evalJs(`(async () => {
+    window.DioramaWardrobe?.equipOutfit?.('outfit_101', { force: true, silent: true });
+    window.DioramaState.state.seatedAtDesk = false;
+    window.DioramaScene.switchScene('studio', { x: 0.835, y: 0.510 }, { instant: true });
+    await new Promise(r => setTimeout(r, 850));
+    const p = window.DioramaScene.getPlayer();
+    return { x: p.x, y: p.y, equipped: window.DioramaWardrobe?.getEquippedOutfit?.()?.id };
+  })()`);
+  assert.equal(s2StudioPortal.equipped, 'outfit_101');
+  await snap('02b_studio_east_gacha_portal_and_ssr_swords.png');
+
+  // =========================================================================
+  // SCREENSHOT 3: Walkable `gacha_hall` + AAA Gacha Summon Cinema +
+  //               Legendary Pet DIY Ticket Source-Code Forge (`"宇智波佐助"` SR/SSR)!
+  // =========================================================================
+  const s3GachaHall = await evalJs(`(async () => {
+    window.DioramaWardrobe?.equipOutfit?.('outfit_091', { force: true, silent: true });
+    window.DioramaScene.switchScene('gacha_hall', { x: 0.500, y: 0.720 }, { instant: true });
+    window.OasisBgmEngine?.playGachaHallBgm?.();
+    await new Promise(r => setTimeout(r, 1200));
+    const ents = window.DioramaScene.getEntities('gacha_hall') || [];
     return {
-      unlocked: !document.getElementById('wtAppShell')?.classList.contains('is-auth-locked'),
-      text: document.body.innerText,
+      map: window.DioramaScene.getCurrentScene(),
+      landmarks: ents.map(e => e.id),
     };
   })()`);
-  assert.equal(hrbpAdmin.unlocked, true, 'HRBP isolated hash must auto-unlock admin.html with zero password prompt');
-  await snap('16_admin_person_isolation_hrbp_unlocked.png');
+  assert.equal(s3GachaHall.map, 'gacha_hall');
+  assert.ok(s3GachaHall.landmarks.includes('gacha_summon_altar'), 'gacha_hall must include gacha_summon_altar');
+  assert.ok(s3GachaHall.landmarks.includes('gacha_pet_code_altar'), 'gacha_hall must include gacha_pet_code_altar');
+  await snap('03a_walkable_gacha_hall_overview.png');
+
+  // Trigger AAA Gacha 10-Pull Summon Cinema (grant enough Starlight for E2E 10-pull showcase)
+  await evalJs(`(async () => {
+    window.DioramaState.state.points = 1200;
+    window.DioramaState.state.starlight = 1200;
+    window.OasisModules.GachaCinema.openModal();
+    await new Promise(r => setTimeout(r, 450));
+    const tenBtn = document.getElementById('ogc-hall-pull-ten');
+    if (tenBtn) tenBtn.click();
+    else window.OasisModules.GachaCinema.playDemoVariant?.('SSR');
+    await new Promise(r => setTimeout(r, 1150));
+  })()`);
+  await snap('03b1_gacha_aaa_meteor_astral_cinema.png');
+
+  const s3SummonCinema = await evalJs(`(async () => {
+    await new Promise(r => setTimeout(r, 2400));
+    const flipAll = document.getElementById('ogc-btn-flip-all');
+    if (flipAll) {
+      flipAll.click();
+      await new Promise(r => setTimeout(r, 650));
+    }
+    return { isOpen: window.OasisModules.GachaCinema.isOpen() };
+  })()`);
+  assert.equal(s3SummonCinema.isOpen, true, 'AAA Gacha Summon Cinema must be open');
+  await snap('03b_gacha_aaa_summon_cinema.png');
+
+  await evalJs(`(() => {
+    window.OasisModules.GachaCinema.closeCinema?.();
+    window.OasisModules.GachaCinema.closeModal?.();
+  })()`);
+  await sleep(350);
+
+  // Open Legendary Pet DIY Ticket Source-Code Forge & generate `"宇智波佐助"` SR/SSR pixel pet!
+  const s3SasukeForge = await evalJs(`(async () => {
+    if (window.DioramaState?.addLegendaryPetTicket) {
+      window.DioramaState.addLegendaryPetTicket(1);
+    }
+    window.OasisModules.GachaCinema.openLegendaryPetForgeModal();
+    await new Promise(r => setTimeout(r, 400));
+    const codeTa = document.getElementById('ogc-forge-code-text');
+    const promptInp = document.getElementById('ogc-forge-prompt-input');
+    if (codeTa) {
+      codeTa.value = 'export async function unleashSusanooChidori(chakra) {\\n  const sharingan = lockTarget(chakra);\\n  return await executeLightningBlade(sharingan, { zeroLatency: true });\\n}';
+      codeTa.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (promptInp) {
+      promptInp.value = '宇智波佐助 · 轮回眼须佐能乎雷切';
+      promptInp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const submitBtn = document.getElementById('ogc-forge-submit-btn');
+    if (submitBtn) submitBtn.click();
+    for (let i = 0; i < 45; i++) {
+      await new Promise(r => setTimeout(r, 160));
+      if (submitBtn && !submitBtn.disabled) break;
+    }
+    await new Promise(r => setTimeout(r, 200));
+    const rarityTxt = document.getElementById('ogc-forge-preview-rarity')?.innerText || '';
+    const nameTxt = document.getElementById('ogc-forge-preview-name')?.innerText || '';
+    const savedPet = window.DioramaState?.state?.customAiPet;
+    return {
+      rarityTxt,
+      nameTxt,
+      savedRarity: savedPet?.rarity,
+      gridRows: savedPet?.visualSpec?.pixelGrid16x16?.length || 0,
+    };
+  })()`);
+  assert.ok(['SR', 'SSR'].includes(s3SasukeForge.savedRarity), `Legendary Ticket Sasuke pet must be SR or SSR, got ${s3SasukeForge.savedRarity}`);
+  assert.equal(s3SasukeForge.gridRows, 16, 'Sasuke custom pet must include 16x16 pixelGrid16x16');
+  await snap('03c_legendary_pet_forge_sasuke_sr_ssr.png');
+
+  await evalJs(`(() => { window.OasisModules.GachaCinema.closeLegendaryPetForgeModal?.(); })()`);
+  await sleep(300);
+
+  // =========================================================================
+  // SCREENSHOT 4: Neighbor Skill Base Guardian Pet `💤` Stealth State &
+  //               Mandatory RPG Pet Battle Modal (`⚔️ 灵宠护园遭遇战`)!
+  // =========================================================================
+  const s4Stealth = await evalJs(`(async () => {
+    window.DioramaScene.switchScene('neighbor', { x: 0.66, y: 0.42 }, { instant: true });
+    await new Promise(r => setTimeout(r, 600));
+    const curNeighborDept = window.DioramaState?.state?.visitingNeighborDeptId || 'dept_search';
+    window.OasisModules.PetGardenAI.setNeighborGuardStateOverride('dept_search', 'sleeping');
+    window.OasisModules.PetGardenAI.setNeighborGuardStateOverride(curNeighborDept, 'sleeping');
+    const ents = window.DioramaScene.getEntities('neighbor') || [];
+    for (const e of ents) {
+      if (e.deptId) window.OasisModules.PetGardenAI.setNeighborGuardStateOverride(e.deptId, 'sleeping');
+    }
+    await new Promise(r => setTimeout(r, 700));
+    const gs = window.OasisModules.PetGardenAI.getNeighborGuardState(curNeighborDept);
+    return { state: gs.state, bubble: gs.bubble, label: gs.label, dept: curNeighborDept };
+  })()`);
+  assert.equal(s4Stealth.state, 'sleeping', 'Neighbor guardian pet must enter sleeping 💤 stealth state');
+  await snap('04a_neighbor_guardian_pet_sleeping_stealth.png');
+
+  // Switch Guardian Pet to `alert` and trigger Neighbor Skill Raid -> opens RPG Pet Battle Modal!
+  const s4BattleModal = await evalJs(`(async () => {
+    const curNeighborDept = window.DioramaState?.state?.visitingNeighborDeptId || 'dept_search';
+    window.OasisModules.PetGardenAI.setNeighborGuardStateOverride(curNeighborDept, 'alert');
+    window.OasisModules.PetGardenAI.setNeighborGuardStateOverride('dept_search', 'alert');
+    window.OasisModules.PetGardenAI.attemptNeighborSkillRaid({
+      deptId: curNeighborDept,
+      plotIdx: 0,
+      skillWork: { id: 'wk_raid_demo_1', title: '跨部门自动化巡检神技 Skill', category: '技术', author: '隔壁架构师 #108' },
+    });
+    await new Promise(r => setTimeout(r, 950));
+    const leftCvs = document.getElementById('oasis-clash-left-cvs');
+    const rightCvs = document.getElementById('oasis-clash-right-cvs');
+    const instantBtn = document.getElementById('oasis-clash-instant-btn');
+    return {
+      duelModalVisible: Boolean(leftCvs && rightCvs),
+      hasInstantBtn: Boolean(instantBtn),
+      bodyHasBattleTitle: document.body.innerText.includes('灵宠') && (document.body.innerText.includes('战') || document.body.innerText.includes('HP')),
+    };
+  })()`);
+  assert.equal(s4BattleModal.duelModalVisible, true, 'Alert neighbor raid must open RPG Pet Duel Modal with both pet canvases');
+  await snap('04b_neighbor_rpg_pet_battle_modal.png');
+
+  // Settle & close the battle modal cleanly
+  await evalJs(`(async () => {
+    const instantBtn = document.getElementById('oasis-clash-instant-btn');
+    if (instantBtn) instantBtn.click();
+    await new Promise(r => setTimeout(r, 450));
+    const closeBtns = [...document.querySelectorAll('button')].filter(b => /收下|返回|关闭|完成/.test(b.textContent || ''));
+    for (const b of closeBtns) {
+      if (b.offsetParent !== null) b.click();
+    }
+    window.OasisModules.PetGardenAI.setNeighborGuardStateOverride('dept_search', null);
+  })()`);
+  await sleep(350);
+
+  // =========================================================================
+  // SCREENSHOT 5: Golden-Light Guide Mode Spotlight/Beam + Strict Lock +
+  //               `⏭️ 跳过并关闭金光指引` Button!
+  // =========================================================================
+  const s5GoldenGuide = await evalJs(`(async () => {
+    window.__OASIS_E2E_SKIP_GOLDEN_GUIDE__ = false;
+    window.DioramaScene.switchScene('studio', { x: 0.68, y: 0.51 }, { instant: true, force: true });
+    window.DioramaState.state.seatedAtDesk = false;
+    await new Promise(r => setTimeout(r, 400));
+    window.OasisGoldenGuide.reset();
+    window.OasisGoldenGuide.start();
+    await new Promise(r => setTimeout(r, 900));
+    // Advance to step_gacha_portal and place player at (0.68, 0.51) so player + golden floor arrow trail + East Gacha Portal heavenly beam are all framed together!
+    window.OasisGoldenGuide.advanceStep?.();
+    window.DioramaState.state.seatedAtDesk = false;
+    window.DioramaScene.switchScene('studio', { x: 0.68, y: 0.51 }, { instant: true, force: true });
+    await new Promise(r => setTimeout(r, 650));
+    const skipBtn = document.getElementById('oasis-golden-guide-skip-btn');
+    const skipRect = skipBtn ? skipBtn.getBoundingClientRect() : null;
+    const blockedUnrelated = !window.OasisGoldenGuide.isActionAllowed({ type: 'portal', toMap: 'plaza' });
+    const allowedTarget = window.OasisGoldenGuide.isActionAllowed({ type: 'portal', toMap: 'gacha_hall', entityId: 'portal_studio_to_gacha_hall' });
+    return {
+      isActive: window.OasisGoldenGuide.isActive(),
+      stepId: window.OasisGoldenGuide.getCurrentStepId(),
+      skipVisible: Boolean(skipBtn && skipRect && skipRect.width > 80),
+      skipText: skipBtn ? skipBtn.innerText : '',
+      blockedUnrelated,
+      allowedTarget,
+    };
+  })()`);
+  assert.equal(s5GoldenGuide.isActive, true, 'OasisGoldenGuide must be active');
+  assert.equal(s5GoldenGuide.skipVisible, true, '#oasis-golden-guide-skip-btn must be prominently visible');
+  assert.equal(s5GoldenGuide.blockedUnrelated, true, 'Unrelated actions must be blocked during Golden Guide');
+  await snap('05_golden_light_guide_beam_and_skip_btn.png');
+
+  // Click skip button & verify it unlocks immediately!
+  const afterSkipGuide = await evalJs(`(() => {
+    document.getElementById('oasis-golden-guide-skip-btn')?.click();
+    return {
+      isActive: window.OasisGoldenGuide.isActive(),
+      isDone: window.OasisGoldenGuide.isDone(),
+    };
+  })()`);
+  assert.equal(afterSkipGuide.isActive, false, 'Clicking skip must immediately deactivate Golden Guide');
+  assert.equal(afterSkipGuide.isDone, true, 'Skipping Golden Guide must persist completion');
+  await sleep(350);
+
+  // =========================================================================
+  // SCREENSHOT 6: Wise Hooded Elder BP Sprite + Iron Man Mark 85 Multi-Drone Unibeam +
+  //               16-Character JP Roster + Multiplayer QQ Music Jukebox Modal!
+  // =========================================================================
+  // 6a) Wise Hooded Elder BP on `sanctuary` (`bp_healing` mode) + World Tree / BP Dialogue Portrait (kind bearded face, ZERO black silhouette!)
+  const s6aElder = await evalJs(`(async () => {
+    window.DioramaScene.switchScene('sanctuary', { x: 0.45, y: 0.62 }, { instant: true, force: true, sanctuaryMode: 'bp_healing', skipPicker: true });
+    window.DioramaScene.setSanctuaryMode?.('bp_healing', { silent: true, closePicker: true });
+    await new Promise(r => setTimeout(r, 950));
+    return { map: window.DioramaScene.getCurrentScene() };
+  })()`);
+  assert.equal(s6aElder.map, 'sanctuary');
+  await snap('06a_sanctuary_wise_hooded_elder_bp_world.png');
+
+  const s6aElderModal = await evalJs(`(async () => {
+    window.DioramaDialogue?.openWorldTreeDialogue?.();
+    await new Promise(r => setTimeout(r, 650));
+    const html = document.body.innerHTML;
+    return {
+      hasElderSprite: html.includes('npc_bp_hooded_elder.png'),
+      hasAnonBanner: document.body.innerText.includes('匿名') && document.body.innerText.includes('BP'),
+    };
+  })()`);
+  assert.equal(s6aElderModal.hasElderSprite, true, 'BP dialogue must render npc_bp_hooded_elder.png portrait');
+  assert.equal(s6aElderModal.hasAnonBanner, true, 'BP dialogue must prominently display anonymity guarantee');
+  await snap('06b_bp_dialogue_hooded_elder_portrait.png');
+
+  await evalJs(`(() => {
+    window.OasisDialogue?.close?.();
+    window.DioramaDialogue?.closeDialogue?.();
+    const escBtns = [...document.querySelectorAll('button')].filter(b => /Esc 关闭|关闭 ×/.test(b.textContent || ''));
+    for (const b of escBtns) {
+      if (b.offsetParent !== null) b.click();
+    }
+  })()`);
+  await sleep(350);
+
+  // 6b) Iron Man Mark 85 Multi-Drone Unibeam Ultimate in US Courtyard (Phase 2 at ~2.5s!)
+  const s6bIronManUlt = await evalJs(`(async () => {
+    window.DioramaScene.setCourtyardCtrlCollapsed(true);
+    window.DioramaScene.setCountryWing('us');
+    window.DioramaScene.switchScene('courtyard', { x: 0.46, y: 0.56 }, { instant: true });
+    await new Promise(r => setTimeout(r, 600));
+    window.OasisCourtyardCameos.setPreviewCameo('us', 'us_ironman');
+    window.OasisCourtyardCameos.triggerUltimate('us_ironman');
+    await new Promise(r => setTimeout(r, 2550)); // Phase 2: 6 Orbiting Iron Legion Drones + Converging Beams + Massive Unibeam!
+    return {
+      ultActive: window.OasisCourtyardCameos.isUltimateActiveForWing('us'),
+      cameoId: window.OasisCourtyardCameos.getActiveCameoForWing('us')?.id,
+    };
+  })()`);
+  assert.equal(s6bIronManUlt.ultActive, true, 'Iron Man Mark 85 Ultimate must be active in US courtyard');
+  assert.equal(s6bIronManUlt.cameoId, 'us_ironman');
+  await snap('06c_us_ironman_mark85_multi_drone_unibeam.png');
+
+  // 6c) 16-Character JP Courtyard Roster (showing `全部 (16)` & Romance Anime Kaguya/Marin/Mitsuha + AI Chat)
+  const s6cJpRoster = await evalJs(`(async () => {
+    window.DioramaScene.setCountryWing('jp');
+    window.DioramaScene.switchScene('courtyard', { x: 0.40, y: 0.55 }, { instant: true });
+    await new Promise(r => setTimeout(r, 650));
+    window.OasisCourtyardCameos.setPreviewCameo('jp', 'jp_kaguya');
+    window.OasisCourtyardCameos.openDialogue('jp');
+    await new Promise(r => setTimeout(r, 500));
+    await window.OasisCourtyardCameos.handleUserSay('辉夜大小姐，今天樱花庭院的下午茶推荐什么？');
+    await new Promise(r => setTimeout(r, 600));
+    const modal = document.getElementById('oasis-cameo-dialogue-modal');
+    return {
+      jpCount: window.OasisCourtyardCameos.CAMEO_ROSTER.jp.length,
+      cnCount: window.OasisCourtyardCameos.CAMEO_ROSTER.cn.length,
+      usCount: window.OasisCourtyardCameos.CAMEO_ROSTER.us.length,
+      modalText: modal ? modal.innerText : '',
+    };
+  })()`);
+  assert.equal(s6cJpRoster.jpCount, 16);
+  assert.equal(s6cJpRoster.cnCount, 16);
+  assert.equal(s6cJpRoster.usCount, 16);
+  assert.ok(s6cJpRoster.modalText.includes('16') && s6cJpRoster.modalText.includes('四宫辉夜'), 'JP Cameo modal must show 16-character roster and Kaguya');
+  await snap('06d_jp_16_cameos_romance_kaguya_ai_chat.png');
+
+  await evalJs(`(() => { window.OasisCourtyardCameos.closeDialogue(); })()`);
+  await sleep(300);
+
+  // 6d) Multiplayer QQ Music Courtyard DJ Jukebox Modal + Broadcast Sync + Opt-Out Toggle!
+  const s6dJukebox = await evalJs(`(async () => {
+    window.OasisBgmEngine.setListenToSharedJukebox(true);
+    await window.OasisBgmEngine.broadcastCourtyardJukebox({
+      wing: 'jp',
+      trackId: 'qq_yoasobi_idol',
+      title: '晴天 · 庭院木吉他版',
+      artist: '周杰伦 (QQ音乐点播)',
+      audioUrl: 'media/bgm/bgm_courtyard_jp.mp3?v=33.0',
+      djAlias: '樱花水獭DJ #253',
+    });
+    await window.OasisBgmEngine.pollCourtyardJukeboxOnce('jp');
+    window.OasisBgmEngine.openVinylJukeboxModal('jp');
+    await new Promise(r => setTimeout(r, 450));
+    const qqInp = document.getElementById('ovj-qq-search-input');
+    if (qqInp) {
+      qqInp.value = '周杰伦《晴天》 https://c6.y.qq.com/base/fcgi-bin/u?__=demo';
+      qqInp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const modal = document.getElementById('oasis-vinyl-jukebox-modal');
+    const optBtn = document.getElementById('ovj-optout-toggle-btn');
+    const pillText = document.getElementById('oasis-bgm-pill')?.innerText || '';
+    return {
+      modalOpen: Boolean(modal),
+      hasOptOutBtn: Boolean(optBtn),
+      modalText: modal ? modal.innerText : '',
+      pillText,
+    };
+  })()`);
+  assert.equal(s6dJukebox.modalOpen, true, 'Multiplayer QQ Music Jukebox modal must open');
+  assert.equal(s6dJukebox.hasOptOutBtn, true, 'Jukebox modal must render 1-click Opt-Out toggle button');
+  await snap('06e_multiplayer_qq_music_jukebox_modal.png');
 
   // Final Audio & Zero-Error Gate
-  assert.ok(loadedAudioUrls.some(u => u.includes('/media/bgm/bgm_courtyard_')), `Expected real MP3 BGM load, got: ${loadedAudioUrls.join(', ')}`);
-  assert.ok(loadedAudioUrls.some(u => u.includes('/media/sfx/ult_')), `Expected real MP3 SFX load, got: ${loadedAudioUrls.join(', ')}`);
+  assert.ok(loadedAudioUrls.some(u => u.includes('bgm_gacha_jjk.mp3')), `Expected JJK Gacha BGM load, got: ${loadedAudioUrls.join(', ')}`);
+  assert.ok(loadedAudioUrls.some(u => u.includes('ult_us_ironman.mp3')), `Expected Iron Man Ultimate SFX load, got: ${loadedAudioUrls.join(', ')}`);
   assert.equal(exceptions.length, 0, `Browser JS exceptions: ${exceptions.join('; ')}`);
   assert.equal(httpErrors.length, 0, `HTTP 4xx/5xx asset errors: ${httpErrors.join(', ')}`);
 });

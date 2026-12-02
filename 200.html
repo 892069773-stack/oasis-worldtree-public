@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>绿洲工区 · 世界树 — v32.6 MVP 暖色绘本版</title>
+  <title>绿洲工区 · 世界树 — v33.0 MVP 暖色绘本版</title>
   <script>window.OASIS_MVP_MODE = true;</script>
-  <link rel="stylesheet" href="styles.css?v=32.6">
+  <link rel="stylesheet" href="styles.css?v=33.0">
   <style>
     .hud-edit-nick-ico {
       display: inline-flex;
@@ -180,6 +180,7 @@
         <button class="btn xs blue" id="bag-go-neighbor" onclick="window.DioramaUI.quickTeleport('neighbor')" title="🐾 隔壁 Skill 基地 · 灵宠偷 Skill & 切磋">🐾 隔壁 Skill 基地</button>
         <button class="btn xs blue" id="bag-go-gallery" onclick="window.DioramaUI.quickTeleport('gallery')" title="🏆 Top Skill · 各角色精选榜单">🏆 Top Skill</button>
         <button class="btn xs violet" id="bag-go-palace" onclick="window.DioramaUI.quickTeleport('palace')" title="🎁 星光兑换 · 唯一兑换码换实物">🎁 星光兑换</button>
+        <button class="btn xs violet" id="bag-go-gacha-hall" onclick="window.DioramaUI.quickTeleport('gacha_hall')" title="🎰 星光抽卡大厅 · 走入式抽卡圣殿、5★神装展台与宠物源码召唤台">🎰 星光抽卡大厅</button>
         <button class="btn xs violet" id="bag-open-gacha" onclick="window.DioramaUI.openStarlightGacha(event)" title="🎰 星光抽卡 · 抽取限定穿搭、高阶稀有灵宠与实物周边礼券">🎰 <span data-i18n="hud.gacha">星光抽卡</span></button>
         <button class="btn xs amber" id="bag-go-worldmap" onclick="window.DioramaUI.openXiaoduHandbook('map', event)" title="🗺️ 打开11部门 Skill 基地导览地图">🗺️ 11部门导览</button>
         <button class="btn xs amber" id="bag-go-pizza" data-mvp-phase2="1" onclick="window.DioramaUI.quickTeleport('pizza_kitchen')" title="🍕 披萨共创厨房">🍕 披萨厨房</button>
@@ -425,6 +426,10 @@
           <span data-i18n="landmark.exchange">🎁 星光兑换</span>
           <span class="quick-tp-sub" data-i18n="landmark.exchangeSub">唯一兑换码换实物</span>
         </button>
+        <button type="button" class="quick-tp-btn mvp-dest gacha-starlight" id="quick-tp-gacha-hall-btn" data-quick-map="gacha_hall" onclick="window.DioramaUI.quickTeleport('gacha_hall')" title="星光抽卡大厅 · 走入式星盘抽卡、5★神装试穿与源码神宠召唤">
+          <span data-i18n="landmark.gachaHall">🎰 星光抽卡大厅</span>
+          <span class="quick-tp-sub" data-i18n="landmark.gachaHallSub">走入式祈愿·5★神装·源码宠</span>
+        </button>
         <button type="button" class="quick-tp-btn mvp-dest gacha-starlight" id="quick-tp-gacha-btn" onclick="window.DioramaUI.openStarlightGacha(event)" title="星光抽卡 · 抽取限定穿搭、高阶稀有灵宠与实物周边礼券">
           <span>🎰 <span data-i18n="hud.gacha">星光抽卡</span></span>
           <span class="quick-tp-sub" data-i18n="landmark.gachaSub">周边礼券·穿搭·灵宠</span>
@@ -441,10 +446,10 @@
   </div>
 
   <!-- Shared Trilingual Dictionary (`window.OasisI18n`) Loaded Before `core_state.js` -->
-  <script src="modules/cloud_runtime_bridge.js?v=32.6"></script>
-  <script src="modules/i18n.js?v=32.6"></script>
-  <!-- Core Modules (v32.6 MVP — courtyard_moments, courtyard_cameos & oasis_bgm_engine loaded before scene_engine.js) -->
-  <script src="core_state.js?v=32.6"></script>
+  <script src="modules/cloud_runtime_bridge.js?v=33.0"></script>
+  <script src="modules/i18n.js?v=33.0"></script>
+  <!-- Core Modules (v33.0 MVP — courtyard_moments, courtyard_cameos & oasis_bgm_engine loaded before scene_engine.js) -->
+  <script src="core_state.js?v=33.0"></script>
   <script>
     (function () {
       var loc = window.location;
@@ -452,7 +457,7 @@
       var p = (loc && loc.protocol) || '';
       var isStaticHost = !loc || p === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
       if (isStaticHost || typeof window.fetch !== 'function') return;
-      window.fetch('local_env.js?v=32.6', { method: 'GET', cache: 'no-store' })
+      window.fetch('local_env.js?v=33.0', { method: 'GET', cache: 'no-store' })
         .then(function (res) {
           var ct = (res && res.headers && res.headers.get('content-type')) || '';
           if (!res || !res.ok || !/javascript/i.test(ct)) return null;
@@ -471,33 +476,33 @@
         .catch(function () {});
     })();
   </script>
-  <script src="ai_gateway.js?v=32.6"></script>
-  <script src="particle_vfx.js?v=32.6"></script>
-  <script src="economy_bazaar.js?v=32.6"></script>
-  <script src="modules/gacha_cinema.js?v=32.6"></script>
-  <script src="modules/office_jukebox.js?v=32.6"></script>
-  <script src="modules/pizza_kitchen.js?v=32.6"></script>
-  <script src="modules/gallery_museum.js?v=32.6"></script>
-  <script src="modules/creative_forge_social.js?v=32.6"></script>
-  <script src="biz_workbench.js?v=32.6"></script>
-  <script src="hrbp_lighthouse.js?v=32.6"></script>
-  <script src="wardrobe_system.js?v=32.6"></script>
-  <script src="rpg_dialogue.js?v=32.6"></script>
-  <script src="modules/daily_checkin_mvp.js?v=32.6"></script>
-  <script src="modules/visual_guide_carousel.js?v=32.6"></script>
-  <script src="modules/courtyard_moments.js?v=32.6"></script>
-  <script src="modules/courtyard_cameos.js?v=32.6"></script>
-  <script src="modules/oasis_bgm_engine.js?v=32.6"></script>
-  <script src="scene_engine.js?v=32.6"></script>
-  <!-- v32.6 Clean Modular Feature Layer (`window.OasisModules.*`) -->
-  <script src="modules/world_pathfinder.js?v=32.6"></script>
-  <script src="modules/storybook_renderer.js?v=32.6"></script>
-  <script src="modules/garden_loot_trophies.js?v=32.6"></script>
-  <script src="modules/pet_garden_ai.js?v=32.6"></script>
-  <script src="modules/cozy_onboarding.js?v=32.6"></script>
-  <script src="modules/office_zones.js?v=32.6"></script>
-  <script src="modules/live_coop_sync.js?v=32.6"></script>
-  <script src="modules/module_registry.js?v=32.6"></script>
+  <script src="ai_gateway.js?v=33.0"></script>
+  <script src="particle_vfx.js?v=33.0"></script>
+  <script src="economy_bazaar.js?v=33.0"></script>
+  <script src="modules/gacha_cinema.js?v=33.0"></script>
+  <script src="modules/office_jukebox.js?v=33.0"></script>
+  <script src="modules/pizza_kitchen.js?v=33.0"></script>
+  <script src="modules/gallery_museum.js?v=33.0"></script>
+  <script src="modules/creative_forge_social.js?v=33.0"></script>
+  <script src="biz_workbench.js?v=33.0"></script>
+  <script src="hrbp_lighthouse.js?v=33.0"></script>
+  <script src="wardrobe_system.js?v=33.0"></script>
+  <script src="rpg_dialogue.js?v=33.0"></script>
+  <script src="modules/daily_checkin_mvp.js?v=33.0"></script>
+  <script src="modules/visual_guide_carousel.js?v=33.0"></script>
+  <script src="modules/courtyard_moments.js?v=33.0"></script>
+  <script src="modules/courtyard_cameos.js?v=33.0"></script>
+  <script src="modules/oasis_bgm_engine.js?v=33.0"></script>
+  <script src="scene_engine.js?v=33.0"></script>
+  <!-- v33.0 Clean Modular Feature Layer (`window.OasisModules.*`) -->
+  <script src="modules/world_pathfinder.js?v=33.0"></script>
+  <script src="modules/storybook_renderer.js?v=33.0"></script>
+  <script src="modules/garden_loot_trophies.js?v=33.0"></script>
+  <script src="modules/pet_garden_ai.js?v=33.0"></script>
+  <script src="modules/cozy_onboarding.js?v=33.0"></script>
+  <script src="modules/office_zones.js?v=33.0"></script>
+  <script src="modules/live_coop_sync.js?v=33.0"></script>
+  <script src="modules/module_registry.js?v=33.0"></script>
 
   <!-- v25.0 6-Map Star-Hub Shell, Opening 3-Role Onboarding, Live Friends & Instant Wardrobe Controller -->
   <script>
@@ -523,9 +528,18 @@
           icon: '🏢',
           shortZh: '我的工区（绿洲数创）',
           shortEn: 'My Office (Oasis Studio)',
-          hintZh: '🖱️ 鼠标直接点击即可交互 · 左侧走出即达【🌸 后花园庭院】，大门直达【🏛️ 中央广场】',
-          hintEn: 'Click Directly to Interact · Walk Left to Backyard Courtyard · Exit to Central Plaza',
-          whisperZh: '🏢 已回到【我的工区（绿洲数创）】！点击左侧后花园门可漫步四季庭院，走出大门直达绿洲中央广场～',
+          hintZh: '🖱️ 鼠标直接点击即可交互 · 左侧走出即达【🌸 后花园庭院】，右侧直通【🎰 星光抽卡大厅】，北门直达【🏛️ 中央广场】',
+          hintEn: 'Click Directly to Interact · West: Courtyard · East: Starlight Gacha Hall · North: Central Plaza',
+          whisperZh: '🏢 已回到【我的工区（绿洲数创）】！左侧漫步四季庭院，右侧步入星光抽卡大厅，北门直达绿洲中央广场～',
+        },
+        gacha_hall: {
+          id: 'gacha_hall',
+          icon: '🎰',
+          shortZh: '星光抽卡大厅',
+          shortEn: 'Starlight Gacha Hall',
+          hintZh: '🖱️ 点击中央【🎰 星盘祈愿祭坛】抽卡 · 左侧试穿 5★ 神装 · 右侧源码召唤台锻造 SSR 神宠 · 左下木门回工区',
+          hintEn: 'Center: Summon Altar · Left: 5★ SSR Outfit Stage · Right: Pet Code Forge · SW Door: Return to Office',
+          whisperZh: '🎰 欢迎步入【星光抽卡大厅】！中央星盘 80 抽保底 5★，左侧试穿传说神装，右侧上传源码召唤专属神宠～',
         },
         courtyard: {
           id: 'courtyard',
@@ -641,20 +655,47 @@
           .replace(/'/g, '&#39;');
       }
 
-      function isTypingFocus() {
+      let shellImeComposing = false;
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('compositionstart', () => { shellImeComposing = true; }, true);
+        window.addEventListener('compositionend', () => { shellImeComposing = false; }, true);
+      }
+
+      function isEditableDomNode(el) {
+        if (!el || typeof el !== 'object') return false;
+        const tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (el.isContentEditable) return true;
+        if (typeof el.getAttribute === 'function') {
+          const ce = el.getAttribute('contenteditable');
+          if (ce === '' || ce === 'true' || ce === 'plaintext-only') return true;
+          if (el.getAttribute('role') === 'textbox') return true;
+        }
+        return false;
+      }
+
+      function isTypingFocus(ev) {
+        if (ev && (ev.isComposing || ev.keyCode === 229)) return true;
+        if (shellImeComposing) return true;
+        if (ev && isEditableDomNode(ev.target)) return true;
+        if (isEditableDomNode(document.activeElement)) return true;
         if (window.OasisCourtyardMoments && typeof window.OasisCourtyardMoments.isOpen === 'function' && window.OasisCourtyardMoments.isOpen()) {
           return true;
         }
         if (window.OasisCourtyardCameos && typeof window.OasisCourtyardCameos.isOpen === 'function' && window.OasisCourtyardCameos.isOpen()) {
           return true;
         }
+        if (window.OasisBgmEngine && typeof window.OasisBgmEngine.isOpen === 'function' && window.OasisBgmEngine.isOpen()) {
+          return true;
+        }
+        const gc = (window.OasisModules && window.OasisModules.GachaCinema) || window.OasisGachaCinema;
+        if (gc && typeof gc.isOpen === 'function' && gc.isOpen()) {
+          return true;
+        }
         if (window.OasisDialogue && typeof window.OasisDialogue.isInputFocused === 'function' && window.OasisDialogue.isInputFocused()) {
           return true;
         }
-        const el = document.activeElement;
-        if (!el) return false;
-        const tag = el.tagName;
-        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+        return false;
       }
 
       function unwrapText(val, fallback = '') {
@@ -1762,10 +1803,10 @@
             return DS.getCountryWings();
           }
           return [
-            { id: 'cn', zone: 1, flag: '🇨🇳', mapBg: 'maps/map_studio_cn.webp?v=32.1', fallbackBg: 'maps/map_studio.webp?v=32.1', capacity: 80, accent: '#D97706', nameI18n: { zh: '中国工区 · 新中式竹韵', en: 'China Hub · Neo-Bamboo', ja: '中国オフィス・新中式竹韻' }, shortI18n: { zh: '中国工区', en: 'China Hub', ja: '中国工区' }, descI18n: { zh: '80+ 工位超大空间 · 青瓷竹林采光中庭', en: '80+ seats · Sunlit bamboo & celadon atrium', ja: '80席以上・竹林と青磁の陽光アトリウム' } },
-            { id: 'us', zone: 2, flag: '🇺🇸', mapBg: 'maps/map_studio_us.webp?v=32.1', fallbackBg: 'maps/map_studio_wing2.webp?v=32.1', capacity: 80, accent: '#B91C1C', nameI18n: { zh: '美国工区 · 硅谷红砖工业', en: 'US Hub · Silicon Brick Loft', ja: '米国オフィス・赤レンガロフト' }, shortI18n: { zh: '美国工区', en: 'US Hub', ja: '米国工区' }, descI18n: { zh: '80+ 工位超大空间 · 加州阳光拱窗红砖阁楼', en: '80+ seats · Sunlit California red-brick loft', ja: '80席以上・カリフォルニア陽光赤レンガ空間' } },
-            { id: 'sg', zone: 3, flag: '🇸🇬', mapBg: 'maps/map_studio_sg.webp?v=32.1', fallbackBg: 'maps/map_studio_wing3.webp?v=32.1', capacity: 80, accent: '#0D9488', nameI18n: { zh: '新加坡工区 · 热带花园露台', en: 'Singapore Hub · Sky Garden', ja: 'シンガポール・熱帯スカイガーデン' }, shortI18n: { zh: '新加坡工区', en: 'SG Hub', ja: 'SG工区' }, descI18n: { zh: '80+ 工位超大空间 · 棕榈绿植与翡翠水景中庭', en: '80+ seats · Tropical palms & turquoise water court', ja: '80席以上・熱帯ヤシと翡翠水景の空中庭園' } },
-            { id: 'jp', zone: 4, flag: '🇯🇵', mapBg: 'maps/map_studio_jp.webp?v=32.1', fallbackBg: 'maps/map_studio_wing4.webp?v=32.1', capacity: 80, accent: '#DB2777', nameI18n: { zh: '日本工区 · 侘寂原木樱庭', en: 'Japan Hub · Sakura Hinoki', ja: '日本オフィス・侘び寂び桜庭' }, shortI18n: { zh: '日本工区', en: 'Japan Hub', ja: '日本工区' }, descI18n: { zh: '80+ 工位超大空间 · 桧木障子与樱花枯山水庭院', en: '80+ seats · Hinoki wood, shoji & sakura courtyard', ja: '80席以上・檜と障子・桜の枯山水コート' } },
+            { id: 'cn', zone: 1, flag: '🇨🇳', mapBg: 'maps/map_studio_cn.webp?v=33.0', fallbackBg: 'maps/map_studio.webp?v=33.0', capacity: 80, accent: '#D97706', nameI18n: { zh: '中国工区 · 新中式竹韵', en: 'China Hub · Neo-Bamboo', ja: '中国オフィス・新中式竹韻' }, shortI18n: { zh: '中国工区', en: 'China Hub', ja: '中国工区' }, descI18n: { zh: '80+ 工位超大空间 · 青瓷竹林采光中庭', en: '80+ seats · Sunlit bamboo & celadon atrium', ja: '80席以上・竹林と青磁の陽光アトリウム' } },
+            { id: 'us', zone: 2, flag: '🇺🇸', mapBg: 'maps/map_studio_us.webp?v=33.0', fallbackBg: 'maps/map_studio_wing2.webp?v=33.0', capacity: 80, accent: '#B91C1C', nameI18n: { zh: '美国工区 · 硅谷红砖工业', en: 'US Hub · Silicon Brick Loft', ja: '米国オフィス・赤レンガロフト' }, shortI18n: { zh: '美国工区', en: 'US Hub', ja: '米国工区' }, descI18n: { zh: '80+ 工位超大空间 · 加州阳光拱窗红砖阁楼', en: '80+ seats · Sunlit California red-brick loft', ja: '80席以上・カリフォルニア陽光赤レンガ空間' } },
+            { id: 'sg', zone: 3, flag: '🇸🇬', mapBg: 'maps/map_studio_sg.webp?v=33.0', fallbackBg: 'maps/map_studio_wing3.webp?v=33.0', capacity: 80, accent: '#0D9488', nameI18n: { zh: '新加坡工区 · 热带花园露台', en: 'Singapore Hub · Sky Garden', ja: 'シンガポール・熱帯スカイガーデン' }, shortI18n: { zh: '新加坡工区', en: 'SG Hub', ja: 'SG工区' }, descI18n: { zh: '80+ 工位超大空间 · 棕榈绿植与翡翠水景中庭', en: '80+ seats · Tropical palms & turquoise water court', ja: '80席以上・熱帯ヤシと翡翠水景の空中庭園' } },
+            { id: 'jp', zone: 4, flag: '🇯🇵', mapBg: 'maps/map_studio_jp.webp?v=33.0', fallbackBg: 'maps/map_studio_wing4.webp?v=33.0', capacity: 80, accent: '#DB2777', nameI18n: { zh: '日本工区 · 侘寂原木樱庭', en: 'Japan Hub · Sakura Hinoki', ja: '日本オフィス・侘び寂び桜庭' }, shortI18n: { zh: '日本工区', en: 'Japan Hub', ja: '日本工区' }, descI18n: { zh: '80+ 工位超大空间 · 桧木障子与樱花枯山水庭院', en: '80+ seats · Hinoki wood, shoji & sakura courtyard', ja: '80席以上・檜と障子・桜の枯山水コート' } },
           ];
         }
 
@@ -4953,9 +4994,10 @@
 
         // Global Shortcuts: [C] Instant Self-Avatar Wardrobe, [P] Decoy Potion, [B] Pocket Satchel, [H/?] Shortcut Guide, [Esc] close
         window.addEventListener('keydown', e => {
+          if (e.isComposing || shellImeComposing || e.keyCode === 229) return;
           const momentsOpen = Boolean(window.OasisCourtyardMoments && typeof window.OasisCourtyardMoments.isOpen === 'function' && window.OasisCourtyardMoments.isOpen());
           const cameoOpen = Boolean(window.OasisCourtyardCameos && typeof window.OasisCourtyardCameos.isOpen === 'function' && window.OasisCourtyardCameos.isOpen());
-          if (e.key === 'Escape' && (momentsOpen || cameoOpen || OasisCountryWingPicker.isOpen() || roleOnboardOpen || shortcutOpen || dailyOpen || friendsOpen || bagOpen || nickOpen)) {
+          if (e.key === 'Escape' && !isEditableDomNode(e.target) && (momentsOpen || cameoOpen || OasisCountryWingPicker.isOpen() || roleOnboardOpen || shortcutOpen || dailyOpen || friendsOpen || bagOpen || nickOpen)) {
             if (momentsOpen) window.OasisCourtyardMoments.close('escape');
             if (cameoOpen) window.OasisCourtyardCameos.closeDialogue();
             if (OasisCountryWingPicker.isOpen()) OasisCountryWingPicker.close();
@@ -4964,7 +5006,7 @@
             if (dailyOpen || friendsOpen || bagOpen || nickOpen) DioramaUI.closePopovers();
             return;
           }
-          if (isTypingFocus()) return;
+          if (isTypingFocus(e)) return;
           if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey) {
             e.preventDefault();
             const now = performance.now();

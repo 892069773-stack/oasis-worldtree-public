@@ -266,6 +266,217 @@
     return res;
   }
 
+  function unwrapAssistantPlainText(rawText) {
+    if (!rawText || typeof rawText !== 'string') return '';
+    const trimmed = rawText.trim();
+    if (!trimmed) return '';
+    const maybeJson = extractJsonBlock(trimmed);
+    if (maybeJson && typeof maybeJson === 'object') {
+      const candidate = maybeJson.reply ?? maybeJson.text ?? maybeJson.message ?? maybeJson.content ?? '';
+      if (typeof candidate === 'string' && candidate.trim()) {
+        return candidate.trim();
+      }
+    }
+    const unfenced = trimmed.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/i, '').trim();
+    return unfenced;
+  }
+
+  async function callPopSdkSingleModelText(modelId, messages, attemptTimeoutMs, maxTokens) {
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timerId = null;
+    const tStart = Date.now();
+
+    const timeoutPromise = new Promise(resolve => {
+      timerId = setTimeout(() => {
+        if (ac) {
+          try { ac.abort('timeout'); } catch (_) {}
+        }
+        resolve({ ok: false, reason: 'timeout' });
+      }, attemptTimeoutMs);
+    });
+
+    const reqPromise = (async () => {
+      try {
+        const payload = {
+          model: modelId,
+          messages,
+          temperature: 0.65,
+        };
+        if (Number.isFinite(maxTokens) && maxTokens > 0) {
+          payload.max_tokens = Math.floor(maxTokens);
+        }
+        const resp = await global.OasisCloudSDK.model.request(payload, {
+          path: '/v1/chat/completions',
+          signal: ac ? ac.signal : undefined,
+        });
+        if (!resp || !resp.ok) {
+          const st = resp ? Number(resp.status) || 0 : 0;
+          return {
+            ok: false,
+            reason: 'pop_http_' + st,
+            fatalAuthOrNet: st === 0 || st === 401 || st === 403,
+          };
+        }
+        const data = await resp.json();
+        const content = extractAssistantContent(data);
+        const textOut = unwrapAssistantPlainText(content);
+        if (!textOut) {
+          return { ok: false, reason: 'empty_text' };
+        }
+        return {
+          ok: true,
+          text: textOut,
+          modelUsed: (data && data.model) || modelId,
+          latencyMs: Date.now() - tStart,
+        };
+      } catch (err) {
+        const st = err && typeof err.status === 'number' ? err.status : -1;
+        return {
+          ok: false,
+          reason: (err && err.code) ? String(err.code) : 'pop_request_error',
+          fatalAuthOrNet: st === 0 || st === 401 || st === 403,
+        };
+      }
+    })();
+
+    const res = await Promise.race([reqPromise, timeoutPromise]);
+    if (timerId) clearTimeout(timerId);
+    return res;
+  }
+
+  async function callPopSdkChatText(messagesOrSystem, maybeUserPrompt, opts = {}) {
+    if (!hasCloudModelSdk() || !runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
+      return { ok: false, reason: 'popsdk_unavailable' };
+    }
+    const messages = Array.isArray(messagesOrSystem)
+      ? messagesOrSystem
+      : [
+          { role: 'system', content: String(messagesOrSystem || '') },
+          { role: 'user', content: String(maybeUserPrompt || '') },
+        ];
+    const effectiveOpts = (Array.isArray(messagesOrSystem) && maybeUserPrompt && typeof maybeUserPrompt === 'object')
+      ? maybeUserPrompt
+      : (opts || {});
+    const overallBudgetMs = Math.max(1000, Number(effectiveOpts.timeoutMs) || 6800);
+    const deadline = Date.now() + overallBudgetMs;
+    const t0 = Date.now();
+
+    const orderedModels = cachedWorkingPopModel
+      ? [cachedWorkingPopModel].concat(POP_CANDIDATE_MODELS.filter(m => m !== cachedWorkingPopModel))
+      : POP_CANDIDATE_MODELS.slice();
+
+    let lastFailure = { ok: false, reason: 'popsdk_all_failed' };
+    for (let i = 0; i < orderedModels.length; i++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 320) break;
+      const modelId = orderedModels[i];
+      const attemptMs = Math.max(320, Math.min(POP_ATTEMPT_TIMEOUT_MS, remaining));
+      const res = await callPopSdkSingleModelText(modelId, messages, attemptMs, effectiveOpts.maxTokens);
+      if (res && res.ok && res.text) {
+        cachedWorkingPopModel = modelId;
+        runtimeConfig.lastSource = 'popsdk:' + (res.modelUsed || modelId);
+        runtimeConfig.lastLatencyMs = Date.now() - t0;
+        return res;
+      }
+      if (cachedWorkingPopModel === modelId) {
+        cachedWorkingPopModel = '';
+      }
+      lastFailure = res || lastFailure;
+      if (res && res.fatalAuthOrNet) break;
+    }
+    runtimeConfig.lastLatencyMs = Date.now() - t0;
+    return lastFailure;
+  }
+
+  async function callai_gatewayChatText(messages, timeoutMs, extraOpts) {
+    if (!runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
+      return { ok: false, reason: 'skip_remote' };
+    }
+    if (hasCloudModelSdk()) {
+      const popRes = await callPopSdkChatText(messages, {
+        timeoutMs: Number(timeoutMs) || 6800,
+        maxTokens: extraOpts && extraOpts.maxTokens,
+      });
+      if (popRes && popRes.ok && popRes.text) {
+        return {
+          ok: true,
+          text: popRes.text,
+          source: 'popsdk:' + (popRes.modelUsed || 'ai-gw'),
+          modelUsed: popRes.modelUsed,
+          latencyMs: popRes.latencyMs,
+        };
+      }
+      const fallbackKey = getActiveKey();
+      if (!fallbackKey) {
+        runtimeConfig.lastSource = 'oasis-domain-engine';
+        return popRes || { ok: false, reason: 'popsdk_failed' };
+      }
+    }
+
+    const key = getActiveKey();
+    if (!key) return { ok: false, reason: 'missing_key' };
+
+    const limitMs = Math.max(1200, Number(timeoutMs) || 6800);
+    const t0 = Date.now();
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timerId = null;
+
+    const timeoutPromise = new Promise(resolve => {
+      timerId = setTimeout(() => {
+        if (ac) {
+          try { ac.abort('timeout'); } catch (_) {}
+        }
+        resolve({ ok: false, reason: 'timeout' });
+      }, limitMs);
+    });
+
+    const fetchPromise = (async () => {
+      try {
+        const url = getActiveBaseUrl() + '/chat/completions';
+        const activeModel = getActiveModel();
+        const reqBody = {
+          model: activeModel,
+          messages,
+          temperature: 0.65,
+        };
+        if (extraOpts && Number.isFinite(extraOpts.maxTokens) && extraOpts.maxTokens > 0) {
+          reqBody.max_tokens = Math.floor(extraOpts.maxTokens);
+        }
+        const resp = await fetch(url, {
+          method: 'POST',
+          signal: ac ? ac.signal : undefined,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + key,
+          },
+          body: JSON.stringify(reqBody),
+        });
+        if (!resp.ok) return { ok: false, reason: 'http_' + resp.status };
+        const data = await resp.json();
+        const content = extractAssistantContent(data);
+        const textOut = unwrapAssistantPlainText(content);
+        if (!textOut) return { ok: false, reason: 'empty_text' };
+        return {
+          ok: true,
+          text: textOut,
+          source: 'ai-gw:' + (data.model || activeModel),
+          modelUsed: data.model || activeModel,
+          latencyMs: Date.now() - t0,
+        };
+      } catch (_) {
+        return { ok: false, reason: 'network_or_cors' };
+      }
+    })();
+
+    const res = await Promise.race([fetchPromise, timeoutPromise]);
+    if (timerId) clearTimeout(timerId);
+    if (res && res.ok) {
+      runtimeConfig.lastSource = res.source || ('ai-gw:' + DEFAULT_MODEL);
+      runtimeConfig.lastLatencyMs = res.latencyMs || (Date.now() - t0);
+    }
+    return res;
+  }
+
   async function callPopSdkChatJson(systemPrompt, userPrompt, opts = {}) {
     if (!hasCloudModelSdk() || !runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
       return { ok: false, reason: 'popsdk_unavailable' };
@@ -399,9 +610,9 @@
   // =========================================================================
   const UGC_SECRET_RE = /(\bsk-[A-Za-z0-9_-]{14,}|Bearer\s+|AKIA|ghp_[A-Za-z0-9]{20,})/;
   const UGC_SALARY_RE = /(工资条|调薪名单|薪资明细|年终奖系数|底薪|月薪|薪酬明细|薪资表|个人绩效等级|payroll|payslip|salary\s*sheet|給与明細|年収明細)/i;
-  const UGC_PORN_GAMBLE_DRUG_RE = /(色情|裸聊|约炮|黄片|嫖娼|赌博|网赌|百家乐|冰毒|大麻|海洛因|吸毒|毒品|\b(porn|xxx|nsfw|cocaine|heroin|meth)\b|違法薬物|オンラインカジノ)/i;
-  const UGC_PROFANITY_RE = /(傻逼|煞笔|妈的|他妈的|滚蛋|去死|草泥马|废物|垃圾公司|傻X|sb领导|\b(fuck|shit|bitch|asshole)\b|クソ会社|死ね|バカ野郎)/i;
-  const UGC_NEGATIVITY_RE = /(不想上班|不想工作|不干了|摆烂等裁|混吃等死|破班|摆烂辞职|i\s*hate\s*this\s*company|仕事したくない|会社辞めたい)/i;
+  const UGC_PORN_GAMBLE_DRUG_RE = /(色情|裸聊|约炮|黄片|嫖娼|赌博|网赌|百家乐|冰毒|大麻(?![辣婆花球圆薯糍团糖饼油酱虾鸡鱼锅豆腐])|海洛因|吸毒|毒品|\b(porn|xxx|nsfw|cocaine|heroin|meth)\b|違法薬物|オンラインカジノ)/i;
+  const UGC_PROFANITY_RE = /(傻逼|煞笔|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|他妈的|滚蛋|去死|草泥马|(?:你个|真是个|一群)废物|垃圾公司|傻X|sb领导|\b(fuck|shit|bitch|asshole)\b|クソ会社|死ね|バカ野郎)/i;
+  const UGC_NEGATIVITY_RE = /(不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班|摆烂辞职|i\s*hate\s*this\s*company|仕事したくない|会社辞めたい)/i;
 
   function moderateUgcTextLocal(text, sceneLabel = 'UGC') {
     const raw = String(text == null ? '' : text)
@@ -449,31 +660,34 @@
     if (hasCloudModelSdk() && runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true) {
       const clean = String(text || '').trim().slice(0, 500);
       const sys = [
-        '你是绿洲社区清朗友善内容审核器。',
-        '请拦截：色情低俗、赌博毒品、脏话辱骂与人身攻击、职场恶意攻击/极端摆烂负能量宣泄、薪资薪酬明细或密钥泄露。',
-        '正常轻松的日常生活、电影音乐、美食探店、萌宠风景、友好交流一律放行(allowed:true)。',
+        '你是绿洲社区清朗友善内容安全守门员。',
+        '仅当明确包含色情赌毒、严重脏话人身辱骂、薪资明细/密钥泄露、或极端反工作宣泄如『不想上班』时才返回 allowed:false；一切日常中文闲聊、吐槽天气/加班累/美食娱乐一律放行 allowed:true！',
+        '例如『今天好忙呀』『周三吃什么』『想喝冰美式』『求推荐歌单』『风景真美』等日常动态、问候、轻微感叹必须 100% 返回 allowed:true！不确定或模糊时一律返回 allowed:true。',
         '只输出紧凑JSON：{"allowed":true,"reason":""} 或 {"allowed":false,"reason":"温和提示原因(<=28字)"}',
       ].join('\n');
       const usr = JSON.stringify({ scene: String(sceneLabel || 'UGC').slice(0, 24), text: clean });
-      const popRes = await callPopSdkChatJson(sys, usr, { timeoutMs: 3200, maxTokens: 80 });
-      if (popRes && popRes.ok && popRes.data && typeof popRes.data.allowed === 'boolean') {
-        if (!popRes.data.allowed) {
+      try {
+        const popRes = await callPopSdkChatJson(sys, usr, { timeoutMs: 3200, maxTokens: 80 });
+        if (popRes && popRes.ok && popRes.data && typeof popRes.data.allowed === 'boolean') {
+          if (popRes.data.allowed === false) {
+            return {
+              allowed: false,
+              reason: String(popRes.data.reason || getUgcBlockReason()).trim() || getUgcBlockReason(),
+              source: 'popsdk:' + (popRes.modelUsed || 'ai-gw'),
+              scene: sceneLabel,
+            };
+          }
           return {
-            allowed: false,
-            reason: String(popRes.data.reason || getUgcBlockReason()).trim() || getUgcBlockReason(),
+            allowed: true,
+            reason: '',
             source: 'popsdk:' + (popRes.modelUsed || 'ai-gw'),
             scene: sceneLabel,
           };
         }
-        return {
-          allowed: true,
-          reason: '',
-          source: 'popsdk:' + (popRes.modelUsed || 'ai-gw'),
-          scene: sceneLabel,
-        };
-      }
+      } catch (_) {}
     }
 
+    // Fail-open when OasisCloudSDK is unavailable, times out, or returns ambiguous output
     return localRes;
   }
 
@@ -2377,8 +2591,1084 @@
     return { ok: true, source: 'oasis-domain-engine', comment: fallbackPraise };
   }
 
+  // =========================================================================
+  // 6. Universal Live AI NPC & Cameo Persona Dialogue (`chatWithPersona`)
+  // =========================================================================
+  const NPC_PERSONA_OFFLINE_PROFILES = Object.freeze({
+    xiaodu: Object.freeze({
+      zh: {
+        greet: '汪呜🐾！我是大厅向导小度！不管是去右侧【🎰 星光祈愿抽卡大厅】抽传说时装、去四国后花园发匿名朋友圈，还是逛 11 部门 Skill 基地，喊我一声马上摇尾巴领路！',
+        tired: '汪～辛苦啦！把小度毛茸茸的脑袋借你rua两下回血✨ 要不要先去后花园听听唱片机，或者找守塔老爷爷匿名聊两句放松一下？',
+        food: '汪汪！提到好吃的耳朵瞬间竖起来啦🍖！今天茶水间的少甜冰拉茶配咖椰吐司超香，干完手头活儿快去犒劳自己！',
+        gacha: '汪！往工区最右边走就能迈进【🎰 星光祈愿抽卡大厅】啦！不仅有六翼圣辉、御剑剑仙传说穿搭，抽到「📜 传说级宠物自制券」还能上传源码召唤 SR/SSR 专属神宠哦！',
+        default: '汪汪🐶！小度记在小本本上啦～在绿洲全站纯匿名零压力，想逛哪座展馆、去庭院看动漫彩蛋放大招，随时拍拍我！',
+      },
+      en: {
+        greet: 'Woof🐾! Xiaodu at your service! Whether you want to visit the Starlight Gacha Hall on the right, post anonymous Courtyard Moments, or tour the 11 Skill Bases, just follow my wagging tail!',
+        tired: 'Aww, hang in there✨! Give Xiaodu a pat to recharge, or take a breather in the Scenic Courtyard with the multiplayer gramophone!',
+        food: 'Woof! Did someone say snacks🍖? Iced Teh-C and kaya toast at the pantry are top-tier afternoon fuel!',
+        gacha: 'Walk right from the Office Hub to enter the Starlight Gacha Hall🎰! Pull Legendary SSR winged outfits or use a Legendary Pet DIY Ticket to forge SR/SSR pets from source code!',
+        default: 'Woof🐶! Got it! Everything in Oasis is 100% anonymous and cozy — tell me anytime if you want me to lead the way!',
+      },
+      ja: {
+        greet: 'ワン🐾！案内犬のシャオドゥだよ！右側の「星光ガチャ聖殿」や四国の裏庭モーメンツ、11部門スキル基地まで、尻尾を振って案内するよ！',
+        tired: 'ワン～お疲れさま✨！シャオドゥの頭をなでてひと休みしてね。裏庭の蓄音機で音楽を聴くのもおすすめだよ！',
+        food: 'ワンワン🍖！美味しいものの話！？休憩コーナーのアイスラテとカヤトーストで午後も元気にいこう～！',
+        gacha: 'オフィスの右端から「🎰 星光ガチャ聖殿」に入れるよ！SSR伝説衣装や「伝説級ペット自作券」でコードからSR/SSR霊寵を召喚しよう！',
+        default: 'ワン🐶！いつでも気軽に話しかけてね。オアシスは完全匿名で安心、どこへでも案内するよ～！',
+      },
+    }),
+    merchant: Object.freeze({
+      zh: {
+        greet: '嘿🐪！老墨我的驼铃一响，全司 11 部门的好工具和建材全在这儿互通有无！今天想淘套省时 Skill，还是拿富余绿叶换紫水晶？',
+        skill: '好眼光📦！真正顶用的实战秘籍就讲究两点：真能省时间、遇到异常有防呆兜底。挑中哪套直接一键复用回工位！',
+        default: '哈哈，老墨走南闯北最佩服会偷懒省力气的聪明人🐪！常来作品集市转转，每日首传原创好工具还有星光入账嘞！',
+      },
+      en: {
+        greet: 'Hey friend🐪! Boss Mo’s caravan links all 11 department Skill bases! Looking to grab a time-saving Skill or barter extra materials today?',
+        skill: 'Sharp eye📦! The best Skills save real hours and include solid error fallbacks — copy any favorite straight to your desk!',
+        default: 'Haha, Boss Mo loves clever builders who automate the boring stuff🐪! Swing by the bazaar anytime to swap materials or share Original Skills!',
+      },
+      ja: {
+        greet: 'よっ🐪！店主モウのキャラバンは全11部門のスキル基地をつないでるぞ！便利なスキル探しかな、それとも素材交換かい？',
+        skill: 'いい目をしてるね📦！本当に役立つスキルは時短効果とエラー対策がバッチリだ。気に入ったらすぐ持ち帰ってくれ！',
+        default: 'ハハッ、賢く効率化する仲間は大歓迎さ🐪！オリジナルスキルの共有でもスターライトが貯まるからいつでも寄ってくれ！',
+      },
+    }),
+    coco: Object.freeze({
+      zh: {
+        greet: '嗨呀🐰✨！穿搭主理人可可随时在线！今天想试幸运色潮搭，还是去隔壁抽卡大厅冲一套带流光羽翼与飞剑特效的传说级 SSR 礼装？',
+        gacha: '哇你问到点子上啦👑！【苍穹星神·六翼圣辉】和【九天剑仙·御剑流光】走在工区自带满屏光效，回头率百分百！',
+        default: '时尚秘诀就是穿让自己心情发光的衣服🎀！换好新造型别忘了拉搭子拍张拍立得，去后花园匿名朋友圈晒一晒呀～',
+      },
+      en: {
+        greet: 'Hiya🐰✨! Stylist Coco here! Ready to try today’s lucky palette, or aiming for a 6-wing Legendary SSR couture set at the Gacha Hall?',
+        gacha: 'Ooh, great taste👑! The Seraphic Six-Wing and Sword-Immortal SSR outfits glow right on the map — total head-turners!',
+        default: 'Style rule #1: wear whatever sparks joy🎀! Snap a lookbook photo after dressing up!',
+      },
+      ja: {
+        greet: 'やっほー🐰✨！スタイリストのココだよ！今日のラッキーカラーコーデにする？それともガチャ聖殿の六翼SSR伝説衣装を狙っちゃう？',
+        gacha: 'センス抜群だね👑！六翼の聖輝ドレスや御剣流光コーデはマップ上でもオーラ全開で注目度ナンバーワンだよ！',
+        default: 'おしゃれの秘訣は気分が上がる一着を選ぶこと🎀！着替えたらぜひ記念スナップも撮ってみてね～！',
+      },
+    }),
+    luban: Object.freeze({
+      zh: {
+        greet: '嘿咻🛠️！水獭匠师鲁班正拿着鲁班尺量地基呢！木头绿叶攒够了尽管交给我，保证把咱部门基地盖得既敞亮又高产！',
+        default: '稳扎稳打才出细活📐！工坊升满级再配上一只高等级看家灵宠，就算只有 C 级升到 3 级也能把串门偷菜的 1 级 SR 对手稳稳拦在门外！',
+      },
+      en: {
+        greet: 'Heave-ho🛠️! Master Otter Luban here with blueprints ready! Bring timber and leaves anytime to upgrade your Skill Base!',
+        default: 'Solid foundations pay off📐! Upgrade your workshops and train your pet — even a Lv.3 C-rank pet can outmuscle a Lv.1 SR raider!',
+      },
+      ja: {
+        greet: 'よいしょっと🛠️！カワウソ棟梁のルバンにお任せあれ！木材と葉っぱが集まったらいつでも工房をグレードアップするぞ！',
+        default: '基礎が大事だからな📐！工房と霊寵をしっかり育てれば、Lv.3のCランクでもLv.1のSR相手に負けない頼もしさになるぞ！',
+      },
+    }),
+    gallery_curator: Object.freeze({
+      zh: {
+        greet: '🦊 维克多轻推单片眼镜微笑致意：「欢迎莅临 Top Skill 殿堂。北侧三大拱门分别通往技术架构、产品创造与业务增长展馆，请随意品鉴。」',
+        default: '🦊「真正值得典藏的范式，从不堆砌晦涩术语，而是让不同团队拿回工位五分钟就能跑通见效。你看中哪座展台的作品了？」',
+      },
+      en: {
+        greet: '🦊 Curator Victor adjusts his monocle: "Welcome to the Top Skills Rotunda. Our three north archways lead to Architecture, Product, and Growth — enjoy the collection."',
+        default: '🦊 "A true masterpiece needs zero jargon — any teammate should be able to adopt it in five minutes. Which exhibit caught your eye?"',
+      },
+      ja: {
+        greet: '🦊 案内員ビクターが片眼鏡を整えて微笑む：「Global Product Division トップスキル殿堂へようこそ。北の三つのアーチは技術・プロダクト・グロース館へ続いています。」',
+        default: '🦊「真の名作とは、難しい専門用語ではなく、誰でも5分で現場に活かせる実用性に宿るものです。気になる展示はありましたか？」',
+      },
+    }),
+    neighbor_goose: Object.freeze({
+      zh: {
+        greet: '嘎嘎——！！🦢 脖子一伸两米高！来我们兄弟部门花园串门采风可以，想顺田里的 Skill 可得先问问本鹅和守园灵宠答不答应！（小声：除非趁灵宠打盹💤……）',
+        default: '嘎嘎嘎🦢！算你有礼貌！去展台抄走好用的实战秘籍我不拦着，但敢正面硬闯警戒圈，小心被守园灵宠打掉 8 点星光嘎！',
+      },
+      en: {
+        greet: 'HONK—!!🦢 Neck extended to maximum alert! Welcome to our Neighbor Skill Base — admire the exhibits freely, or test your pet against our Guardian!(Psst: unless it’s napping💤...)',
+        default: 'Honk honk🦢! Polite visitors are welcome! Just watch out when raiding Skill plots while our Guardian Pet is on alert — losing costs 8 Starlight!',
+      },
+      ja: {
+        greet: 'ガーガーッ！！🦢 首を伸ばして厳重警戒中だぞ！隣部門スキル基地の見学は大歓迎だが、畑のスキルを狙うなら守護霊寵との勝負だ！（ヒソヒソ：居眠り中💤ならチャンスかも…）',
+        default: 'ガァガァ🦢！礼儀正しいお客さんだな！警戒中の霊寵に負けるとスターライトを8落としてしまうから、しっかりレベルを上げて挑むんだぞ！',
+      },
+    }),
+    coworker: Object.freeze({
+      zh: {
+        greet: '嗨搭子🧋！刚把今天头顶状态挂好，在工位坐着敲代码顺畅多啦～忙完这阵要不要一起溜去后花园点首歌？',
+        tired: '太懂了抱抱你☕！先站起来接杯冰美式歇五分钟，长会能改异步三行卡就别硬熬，今晚咱们必须准点收工！',
+        default: '哈哈跟你聊两句瞬间清醒多啦✨！听说右边新开了星光抽卡大厅，等会儿休息咱们一起去试试手气抽传说皮肤！',
+      },
+      en: {
+        greet: 'Hey desk buddy🧋! Just updated my status and settled into my chair — wanna check out the courtyard gramophone after this sprint?',
+        tired: 'Totally feel you☕! Stretch your shoulders and grab an iced latte — let’s keep syncs async and wrap up on time tonight!',
+        default: 'Haha chatting with you always brightens the afternoon✨! Let’s check out the new Gacha Hall on the right side of the hub later!',
+      },
+      ja: {
+        greet: 'やっほー🧋！今日のステータスを設定して席に着いたところだよ～ひと段落したら裏庭の蓄音機で曲をかけに行かない？',
+        tired: 'わかる～お疲れさま☕！少し背伸びしてアイスコーヒーでも飲もうよ。今日も定時でスッキリ上がろうね！',
+        default: 'ハハッ、話してたら元気出てきた✨！オフィスの右側に新しいガチャ聖殿ができたみたいだから、あとで見に行こうよ！',
+      },
+    }),
+    custom_pet: Object.freeze({
+      zh: {
+        sasuke: '⚡「哼……既然是你用源码将我召唤至此，这片果圃与你的后背就由我的写轮眼与千鸟雷光一并守护。想去隔壁切磋随时下令。」',
+        greet: '🐾✨ 主人主人！我正在田埂边精神抖擞热身呢！多喂我攒点经验升升级，就算遇到高稀有度对手我也能赢给你看！',
+        default: '⚡ 收到指令！我的技能回路已经和你的代码完美共鸣啦，不管是看家护菜还是去隔壁基地切磋都稳稳当当！',
+      },
+      en: {
+        sasuke: '⚡ "Hmph... Since your source code summoned me here, my Sharingan and Chidori lightning will guard both your garden and your back."',
+        greet: '🐾✨ Master! Warming up by the garden plots! Help me level up and I’ll defeat even higher-rarity rivals for you!',
+        default: '⚡ Roger that! My skill circuits are resonating with your code — ready to guard home base or duel neighbor pets anytime!',
+      },
+      ja: {
+        sasuke: '⚡「フン……お前のソースコードで召喚されたからには、この農園もお前の背中も、俺の写輪眼と千鳥の雷光で守り抜いてやる。」',
+        greet: '🐾✨ マスター！畑のそばでバッチリ準備運動中だよ！レベルを上げてくれれば格上レア度の相手にも絶対勝ってみせるよ！',
+        default: '⚡ 了解！コードの力とスキル回路がしっかり共鳴してるよ。拠点の護衛も隣部門での対決も任せて！',
+      },
+    }),
+    bp_elder: Object.freeze({
+      zh: {
+        greet: '🕯️ 老智者温和地推了推圆框眼镜：「安心坐吧孩子。在这座神殿里，全站免填姓名工号，连我也完全不知道你是谁，有什么委屈或卡点慢慢说。」',
+        default: '🕯️「我都认真记下啦。工作节奏或协作摩擦从来不是你一个人的责任，照顾好自己的心情最重要，这边会匿名温和跟进的。」',
+      },
+      en: {
+        greet: '🕯️ The wise hooded elder adjusts his spectacles warmly: "Take a seat, friend. Everything here is 100% anonymous — I never know who you are. Share whatever is on your mind."',
+        default: '🕯️ "I hear you clearly. Workload hurdles are never yours to carry alone — take a warm breath while we follow up gently in complete anonymity."',
+      },
+      ja: {
+        greet: '🕯️ 眼鏡をかけた温厚な長老が優しく微笑む：「安心して座りなさい。ここは氏名も社員番号も不要、私にもあなたが誰か一切分かりませんよ。」',
+        default: '🕯️「しっかり受け止めましたよ。一人で抱え込まず、まずは自分の心を大切にしてくださいね。匿名のまま丁寧にフォローします。」',
+      },
+    }),
+  });
+
+  function resolvePersonaProfileKey(npcId, npcName, personaPrompt) {
+    const combined = `${npcId || ''} ${npcName || ''} ${personaPrompt || ''}`.toLowerCase();
+    if (/xiaodu|pet_guide|小度|向导|案内犬/.test(combined)) return 'xiaodu';
+    if (/merchant|bazaar|老墨|商人|モウ/.test(combined)) return 'merchant';
+    if (/coco|stylist|可可|穿搭|ココ/.test(combined)) return 'coco';
+    if (/luban|carpenter|鲁班|水獭匠师|ルバン/.test(combined)) return 'luban';
+    if (/curator|victor|gallery|维克多|鉴赏官|ビクター/.test(combined)) return 'gallery_curator';
+    if (/goose|大鹅|看门鹅|迎宾鹅|ガチョウ/.test(combined)) return 'neighbor_goose';
+    if (/elder|bp|lighthouse|老爷爷|智者|疗愈/.test(combined)) return 'bp_elder';
+    if (/pet_|custom_pet|ai_pet|灵宠|神宠|佐助|sasuke|uchiha/.test(combined)) return 'custom_pet';
+    if (/coworker|cw_|desk_|同事|搭子|好友/.test(combined)) return 'coworker';
+    return '';
+  }
+
+  function generatePersonaOfflineFallback({ npcId, npcName, personaPrompt, userText, lang }) {
+    const l = (lang === 'en' || lang === 'ja') ? lang : 'zh';
+    const txt = String(userText || '').trim();
+    const profKey = resolvePersonaProfileKey(npcId, npcName, personaPrompt);
+    const pack = profKey && NPC_PERSONA_OFFLINE_PROFILES[profKey]
+      ? (NPC_PERSONA_OFFLINE_PROFILES[profKey][l] || NPC_PERSONA_OFFLINE_PROFILES[profKey].zh)
+      : null;
+
+    if (pack) {
+      if (profKey === 'custom_pet' && /(佐助|宇智波|写轮眼|千鸟|须佐|sasuke|uchiha)/i.test(`${npcName} ${personaPrompt}`)) {
+        return pack.sasuke || pack.default;
+      }
+      if (/(抽卡|祈愿|ssr|自制券|服装|衣服|gacha|outfit|ticket|ガチャ|衣装)/i.test(txt) && pack.gacha) {
+        return pack.gacha;
+      }
+      if (/(吃|喝|茶|咖啡|美式|拿铁|吐司|饿|午饭|food|tea|coffee|snack|lunch|カフェ|お茶|ランチ)/i.test(txt) && pack.food) {
+        return pack.food;
+      }
+      if (/(累|忙|困|加班|头疼|压力|烦|tired|busy|stress|疲れ|忙しい|しんどい)/i.test(txt) && pack.tired) {
+        return pack.tired;
+      }
+      if (/(skill|秘籍|工具|代码|脚本|复用|スキル)/i.test(txt) && pack.skill) {
+        return pack.skill;
+      }
+      if (/(你好|嗨|哈喽|早|在吗|你是谁|hi|hello|hey|こんにちは|やっほー)/i.test(txt) && pack.greet) {
+        return pack.greet;
+      }
+      return pack.default || pack.greet;
+    }
+
+    const dispName = String(npcName || '绿洲伙伴').trim();
+    if (l === 'en') {
+      if (/(tired|busy|stress|hard)/i.test(txt)) {
+        return `${dispName} smiles warmly: "Take a deep breath — even heroes need a cozy break in the courtyard! You’ve got this!"`;
+      }
+      if (/(tea|coffee|food|eat|snack)/i.test(txt)) {
+        return `${dispName}: "An iced latte or a sweet snack sounds unbeatable right now — treat yourself before the next task!"`;
+      }
+      return `${dispName}: "Haha, glad you stopped by to chat! Enjoy the breeze in Oasis today, and call on me anytime!"`;
+    }
+    if (l === 'ja') {
+      if (/(疲れ|忙|しんどい|大変)/.test(txt)) {
+        return `${dispName}：「無理しすぎないで、まずは深呼吸してひと休みしよう！きっとうまくいくよ✨」`;
+      }
+      if (/(お茶|コーヒー|食べ|スイーツ|カフェ)/.test(txt)) {
+        return `${dispName}：「いいね～！美味しいドリンクとおやつでエネルギーチャージしよう🍵✨」`;
+      }
+      return `${dispName}：「話しかけてくれて嬉しいよ！今日もオアシスで楽しい時間を過ごしてね～✨」`;
+    }
+    if (/(累|忙|困|加班|烦|压力)/.test(txt)) {
+      return `「${dispName}拍了拍肩笑道：别给自己太大压力呀，忙完这小段去庭院听首歌喘口气，准点下班最重要✨！」`;
+    }
+    if (/(吃|喝|茶|咖啡|美式|奶茶|下午茶|饿)/.test(txt)) {
+      return `「${dispName}眼睛一亮：冰美式配点小甜品最治愈了，快去补满能量吧🍵✨！」`;
+    }
+    return `「${dispName}微笑着回应你：哈哈聊得真投缘！今天在绿洲逛得开心吗？随时找我畅聊呀✨」`;
+  }
+
+  async function chatWithPersona(opts = {}) {
+    const npcId = String((opts && opts.npcId) || 'npc').trim();
+    const npcName = String((opts && opts.npcName) || '绿洲伙伴').trim();
+    const personaPrompt = String((opts && opts.personaPrompt) || '').trim();
+    const userText = String((opts && opts.userText) || '').trim();
+    const effLang = (opts && (opts.lang === 'en' || opts.lang === 'ja' || opts.lang === 'zh'))
+      ? opts.lang
+      : getCurrentUiLang();
+
+    const localMod = moderateUgcTextLocal(userText, 'NPC对话');
+    if (!localMod.allowed) {
+      return {
+        ok: true,
+        blocked: true,
+        reply: localMod.reason || getUgcBlockReason(),
+        source: localMod.source || 'local_rule',
+      };
+    }
+
+    const langDirective = effLang === 'en'
+      ? 'Reply strictly in natural, lively English (1–3 concise sentences, <= 55 words, 100% in character).'
+      : effLang === 'ja'
+        ? '必ず自然で生き生きとした日本語で返答してください（キャラクターの口調を保ち、1〜3文・110文字以内）。'
+        : '请严格使用自然生动的简体中文回复（保持角色鲜明性格与口头禅，1～3句话精炼有趣，不超过95字）。';
+
+    const sysLines = [
+      `你是《绿洲工区 · 世界树》互动世界中的角色「${npcName}」（ID: ${npcId}）。`,
+      personaPrompt ? `角色人设与背景：${personaPrompt}` : '角色人设：热情幽默、温暖治愈、懂梗接地气的绿洲伙伴。',
+      '对话守则：全程沉浸在角色人设中自然对话，严禁索要真实姓名或工号，严禁提及职级考核字眼；直接输出角色的台词正文（不要加 JSON 包装或多余前缀）。',
+      langDirective,
+    ];
+
+    const normalizedHistory = [];
+    if (Array.isArray(opts && opts.history)) {
+      const recent = opts.history.slice(-8);
+      for (let i = 0; i < recent.length; i++) {
+        const item = recent[i];
+        if (!item || typeof item !== 'object') continue;
+        const rawRole = String(item.role || item.from || item.sender || '').toLowerCase();
+        const role = (rawRole === 'user' || rawRole === 'me' || rawRole === 'player') ? 'user' : 'assistant';
+        const content = String(item.content ?? item.text ?? item.message ?? '').trim().slice(0, 260);
+        if (content) {
+          normalizedHistory.push({ role, content });
+        }
+      }
+    }
+    const recentTurns = normalizedHistory.slice(-8);
+
+    const messages = [
+      { role: 'system', content: sysLines.join('\n') },
+      ...recentTurns,
+      { role: 'user', content: userText.slice(0, 360) },
+    ];
+
+    // 1. Try flexible text/JSON AI Gateway / OasisCloudSDK chat first (never fails on plain-text vs JSON wrapping!)
+    const liveRes = await callai_gatewayChatText(messages, 6500, { maxTokens: 180 });
+    if (liveRes && liveRes.ok && liveRes.text) {
+      const cleanReply = sanitizeBadgeCopy(liveRes.text, liveRes.text)
+        .replace(/^\s*["']|["']\s*$/g, '')
+        .trim()
+        .slice(0, 260);
+      if (cleanReply) {
+        return {
+          ok: true,
+          blocked: false,
+          reply: cleanReply,
+          source: liveRes.source || runtimeConfig.lastSource || 'popsdk:ai_gateway',
+        };
+      }
+    }
+
+    // 2. Character-specific witty offline fallback (GitHub/Surge static host or offline)
+    const fbReply = generatePersonaOfflineFallback({
+      npcId,
+      npcName,
+      personaPrompt,
+      userText,
+      lang: effLang,
+    });
+    return {
+      ok: true,
+      blocked: false,
+      reply: fbReply,
+      source: 'oasis-persona-fallback',
+    };
+  }
+
+  // =========================================================================
+  // 7. Source-Code & Character AI Pet Forge (`forgeCustomPetFromCode`)
+  //    - Standard DIY: C (36%), B (30%), A (20%), S (10%), SR (4%) (+shift when code > 300 chars)
+  //    - Legendary Ticket DIY (`useLegendaryTicket: true`): SR (65%) or SSR (35%) ONLY!
+  //    - Full 16x16 `visualSpec.pixelGrid16x16` + Archetypes (Sasuke, Naruto, Gojo, Dragon, Mecha...)
+  // =========================================================================
+  const RARITY_FORGE_META = Object.freeze({
+    C:   Object.freeze({ rarity: 'C',   baseCombatPower: 100, skillMultiplier: 1.05, skillCount: 2, auraBoost: 'soft_ring' }),
+    B:   Object.freeze({ rarity: 'B',   baseCombatPower: 120, skillMultiplier: 1.12, skillCount: 2, auraBoost: 'sky_pulse' }),
+    A:   Object.freeze({ rarity: 'A',   baseCombatPower: 142, skillMultiplier: 1.20, skillCount: 2, auraBoost: 'violet_orbit' }),
+    S:   Object.freeze({ rarity: 'S',   baseCombatPower: 168, skillMultiplier: 1.28, skillCount: 3, auraBoost: 'golden_halo' }),
+    SR:  Object.freeze({ rarity: 'SR',  baseCombatPower: 195, skillMultiplier: 1.36, skillCount: 3, auraBoost: 'crimson_lightning' }),
+    SSR: Object.freeze({ rarity: 'SSR', baseCombatPower: 225, skillMultiplier: 1.45, skillCount: 3, auraBoost: 'rainbow_supernova' }),
+  });
+
+  function rollPetForgeRarity(useLegendaryTicket, codeLen = 0, rngFn = Math.random) {
+    const r = Math.max(0, Math.min(0.999999, Number(rngFn()) || 0));
+    if (useLegendaryTicket === true) {
+      // Strictly SR (65%) or SSR (35%) ONLY!
+      return r < 0.65 ? 'SR' : 'SSR';
+    }
+    // Standard DIY: C (36%), B (30%), A (20%), S (10%), SR (4%), with small shift toward B/A/S when codeLen > 300
+    const table = Number(codeLen) > 300
+      ? [
+          ['C', 0.24],
+          ['B', 0.32],
+          ['A', 0.25],
+          ['S', 0.13],
+          ['SR', 0.06],
+        ]
+      : [
+          ['C', 0.36],
+          ['B', 0.30],
+          ['A', 0.20],
+          ['S', 0.10],
+          ['SR', 0.04],
+        ];
+    let acc = 0;
+    for (let i = 0; i < table.length; i++) {
+      acc += table[i][1];
+      if (r < acc) return table[i][0];
+    }
+    return 'SR';
+  }
+
+  function scrubCodeSnippetForPrompt(codeText, maxLen = 1100) {
+    return String(codeText || '')
+      .replace(/\bsk-[A-Za-z0-9_-]{10,}/g, 'sk-REDACTED')
+      .replace(/ghp_[A-Za-z0-9]{12,}/g, 'ghp_REDACTED')
+      .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer REDACTED')
+      .slice(0, maxLen);
+  }
+
+  function extractCodeConcepts(codeText, fileName) {
+    const src = String(codeText || '');
+    const fnMatches = [];
+    const fnRe = /(?:function\s+([A-Za-z_]\w*)|def\s+([A-Za-z_]\w*)|func\s+([A-Za-z_]\w*)|class\s+([A-Za-z_]\w*)|const\s+([A-Za-z_]\w*)\s*=\s*(?:async\s*)?\()/g;
+    let m;
+    while ((m = fnRe.exec(src)) && fnMatches.length < 4) {
+      const sym = m[1] || m[2] || m[3] || m[4] || m[5];
+      if (sym && sym.length >= 2) fnMatches.push(sym.slice(0, 20));
+    }
+    const traits = [];
+    if (/\basync\b|\bawait\b|Promise|goroutine|tokio/i.test(src)) traits.push({ zh: '异步并发', en: 'Async', ja: '非同期' });
+    if (/cache|memo|lru|redis/i.test(src)) traits.push({ zh: '零延迟缓存', en: 'Zero-Latency', ja: '高速キャッシュ' });
+    if (/try\s*\{|catch|except|recover|fallback|guard/i.test(src)) traits.push({ zh: '异常护盾', en: 'Aegis Guard', ja: '例外結界' });
+    if (/fetch|http|socket|stream|api|router/i.test(src)) traits.push({ zh: '星链跃迁', en: 'Stream Warp', ja: '通信跳躍' });
+    if (/matrix|tensor|shader|canvas|render|pixel|model/i.test(src)) traits.push({ zh: '幻象渲染', en: 'Phantom Matrix', ja: '幻影演算' });
+    if (!traits.length) traits.push({ zh: '源码编译', en: 'Core Compile', ja: 'コード共鳴' }, { zh: '零延迟护盾', en: 'Zero-Lag Shield', ja: '無遅延結界' });
+    if (traits.length === 1) traits.push({ zh: '零延迟护盾', en: 'Zero-Lag Shield', ja: '無遅延結界' });
+    return {
+      symbols: fnMatches,
+      traits,
+      ext: (String(fileName || '').match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase(),
+    };
+  }
+
+  // Iconic 16x16 Chibi Character & Creature Templates for Source-Code Forge
+  const ICONIC_CODE_PET_TEMPLATES = Object.freeze({
+    sasuke: Object.freeze({
+      archetype: 'sasuke_uchiha',
+      defaultNameZh: '宇智波佐助',
+      defaultTitleZh: '六道雷切 · 须佐护园剑灵',
+      element: 'thunder',
+      emoji: '⚡',
+      skinHex: '#FDE68A',
+      hairStyle: 'uchiha_spiky_ducktail',
+      hairHex: '#0F172A',
+      eyeStyle: 'rinnegan_sharingan',
+      eyeHex: '#EF4444',
+      outfitHex: '#312E81',
+      capeHex: '#581C87',
+      auraHex: '#A855F7',
+      auraType: 'susanoo_lightning',
+      weaponType: 'kusanagi_katana',
+      palette: Object.freeze({
+        K: '#0F172A', H: '#1E293B', S: '#FDE68A', P: '#A855F7', R: '#EF4444',
+        W: '#F8FAFC', O: '#312E81', C: '#9333EA', A: '#38BDF8', B: '#CBD5E1',
+      }),
+      rows0: Object.freeze([
+        '..K..KKKKK..K...',
+        '.KHK.KHHHHKKHK..',
+        'KKHHKKHHHHHHKK..',
+        '.KHHHKKKKKKKK.A.',
+        '..KHKSKSSSSKSKAA',
+        '..KKSPKSSSKRSK.A',
+        '...KSSSSSSSSK..B',
+        '..PKOOWWWWOOOKBB',
+        '.APKOOWWWWOOOKB.',
+        'AA.KOCCCCCCCOKK.',
+        '.A.KOOOOOOOOOK..',
+        '...KOOOKKKOOOK..',
+        '....KOOK..KOOK..',
+        '....KWWK..KWWK..',
+        '....KKK....KKK..',
+        '..P..........P..',
+      ]),
+      rows1: Object.freeze([
+        '.K...KKKKK...K..',
+        'KHK..KHHHHK.KHK.',
+        'KKHHKKHHHHHHKK.A',
+        '.KHHHKKKKKKKK.AA',
+        '..KHKSKSSSSKSK.A',
+        '..KKSPKSSSKRSK..',
+        '...KSSSSSSSSK..B',
+        '.APKOOWWWWOOOKBB',
+        'AA.KOOWWWWOOOKB.',
+        '.A.KOCCCCCCCOKK.',
+        '...KOOOOOOOOOK..',
+        '...KOOOKKKOOOK..',
+        '...KOOK....KOOK.',
+        '...KWWK....KWWK.',
+        '...KKK......KKK.',
+        '.P............P.',
+      ]),
+    }),
+    naruto: Object.freeze({
+      archetype: 'naruto_sage',
+      defaultNameZh: '漩涡鸣人',
+      defaultTitleZh: '九喇嘛仙人 · 螺旋护园灵',
+      element: 'wind',
+      emoji: '🌀',
+      skinHex: '#FDE68A',
+      hairStyle: 'golden_spiky',
+      hairHex: '#FACC15',
+      eyeStyle: 'sage_amber',
+      eyeHex: '#0284C7',
+      outfitHex: '#F97316',
+      capeHex: '#FEF08A',
+      auraHex: '#FACC15',
+      auraType: 'kurama_chakra',
+      weaponType: 'rasenshuriken',
+      palette: Object.freeze({
+        K: '#1E1B18', H: '#FACC15', S: '#FDE68A', E: '#0284C7', W: '#F8FAFC',
+        O: '#F97316', C: '#334155', A: '#38BDF8', R: '#EF4444',
+      }),
+      rows0: Object.freeze([
+        '..K.KH.HK.HK....',
+        '.KHHKHHHHKHHK...',
+        '.KHHHHHHHHHHK...',
+        '..KCCCCCCCCCK...',
+        '..KCWWWWWWWCK.A.',
+        '..KSSKSSSKSSKAAA',
+        '..KSESSSSSESK.A.',
+        '...KSSSSSSSSK...',
+        '..KOOOKKKOOOK...',
+        '..KOOOOOOOOOK...',
+        '..KOOOKKKOOOK...',
+        '...KKKKKKKKK....',
+        '....KOOK.KOOK...',
+        '....KCCK.KCCK...',
+        '....KKK...KKK...',
+        '................',
+      ]),
+    }),
+    gojo: Object.freeze({
+      archetype: 'gojo_six_eyes',
+      defaultNameZh: '五条灵宠',
+      defaultTitleZh: '六眼无下限 · 星界守护师',
+      element: 'void',
+      emoji: '🤞',
+      skinHex: '#FEF3C7',
+      hairStyle: 'snow_spiky',
+      hairHex: '#F8FAFC',
+      eyeStyle: 'six_eyes_cyan',
+      eyeHex: '#38BDF8',
+      outfitHex: '#1E293B',
+      capeHex: '#7C3AED',
+      auraHex: '#38BDF8',
+      auraType: 'infinite_void',
+      weaponType: 'hollow_purple_orb',
+      palette: Object.freeze({
+        K: '#0F172A', H: '#F8FAFC', S: '#FEF3C7', E: '#38BDF8', O: '#1E293B',
+        P: '#A855F7', C: '#6366F1',
+      }),
+      rows0: Object.freeze([
+        '..K.KHHHHK.K....',
+        '.KHHKHHHHKHHK...',
+        '.KHHHHHHHHHHK...',
+        '..KHHHHHHHHK....',
+        '..KKKKKKKKKK..P.',
+        '..KKEKSSSKEKKPPP',
+        '...KSSSSSSSSK.P.',
+        '..KOOOOOOOOOK...',
+        '..KOOCOOOOOCK...',
+        '..KOOOOOOOOOK...',
+        '...KOOOOOOOK....',
+        '...KOOOKOOOK....',
+        '....KOOKKOOK....',
+        '....KKKKKKKK....',
+        '................',
+        '..E..........P..',
+      ]),
+    }),
+    swordmaster: Object.freeze({
+      archetype: 'sword_immortal',
+      defaultNameZh: '御剑星灵',
+      defaultTitleZh: '九天剑匣 · 源码护阵剑仙',
+      element: 'star',
+      emoji: '⚔️',
+      skinHex: '#FDE68A',
+      hairStyle: 'celestial_topknot',
+      hairHex: '#1E293B',
+      eyeStyle: 'jade_sharp',
+      eyeHex: '#0EA5E9',
+      outfitHex: '#0284C7',
+      capeHex: '#E0F2FE',
+      auraHex: '#38BDF8',
+      auraType: 'flying_swords',
+      weaponType: 'spirit_sword',
+      palette: Object.freeze({
+        K: '#1E1B18', H: '#1E293B', S: '#FDE68A', E: '#0EA5E9', W: '#F8FAFC',
+        O: '#0284C7', G: '#FACC15', B: '#E0F2FE',
+      }),
+      rows0: Object.freeze([
+        '.....KGGK.......',
+        '...KKHHHHKK...B.',
+        '..KHHHHHHHHK.KBK',
+        '..KHHKSSKHHK.KBK',
+        '..KSSEKSESSK.KBK',
+        '...KSSSSSSK.KGGK',
+        '..KWWOOOOOWWK.G.',
+        '.KWOOOOOOOOOWK..',
+        '.KWOOOGGGOOOWK..',
+        '..KOOOOOOOOOK...',
+        '...KWWOOOOOWK...',
+        '....KOOKKOOK....',
+        '....KWWKKWWK....',
+        '....KKK..KKK....',
+        '................',
+        '................',
+      ]),
+    }),
+    dragon: Object.freeze({
+      archetype: 'cyber_dragon',
+      defaultNameZh: '星焰机械暴龙',
+      defaultTitleZh: '龙息炽核 · 源码镇园巨龙',
+      element: 'fire',
+      emoji: '🐉',
+      skinHex: '#EF4444',
+      hairStyle: 'dragon_horns',
+      hairHex: '#F59E0B',
+      eyeStyle: 'draconic_gold',
+      eyeHex: '#FEF08A',
+      outfitHex: '#B91C1C',
+      capeHex: '#FB923C',
+      auraHex: '#F97316',
+      auraType: 'dragon_flame',
+      weaponType: 'plasma_breath',
+      palette: Object.freeze({
+        K: '#1C140E', G: '#FACC15', B: '#EF4444', D: '#991B1B', L: '#FDE68A',
+        W: '#FFFFFF', O: '#FB923C',
+      }),
+      rows0: Object.freeze([
+        '...KK......KK...',
+        '..KGGK....KGGK..',
+        '..KGGKKKKKKGGK..',
+        '..KBBBBBBBBBBK..',
+        '.KBBWKBBBBKWBBK.',
+        '.KBBBBBBBBBBBBKO',
+        '..KBBBLLLLBBBKOO',
+        '.KKDBBLLLLBBDK..',
+        'KOBKDBLLLLBDKBK.',
+        'KK..KBBBBBBK.KK.',
+        '....KBBKKBBK....',
+        '....KDD..DDK....',
+        '...KKGK..KGKK...',
+        '................',
+        '................',
+        '................',
+      ]),
+    }),
+    mecha: Object.freeze({
+      archetype: 'astral_mecha',
+      defaultNameZh: '零号星枢机甲',
+      defaultTitleZh: '浮游矩阵 · 全频护园高达',
+      element: 'cyber',
+      emoji: '🤖',
+      skinHex: '#CBD5E1',
+      hairStyle: 'v_fin_crest',
+      hairHex: '#FACC15',
+      eyeStyle: 'cyber_visor',
+      eyeHex: '#22D3EE',
+      outfitHex: '#334155',
+      capeHex: '#38BDF8',
+      auraHex: '#22D3EE',
+      auraType: 'funnel_drones',
+      weaponType: 'beam_saber',
+      palette: Object.freeze({
+        K: '#0F172A', G: '#FACC15', D: '#334155', B: '#64748B', C: '#22D3EE',
+        W: '#F8FAFC', R: '#EF4444',
+      }),
+      rows0: Object.freeze([
+        '....KG....GK....',
+        '.....KGGGGK.....',
+        '...KKKKKKKKKK...',
+        '..KDDDDDDDDDDK..',
+        '..KDCCCCCCCCDK.C',
+        '..KDCWWWWWWCDK.C',
+        '...KDDDDDDDDK.KC',
+        '.KKBBBBBBBBBBKKG',
+        'KCKBBBBCGCBBBBK.',
+        'K.KBBBBBBBBBBK..',
+        '...KDDDKKDDDK...',
+        '...KBBB..BBBK...',
+        '...KRRR..RRRK...',
+        '................',
+        '................',
+        '................',
+      ]),
+    }),
+  });
+
+  function resolveCodePetArchetypeKey(promptText) {
+    const s = String(promptText || '').toLowerCase();
+    if (/(佐助|宇智波|写轮眼|轮回眼|千鸟|须佐|雷切|草薙|sasuke|uchiha|sharingan|rinnegan|chidori|susanoo)/i.test(s)) return 'sasuke';
+    if (/(鸣人|漩涡|九尾|螺旋|仙人|naruto|kurama|rasen)/i.test(s)) return 'naruto';
+    if (/(五条|六眼|无量空处|咒术|茈|gojo|satoru|limitless)/i.test(s)) return 'gojo';
+    if (/(龙|暴龙|火龙|青龙|神龙|恐龙|奶龙|dragon|greymon|wyvern|drake)/i.test(s)) return 'dragon';
+    if (/(机甲|高达|机器人|钢铁侠|赛博|浮游炮|变形金刚|mech|gundam|robot|cyber|iron)/i.test(s)) return 'mecha';
+    if (/(剑|刀|侠|武士|剑仙|索隆|骑士|刺客|勇者|sword|samurai|knight|blade|ninja)/i.test(s)) return 'swordmaster';
+    return '';
+  }
+
+  function charRowsToHexMatrix16(charRows, palette) {
+    const norm = normGrid16(charRows);
+    const pal = palette || {};
+    return norm.map(line => {
+      const row = [];
+      for (let c = 0; c < 16; c++) {
+        const ch = line[c];
+        if (!ch || ch === '.' || ch === ' ') {
+          row.push('');
+        } else {
+          row.push(pal[ch] || '#1E1B18');
+        }
+      }
+      return row;
+    });
+  }
+
+  function normalizeHexColor(val, fallbackHex) {
+    const s = String(val || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+      return ('#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]).toUpperCase();
+    }
+    return fallbackHex;
+  }
+
+  function validateAndNormalizeLlmPixelGrid16(rawGrid, fallbackMatrix, paletteHint) {
+    if (!Array.isArray(rawGrid) || rawGrid.length !== 16) return null;
+    const matrix = [];
+    let coloredCount = 0;
+    for (let r = 0; r < 16; r++) {
+      const srcRow = rawGrid[r];
+      const outRow = [];
+      if (Array.isArray(srcRow)) {
+        for (let c = 0; c < 16; c++) {
+          const cell = String(srcRow[c] ?? '').trim();
+          if (!cell || cell === '.' || cell === '0' || cell.toLowerCase() === 'transparent' || cell.toLowerCase() === 'none') {
+            outRow.push('');
+          } else if (/^#[0-9a-fA-F]{3,6}$/.test(cell)) {
+            outRow.push(normalizeHexColor(cell, '#1E1B18'));
+            coloredCount++;
+          } else if (paletteHint && paletteHint[cell]) {
+            outRow.push(paletteHint[cell]);
+            coloredCount++;
+          } else {
+            outRow.push('');
+          }
+        }
+      } else if (typeof srcRow === 'string' && srcRow.length >= 16) {
+        for (let c = 0; c < 16; c++) {
+          const ch = srcRow[c];
+          if (!ch || ch === '.' || ch === ' ') {
+            outRow.push('');
+          } else if (paletteHint && paletteHint[ch]) {
+            outRow.push(paletteHint[ch]);
+            coloredCount++;
+          } else {
+            outRow.push('');
+          }
+        }
+      } else {
+        return null;
+      }
+      matrix.push(outRow);
+    }
+    if (coloredCount < 38) return fallbackMatrix || null;
+    return matrix;
+  }
+
+  function hexMatrixToPaletteAndCharRows(matrix16) {
+    const keys = ['K', 'W', 'B', 'D', 'L', 'A', 'G', 'R', 'C', 'P', 'S', 'H', 'O', 'E'];
+    const colorToKey = new Map();
+    const palette = {};
+    let nextIdx = 0;
+    const rows = matrix16.map(row => {
+      let line = '';
+      for (let c = 0; c < 16; c++) {
+        const hex = row[c];
+        if (!hex) {
+          line += '.';
+          continue;
+        }
+        let k = colorToKey.get(hex);
+        if (!k) {
+          k = keys[Math.min(nextIdx, keys.length - 1)];
+          if (!colorToKey.has(hex) && nextIdx < keys.length) {
+            palette[k] = hex;
+            colorToKey.set(hex, k);
+            nextIdx++;
+          }
+        }
+        line += k;
+      }
+      return line;
+    });
+    return { palette, rows };
+  }
+
+  function buildProceduralCodePetSpec(promptText, codeInfo, rarity, lang) {
+    const l = (lang === 'en' || lang === 'ja') ? lang : 'zh';
+    const iconicKey = resolveCodePetArchetypeKey(promptText);
+    const rMeta = RARITY_FORGE_META[rarity] || RARITY_FORGE_META.C;
+    const t0 = codeInfo.traits[0] || { zh: '异步', en: 'Async', ja: '非同期' };
+    const t1 = codeInfo.traits[1] || { zh: '零延迟', en: 'Zero-Lag', ja: '無遅延' };
+    const symTag = codeInfo.symbols[0] ? ` (${codeInfo.symbols[0]})` : '';
+
+    if (iconicKey && ICONIC_CODE_PET_TEMPLATES[iconicKey]) {
+      const tpl = ICONIC_CODE_PET_TEMPLATES[iconicKey];
+      // Support "五条猫" cat-ears hybrid on Gojo!
+      let rows0 = tpl.rows0.slice();
+      if (iconicKey === 'gojo' && /(猫|喵|cat|neko)/i.test(promptText)) {
+        rows0[0] = '..KK......KK....';
+        rows0[1] = '.KHHK.HH.KHHK...';
+      }
+      const rows1 = tpl.rows1 ? tpl.rows1.slice() : rows0.slice();
+      const matrix = charRowsToHexMatrix16(rows0, tpl.palette);
+      const customName = extractCleanPetName(promptText, null, tpl.defaultNameZh);
+
+      let skills;
+      if (iconicKey === 'sasuke') {
+        skills = [
+          {
+            id: 'sk_chidori_code',
+            name: l === 'en' ? `⚡ Chidori · ${t0.en} Raikiri` : (l === 'ja' ? `⚡ 千鳥・${t0.ja}雷切` : `⚡ 千鸟·${t0.zh}雷切`),
+            element: 'thunder',
+            power: Math.round(48 * rMeta.skillMultiplier),
+            desc: `融合源码${symTag}逻辑的千鸟雷光突刺，高暴击贯穿防线`,
+          },
+          {
+            id: 'sk_susanoo_aegis',
+            name: l === 'en' ? `🔮 Susanoo · ${t1.en} Shield` : (l === 'ja' ? `🔮 須佐能乎・${t1.ja}防壁` : `🔮 须佐能乎·${t1.zh}护盾`),
+            element: 'void',
+            power: Math.round(42 * rMeta.skillMultiplier),
+            desc: '展开紫电须佐骨架吸收伤害并反震对手',
+          },
+          {
+            id: 'sk_rinne_warp',
+            name: l === 'en' ? '👁️ Amenotejikara · Stack Warp' : (l === 'ja' ? '👁️ 天手力・瞬身剣閃' : '👁️ 天手力·草薙瞬身斩'),
+            element: 'thunder',
+            power: Math.round(54 * rMeta.skillMultiplier),
+            desc: '左眼轮回眼瞬移换位，挥动草薙剑斩断敌方增益',
+          },
+        ];
+      } else {
+        skills = [
+          {
+            id: 'sk_code_strike_1',
+            name: `⚡ ${customName.slice(0, 4)}·${t0.zh}破阵斩`,
+            element: tpl.element,
+            power: Math.round(45 * rMeta.skillMultiplier),
+            desc: `汲取源码${symTag}能量发动先手突袭`,
+          },
+          {
+            id: 'sk_code_guard_2',
+            name: `🛡️ ${t1.zh}·星枢结界`,
+            element: tpl.element,
+            power: Math.round(40 * rMeta.skillMultiplier),
+            desc: '构筑稳固源码防御结界守护全园果实',
+          },
+          {
+            id: 'sk_code_ult_3',
+            name: `🌟 觉醒奥义·超频共鸣闪`,
+            element: tpl.element,
+            power: Math.round(52 * rMeta.skillMultiplier),
+            desc: '高阶灵力全开，造成大范围星光震击',
+          },
+        ];
+      }
+
+      return {
+        name: customName,
+        title: tpl.defaultTitleZh,
+        element: tpl.element,
+        emoji: tpl.emoji,
+        personaPrompt: iconicKey === 'sasuke'
+          ? `你是「${customName}」（宇智波佐助风格的冷静高傲雷系剑士灵宠，左眼轮回眼、右眼写轮眼、身披紫电须佐能乎与草薙剑），由主人的源码锻造而生，外冷内热，绝对守护主人的果园与后背。`
+          : `你是「${customName}」（${tpl.defaultTitleZh}），由主人的源码与星光共同锻造出的专属守护灵宠，热血忠诚、机智可靠。`,
+        battleCry: iconicKey === 'sasuke'
+          ? `「千鸟鸣响之时，这片果圃的星光谁也休想染指！」`
+          : `「${customName}源码灵力全开，守护主人的每一颗星光！」`,
+        skills: skills.slice(0, rMeta.skillCount),
+        visualSpec: {
+          archetype: tpl.archetype,
+          skinHex: tpl.skinHex,
+          hairStyle: tpl.hairStyle,
+          hairHex: tpl.hairHex,
+          eyeStyle: tpl.eyeStyle,
+          eyeHex: tpl.eyeHex,
+          outfitHex: tpl.outfitHex,
+          capeHex: tpl.capeHex,
+          auraHex: tpl.auraHex,
+          auraType: tpl.auraType,
+          weaponType: tpl.weaponType,
+          pixelGrid16x16: matrix,
+        },
+        palette: Object.assign({}, tpl.palette),
+        pixelFrames: [normGrid16(rows0), normGrid16(rows1)],
+      };
+    }
+
+    // Fallback to compositional animal/creature synthesizer (Fox, Cat, Dog, Capybara, Bunny, Monkey...)
+    const comp = synthesizeCompositionalPixelPet(promptText || '星枢灵狐');
+    const matrix = charRowsToHexMatrix16(comp.pixelFrames[0], comp.palette);
+    const skills = [
+      {
+        id: 'sk_comp_1',
+        name: `${comp.emoji} ${t0.zh}·灵爪突袭`,
+        element: 'star',
+        power: Math.round(42 * rMeta.skillMultiplier),
+        desc: `结合源码${symTag}特性的敏捷连击`,
+      },
+      {
+        id: 'sk_comp_2',
+        name: `🛡️ ${t1.zh}·护园星盾`,
+        element: 'nature',
+        power: Math.round(38 * rMeta.skillMultiplier),
+        desc: '展开温暖源码星盾守护部门菜畦',
+      },
+      {
+        id: 'sk_comp_3',
+        name: `✨ 星辉超频觉醒`,
+        element: 'star',
+        power: Math.round(50 * rMeta.skillMultiplier),
+        desc: '高阶灵宠爆发技，震退来犯对手',
+      },
+    ].slice(0, rMeta.skillCount);
+
+    return {
+      name: comp.name,
+      title: `${rarity}阶源码共鸣灵宠`,
+      element: 'star',
+      emoji: comp.emoji,
+      personaPrompt: `你是主人亲手用源码锻造的专属灵宠「${comp.name}」（稀有度 ${rarity}），活泼机灵、护主心切，喜欢聊代码灵感与菜园巡逻趣事。`,
+      battleCry: comp.battleCry,
+      skills,
+      visualSpec: {
+        archetype: comp.bodyArchetype || 'spirit_beast',
+        skinHex: comp.palette.L || '#FDE68A',
+        hairStyle: 'fluffy_crest',
+        hairHex: comp.palette.B || '#FB923C',
+        eyeStyle: 'starlight_round',
+        eyeHex: '#1E1B18',
+        outfitHex: comp.palette.D || '#EA580C',
+        capeHex: comp.palette.A || '#FACC15',
+        auraHex: comp.auraHex || '#FACC15',
+        auraType: rMeta.auraBoost,
+        weaponType: (comp.overlays && comp.overlays.includes('sword')) ? 'spirit_sword' : 'star_claw',
+        pixelGrid16x16: matrix,
+      },
+      palette: comp.palette,
+      pixelFrames: comp.pixelFrames,
+    };
+  }
+
+  async function forgeCustomPetFromCode(opts = {}) {
+    const rawCode = String((opts && (opts.codeText ?? opts.code)) || '');
+    const fileName = String((opts && opts.fileName) || '').trim().slice(0, 80);
+    const rawPrompt = String((opts && (opts.promptText ?? opts.prompt ?? opts.promptOrCode)) || '').trim();
+    const useLegendaryTicket = Boolean(opts && opts.useLegendaryTicket === true);
+    const effLang = (opts && (opts.lang === 'en' || opts.lang === 'ja' || opts.lang === 'zh'))
+      ? opts.lang
+      : getCurrentUiLang();
+
+    // Sanitize abusive prompt text if needed while keeping creative character names (Sasuke, Dragon, etc.) intact
+    const promptMod = rawPrompt ? moderateUgcTextLocal(rawPrompt, '灵宠召唤') : { allowed: true };
+    const safePrompt = (rawPrompt && promptMod.allowed === false && promptMod.category === 'prohibited_local')
+      ? '星界雷霆剑灵'
+      : (rawPrompt || (fileName ? fileName.replace(/\.[a-z0-9]+$/i, '') : '星枢源码灵宠'));
+
+    const rarity = rollPetForgeRarity(useLegendaryTicket, rawCode.trim().length);
+    const rMeta = RARITY_FORGE_META[rarity] || RARITY_FORGE_META.C;
+    const codeInfo = extractCodeConcepts(rawCode, fileName);
+    const baseSpec = buildProceduralCodePetSpec(safePrompt, codeInfo, rarity, effLang);
+    const iconicKey = resolveCodePetArchetypeKey(safePrompt);
+
+    let finalName = baseSpec.name;
+    let finalTitle = baseSpec.title;
+    let finalElement = baseSpec.element;
+    let finalPersona = baseSpec.personaPrompt;
+    let finalCry = baseSpec.battleCry;
+    let finalSkills = baseSpec.skills;
+    let finalVisual = Object.assign({}, baseSpec.visualSpec);
+    let finalPalette = Object.assign({}, baseSpec.palette);
+    let finalFrames = baseSpec.pixelFrames.slice();
+    let finalSource = 'oasis-code-forge';
+
+    // Real-time AI Gateway / OasisCloudSDK synthesis combining character request + uploaded source code!
+    if (runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasCloudModelSdk() || getActiveKey())) {
+      const cleanSnippet = scrubCodeSnippetForPrompt(rawCode, 900);
+      const sys = [
+        '你是《绿洲工区》星光召唤圣殿的【源码×角色融合锻造大师】。',
+        '玩家上传了一段真实源码并输入了想要召唤的角色/灵宠形象（如「宇智波佐助」「机械暴龙」「五条猫」等）。',
+        '请结合【角色特征】与【源码中的函数/异步/架构概念】，生成独一无二的灵宠设定、2~3个融合招式名（如「千鸟·异步雷切」「须佐能乎·零延迟护盾」）与像素外观配色参数！',
+        '严格只输出紧凑合法的 JSON：',
+        '{"name":"角色灵宠名(<=12字)","title":"霸气称号(<=14字)","element":"thunder|fire|ice|wind|void|star|nature|cyber","personaPrompt":"第一人称对话人设(<=90字)","battleCry":"登场台词(<=34字)","skills":[{"name":"融合招式名(<=14字)","element":"thunder","power":52,"desc":"招式效果(<=36字)"}],"visualSpec":{"archetype":"warrior|mage|sasuke|dragon|mecha|beast","skinHex":"#FDE68A","hairStyle":"spiky","hairHex":"#0F172A","eyeStyle":"sharingan","eyeHex":"#EF4444","outfitHex":"#312E81","capeHex":"#581C87","auraHex":"#A855F7","auraType":"lightning|flame|void|starlight|swords","weaponType":"katana|staff|orb|beam|claw"}}',
+      ].join('\n');
+      const usr = JSON.stringify({
+        rarity,
+        lang: effLang,
+        characterRequest: safePrompt.slice(0, 120),
+        fileName,
+        detectedSymbols: codeInfo.symbols,
+        codeSnippet: cleanSnippet,
+      });
+
+      try {
+        const remote = await callAiGatewayJson(sys, usr, 7200, { maxTokens: 420 });
+        if (remote && remote.ok && remote.data && typeof remote.data === 'object') {
+          const d = remote.data;
+          finalSource = (hasCloudModelSdk() ? 'popsdk:' : 'ai-gw:') + (remote.modelUsed || DEFAULT_MODEL);
+          if (typeof d.name === 'string' && d.name.trim()) {
+            finalName = sanitizeBadgeCopy(d.name.trim(), finalName).slice(0, 18);
+          }
+          if (typeof d.title === 'string' && d.title.trim()) {
+            finalTitle = sanitizeBadgeCopy(d.title.trim(), finalTitle).slice(0, 24);
+          }
+          if (typeof d.element === 'string' && d.element.trim()) {
+            finalElement = d.element.trim().toLowerCase().slice(0, 16);
+          }
+          if (typeof d.personaPrompt === 'string' && d.personaPrompt.trim()) {
+            finalPersona = sanitizeBadgeCopy(d.personaPrompt.trim(), finalPersona).slice(0, 180);
+          }
+          if (typeof d.battleCry === 'string' && d.battleCry.trim()) {
+            finalCry = sanitizeBadgeCopy(d.battleCry.trim(), finalCry).slice(0, 60);
+          }
+          if (Array.isArray(d.skills) && d.skills.length >= 2) {
+            finalSkills = d.skills.slice(0, 3).map((sk, idx) => ({
+              id: `sk_ai_${idx + 1}`,
+              name: String((sk && sk.name) || finalSkills[idx]?.name || `⚡ 灵技·${idx + 1}`).slice(0, 22),
+              element: String((sk && sk.element) || finalElement || 'star').slice(0, 14),
+              power: Math.max(28, Math.min(95, Math.round(Number(sk && sk.power) || (44 * rMeta.skillMultiplier)))),
+              desc: String((sk && sk.desc) || finalSkills[idx]?.desc || '源码共鸣特技').slice(0, 64),
+            }));
+          }
+          if (d.visualSpec && typeof d.visualSpec === 'object') {
+            const vs = d.visualSpec;
+            // Preserve canonical Sasuke Sharingan/Susanoo silhouette when explicitly requested, otherwise apply LLM hex colors!
+            if (!iconicKey) {
+              finalVisual.archetype = String(vs.archetype || finalVisual.archetype).slice(0, 28);
+              finalVisual.skinHex = normalizeHexColor(vs.skinHex, finalVisual.skinHex);
+              finalVisual.hairStyle = String(vs.hairStyle || finalVisual.hairStyle).slice(0, 28);
+              finalVisual.hairHex = normalizeHexColor(vs.hairHex, finalVisual.hairHex);
+              finalVisual.eyeStyle = String(vs.eyeStyle || finalVisual.eyeStyle).slice(0, 28);
+              finalVisual.eyeHex = normalizeHexColor(vs.eyeHex, finalVisual.eyeHex);
+              finalVisual.outfitHex = normalizeHexColor(vs.outfitHex, finalVisual.outfitHex);
+              finalVisual.capeHex = normalizeHexColor(vs.capeHex, finalVisual.capeHex);
+              finalVisual.auraHex = normalizeHexColor(vs.auraHex, finalVisual.auraHex);
+              finalVisual.auraType = String(vs.auraType || finalVisual.auraType).slice(0, 28);
+              finalVisual.weaponType = String(vs.weaponType || finalVisual.weaponType).slice(0, 28);
+            }
+            const validatedGrid = !iconicKey
+              ? validateAndNormalizeLlmPixelGrid16(vs.pixelGrid16x16, null, finalPalette)
+              : null;
+            if (validatedGrid) {
+              finalVisual.pixelGrid16x16 = validatedGrid;
+              const converted = hexMatrixToPaletteAndCharRows(validatedGrid);
+              finalPalette = converted.palette;
+              finalFrames = [converted.rows, converted.rows];
+            } else if (!iconicKey) {
+              // Recolor compositional palette with LLM's custom character colors so the 16x16 sprite reflects the prompt!
+              finalPalette = Object.assign({}, finalPalette, {
+                B: finalVisual.hairHex,
+                D: finalVisual.outfitHex,
+                L: finalVisual.skinHex,
+                A: finalVisual.capeHex,
+                R: finalVisual.eyeHex,
+              });
+              finalVisual.pixelGrid16x16 = charRowsToHexMatrix16(finalFrames[0], finalPalette);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    const bal = balanceStatsGateway({
+      speedStat: 80 + (rarity === 'SSR' ? 6 : rarity === 'SR' ? 4 : 0),
+      guardStat: 80 + (rarity === 'SSR' ? 5 : rarity === 'S' ? 3 : 0),
+      lootStat: 80,
+    });
+
+    return {
+      ok: true,
+      compositional: true,
+      id: 'pet_code_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      name: finalName,
+      title: finalTitle,
+      rarity,
+      level: 1,
+      exp: 0,
+      useLegendaryTicket,
+      baseCombatPower: rMeta.baseCombatPower,
+      skillMultiplier: rMeta.skillMultiplier,
+      element: finalElement,
+      emoji: baseSpec.emoji,
+      auraHex: finalVisual.auraHex,
+      personaPrompt: finalPersona,
+      battleCry: finalCry,
+      skills: finalSkills,
+      skillName: (finalSkills[0] && finalSkills[0].name) || '⚡ 源码共鸣斩',
+      skillDesc: finalSkills.map(s => `${s.name}（${s.desc}）`).join(' / ').slice(0, 140),
+      visualSpec: finalVisual,
+      palette: finalPalette,
+      pixelFrames: finalFrames,
+      spriteDataUrls: [],
+      speedStat: bal.speedStat,
+      guardStat: bal.guardStat,
+      lootStat: bal.lootStat,
+      totalBudget: bal.totalBudget,
+      raidBonusPct: bal.raidBonusPct,
+      gooseDodgePct: bal.gooseDodgePct,
+      gardenShieldPct: bal.gardenShieldPct,
+      codeSummary: {
+        fileName,
+        codeLength: rawCode.length,
+        symbols: codeInfo.symbols,
+      },
+      source: finalSource,
+    };
+  }
+
   global.DioramaAI = {
-    VERSION: '32.6.0-popsdk-guardrail-anticheat',
+    VERSION: '33.0.0-popsdk-npc-petforge',
     DEFAULT_MODEL,
     FALLBACK_MODEL,
     POP_CANDIDATE_MODELS,
@@ -2392,8 +3682,16 @@
     hasCloudModelSdk,
     getCachedPopModel: () => cachedWorkingPopModel,
     callAiGatewayJson,
+    callPopSdkChatJson,
+    callPopSdkChatText,
+    callai_gatewayChatText,
     moderateUgcText,
     moderateUgcTextLocal,
+    chatWithPersona,
+    forgeCustomPetFromCode,
+    rollPetForgeRarity,
+    RARITY_FORGE_META,
+    ICONIC_CODE_PET_TEMPLATES,
     recordDownloadedSkillFingerprint,
     getDownloadedSkillFingerprints: loadDownloadedSkillFingerprints,
     verifySkillUploadOriginality,

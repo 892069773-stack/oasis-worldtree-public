@@ -42,7 +42,9 @@
 
   // Salted SHA-256 (32-hex) for person-based HRBP admin auto-isolation (Zero plaintext PII!)
   const ADMIN_DEMO_ISOLATED_HASH_32 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
-  const UGC_GUARDRAIL_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻|海洛因|傻逼|煞笔|傻叉|傻[xXbB]|sb领导|妈的|他妈的|卧槽|去死|草泥马|滚蛋|废物|垃圾公司|不想上班|不想工作|不干了|摆烂等裁|混吃等死|破班)/i;
+  const UGC_GUARDRAIL_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻(?![花辣将仁子薯团球饼糕油雀袋布绳])|海洛因|傻逼|煞笔|傻叉|傻[xXbB](?![a-zA-Z])|sb领导|他妈的|你妈的|去你妈的|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|卧槽|去死|草泥马|滚蛋|(?<!固体|回收|厨余|医疗|工业|电子)废物|垃圾公司|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班)/i;
+  const localCourtyardJukeboxByWing = Object.create(null);
+  const COURTYARD_JUKEBOX_TTL_MS = 2 * 3600 * 1000;
 
   function scrubAnonymousAuditText(raw, maxLen = 240) {
     return String(raw || '')
@@ -1185,7 +1187,7 @@
       const headline = String(body.headline || '').trim().slice(0, 120);
       const content = String(body.content || '').trim().slice(0, 1500);
       const safeImgs = (Array.isArray(body.images) ? body.images : [])
-        .filter(u => typeof u === 'string' && u.length <= 196000 && /^(data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+|maps\/(map_courtyard_(jp|cn|sg|us)\.webp|poster_avengers5\.jpg)(\?v=[0-9.]+)?)$/.test(u.trim()))
+        .filter(u => typeof u === 'string' && u.length <= 196000 && /^(data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]{8,195000}|maps\/[A-Za-z0-9_.-]+\.(webp|jpg|jpeg|png)(\?v=[0-9.]+)?)$/.test(u.trim()))
         .slice(0, 4);
       if (!content && !safeImgs.length) {
         return jsonResponse({ ok: false, error: 'empty_moment_content' }, 400);
@@ -1481,6 +1483,201 @@
       return jsonResponse({
         ok: true,
         ult: { eventId, wing, cameoId, casterAlias, ageMs: 0 },
+      });
+    }
+
+    // 2C-2. Live Multiplayer Courtyard QQ Music / Vinyl Jukebox Broadcast Sync (`momentId: "__jukebox_" + wing`, `isSeedOverlay: true`, `state: "active"`)
+    if (path === '/api/oasis/courtyard_jukebox' && method === 'GET') {
+      const wingRaw = String(urlObj.searchParams.get('wing') || 'cn').trim().toLowerCase();
+      const wing = ['jp', 'cn', 'sg', 'us'].includes(wingRaw) ? wingRaw : 'cn';
+      const syncKey = `__jukebox_${wing}`;
+      const nowMs = Date.now();
+      let rec = null;
+      try {
+        const rows = await findActive('courtyard_moment', `$.momentId == "${syncKey}"`, undefined, 1);
+        if (rows.length > 0 && rows[0].data) {
+          const d = rows[0].data;
+          const parsed = safeJsonParse(d.commentsJson, null);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.audioUrl === '__from_images_json__' && d.imagesJson) {
+              const imgs = safeJsonParse(d.imagesJson, []);
+              if (Array.isArray(imgs) && typeof imgs[0] === 'string') {
+                parsed.audioUrl = imgs[0];
+              }
+            }
+            rec = parsed;
+            localCourtyardJukeboxByWing[wing] = rec;
+          }
+        }
+      } catch (_) {}
+      if (!rec && localCourtyardJukeboxByWing[wing]) {
+        rec = localCourtyardJukeboxByWing[wing];
+      }
+      if (rec && rec.active !== false) {
+        const updatedMs = Number(rec.updatedAtMs || rec.startedAtMs || nowMs);
+        if (nowMs - updatedMs <= COURTYARD_JUKEBOX_TTL_MS) {
+          const out = Object.assign({}, rec, {
+            elapsedMs: Math.max(0, nowMs - Number(rec.startedAtMs || updatedMs)),
+            serverNowMs: nowMs,
+          });
+          return jsonResponse({
+            ok: true,
+            wing,
+            active: true,
+            broadcast: out,
+            jukebox: out,
+            track: out,
+          });
+        }
+      }
+      return jsonResponse({
+        ok: true,
+        wing,
+        active: false,
+        broadcast: null,
+        jukebox: null,
+        track: null,
+      });
+    }
+
+    if (path === '/api/oasis/courtyard_jukebox' && method === 'POST') {
+      const nowMs = Date.now();
+      const nowSec = Math.floor(nowMs / 1000);
+      const wingRaw = String(body.wing || 'cn').trim().toLowerCase();
+      const wing = ['jp', 'cn', 'sg', 'us'].includes(wingRaw) ? wingRaw : 'cn';
+      const syncKey = `__jukebox_${wing}`;
+      const action = String(body.action || '').trim().toLowerCase();
+      if (action === 'stop' || action === 'clear' || action === 'reset' || body.clear === true || body.active === false) {
+        const stoppedRec = { wing, active: false, updatedAtMs: nowMs };
+        localCourtyardJukeboxByWing[wing] = stoppedRec;
+        const stopPatch = {
+          momentId: syncKey,
+          wing,
+          category: 'jukebox_sync',
+          isNews: false,
+          isSeedOverlay: true,
+          authorAvatar: '🎵',
+          authorAlias: '庭院点歌台',
+          locationZh: '',
+          locationEn: '',
+          locationJa: '',
+          headline: 'jukebox_stopped',
+          content: '',
+          imagesJson: '[]',
+          likesCount: 0,
+          likedPeersJson: '[]',
+          commentsJson: JSON.stringify(stoppedRec),
+          createdAtTs: nowSec,
+          state: 'active',
+        };
+        try {
+          const rows = await findActive('courtyard_moment', `$.momentId == "${syncKey}"`, undefined, 1);
+          if (rows.length > 0) await global.OasisCloudSDK.data.update('courtyard_moment', rows[0].id, stopPatch);
+          else await global.OasisCloudSDK.data.create('courtyard_moment', stopPatch);
+        } catch (_) {}
+        return jsonResponse({
+          ok: true,
+          wing,
+          active: false,
+          broadcast: null,
+          jukebox: null,
+          track: null,
+        });
+      }
+
+      const srcObj = (body.broadcast && typeof body.broadcast === 'object')
+        ? body.broadcast
+        : ((body.track && typeof body.track === 'object') ? body.track : body);
+      const rawTitle = scrubAnonymousAuditText(srcObj.title || srcObj.trackTitle || srcObj.songTitle || srcObj.name || '', 120);
+      const rawArtist = scrubAnonymousAuditText(srcObj.artist || srcObj.singer || srcObj.sub || '', 80);
+      const rawAlias = scrubAnonymousAuditText(srcObj.djAlias || srcObj.authorAlias || body.djAlias || '绿洲点歌师', 48) || '绿洲点歌师';
+      const trackId = String(srcObj.trackId || srcObj.id || `jb_${nowMs}_${Math.random().toString(36).slice(2, 7)}`).trim().slice(0, 80);
+      const presetKey = String(srcObj.presetKey || srcObj.trackKey || '').trim().slice(0, 64);
+      const sourceTag = String(srcObj.source || 'qq_itunes').trim().slice(0, 32) || 'qq_itunes';
+      const rawAudioUrl = String(srcObj.audioUrl || srcObj.previewUrl || srcObj.src || srcObj.audioDataUrl || '').trim();
+      const rawCoverUrl = String(srcObj.coverUrl || srcObj.artworkUrl || '').trim();
+      const safeMediaUrlRe = /^(https?:\/\/[^\s<>"']{4,2048}|media\/[^\s<>"']{3,256}|\/api\/oasis\/jukebox\/[^\s<>"']{3,512}|data:audio\/[A-Za-z0-9.+_-]+;base64,[A-Za-z0-9+/=]{8,195000})$/;
+      const audioUrl = safeMediaUrlRe.test(rawAudioUrl) ? rawAudioUrl : '';
+      const coverUrl = (safeMediaUrlRe.test(rawCoverUrl) || /^maps\/[A-Za-z0-9_.-]+\.(webp|jpg|jpeg|png)(\?v=[0-9.]+)?$/.test(rawCoverUrl)) ? rawCoverUrl : '';
+
+      if (!rawTitle && !presetKey && !audioUrl) {
+        return jsonResponse({ ok: false, error: 'empty_jukebox_track' }, 400);
+      }
+      if (UGC_GUARDRAIL_RE.test(`${rawTitle}\n${rawArtist}\n${rawAlias}`)) {
+        return jsonResponse({
+          ok: false,
+          blocked: true,
+          error: 'sensitive_data_blocked',
+          message: '🛡️ 点播曲目名称或昵称包含不当内容，已拦截广播。',
+        }, 400);
+      }
+
+      const rawStarted = Number(srcObj.startedAtMs || nowMs);
+      const startedAtMs = (Number.isFinite(rawStarted) && Math.abs(nowMs - rawStarted) <= 3600000) ? Math.round(rawStarted) : nowMs;
+      const durationSec = Math.max(0, Math.min(1800, Number(srcObj.durationSec || 0) || 0));
+      const rec = {
+        wing,
+        active: true,
+        isPlaying: true,
+        trackId,
+        title: rawTitle || presetKey || '绿洲点播曲',
+        trackTitle: rawTitle || presetKey || '绿洲点播曲',
+        artist: rawArtist,
+        coverUrl,
+        audioUrl,
+        presetKey,
+        djAlias: rawAlias,
+        source: sourceTag,
+        durationSec: Math.round(durationSec * 100) / 100,
+        startedAtMs,
+        updatedAtMs: nowMs,
+        elapsedMs: Math.max(0, nowMs - startedAtMs),
+      };
+      localCourtyardJukeboxByWing[wing] = rec;
+
+      const cloudRec = Object.assign({}, rec);
+      let imagesJson = '[]';
+      if (audioUrl.length > 2048) {
+        cloudRec.audioUrl = '__from_images_json__';
+        imagesJson = JSON.stringify([audioUrl]);
+      }
+      const patch = {
+        momentId: syncKey,
+        wing,
+        category: 'jukebox_sync',
+        isNews: false,
+        isSeedOverlay: true,
+        authorAvatar: '🎵',
+        authorAlias: rawAlias,
+        locationZh: '',
+        locationEn: '',
+        locationJa: '',
+        headline: rec.title.slice(0, 120),
+        content: rec.artist.slice(0, 120),
+        imagesJson,
+        likesCount: 0,
+        likedPeersJson: String(nowMs),
+        commentsJson: JSON.stringify(cloudRec),
+        createdAtTs: nowSec,
+        state: 'active',
+      };
+      try {
+        const rows = await findActive('courtyard_moment', `$.momentId == "${syncKey}"`, undefined, 1);
+        if (rows.length > 0) {
+          await global.OasisCloudSDK.data.update('courtyard_moment', rows[0].id, patch);
+        } else {
+          await global.OasisCloudSDK.data.create('courtyard_moment', patch);
+        }
+      } catch (e) {
+        console.warn('[CloudBridge] courtyard_jukebox sync fallback:', e);
+      }
+      return jsonResponse({
+        ok: true,
+        wing,
+        active: true,
+        broadcast: rec,
+        jukebox: rec,
+        track: rec,
       });
     }
 

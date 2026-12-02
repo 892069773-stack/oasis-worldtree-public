@@ -282,8 +282,8 @@ ADMIN_DEMO_ISOLATED_HASH_32 = "a1b2c3d4e5f60718293a4b5c6d7e8f90"
 SENSITIVE_MOMENT_RE = re.compile(
     r"(?:薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet"
     r"|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}"
-    r"|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻|海洛因"
-    r"|傻逼|煞笔|傻叉|傻[xXbB]|sb领导|妈的|他妈的|卧槽|去死|草泥马|滚蛋|废物|垃圾公司|不想上班|不想工作|不干了|摆烂等裁|混吃等死|破班)",
+    r"|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻(?![花辣将仁子薯团球饼糕油雀袋布绳])|海洛因"
+    r"|傻逼|煞笔|傻叉|傻[xXbB](?![a-zA-Z])|sb领导|他妈的|你妈的|去你妈的|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|卧槽|去死|草泥马|滚蛋|(?<!固体|回收|厨余|医疗|工业|电子)废物|垃圾公司|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班)",
     re.IGNORECASE,
 )
 
@@ -303,6 +303,7 @@ VALID_MAP_IDS = frozenset(
         "palace",
         "lighthouse",
         "gacha",
+        "gacha_hall",
         "pizza_kitchen",
     }
 )
@@ -410,8 +411,8 @@ _EMAIL_RE = re.compile(
 PET_GUARD_DAILY_CAP_BY_LEVEL = {1: 5, 2: 10, 3: 15, 4: 20}
 _TOXIC_GUARDRAIL_RE = re.compile(
     r"(?:傻逼|煞笔|傻叉|傻[xXbB]|蠢货|蠢猪|笨蛋|白痴|弱智|智障|脑残|神经病|有病吧|疯子"
-    r"|垃圾公司|垃圾领导|狗领导|破公司|烂公司|垃圾|废物|饭桶|滚蛋|滚开|滚出|去死吧|去死"
-    r"|去他妈|去你妈|他妈的|他妈|妈的|卧槽|我操|操你|草泥马|草台班子滚|日你|狗屎|狗屁|放屁"
+    r"|垃圾公司|垃圾领导|狗领导|破公司|烂公司|(?<!扔)(?<!倒)(?<!分类)(?<!生活)(?<!厨余)垃圾|(?<!固体)(?<!医疗)废物|饭桶|滚蛋|滚开|滚出|去死吧|去死"
+    r"|去他妈|去你妈|他妈的|他妈|(?<![妈妈姨姑舅爸老干亲后])妈的|卧槽|我操|操你|草泥马|草台班子滚|日你|狗屎|狗屁|放屁"
     r"|混蛋|王八|贱人|犯贱|恶心透顶|恶心|去你的|坑爹|烂透|瞎指挥|画大饼|压榨|剥削"
     r"|全员摆烂|摆烂|混吃等死|屁事不决|屁事|烦死了|烦死|气死了|气死|受够了|什么破|真烂|太烂了"
     r"|纯属作秀骗人|纯属作秀|骗人"
@@ -17024,7 +17025,7 @@ _COURTYARD_WING_LOCATIONS = {
 
 _COURTYARD_VALID_CATEGORIES = frozenset({"life", "food", "culture", "pet", "scenery", "news"})
 _COURTYARD_SAFE_IMAGE_RE = re.compile(
-    r"^(?:data:image/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]{16,195000}|maps/(?:map_courtyard_(?:jp|cn|sg|us)\.webp|poster_avengers5\.jpg)(?:\?v=[0-9.]+)?)$"
+    r"^(?:data:image/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]{8,195000}|maps/[A-Za-z0-9_.-]+\.(?:webp|jpg|jpeg|png)(?:\?v=[0-9.]+)?)$"
 )
 
 
@@ -17678,14 +17679,264 @@ def handle_post_courtyard_moment_comment(payload):
 
 _COURTYARD_ULT_LOCK = threading.Lock()
 _COURTYARD_ULT_BY_WING = {}  # wing -> {eventId, wing, cameoId, casterAlias, tsMs, expiresAt}
+_COURTYARD_JUKEBOX_BY_WING = {}  # wing -> {wing, trackId, title, artist, coverUrl, audioUrl, presetKey, djAlias, startedAtMs, updatedAtMs, active}
 _VALID_CAMEO_IDS = frozenset(
     {
+        # JP (4 default + 12 v33.0)
         "jp_gojo", "jp_jotaro", "jp_naruto", "jp_luffy",
+        "jp_tanjiro", "jp_frieren", "jp_anya", "jp_kaguya",
+        "jp_marin", "jp_mitsuha", "jp_mikasa", "jp_goku",
+        "jp_conan", "jp_doraemon", "jp_sakura", "jp_pikachu",
+        # US (4 default + 12 v33.0)
         "us_terminator", "us_bond007", "us_indy", "us_ironman",
+        "us_cap", "us_thor", "us_strange", "us_wanda",
+        "us_judy", "us_walle", "us_mia", "us_buzz",
+        "us_stitch", "us_minion", "us_grogu", "us_optimus",
+        # CN (4 default + 12 v33.0)
         "cn_wukong", "cn_nezha", "cn_laozi", "cn_libai",
-        "sg_jjlin", "sg_merlion", "sg_nyonya", "sg_kopiuncle",
+        "cn_zhongli", "cn_luoxiaohei", "cn_fengbaobao", "cn_baili",
+        "cn_weiwuxian", "cn_yexiu", "cn_zhugeliang", "cn_mulan",
+        "cn_baisuzhen", "cn_change", "cn_blackcat", "cn_huluwa",
+        # SG (4 icons + aliases)
+        "sg_jjlin", "sg_stefanie", "sg_merlion", "sg_phua", "sg_nyonya", "sg_kopiuncle",
     }
 )
+_COURTYARD_JUKEBOX_SAFE_URL_RE = re.compile(
+    r"^(?:https?://[^\s<>\"']{4,2048}|media/[^\s<>\"']{3,256}|/api/oasis/jukebox/[^\s<>\"']{3,512}|data:audio/[A-Za-z0-9.+_-]+;base64,[A-Za-z0-9+/=]{8,240000})$"
+)
+_COURTYARD_JUKEBOX_TTL_SEC = 7200.0
+
+
+def _sanitize_jukebox_media_url(raw_url, max_len=240000):
+    if not isinstance(raw_url, str):
+        return ""
+    s = raw_url.strip()
+    if not s or len(s) > max_len:
+        return ""
+    if _COURTYARD_JUKEBOX_SAFE_URL_RE.match(s) or _COURTYARD_SAFE_IMAGE_RE.match(s):
+        return s
+    return ""
+
+
+def _load_courtyard_jukebox_from_db(wing):
+    sync_key = f"__jukebox_{wing}"
+    with DB_LOCK:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT news_card_json, images_json, state, created_at FROM courtyard_moments WHERE moment_id = ?",
+            (sync_key,),
+        ).fetchone()
+    if not row or (row["state"] or "active") != "active" or not row["news_card_json"]:
+        return None
+    try:
+        rec = json.loads(row["news_card_json"])
+        if not isinstance(rec, dict):
+            return None
+        if rec.get("audioUrl") == "__from_images_json__" and row["images_json"]:
+            imgs = json.loads(row["images_json"])
+            if isinstance(imgs, list) and imgs and isinstance(imgs[0], str):
+                rec["audioUrl"] = imgs[0]
+        return rec
+    except (TypeError, ValueError):
+        return None
+
+
+def handle_get_courtyard_jukebox(qs):
+    wing = _normalize_courtyard_wing((qs.get("wing") or ["cn"])[0])
+    now_ms = int(time.time() * 1000)
+    with _COURTYARD_ULT_LOCK:
+        rec = _COURTYARD_JUKEBOX_BY_WING.get(wing)
+    if rec is None:
+        loaded = _load_courtyard_jukebox_from_db(wing)
+        if loaded is not None:
+            with _COURTYARD_ULT_LOCK:
+                _COURTYARD_JUKEBOX_BY_WING[wing] = loaded
+            rec = loaded
+    if rec and rec.get("active") is not False:
+        updated_ms = int(rec.get("updatedAtMs") or rec.get("startedAtMs") or now_ms)
+        age_sec = max(0.0, (now_ms - updated_ms) / 1000.0)
+        if age_sec <= _COURTYARD_JUKEBOX_TTL_SEC:
+            out = dict(rec)
+            started_ms = int(out.get("startedAtMs") or updated_ms)
+            out["elapsedMs"] = max(0, now_ms - started_ms)
+            out["serverNowMs"] = now_ms
+            return {
+                "ok": True,
+                "wing": wing,
+                "active": True,
+                "broadcast": out,
+                "jukebox": out,
+                "track": out,
+            }
+    return {
+        "ok": True,
+        "wing": wing,
+        "active": False,
+        "broadcast": None,
+        "jukebox": None,
+        "track": None,
+    }
+
+
+def handle_post_courtyard_jukebox(payload):
+    now_ts = time.time()
+    now_ms = int(now_ts * 1000)
+    wing = _normalize_courtyard_wing(payload.get("wing"))
+    sync_key = f"__jukebox_{wing}"
+
+    action = _clean_single_line(payload.get("action"), 24, "").lower()
+    if action in ("stop", "clear", "reset") or payload.get("clear") is True or payload.get("active") is False:
+        stopped_rec = {"wing": wing, "active": False, "updatedAtMs": now_ms}
+        with _COURTYARD_ULT_LOCK:
+            _COURTYARD_JUKEBOX_BY_WING[wing] = stopped_rec
+        with DB_LOCK:
+            conn = get_db()
+            conn.execute(
+                """
+                INSERT INTO courtyard_moments (
+                    moment_id, wing, category, is_seed, is_news, author_avatar, author_alias,
+                    location_zh, location_en, location_ja, headline, content,
+                    news_card_json, images_json, base_likes, base_liked_names_json,
+                    author_token_hash, state, created_at
+                ) VALUES (?, ?, 'jukebox_sync', 0, 0, '🎵', '庭院点歌台', '', '', '', 'jukebox_stopped', '', ?, '[]', 0, '[]', '', 'active', ?)
+                ON CONFLICT(moment_id) DO UPDATE SET
+                    news_card_json = excluded.news_card_json,
+                    images_json = '[]',
+                    headline = 'jukebox_stopped',
+                    state = 'active',
+                    created_at = excluded.created_at
+                """,
+                (sync_key, wing, json.dumps(stopped_rec, ensure_ascii=False), now_ts),
+            )
+            conn.commit()
+        return {
+            "ok": True,
+            "wing": wing,
+            "active": False,
+            "broadcast": None,
+            "jukebox": None,
+            "track": None,
+        }
+
+    src_obj = payload.get("broadcast") if isinstance(payload.get("broadcast"), dict) else (
+        payload.get("track") if isinstance(payload.get("track"), dict) else payload
+    )
+    raw_title = _clean_single_line(src_obj.get("title") or src_obj.get("trackTitle") or src_obj.get("songTitle") or src_obj.get("name"), 120, "")
+    raw_artist = _clean_single_line(src_obj.get("artist") or src_obj.get("singer") or src_obj.get("sub"), 80, "")
+    raw_alias = _clean_single_line(src_obj.get("djAlias") or src_obj.get("authorAlias") or payload.get("djAlias") or "绿洲点歌师", 48, "绿洲点歌师")
+    track_id = _clean_single_line(src_obj.get("trackId") or src_obj.get("id"), 80, "") or f"jb_{now_ms}_{uuid.uuid4().hex[:6]}"
+    preset_key = _clean_single_line(src_obj.get("presetKey") or src_obj.get("trackKey"), 64, "")
+    source_tag = _clean_single_line(src_obj.get("source") or "qq_itunes", 32, "qq_itunes")
+    audio_url = _sanitize_jukebox_media_url(
+        src_obj.get("audioUrl") or src_obj.get("previewUrl") or src_obj.get("src") or src_obj.get("audioDataUrl") or "",
+        240000,
+    )
+    cover_url = _sanitize_jukebox_media_url(src_obj.get("coverUrl") or src_obj.get("artworkUrl") or "", 4096)
+
+    if not raw_title and not preset_key and not audio_url:
+        raise ApiClientError(400, {"ok": False, "error": "empty_jukebox_track"})
+
+    combined_scan = f"{raw_title}\n{raw_artist}\n{raw_alias}"
+    sec = _scan_skill_sensitive_data(raw_title, raw_artist, raw_alias)
+    if sec.get("blocked") or SENSITIVE_MOMENT_RE.search(combined_scan):
+        raise ApiClientError(
+            400,
+            {
+                "ok": False,
+                "blocked": True,
+                "error": "sensitive_data_blocked",
+                "message": "🛡️ 点播曲目名称或昵称包含不当内容，已拦截广播。",
+            },
+        )
+
+    clean_title = _deidentify_employee_text(raw_title) or (preset_key or "绿洲点播曲")
+    clean_artist = _deidentify_employee_text(raw_artist)
+    clean_alias = _deidentify_employee_text(raw_alias) or "绿洲点歌师"
+    try:
+        started_ms = int(src_obj.get("startedAtMs") or now_ms)
+    except (TypeError, ValueError):
+        started_ms = now_ms
+    if abs(now_ms - started_ms) > 3600_000:
+        started_ms = now_ms
+    try:
+        duration_sec = max(0.0, min(1800.0, float(src_obj.get("durationSec") or 0.0)))
+    except (TypeError, ValueError):
+        duration_sec = 0.0
+
+    rec = {
+        "wing": wing,
+        "active": True,
+        "isPlaying": True,
+        "trackId": track_id,
+        "title": clean_title,
+        "trackTitle": clean_title,
+        "artist": clean_artist,
+        "coverUrl": cover_url,
+        "audioUrl": audio_url,
+        "presetKey": preset_key,
+        "djAlias": clean_alias,
+        "source": source_tag,
+        "durationSec": round(duration_sec, 2),
+        "startedAtMs": started_ms,
+        "updatedAtMs": now_ms,
+        "elapsedMs": max(0, now_ms - started_ms),
+    }
+
+    db_rec = dict(rec)
+    imgs_payload = "[]"
+    if len(audio_url) > 2048:
+        db_rec["audioUrl"] = "__from_images_json__"
+        imgs_payload = json.dumps([audio_url], ensure_ascii=False, separators=(",", ":"))
+
+    with _COURTYARD_ULT_LOCK:
+        _COURTYARD_JUKEBOX_BY_WING[wing] = rec
+
+    with DB_LOCK:
+        conn = get_db()
+        conn.execute(
+            """
+            INSERT INTO courtyard_moments (
+                moment_id, wing, category, is_seed, is_news, author_avatar, author_alias,
+                location_zh, location_en, location_ja, headline, content,
+                news_card_json, images_json, base_likes, base_liked_names_json,
+                author_token_hash, state, created_at
+            ) VALUES (?, ?, 'jukebox_sync', 0, 0, '🎵', ?, '', '', '', ?, ?, ?, ?, 0, '[]', '', 'active', ?)
+            ON CONFLICT(moment_id) DO UPDATE SET
+                wing = excluded.wing,
+                author_alias = excluded.author_alias,
+                headline = excluded.headline,
+                content = excluded.content,
+                news_card_json = excluded.news_card_json,
+                images_json = excluded.images_json,
+                state = 'active',
+                created_at = excluded.created_at
+            """,
+            (
+                sync_key,
+                wing,
+                clean_alias,
+                clean_title[:120],
+                clean_artist[:120],
+                json.dumps(db_rec, ensure_ascii=False, separators=(",", ":")),
+                imgs_payload,
+                now_ts,
+            ),
+        )
+        conn.commit()
+
+    try:
+        EVENT_BROKER.publish("courtyard_jukebox", {"wing": wing, "trackId": track_id, "title": clean_title, "djAlias": clean_alias})
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "wing": wing,
+        "active": True,
+        "broadcast": rec,
+        "jukebox": rec,
+        "track": rec,
+    }
 
 
 def handle_get_courtyard_ult(qs):
@@ -18688,6 +18939,7 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
             "/api/oasis/tree_wall",
             "/api/oasis/courtyard_moments",
             "/api/oasis/courtyard_ult",
+            "/api/oasis/courtyard_jukebox",
             "/api/oasis/tree/wishing_pool",
             "/api/oasis/bp_echo_box",
             "/api/oasis/webhooks",
@@ -18727,6 +18979,8 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
                     self._send_json(200, handle_get_courtyard_moments(qs))
                 elif route == "/api/oasis/courtyard_ult":
                     self._send_json(200, handle_get_courtyard_ult(qs))
+                elif route == "/api/oasis/courtyard_jukebox":
+                    self._send_json(200, handle_get_courtyard_jukebox(qs))
                 elif route == "/api/oasis/tree/wishing_pool":
                     self._send_json(200, handle_get_tree_wishing_pool(qs))
                 elif route == "/api/oasis/bp_echo_box":
@@ -18874,6 +19128,7 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
             "/api/oasis/tree_wall",
             "/api/oasis/courtyard_moments",
             "/api/oasis/courtyard_ult",
+            "/api/oasis/courtyard_jukebox",
             "/api/oasis/tree/wishing_pool",
             "/api/oasis/bp_echo_box",
             "/api/oasis/webhooks",
@@ -18913,6 +19168,8 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
                     self._send_json(200, handle_get_courtyard_moments(qs))
                 elif route == "/api/oasis/courtyard_ult":
                     self._send_json(200, handle_get_courtyard_ult(qs))
+                elif route == "/api/oasis/courtyard_jukebox":
+                    self._send_json(200, handle_get_courtyard_jukebox(qs))
                 elif route == "/api/oasis/tree/wishing_pool":
                     self._send_json(200, handle_get_tree_wishing_pool(qs))
                 elif route == "/api/oasis/bp_echo_box":
@@ -19044,6 +19301,7 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
             "/api/oasis/courtyard_moments",
             "/api/oasis/courtyard_moments/delete",
             "/api/oasis/courtyard_ult",
+            "/api/oasis/courtyard_jukebox",
             "/api/oasis/cameo_chat_log",
             "/api/oasis/courtyard_moments/like",
             "/api/oasis/courtyard_moments/comment",
@@ -19089,7 +19347,7 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
 
         body_cap = (
             MAX_SKILL_BODY_BYTES
-            if route in ("/api/oasis/share_work", "/api/oasis/skill_precheck", "/api/oasis/courtyard_moments")
+            if route in ("/api/oasis/share_work", "/api/oasis/skill_precheck", "/api/oasis/courtyard_moments", "/api/oasis/courtyard_jukebox")
             else MAX_BODY_BYTES
         )
         payload, err = self._read_json_body(max_bytes=body_cap)
@@ -19192,6 +19450,8 @@ class OasisSyncHandler(http.server.SimpleHTTPRequestHandler):
                 res = handle_post_courtyard_moment_delete(payload)
             elif route == "/api/oasis/courtyard_ult":
                 res = handle_post_courtyard_ult(payload)
+            elif route == "/api/oasis/courtyard_jukebox":
+                res = handle_post_courtyard_jukebox(payload)
             elif route == "/api/oasis/cameo_chat_log":
                 res = handle_post_cameo_chat_log(payload)
             elif route == "/api/oasis/courtyard_moments/like":

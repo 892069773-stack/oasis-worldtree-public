@@ -1,5 +1,5 @@
 /* ============================================================================
- * 《绿洲工区 · 世界树 v32.6》 Four-Country Courtyard & Anonymous Moments Board
+ * 《绿洲工区 · 世界树 v33.0》 Four-Country Courtyard & Anonymous Moments Board
  * File: modules/courtyard_moments.js
  * Global Export: window.OasisCourtyardMoments & window.OasisModules.CourtyardMoments
  *
@@ -14,13 +14,15 @@
  *       - Self-delete ("想删就删") via local random `authorToken` (`oasis_moments_author_token_v1`)
  *         & `myMomentIds` (`oasis_my_moment_ids_v1`) + HRBP governance moderation
  *       - Dual-layer UGC guardrail (`DioramaAI.moderateUgcText` + local hard regex)
+ *       - Full Chinese IME composition protection & non-destructive feed updates
+ *       - Real-time Top-Liked Polaroid photo selector (`getTopLikedPhotoMoment`)
  *       - Full CN / EN / JA trilingual UI & seed showcase translations
  * ============================================================================ */
 (function (global) {
   'use strict';
 
   const MODULE_NAME = 'CourtyardMoments';
-  const MODULE_VERSION = '32.6.0-courtyard';
+  const MODULE_VERSION = '33.0.0-courtyard';
   const STYLE_ID = 'oasis-courtyard-moments-style';
   const MODAL_ID = 'oasis-courtyard-moments-modal';
   const LIGHTBOX_ID = 'oasis-courtyard-lightbox';
@@ -30,14 +32,14 @@
   const MY_MOMENT_IDS_KEY = 'oasis_my_moment_ids_v1';
   const DELETED_MOMENT_IDS_KEY = 'oasis_deleted_moment_ids_v1';
 
-  const SENSITIVE_MOMENT_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|payslip|salary\s*sheet|Bearer\s+|ark-[0-9a-f-]{16,}|\bsk-[A-Za-z0-9_-]{14,}|ghp_[A-Za-z0-9]{20,}|AKIA|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|嫖娼|赌博|网赌|百家乐|冰毒|大麻|海洛因|吸毒|毒品|\b(porn|xxx|nsfw|cocaine|heroin|meth)\b|傻逼|煞笔|妈的|他妈的|滚蛋|去死|草泥马|废物|垃圾公司|傻X|sb领导|\b(fuck|shit|bitch|asshole)\b|クソ会社|死ね|バカ野郎|不想上班|不想工作|不干了|摆烂等裁|混吃等死|破班|摆烂辞职|仕事したくない|会社辞めたい)/i;
+  const SENSITIVE_MOMENT_RE = /(工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|薪酬明细|payroll|payslip|salary\s*sheet|Bearer\s+|ark-[0-9a-f-]{16,}|\bsk-[A-Za-z0-9_-]{14,}|ghp_[A-Za-z0-9]{20,}|AKIA|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|嫖娼|赌博|网赌|百家乐|冰毒|大麻(?![辣婆花球圆薯糍团糖饼油酱虾鸡鱼锅豆腐])|海洛因|吸毒|毒品|\b(porn|xxx|nsfw|cocaine|heroin|meth)\b|傻逼|煞笔|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|他妈的|滚蛋|去死|草泥马|垃圾公司|傻X|sb领导|\b(fuck|shit|bitch|asshole)\b|クソ会社|死ね|バカ野郎|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班|摆烂辞职|仕事したくない|会社辞めたい)/i;
 
   const COURTYARD_META = Object.freeze({
     jp: Object.freeze({
       id: 'jp',
       flag: '🇯🇵',
       icon: '🌸',
-      bg: 'maps/map_courtyard_jp.webp?v=32.6',
+      bg: 'maps/map_courtyard_jp.webp?v=33.0',
       accent: '#DB2777',
       softBg: '#FCE7F3',
       nameI18n: { zh: '樱花庭院', en: 'Sakura Courtyard', ja: '桜の枯山水庭園' },
@@ -56,7 +58,7 @@
       id: 'cn',
       flag: '🇨🇳',
       icon: '🏔️',
-      bg: 'maps/map_courtyard_cn.webp?v=32.6',
+      bg: 'maps/map_courtyard_cn.webp?v=33.0',
       accent: '#0F766E',
       softBg: '#CCFBF1',
       nameI18n: { zh: '水墨山水庭院', en: 'Ink-Wash Courtyard', ja: '水墨山水庭園' },
@@ -75,7 +77,7 @@
       id: 'sg',
       flag: '🇸🇬',
       icon: '🦁',
-      bg: 'maps/map_courtyard_sg.webp?v=32.6',
+      bg: 'maps/map_courtyard_sg.webp?v=33.0',
       accent: '#059669',
       softBg: '#D1FAE5',
       nameI18n: { zh: '花园城市狮城庭院', en: 'Garden City Courtyard', ja: 'マーライオン空中庭園' },
@@ -94,7 +96,7 @@
       id: 'us',
       flag: '🇺🇸',
       icon: '🌅',
-      bg: 'maps/map_courtyard_us.webp?v=32.6',
+      bg: 'maps/map_courtyard_us.webp?v=33.0',
       accent: '#EA580C',
       softBg: '#FFEDD5',
       nameI18n: { zh: '加州落日庭院', en: 'California Sunset Courtyard', ja: 'カリフォルニア夕日庭園' },
@@ -227,7 +229,7 @@
       content: '今天刚发现从工区左边一拐就能走进这片樱花后花园！站朱红拱桥边看锦鲤游过、听着风吹花瓣落下的声音，顺便炫了一杯微糖抹茶拿铁，下午写方案的心情瞬间变好了🍵🌸 匿名打卡，祝路过的你今天也能准点下班～',
       contentEn: 'Just discovered this hidden Sakura Back Garden right off the hub! Watching koi swim under the vermilion bridge with a lightly sweetened matcha latte made my whole afternoon mood 10x brighter 🍵🌸 Wishing everyone reading this an easy, on-time wrap-up today!',
       contentJa: 'オフィスのすぐ隣にこんな素敵な桜の裏庭があるなんて！朱色の太鼓橋で錦鯉を眺めながら抹茶ラテを一杯、午後の気分が一気に明るくなりました🍵🌸 これを見たみんなも今日定時で帰れますように～',
-      images: ['maps/map_courtyard_jp.webp?v=32.6'],
+      images: ['maps/map_courtyard_jp.webp?v=33.0'],
       likesCount: 19,
       likedNames: ['竹林品茶熊 #520', '庭院晒太阳柴 #144', '云端追风兔 #881'],
       comments: [
@@ -265,7 +267,7 @@
       content: '踏出月洞门看到这一整片青绿水墨山水和飞瀑荷塘，突然懂了古人为什么喜欢在园林里发呆。顺便分享个浪漫小趣闻：下周双子座流星雨就要迎来极大期啦，听说今年月相干扰很小，周末有人打算裹紧羽绒服去郊外碰碰运气吗？🌠🫖',
       contentEn: 'Stepping through the moon gate into misty blue-green peaks and a lotus waterfall makes it obvious why classical poets loved garden strolls. Fun stargazing tip: the Geminids meteor shower peaks next week under clear dark skies — anyone bundling up to catch shooting stars this weekend? 🌠🫖',
       contentJa: '月洞門をくぐると広がる青緑山水と蓮池の滝、昔の詩人が庭園を愛した理由がよく分かります。ちなみに来週はふたご座流星群が極大！月明かりも少ないそうなので、週末に星空を見に行く人はいますか？🌠🫖',
-      images: ['maps/map_courtyard_cn.webp?v=32.6'],
+      images: ['maps/map_courtyard_cn.webp?v=33.0'],
       likesCount: 22,
       likedNames: ['樱花树下的猫 #382', '狮城晚风獭 #205', '影院头排枭 #412'],
       comments: [
@@ -303,7 +305,7 @@
       content: '穿过玻璃花房门就是超级树和喷水鱼尾狮，连空气都是热带花园的味道🌿 分享今日份小小确幸：楼下 Kopitiam 阿姨今天多给了我一勺咖椰酱，配冰 Teh-C 简直绝配！听说滨海湾年底灯光秀快换新主题了，坐等大家匿名晒图～',
       contentEn: 'Supertrees and the Merlion fountain right outside the conservatory door — you can almost smell the tropical orchids 🌿 Little win today: the Kopitiam auntie added an extra scoop of kaya jam on my toast, unbeatable with iced Teh-C! Can’t wait to see everyone’s Marina Bay light show snaps!',
       contentJa: 'ガラス温室を抜けるとスーパーツリーとマーライオンの噴水🌿 今日の小さな幸せ：コピティアムのおばちゃんがカヤジャムを多めに塗ってくれて、アイス・テ・Cと相性抜群でした！マリーナベイのライトショー写真も待ってます～',
-      images: ['maps/map_courtyard_sg.webp?v=32.6'],
+      images: ['maps/map_courtyard_sg.webp?v=33.0'],
       likesCount: 16,
       likedNames: ['加州追日狐 #614', '松弛水豚君 #704'],
       comments: [
@@ -341,7 +343,7 @@
       content: '推开红砖拱门撞见整片太平洋橘紫落日和暖光串灯，感觉今天所有 deadline 焦虑都被晚风吹散一半了🔥🌅 顺带一则有趣小新闻：深空望远镜最新公布了一张超清晰「光羽星云」照片，配色跟今晚这片加州晚霞居然一模一样！',
       contentEn: 'Stepping onto the string-lit redwood deck overlooking a tangerine-violet Pacific sunset melts away any deadline stress 🔥🌅 Fun space tidbit: the latest deep-space telescope image of the Feather Plume Nebula has the exact same sunset palette as tonight’s coast!',
       contentJa: 'アーチを抜けると広がる太平洋のオレンジ紫の夕焼けとストリングライト、締め切りの疲れも海風に溶けていく気分🔥🌅 ちなみに最新の宇宙望遠鏡が公開した星雲写真が、今夜のカリフォルニアの夕空とそっくりな色合いでした！',
-      images: ['maps/map_courtyard_us.webp?v=32.6'],
+      images: ['maps/map_courtyard_us.webp?v=33.0'],
       likesCount: 24,
       likedNames: ['影院头排枭 #412', '水墨泛舟客 #109', '樱花树下的猫 #382'],
       comments: [],
@@ -396,6 +398,7 @@
   ]);
 
   let isModalOpen = false;
+  let isImeComposing = false;
   let activeFilter = 'all'; // 'all' | 'news' | 'jp' | 'cn' | 'sg' | 'us'
   let activeWingContext = 'cn';
   let composerOpen = false;
@@ -413,6 +416,16 @@
   let lastFetchAt = 0;
   let myAnonIdentity = null;
   let openCommentIds = new Set();
+
+  function emitMomentsChanged(wingOpt) {
+    if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+      try {
+        global.dispatchEvent(new global.CustomEvent('oasis:momentsChanged', {
+          detail: { wing: normalizeWing(wingOpt || activeWingContext) },
+        }));
+      } catch (_) {}
+    }
+  }
 
   function getAuthorToken() {
     if (cachedAuthorToken && cachedAuthorToken.length >= 16) return cachedAuthorToken;
@@ -724,6 +737,8 @@
     } catch (_) {}
   }
 
+  feedMoments = loadLocalFallback();
+
   function mergeMomentsFromServer(serverList) {
     const deletedSet = getDeletedMomentIds();
     const byId = new Map();
@@ -753,7 +768,8 @@
     lastFetchAt = now;
     if (!canCallApi()) {
       feedMoments = loadLocalFallback();
-      if (isModalOpen) renderModalBody();
+      if (isModalOpen) renderFeedListOnly({ fromAsyncRefresh: true });
+      emitMomentsChanged(activeWingContext);
       return feedMoments;
     }
     try {
@@ -767,13 +783,15 @@
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.moments)) {
           mergeMomentsFromServer(data.moments);
-          if (isModalOpen) renderModalBody();
+          if (isModalOpen) renderFeedListOnly({ fromAsyncRefresh: true });
+          emitMomentsChanged(activeWingContext);
           return feedMoments;
         }
       }
     } catch (_) {}
     feedMoments = loadLocalFallback();
-    if (isModalOpen) renderModalBody();
+    if (isModalOpen) renderFeedListOnly({ fromAsyncRefresh: true });
+    emitMomentsChanged(activeWingContext);
     return feedMoments;
   }
 
@@ -816,6 +834,29 @@
     });
   }
 
+  function getDefaultComposerStatusText() {
+    return tr(
+      '💡 支持图文同时发布：点击「上传图片」/ 拖拽图片 / Ctrl+V 粘贴图片，自动压缩高清保存',
+      '💡 Supports text + up to 4 photos via click, drag-drop, or paste',
+      '💡 テキスト＋写真最大4枚に対応（いつでも削除可能）'
+    );
+  }
+
+  function clearComposerErrorStateInPlace() {
+    if (typeof document === 'undefined') return;
+    const statusEl = document.getElementById('ocm-composer-status');
+    if (statusEl && statusEl.dataset && statusEl.dataset.hasError === '1') {
+      statusEl.dataset.hasError = '0';
+      statusEl.style.color = '#57534E';
+      statusEl.textContent = getDefaultComposerStatusText();
+    }
+    if (inlineToastState && inlineToastState.isError) {
+      inlineToastState = null;
+      const bannerEl = document.getElementById('ocm-inline-toast');
+      if (bannerEl && bannerEl.parentNode) bannerEl.parentNode.removeChild(bannerEl);
+    }
+  }
+
   function showToast(msg, isError) {
     inlineToastState = {
       msg: String(msg || ''),
@@ -834,14 +875,17 @@
       if (statusEl) {
         statusEl.textContent = msg;
         statusEl.style.color = isError ? '#B91C1C' : '#0F766E';
+        statusEl.dataset.hasError = isError ? '1' : '0';
       }
+      const toastSlot = document.getElementById('ocm-toast-slot');
       const feedScroll = document.getElementById('ocm-feed-scroll');
-      if (feedScroll) {
+      const host = toastSlot || feedScroll;
+      if (host) {
         let bannerEl = document.getElementById('ocm-inline-toast');
         if (!bannerEl) {
           bannerEl = document.createElement('div');
           bannerEl.id = 'ocm-inline-toast';
-          feedScroll.insertBefore(bannerEl, feedScroll.firstChild);
+          host.insertBefore(bannerEl, host.firstChild);
         }
         bannerEl.className = 'ocm-inline-toast ' + (isError ? 'err' : 'ok');
         bannerEl.textContent = String(msg || '');
@@ -1448,6 +1492,21 @@
     return { author, loc, headline, content, newsCard };
   }
 
+  function renderComposerThumbsHtml() {
+    if (!composerImages.length) return '';
+    return `<div class="ocm-upload-previews">${composerImages.map((src, idx) => (
+      `<div class="ocm-thumb-box"><img src="${esc(src)}" alt="preview" /><button type="button" class="ocm-thumb-del" data-ocm-delimg="${idx}">×</button></div>`
+    )).join('')}</div>`;
+  }
+
+  function getPhotoUploadBtnText() {
+    return tr(
+      `上传图片 (${composerImages.length}/4)`,
+      `Upload Photos (${composerImages.length}/4)`,
+      `写真を追加 (${composerImages.length}/4)`
+    );
+  }
+
   function renderComposerHtml() {
     if (!composerOpen) return '';
     const anon = getAnonIdentity();
@@ -1460,22 +1519,19 @@
       const act = composerWing === wId ? 'active' : '';
       return `<button type="button" class="ocm-chip ${act}" data-ocm-cwing="${wId}">${wm.flag} ${esc(tr(wm.nameI18n.zh, wm.nameI18n.en, wm.nameI18n.ja))}</button>`;
     }).join('');
-    const thumbs = composerImages.map((src, idx) => (
-      `<div class="ocm-thumb-box"><img src="${esc(src)}" alt="preview" /><button type="button" class="ocm-thumb-del" data-ocm-delimg="${idx}">×</button></div>`
-    )).join('');
 
     return `
       <div class="ocm-composer" id="ocm-composer-box">
         <div class="ocm-composer-top">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:18px;">${esc(anon.avatar)}</span>
-            <strong style="font-size:13px;">${esc(tr('当前匿名马甲：', 'Anonymous Persona: ', '匿名ニックネーム：'))}${esc(getAnonDisplayName())}</strong>
+            <span id="ocm-composer-avatar" style="font-size:18px;">${esc(anon.avatar)}</span>
+            <strong id="ocm-composer-alias" style="font-size:13px;">${esc(tr('当前匿名马甲：', 'Anonymous Persona: ', '匿名ニックネーム：'))}${esc(getAnonDisplayName())}</strong>
             <button type="button" class="ocm-btn sm" data-ocm-act="roll-alias">🎲 ${esc(tr('换个马甲', 'Shuffle', '変更'))}</button>
           </div>
           <span style="font-size:11.5px;font-weight:800;color:#0F766E;">🔒 ${esc(tr('纯匿名发布 · 自己的动态随时可删', '100% Anonymous · Delete Your Posts Anytime', '完全匿名・自分の投稿はいつでも削除可能'))}</span>
         </div>
         <textarea id="ocm-composer-text" maxlength="600" placeholder="${esc(tr('写一段生活文案，或点击下方「上传图片」/ 直接拖拽、Ctrl+V 粘贴图片（最多4张）… 没人知道是谁发的～', 'Write a cozy note & upload/drop/paste up to 4 photos... (100% anonymous!)', '文章を入力し、写真を最大4枚アップロード（ドラッグ＆ペースト対応）…'))}">${esc(composerDraftText)}</textarea>
-        ${thumbs ? `<div class="ocm-upload-previews">${thumbs}</div>` : ''}
+        <div id="ocm-upload-previews-slot">${renderComposerThumbsHtml()}</div>
         <div class="ocm-composer-row">
           <div class="ocm-chip-row">${catChips}</div>
         </div>
@@ -1483,15 +1539,15 @@
           <div class="ocm-chip-row">${wingChips}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <label class="ocm-btn sm" style="display:inline-flex;align-items:center;gap:4px;background:#E0F2FE;" title="${esc(tr('支持点击选图、拖拽图片或 Ctrl+V 粘贴截图', 'Click, drag-and-drop, or paste up to 4 photos', 'クリック・ドラッグ＆ドロップ・貼り付け対応'))}">
-              📷 ${esc(tr(`上传图片 (${composerImages.length}/4)`, `Upload Photos (${composerImages.length}/4)`, `写真を追加 (${composerImages.length}/4)`))}
+              📷 <span id="ocm-photo-count-text">${esc(getPhotoUploadBtnText())}</span>
               <input type="file" id="ocm-photo-input" accept="image/*" multiple style="display:none;" />
             </label>
-            <button type="button" class="ocm-btn primary" data-ocm-act="submit-moment" ${composerBusy ? 'disabled' : ''}>
+            <button type="button" class="ocm-btn primary" id="ocm-submit-btn" data-ocm-act="submit-moment" ${composerBusy ? 'disabled' : ''}>
               ${composerBusy ? esc(tr('发布中…', 'Posting...', '投稿中...')) : esc(tr('✨ 匿名发朋友圈', '✨ Post Anonymously', '✨ 匿名で投稿'))}
             </button>
           </div>
         </div>
-        <div id="ocm-composer-status" style="font-size:11.5px;font-weight:700;color:#57534E;min-height:16px;">${esc(tr('💡 支持图文同时发布：点击「上传图片」/ 拖拽图片 / Ctrl+V 粘贴图片，自动压缩高清保存', '💡 Supports text + up to 4 photos via click, drag-drop, or paste', '💡 テキスト＋写真最大4枚に対応（いつでも削除可能）'))}</div>
+        <div id="ocm-composer-status" style="font-size:11.5px;font-weight:700;color:#57534E;min-height:16px;">${esc(getDefaultComposerStatusText())}</div>
       </div>
     `;
   }
@@ -1593,11 +1649,7 @@
     `;
   }
 
-  function renderModalBody() {
-    const modal = typeof document !== 'undefined' ? document.getElementById(MODAL_ID) : null;
-    if (!modal) return;
-    const wm = getWingMeta(activeWingContext);
-    const list = getFilteredMoments();
+  function buildTabsHtml() {
     const tabs = [
       { id: 'all',  label: tr(`✨ 全部动态 (${feedMoments.length})`, `✨ All (${feedMoments.length})`, `✨ すべて (${feedMoments.length})`) },
       { id: 'news', label: tr('📰 绿洲趣闻', '📰 Fun News', '📰 面白ニュース') },
@@ -1606,40 +1658,75 @@
       { id: 'sg',   label: tr('🇸🇬 狮城花园', '🇸🇬 Merlion', '🇸🇬 獅城庭園') },
       { id: 'us',   label: tr('🇺🇸 加州落日', '🇺🇸 CA Sunset', '🇺🇸 夕日庭園') },
     ];
+    return tabs.map(t => `<button type="button" class="ocm-tab ${activeFilter === t.id ? 'active' : ''}" data-ocm-tab="${t.id}">${esc(t.label)}</button>`).join('');
+  }
 
-    modal.innerHTML = `
-      <div class="ocm-shell" role="dialog" aria-modal="true" aria-label="Courtyard Anonymous Moments Board">
-        <div class="ocm-hero" style="background-image:url('${esc(wm.bg)}');">
-          <div class="ocm-hero-row">
-            <div class="ocm-title-wrap">
-              <span class="ocm-kicker">📸 ${esc(tr('庭院匿名朋友圈看板 · 不显示真实身份', 'Anonymous Courtyard Moments · Zero Real Identity', '庭園匿名モーメンツ掲示板・完全匿名'))}</span>
-              <h2 class="ocm-title">${esc(tr(wm.fullI18n.zh, wm.fullI18n.en, wm.fullI18n.ja))} · ${esc(tr('生活朋友圈', 'Moments', 'ライフ広場'))}</h2>
-              <div class="ocm-sub">${esc(tr(wm.taglineI18n.zh, wm.taglineI18n.en, wm.taglineI18n.ja))}</div>
-            </div>
-            <div class="ocm-hero-actions">
-              <button type="button" class="ocm-btn primary" data-ocm-act="toggle-composer">
-                ${composerOpen ? esc(tr('收起编辑', 'Hide', '閉じる')) : esc(tr('✏️ 发匿名朋友圈', '✏️ New Moment', '✏️ 匿名投稿'))}
-              </button>
-              <button type="button" class="ocm-btn close" data-ocm-act="close" title="Esc">✕</button>
-            </div>
-          </div>
-        </div>
-        <div class="ocm-toolbar">
-          <div class="ocm-tabs">
-            ${tabs.map(t => `<button type="button" class="ocm-tab ${activeFilter === t.id ? 'active' : ''}" data-ocm-tab="${t.id}">${esc(t.label)}</button>`).join('')}
-          </div>
-          <span class="ocm-anon-badge">🎭 ${esc(tr('谁也猜不出你是谁 · 自己的动态想删就删', '100% Anonymous · Delete Your Own Posts Anytime', '完全匿名・自分の投稿はいつでも削除OK'))}</span>
-        </div>
-        <div class="ocm-body" id="ocm-feed-scroll">
-          ${inlineToastState && inlineToastState.msg ? `<div id="ocm-inline-toast" class="ocm-inline-toast ${inlineToastState.isError ? 'err' : 'ok'}">${esc(inlineToastState.msg)}</div>` : ''}
-          ${renderComposerHtml()}
-          ${list.length > 0
-            ? list.map(renderMomentCardHtml).join('')
-            : `<div style="text-align:center;padding:42px 20px;color:#78716C;font-weight:800;">${esc(tr('这片庭院还没有动态，快来抢沙发发第一条匿名朋友圈吧 ✨', 'No posts in this courtyard yet — be the first to share!', 'まだ投稿がありません。最初の匿名投稿をシェアしよう！'))}</div>`}
-        </div>
-      </div>
-    `;
+  function renderFeedCardsHtml(list) {
+    if (list.length > 0) {
+      return list.map(renderMomentCardHtml).join('');
+    }
+    return `<div style="text-align:center;padding:42px 20px;color:#78716C;font-weight:800;">${esc(tr('这片庭院还没有动态，快来抢沙发发第一条匿名朋友圈吧 ✨', 'No posts in this courtyard yet — be the first to share!', 'まだ投稿がありません。最初の匿名投稿をシェアしよう！'))}</div>`;
+  }
 
+  function bindCommentFormsIn(container) {
+    if (!container || typeof container.querySelectorAll !== 'function') return;
+    container.querySelectorAll('form[data-ocm-cform]').forEach(form => {
+      const inp = form.querySelector('input');
+      if (inp) {
+        inp.addEventListener('compositionstart', () => { isImeComposing = true; });
+        inp.addEventListener('compositionend', () => { isImeComposing = false; });
+      }
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        if (isImeComposing) return;
+        const mid = form.getAttribute('data-ocm-cform');
+        const text = String(inp && inp.value || '').trim();
+        if (!text) return;
+        await handleCommentSubmit(mid, text);
+      });
+    });
+  }
+
+  function syncComposerControlsInPlace(modal) {
+    if (!modal || !composerOpen) return false;
+    const composeBox = modal.querySelector('#ocm-composer-box');
+    const composeTa = modal.querySelector('#ocm-composer-text');
+    if (!composeBox || !composeTa) return false;
+
+    const anon = getAnonIdentity();
+    const avEl = composeBox.querySelector('#ocm-composer-avatar');
+    if (avEl) avEl.textContent = anon.avatar;
+    const aliasEl = composeBox.querySelector('#ocm-composer-alias');
+    if (aliasEl) {
+      aliasEl.textContent = `${tr('当前匿名马甲：', 'Anonymous Persona: ', '匿名ニックネーム：')}${getAnonDisplayName()}`;
+    }
+    composeBox.querySelectorAll('[data-ocm-cat]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-ocm-cat') === composerCategory);
+    });
+    composeBox.querySelectorAll('[data-ocm-cwing]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-ocm-cwing') === composerWing);
+    });
+    const thumbsSlot = composeBox.querySelector('#ocm-upload-previews-slot');
+    if (thumbsSlot) thumbsSlot.innerHTML = renderComposerThumbsHtml();
+    const photoCnt = composeBox.querySelector('#ocm-photo-count-text');
+    if (photoCnt) photoCnt.textContent = getPhotoUploadBtnText();
+    const subBtn = composeBox.querySelector('[data-ocm-act="submit-moment"]');
+    if (subBtn) {
+      subBtn.disabled = Boolean(composerBusy);
+      subBtn.textContent = composerBusy
+        ? tr('发布中…', 'Posting...', '投稿中...')
+        : tr('✨ 匿名发朋友圈', '✨ Post Anonymously', '✨ 匿名で投稿');
+    }
+    const toggleBtn = modal.querySelector('[data-ocm-act="toggle-composer"]');
+    if (toggleBtn) {
+      toggleBtn.textContent = composerOpen
+        ? tr('收起编辑', 'Hide', '閉じる')
+        : tr('✏️ 发匿名朋友圈', '✏️ New Moment', '✏️ 匿名投稿');
+    }
+    return true;
+  }
+
+  function bindComposerEvents(modal) {
     const composeTa = modal.querySelector('#ocm-composer-text');
     const composeBox = modal.querySelector('#ocm-composer-box');
     const appendImageFiles = async (fileList) => {
@@ -1654,11 +1741,21 @@
           showToast(tr('部分图片格式暂不支持，已跳过', 'Skipped unsupported image', '一部の画像をスキップしました'), true);
         }
       }
-      renderModalBody();
+      syncComposerControlsInPlace(modal);
     };
+
     if (composeTa) {
+      composeTa.addEventListener('compositionstart', () => {
+        isImeComposing = true;
+      });
+      composeTa.addEventListener('compositionend', () => {
+        isImeComposing = false;
+        composerDraftText = composeTa.value;
+        clearComposerErrorStateInPlace();
+      });
       composeTa.addEventListener('input', () => {
         composerDraftText = composeTa.value;
+        clearComposerErrorStateInPlace();
       });
       composeTa.addEventListener('paste', ev => {
         const items = ev.clipboardData && ev.clipboardData.items ? Array.from(ev.clipboardData.items) : [];
@@ -1688,24 +1785,137 @@
     if (photoInput) {
       photoInput.addEventListener('change', async ev => {
         await appendImageFiles(ev.target.files);
+        try { photoInput.value = ''; } catch (_) {}
       });
     }
+  }
 
-    modal.querySelectorAll('form[data-ocm-cform]').forEach(form => {
-      form.addEventListener('submit', async ev => {
-        ev.preventDefault();
-        const mid = form.getAttribute('data-ocm-cform');
-        const inp = form.querySelector('input');
-        const text = String(inp && inp.value || '').trim();
-        if (!text) return;
-        await handleCommentSubmit(mid, text);
-      });
+  function renderFeedListOnly(opts = {}) {
+    const modal = typeof document !== 'undefined' ? document.getElementById(MODAL_ID) : null;
+    if (!modal) return;
+    const feedListEl = modal.querySelector('#ocm-feed-list');
+    if (!feedListEl) {
+      renderModalBody();
+      return;
+    }
+    const tabsEl = modal.querySelector('#ocm-tabs-bar');
+    if (tabsEl) {
+      tabsEl.innerHTML = buildTabsHtml();
+    }
+    // Never clobber an actively focused / IME-composing comment input during background async refresh!
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    const activeCommentInput = (activeEl && activeEl.tagName === 'INPUT' && feedListEl.contains(activeEl)) ? activeEl : null;
+    if (opts.fromAsyncRefresh && (isImeComposing || activeCommentInput)) {
+      return;
+    }
+    const draftComments = new Map();
+    let focusedCformId = null;
+    feedListEl.querySelectorAll('form[data-ocm-cform]').forEach(f => {
+      const mid = f.getAttribute('data-ocm-cform');
+      const inp = f.querySelector('input');
+      if (mid && inp) {
+        if (inp.value) draftComments.set(mid, inp.value);
+        if (inp === activeEl) focusedCformId = mid;
+      }
     });
+
+    const list = getFilteredMoments();
+    feedListEl.innerHTML = renderFeedCardsHtml(list);
+    bindCommentFormsIn(feedListEl);
+
+    draftComments.forEach((val, mid) => {
+      const f = feedListEl.querySelector(`form[data-ocm-cform="${mid}"] input`);
+      if (f) f.value = val;
+    });
+    if (focusedCformId) {
+      const f = feedListEl.querySelector(`form[data-ocm-cform="${focusedCformId}"] input`);
+      if (f && typeof f.focus === 'function') {
+        try { f.focus(); } catch (_) {}
+      }
+    }
+  }
+
+  function renderModalBody(opts = {}) {
+    const modal = typeof document !== 'undefined' ? document.getElementById(MODAL_ID) : null;
+    if (!modal) return;
+
+    // Preserve live textarea value before any shell/composer sync
+    const existingTa = modal.querySelector('#ocm-composer-text');
+    if (existingTa && existingTa.value !== undefined) {
+      composerDraftText = existingTa.value;
+    }
+
+    const hasShell = Boolean(modal.querySelector('.ocm-shell'));
+    // CRITICAL DOM FIX: If shell already exists and forceFullShell is not requested,
+    // NEVER destroy/recreate #ocm-composer-text while composerOpen is true!
+    if (hasShell && !opts.forceFullShell) {
+      const composerMount = modal.querySelector('#ocm-composer-mount');
+      const toggleBtn = modal.querySelector('[data-ocm-act="toggle-composer"]');
+      if (toggleBtn) {
+        toggleBtn.textContent = composerOpen
+          ? tr('收起编辑', 'Hide', '閉じる')
+          : tr('✏️ 发匿名朋友圈', '✏️ New Moment', '✏️ 匿名投稿');
+      }
+      if (composerMount) {
+        if (!composerOpen) {
+          composerMount.innerHTML = '';
+        } else if (composerMount.querySelector('#ocm-composer-text')) {
+          syncComposerControlsInPlace(modal);
+        } else {
+          composerMount.innerHTML = renderComposerHtml();
+          bindComposerEvents(modal);
+        }
+      }
+      renderFeedListOnly();
+      return;
+    }
+
+    const wm = getWingMeta(activeWingContext);
+    const list = getFilteredMoments();
+
+    modal.innerHTML = `
+      <div class="ocm-shell" role="dialog" aria-modal="true" aria-label="Courtyard Anonymous Moments Board">
+        <div class="ocm-hero" style="background-image:url('${esc(wm.bg)}');">
+          <div class="ocm-hero-row">
+            <div class="ocm-title-wrap">
+              <span class="ocm-kicker">📸 ${esc(tr('庭院匿名朋友圈看板 · 不显示真实身份', 'Anonymous Courtyard Moments · Zero Real Identity', '庭園匿名モーメンツ掲示板・完全匿名'))}</span>
+              <h2 class="ocm-title">${esc(tr(wm.fullI18n.zh, wm.fullI18n.en, wm.fullI18n.ja))} · ${esc(tr('生活朋友圈', 'Moments', 'ライフ広場'))}</h2>
+              <div class="ocm-sub">${esc(tr(wm.taglineI18n.zh, wm.taglineI18n.en, wm.taglineI18n.ja))}</div>
+            </div>
+            <div class="ocm-hero-actions">
+              <button type="button" class="ocm-btn primary" data-ocm-act="toggle-composer">
+                ${composerOpen ? esc(tr('收起编辑', 'Hide', '閉じる')) : esc(tr('✏️ 发匿名朋友圈', '✏️ New Moment', '✏️ 匿名投稿'))}
+              </button>
+              <button type="button" class="ocm-btn close" data-ocm-act="close" title="Esc">✕</button>
+            </div>
+          </div>
+        </div>
+        <div class="ocm-toolbar">
+          <div class="ocm-tabs" id="ocm-tabs-bar">
+            ${buildTabsHtml()}
+          </div>
+          <span class="ocm-anon-badge">🎭 ${esc(tr('谁也猜不出你是谁 · 自己的动态想删就删', '100% Anonymous · Delete Your Own Posts Anytime', '完全匿名・自分の投稿はいつでも削除OK'))}</span>
+        </div>
+        <div class="ocm-body" id="ocm-feed-scroll">
+          <div id="ocm-toast-slot">
+            ${inlineToastState && inlineToastState.msg ? `<div id="ocm-inline-toast" class="ocm-inline-toast ${inlineToastState.isError ? 'err' : 'ok'}">${esc(inlineToastState.msg)}</div>` : ''}
+          </div>
+          <div id="ocm-composer-mount">${renderComposerHtml()}</div>
+          <div id="ocm-feed-list">${renderFeedCardsHtml(list)}</div>
+        </div>
+      </div>
+    `;
+
+    if (composerOpen) {
+      bindComposerEvents(modal);
+    }
+    bindCommentFormsIn(modal.querySelector('#ocm-feed-list'));
   }
 
   async function handlePublishMoment() {
-    if (composerBusy) return;
-    const textEl = document.getElementById('ocm-composer-text');
+    if (composerBusy || isImeComposing) return;
+    const modal = typeof document !== 'undefined' ? document.getElementById(MODAL_ID) : null;
+    const textEl = typeof document !== 'undefined' ? document.getElementById('ocm-composer-text') : null;
     const content = String(textEl && textEl.value !== undefined ? textEl.value : composerDraftText || '').trim();
     composerDraftText = content;
     if (!content && composerImages.length === 0) {
@@ -1713,15 +1923,16 @@
       return;
     }
 
+    // Disable submit button IN-PLACE without destroying <textarea id="ocm-composer-text">!
     composerBusy = true;
-    renderModalBody();
+    syncComposerControlsInPlace(modal);
 
     if (content && global.DioramaAI && typeof global.DioramaAI.moderateUgcText === 'function') {
       try {
         const modRes = await global.DioramaAI.moderateUgcText(content, '后花园朋友圈');
         if (modRes && modRes.allowed === false) {
           composerBusy = false;
-          renderModalBody();
+          syncComposerControlsInPlace(modal);
           showToast('🛡️ ' + (modRes.reason || tr('包含敏感、负向宣泄或不当内容，绿洲提倡温暖友善分享哦～', 'Blocked: sensitive or negative content is not allowed.', '機密情報や不適切な表現が含まれているため投稿できません。')), true);
           return;
         }
@@ -1731,7 +1942,7 @@
     const compact = content.replace(/\s+/g, '');
     if (content && (SENSITIVE_MOMENT_RE.test(content) || SENSITIVE_MOMENT_RE.test(compact))) {
       composerBusy = false;
-      renderModalBody();
+      syncComposerControlsInPlace(modal);
       showToast(tr('🛡️ 安全拦截：包含敏感、负向宣泄或不当内容，绿洲提倡温暖友善分享哦～', '🛡️ Blocked: sensitive or negative content is not allowed.', '🛡️ セキュリティ検知：不適切な内容または機密情報が含まれているため投稿できません。'), true);
       return;
     }
@@ -1761,7 +1972,7 @@
         const data = await res.json();
         if (res.status === 400 && data && (data.blocked || data.error === 'sensitive_data_blocked')) {
           composerBusy = false;
-          renderModalBody();
+          syncComposerControlsInPlace(modal);
           showToast(data.message || tr('🛡️ 检测到敏感或不当内容，已拦截上传', '🛡️ Blocked sensitive content', '🛡️ 不適切な内容をブロックしました'), true);
           return;
         }
@@ -1810,6 +2021,7 @@
       activeFilter = 'all';
     }
     renderModalBody();
+    emitMomentsChanged(created.wing);
     showToast(tr('✨ 匿名朋友圈发布成功！随时想删就删～', '✨ Posted anonymously! You can delete it anytime.', '✨ 匿名モーメンツを投稿しました！いつでも削除可能です。'));
   }
 
@@ -1819,13 +2031,15 @@
     const target = feedMoments.find(m => m.momentId === cleanId);
     if (target && !canDeleteMoment(target)) return false;
 
+    const affectedWing = target ? target.wing : activeWingContext;
     const authorToken = getAuthorToken();
     recordDeletedMomentId(cleanId);
     removeMyMomentId(cleanId);
     openCommentIds.delete(cleanId);
     feedMoments = feedMoments.filter(x => x.momentId !== cleanId);
     saveLocalFallback(feedMoments);
-    if (isModalOpen) renderModalBody();
+    if (isModalOpen) renderFeedListOnly();
+    emitMomentsChanged(affectedWing);
     showToast(tr('🗑️ 动态已删除', '🗑️ Post deleted', '🗑️ 投稿を削除しました'), false);
 
     if (canCallApi()) {
@@ -1860,7 +2074,8 @@
       target.likedNames = target.likedNames.filter(n => n !== myAlias);
     }
     saveLocalFallback(feedMoments);
-    renderModalBody();
+    if (isModalOpen) renderFeedListOnly();
+    emitMomentsChanged(target.wing);
 
     if (canCallApi()) {
       try {
@@ -1876,7 +2091,8 @@
             if (typeof data.likedByMe === 'boolean') target.likedByMe = data.likedByMe;
             if (Array.isArray(data.likedNames)) target.likedNames = data.likedNames;
             saveLocalFallback(feedMoments);
-            renderModalBody();
+            if (isModalOpen) renderFeedListOnly();
+            emitMomentsChanged(target.wing);
           }
         }
       } catch (_) {}
@@ -1929,11 +2145,33 @@
     }
     target.comments = (target.comments || []).concat([added]);
     saveLocalFallback(feedMoments);
-    renderModalBody();
+    if (isModalOpen) {
+      const modal = typeof document !== 'undefined' ? document.getElementById(MODAL_ID) : null;
+      const cInp = modal ? modal.querySelector(`form[data-ocm-cform="${momentId}"] input`) : null;
+      if (cInp) cInp.value = '';
+      renderFeedListOnly();
+    }
   }
 
   function bindModalEvents(modal) {
     modal.addEventListener('pointerdown', e => e.stopPropagation());
+    // Stop keyboard events from bubbling to window/canvas so Chinese Pinyin IME (w/a/s/d/e/space/1-9) works 100% cleanly!
+    modal.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229 && !isImeComposing) {
+        if (typeof document !== 'undefined' && document.getElementById(LIGHTBOX_ID)) {
+          closeLightbox();
+        } else {
+          close();
+        }
+      }
+    });
+    modal.addEventListener('keyup', e => {
+      e.stopPropagation();
+    });
+    modal.addEventListener('keypress', e => {
+      e.stopPropagation();
+    });
     modal.addEventListener('click', e => {
       e.stopPropagation();
       if (e.target === modal) {
@@ -1948,26 +2186,26 @@
       const tabEl = e.target.closest && e.target.closest('[data-ocm-tab]');
       if (tabEl) {
         activeFilter = tabEl.getAttribute('data-ocm-tab') || 'all';
-        renderModalBody();
+        renderFeedListOnly();
         return;
       }
       const catEl = e.target.closest && e.target.closest('[data-ocm-cat]');
       if (catEl) {
         composerCategory = catEl.getAttribute('data-ocm-cat') || 'life';
-        renderModalBody();
+        syncComposerControlsInPlace(modal);
         return;
       }
       const cwEl = e.target.closest && e.target.closest('[data-ocm-cwing]');
       if (cwEl) {
         composerWing = normalizeWing(cwEl.getAttribute('data-ocm-cwing'));
-        renderModalBody();
+        syncComposerControlsInPlace(modal);
         return;
       }
       const delImg = e.target.closest && e.target.closest('[data-ocm-delimg]');
       if (delImg) {
         const idx = Number(delImg.getAttribute('data-ocm-delimg'));
         if (Number.isFinite(idx)) composerImages.splice(idx, 1);
-        renderModalBody();
+        syncComposerControlsInPlace(modal);
         return;
       }
       const delMomentEl = e.target.closest && e.target.closest('[data-ocm-delete]');
@@ -1985,7 +2223,7 @@
         const mid = ctEl.getAttribute('data-ocm-ctoggle');
         if (openCommentIds.has(mid)) openCommentIds.delete(mid);
         else openCommentIds.add(mid);
-        renderModalBody();
+        renderFeedListOnly();
         return;
       }
       const actEl = e.target.closest && e.target.closest('[data-ocm-act]');
@@ -1993,11 +2231,13 @@
         const act = actEl.getAttribute('data-ocm-act');
         if (act === 'close') close();
         else if (act === 'toggle-composer') {
+          const curTa = modal.querySelector('#ocm-composer-text');
+          if (curTa && curTa.value !== undefined) composerDraftText = curTa.value;
           composerOpen = !composerOpen;
           renderModalBody();
         } else if (act === 'roll-alias') {
           rollAnonIdentity(true);
-          renderModalBody();
+          syncComposerControlsInPlace(modal);
         } else if (act === 'submit-moment') {
           handlePublishMoment();
         }
@@ -2031,15 +2271,17 @@
       document.body.appendChild(modal);
     }
     isModalOpen = true;
+    isImeComposing = false;
     const ctrl = document.getElementById('oasis-courtyard-ctrl');
     if (ctrl) ctrl.style.display = 'none';
-    renderModalBody();
+    renderModalBody({ forceFullShell: true });
     refresh(true);
     return true;
   }
 
   function close() {
     closeLightbox();
+    isImeComposing = false;
     const modal = typeof document !== 'undefined' ? document.getElementById(MODAL_ID) : null;
     if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
     isModalOpen = false;
@@ -2050,6 +2292,54 @@
 
   function isOpen() {
     return Boolean(isModalOpen && typeof document !== 'undefined' && document.getElementById(MODAL_ID));
+  }
+
+  function resolveMomentPrimaryImage(m) {
+    if (!m || typeof m !== 'object') return '';
+    if (Array.isArray(m.images) && m.images.length > 0 && typeof m.images[0] === 'string' && m.images[0].trim()) {
+      return m.images[0].trim();
+    }
+    if (m.newsCard && typeof m.newsCard.poster === 'string' && m.newsCard.poster.trim()) {
+      return m.newsCard.poster.trim();
+    }
+    return '';
+  }
+
+  function getTopLikedPhotoMoment(wingId) {
+    const targetWing = normalizeWing(wingId || activeWingContext || 'cn');
+    const deletedSet = getDeletedMomentIds();
+    const sourceList = (Array.isArray(feedMoments) && feedMoments.length > 0)
+      ? feedMoments
+      : SEED_MOMENTS.map(cloneMoment);
+
+    const validPhotoMoments = sourceList.filter(m => {
+      if (!m || !m.momentId) return false;
+      const mid = String(m.momentId);
+      if (mid.startsWith('__') || deletedSet.has(mid)) return false;
+      return Boolean(resolveMomentPrimaryImage(m));
+    });
+    if (!validPhotoMoments.length) return null;
+
+    const wingMatches = validPhotoMoments.filter(m => normalizeWing(m.wing) === targetWing);
+    const pool = wingMatches.length > 0 ? wingMatches : validPhotoMoments;
+    const sorted = pool.slice().sort((a, b) => {
+      const likeDiff = (Number(b.likesCount) || 0) - (Number(a.likesCount) || 0);
+      if (likeDiff !== 0) return likeDiff;
+      return (Number(b.createdAtTs) || 0) - (Number(a.createdAtTs) || 0);
+    });
+    const best = sorted[0];
+    if (!best) return null;
+    const imageSrc = resolveMomentPrimaryImage(best);
+    const lf = getLocalizedMomentFields(best);
+    const rawCaption = String(lf.headline || lf.content || '').replace(/\s+/g, ' ').trim();
+    return {
+      momentId: String(best.momentId),
+      wing: normalizeWing(best.wing),
+      imageSrc,
+      likesCount: Math.max(0, Number(best.likesCount) || 0),
+      authorAlias: String(lf.author || best.authorAlias || '绿洲旅人'),
+      caption: rawCaption.slice(0, 72),
+    };
   }
 
   function getFeedStats() {
@@ -2068,14 +2358,14 @@
   }
 
   function handleLangSwitch() {
-    if (isModalOpen) renderModalBody();
+    if (isModalOpen) renderModalBody({ forceFullShell: true });
   }
 
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('oasis:langChanged', handleLangSwitch);
     global.addEventListener('oasis:lang-changed', handleLangSwitch);
     global.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && isOpen()) {
+      if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229 && !isImeComposing && isOpen()) {
         if (typeof document !== 'undefined' && document.getElementById(LIGHTBOX_ID)) {
           closeLightbox();
         } else {
@@ -2102,6 +2392,8 @@
     isOpen,
     refresh,
     deleteMoment: handleDeleteMoment,
+    toggleLike: handleToggleLike,
+    getTopLikedPhotoMoment,
     getAuthorToken,
     getMyMomentIds: () => Array.from(getMyMomentIds()),
     canDeleteMoment,

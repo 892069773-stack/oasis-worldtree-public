@@ -1,37 +1,41 @@
 /* ============================================================================
- * 《绿洲工区 · 全地图实录原声配乐引擎 & 庭院黑胶留声唱片机》 v32.6
+ * 《绿洲工区 · 全地图实录原声配乐引擎 & 庭院联机点歌留声机》 v33.0
  * File: modules/oasis_bgm_engine.js
  *
- * Real studio-recorded instrumental soundtracks (CC BY 4.0 / Public Domain)
- * hosted locally in `media/bgm/*.mp3?v=32.6` for instant, zero-CORS playback:
- *   - courtyard:jp -> Senbazuru (Japanese Koto, Shakuhachi Flute & Cello)
- *   - courtyard:cn -> Shenyang (Traditional Chinese Erhu, Pipa & Yangqin)
- *   - courtyard:sg -> Bossa Antigua (Warm Tropical Nylon Guitar Bossa Lounge)
- *   - courtyard:us -> Clear Air (California Golden-Hour Acoustic Guitar & Piano)
- *   - studio:us/jp -> Jazz Brunch (Sleek Cozy Café Rhodes Electric Piano & Bass)
- *   - studio:cn/sg -> Late Night Radio (Warm Relaxing Lo-Fi Electric Piano Study)
- *   - plaza        -> Adventures in Adventureland (Uplifting Symphonic Town Theme)
- *   - sanctuary    -> Erik Satie: Gymnopédie No. 1 (Ethereal Minimalist Solo Piano)
- *   - workshop / neighbor -> Fretless (Upbeat Cozy Pastoral Guitar, Ukulele & Bells)
- *   - gallery / palace    -> J.S. Bach: Brandenburg Concerto No. 4 (Harpsichord & Strings)
- *
- * Features dual `<audio preload="auto" loop>` decks with silky 1.0-second volume
- * crossfading on map/wing transitions, Courtyard Vinyl Jukebox free-pick modal
- * (`#oasis-vinyl-jukebox-modal`), full trilingual (`zh / en / ja`) live labels,
- * smooth ultimate-skill ducking (`duckFor(ms)`), and a warm parchment HUD pill.
+ * v33.0 Upgrades:
+ *   1. Item 10 — Walkable Gacha Hall & Summon Cinema Soundtrack (`TRACKS.gacha_hall`
+ *      + `playGachaHallBgm()`): `media/bgm/bgm_gacha_jjk.mp3?v=33.0`
+ *      (`呪術廻戦 ファントムパレード · 扭蛋召唤原声`).
+ *   2. Item 7 — Live Multiplayer Courtyard DJ Jukebox (`#oasis-vinyl-jukebox-modal`):
+ *      - Smart QQ Music share text/link parser (`周杰伦《晴天》 https://c6.y.qq.com/...`)
+ *        & song/artist keyword search (`🔍 搜歌试听`) powered by CORS-friendly
+ *        iTunes Search API (`CN` -> `US` -> `JP` 256kbps AAC streams + cover art).
+ *      - Direct `.mp3/.m4a/.ogg` stream URL & local computer audio file picker
+ *        (`.mp3/.m4a/.wav/.ogg`) with compact `< 140KB` Opus/dataURL clip encoding.
+ *      - One-click `📡 同步点播给全院同事` -> `POST /api/oasis/courtyard_jukebox`.
+ *      - Real-time `3500ms` courtyard sync polling (`GET /api/oasis/courtyard_jukebox?wing=<wing>`)
+ *        with timestamp offset seeking (`(Date.now() - startedAtMs)/1000 % duration`)
+ *        and live `#oasis-bgm-pill` banner: `🎧 全院同步点歌中：<djAlias> 点播《<title>》`.
+ *      - 1-Click Opt-Out (`oasis_jukebox_opt_out_v1`):
+ *        `📻 跟随庭院同事点歌（同步中）` ↔ `🛡️ 不听他人点歌 · 只听默认音乐`
+ *        on both `#oasis-vinyl-jukebox-modal` and `#oasis-bgm-pill`!
  * ============================================================================ */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'oasis_bgm_prefs_v1';
+  const OPT_OUT_STORAGE_KEY = 'oasis_jukebox_opt_out_v1';
   const PILL_ID = 'oasis-bgm-pill';
   const JUKEBOX_MODAL_ID = 'oasis-vinyl-jukebox-modal';
   const JUKEBOX_STYLE_ID = 'oasis-vinyl-jukebox-style';
-  const BGM_VER = '32.6';
+  const BGM_VER = '33.0';
   const CROSSFADE_SEC = 1.0;
   const TICK_MS = 40;
+  const JUKEBOX_POLL_MS = 3500;
+  const MAX_SYNC_CLIP_BYTES = 138000; // < 140KB compact broadcast audio clip ceiling
+  const MAX_BROADCAST_AGE_MS = 30 * 60 * 1000; // 30 minutes active broadcast window
 
-  // 14 Map & Country-Wing Soundtracks mapped to 10 real studio instrumental MP3s
+  // 15 Map & Country-Wing Soundtracks (including Walkable Gacha Hall JJK Summon OST)
   const TRACKS = Object.freeze({
     'studio:cn': {
       src: `media/bgm/bgm_studio_chill.mp3?v=${BGM_VER}`,
@@ -140,7 +144,20 @@
       melody: [73, null, 76, 73, 71, null, 69, null, 66, 69, 73, null, 71, null, 68, null],
     },
 
-    // === CORE OASIS LANDMARKS ===
+    // === CORE OASIS LANDMARKS & GACHA HALL ===
+    gacha_hall: {
+      src: `media/bgm/bgm_gacha_jjk.mp3?v=${BGM_VER}`,
+      titleZh: '呪術廻戦 ファントムパレード · 扭蛋召唤原声',
+      titleEn: 'JJK Phantom Parade · Gacha Summon OST',
+      titleJa: '呪術廻戦 ファントムパレード・ガチャ召喚原曲',
+      refTag: '呪術廻戦 ファントムパレード · 扭蛋召唤原声',
+      refTagEn: 'Jujutsu Kaisen: Phantom Parade · Summon Theme',
+      refTagJa: '呪術廻戦 ファントムパレード・召喚テーマ原曲',
+      credit: 'Jujutsu Kaisen: Phantom Parade OST',
+      bpm: 142,
+      chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]],
+      melody: [69, 72, 76, null, 77, 76, 72, null, 74, 71, 67, null, 69, 72, 76, null],
+    },
     plaza: {
       src: `media/bgm/bgm_plaza.mp3?v=${BGM_VER}`,
       titleZh: '绿洲晨光 · 宏阔冒险序曲',
@@ -221,7 +238,7 @@
     },
   });
 
-  // 10 Distinct Studio Vinyl Records for the Courtyard Gramophone Jukebox
+  // 11 Studio & Anime Vinyl Records for the Courtyard Gramophone Jukebox
   const JUKEBOX_GROUPS = Object.freeze([
     {
       groupId: 'courtyard',
@@ -313,10 +330,22 @@
     },
     {
       groupId: 'landmarks',
-      zh: '🏛️ 绿洲奇境与古典大师名曲',
-      en: '🏛️ Oasis Landmarks & Classical Gems',
-      ja: '🏛️ オアシス広場＆クラシック名盤',
+      zh: '🏛️ 绿洲奇境、咒术召唤与古典名曲',
+      en: '🏛️ Oasis Landmarks, JJK Summon & Classical Gems',
+      ja: '🏛️ オアシス広場・呪術召喚＆クラシック名盤',
       items: Object.freeze([
+        {
+          id: 'jb_gacha_jjk',
+          trackKey: 'gacha_hall',
+          icon: '🎰',
+          accent: '#9333EA',
+          nameZh: '呪術廻戦 ファントムパレード · 召唤原声',
+          nameEn: 'JJK Phantom Parade · Gacha Summon',
+          nameJa: '呪術廻戦 ファントムパレード・召喚BGM',
+          subZh: '星光祈愿大厅 · 高燃宿命扭蛋原声',
+          subEn: 'Starlight Gacha Hall · High-Energy Summon OST',
+          subJa: '星光ガチャ聖殿・高揚感あふれる召喚曲',
+        },
         {
           id: 'jb_plaza',
           trackKey: 'plaza',
@@ -396,6 +425,36 @@
       .replace(/"/g, '&quot;');
   }
 
+  function normalizeWing(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s === 'jp' || s === 'japan' || s === 'ja') return 'jp';
+    if (s === 'us' || s === 'usa') return 'us';
+    if (s === 'sg' || s === 'singapore') return 'sg';
+    return 'cn';
+  }
+
+  function getSafeDjAlias() {
+    try {
+      const raw = global.DioramaState && global.DioramaState.state && global.DioramaState.state.nickname;
+      const clean = String(raw || '')
+        .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '')
+        .trim()
+        .slice(0, 22);
+      return clean || '绿洲DJ搭子';
+    } catch (_) {
+      return '绿洲DJ搭子';
+    }
+  }
+
+  function buildApiUrl(pathStr) {
+    if (typeof global.oasisApiUrl === 'function') {
+      try {
+        return global.oasisApiUrl(pathStr);
+      } catch (_) {}
+    }
+    return pathStr;
+  }
+
   function getTrackTitle(trackOrKey, langOpt) {
     const t = typeof trackOrKey === 'string' ? TRACKS[trackOrKey] : trackOrKey;
     if (!t) return '';
@@ -430,6 +489,25 @@
     return { enabled: true, volume: 0.36 };
   }
 
+  function loadOptOutPref() {
+    try {
+      if (!global.localStorage) return true;
+      const raw = String(global.localStorage.getItem(OPT_OUT_STORAGE_KEY) || '').trim().toLowerCase();
+      if (raw === '1' || raw === 'true' || raw === 'opt_out' || raw === 'default_only') {
+        return false; // opted out -> do NOT listen to shared jukebox
+      }
+    } catch (_) {}
+    return true; // default: listenToSharedJukebox === true
+  }
+
+  function saveOptOutPref() {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(OPT_OUT_STORAGE_KEY, listenToSharedJukebox ? '0' : '1');
+      }
+    } catch (_) {}
+  }
+
   function savePrefs() {
     try {
       if (global.localStorage) {
@@ -441,8 +519,14 @@
   const initPrefs = loadPrefs();
   let enabled = initPrefs.enabled;
   let volume = initPrefs.volume;
+  let listenToSharedJukebox = loadOptOutPref();
   let currentTrackKey = '';
-  let manualTrackKey = ''; // Non-empty when user picked a vinyl record on the Gramophone!
+  let manualTrackKey = ''; // Non-empty when user locked a local preset vinyl
+  let customLocalPreview = null; // { title, artist, coverUrl, audioUrl, localBlobUrl }
+  let activeSharedBroadcast = null; // { wing, trackId, title, artist, coverUrl, audioUrl, presetKey, djAlias, startedAtMs, syncSignature }
+  let gachaBgmOverrideUntilMs = 0;
+  let gachaBgmOverrideActive = false;
+
   let lastAutoMapId = 'studio';
   let lastAutoWingId = 'cn';
   let duckUntilMs = 0;
@@ -452,20 +536,47 @@
   let jukeboxModalOpen = false;
   let jukeboxWingContext = 'cn';
   let envelopeTimer = null;
+  let jukeboxPollTimer = null;
+  let jukeboxPollInFlight = false;
+  let jukeboxBcChannel = null;
+  let isJukeboxImeComposing = false;
+
+  // Jukebox DJ Search & Upload UI state (preserved across modal updates!)
+  let djSearchInputText = '';
+  let djSearchLoading = false;
+  let djSearchStatusMsg = '';
+  let djSearchStatusKind = 'info'; // 'info' | 'ok' | 'warn'
+  let djSearchResults = [];
+  let djSelectedCandidate = null;
 
   // Dual <audio preload="auto" loop> decks for silky 1.0s volume crossfading
-  let decks = null; // [{ el, src, fade }]
+  let decks = null; // [{ el, src, fade, playPending, pendingSeekOffsetSec }]
   let activeIdx = 0;
 
   function resolveTrackKey(mapId, wingId) {
     const m = String(mapId || 'studio').trim().toLowerCase();
-    const w = String(wingId || 'cn').trim().toLowerCase();
-    const wClean = ['cn', 'us', 'sg', 'jp'].includes(w) ? w : 'cn';
-    if (m === 'studio') return `studio:${wClean}`;
-    if (m === 'courtyard') return `courtyard:${wClean}`;
+    const w = normalizeWing(wingId);
+    if (m === 'studio') return `studio:${w}`;
+    if (m === 'courtyard') return `courtyard:${w}`;
+    if (m === 'gacha_hall' || m === 'gacha') return 'gacha_hall';
     if (TRACKS[m]) return m;
     if (m.startsWith('gallery')) return 'gallery';
     return 'plaza';
+  }
+
+  function isGachaOverlayVisible() {
+    if (typeof document === 'undefined') return false;
+    try {
+      if (global.OasisGachaCinema && typeof global.OasisGachaCinema.isOpen === 'function' && global.OasisGachaCinema.isOpen()) {
+        return true;
+      }
+      const ids = ['oasis-gacha-modal', 'gacha-cinema-modal', 'oasis-gacha-cinema-modal', 'oasis-legendary-pet-forge-modal'];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.style && el.style.display !== 'none') return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   function createAudioElement(idx) {
@@ -492,6 +603,22 @@
     return null;
   }
 
+  function attachDeckSeekListener(deck) {
+    if (!deck || !deck.el || deck._seekBound || typeof deck.el.addEventListener !== 'function') return;
+    deck._seekBound = true;
+    deck.el.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(deck.pendingSeekOffsetSec) && deck.pendingSeekOffsetSec > 0) {
+        const dur = Number(deck.el.duration);
+        if (Number.isFinite(dur) && dur > 1.5) {
+          try {
+            deck.el.currentTime = deck.pendingSeekOffsetSec % dur;
+          } catch (_) {}
+        }
+        deck.pendingSeekOffsetSec = 0;
+      }
+    });
+  }
+
   function ensureDecks() {
     if (decks) {
       if (typeof document !== 'undefined' && document.body) {
@@ -507,16 +634,17 @@
     const el1 = createAudioElement(1);
     if (!el0 || !el1) return false;
     decks = [
-      { el: el0, src: '', fade: 0, playPending: false },
-      { el: el1, src: '', fade: 0, playPending: false },
+      { el: el0, src: '', fade: 0, playPending: false, pendingSeekOffsetSec: 0 },
+      { el: el1, src: '', fade: 0, playPending: false, pendingSeekOffsetSec: 0 },
     ];
+    decks.forEach(attachDeckSeekListener);
     if (typeof global.setInterval === 'function' && !envelopeTimer) {
       envelopeTimer = global.setInterval(stepEnvelope, TICK_MS);
     }
     return true;
   }
 
-  function isJukeboxPlaying() {
+  function isExternalOfficeJukeboxPlaying() {
     try {
       if (global.OasisJukebox && typeof global.OasisJukebox.isPlaying === 'function' && global.OasisJukebox.isPlaying()) {
         return true;
@@ -529,7 +657,7 @@
   }
 
   function shouldPlayNow() {
-    return Boolean(enabled && unlocked && !isJukeboxPlaying());
+    return Boolean(enabled && unlocked && !isExternalOfficeJukeboxPlaying());
   }
 
   function safePlayDeck(deck) {
@@ -602,11 +730,25 @@
     }
   }
 
-  function cueTrackSrc(nextSrc, crossfade) {
+  function cueTrackSrc(nextSrc, crossfade, seekOffsetSecOpt) {
     if (!nextSrc || !ensureDecks()) return;
+    const seekSec = Number.isFinite(Number(seekOffsetSecOpt)) && Number(seekOffsetSecOpt) > 0
+      ? Number(seekOffsetSecOpt)
+      : 0;
     const curDeck = decks[activeIdx];
 
     if (curDeck.src === nextSrc) {
+      if (seekSec > 0 && curDeck.el) {
+        const dur = Number(curDeck.el.duration);
+        if (Number.isFinite(dur) && dur > 1.5) {
+          const targetT = seekSec % dur;
+          if (Math.abs((Number(curDeck.el.currentTime) || 0) - targetT) > 2.2) {
+            try { curDeck.el.currentTime = targetT; } catch (_) {}
+          }
+        } else {
+          curDeck.pendingSeekOffsetSec = seekSec;
+        }
+      }
       if (shouldPlayNow()) safePlayDeck(curDeck);
       return;
     }
@@ -614,17 +756,20 @@
     const nextIdx = curDeck.src && crossfade ? 1 - activeIdx : activeIdx;
     activeIdx = nextIdx;
     const inDeck = decks[activeIdx];
+    inDeck.pendingSeekOffsetSec = seekSec;
 
     if (inDeck.src !== nextSrc) {
       safePauseDeck(inDeck);
       inDeck.src = nextSrc;
       try {
         inDeck.el.src = nextSrc;
-        inDeck.el.load();
+        if (typeof inDeck.el.load === 'function') inDeck.el.load();
       } catch (_) {}
     } else {
       try {
-        inDeck.el.currentTime = 0;
+        const dur = Number(inDeck.el.duration);
+        inDeck.el.currentTime = (seekSec > 0 && Number.isFinite(dur) && dur > 1.5) ? (seekSec % dur) : 0;
+        inDeck.pendingSeekOffsetSec = 0;
       } catch (_) {}
     }
 
@@ -636,22 +781,128 @@
     }
   }
 
+  function isCourtyardMapNow() {
+    const st = global.DioramaState && global.DioramaState.state;
+    const m = String((st && st.currentMap) || lastAutoMapId || '').trim().toLowerCase();
+    return m === 'courtyard';
+  }
+
+  function getCurrentWingNow() {
+    const st = global.DioramaState && global.DioramaState.state;
+    return normalizeWing((st && st.countryWing) || lastAutoWingId || jukeboxWingContext || 'cn');
+  }
+
+  function hasActiveSharedBroadcastForCurrentCourtyard() {
+    if (!listenToSharedJukebox || !activeSharedBroadcast) return false;
+    if (!isCourtyardMapNow()) return false;
+    return normalizeWing(activeSharedBroadcast.wing) === getCurrentWingNow();
+  }
+
+  function resolveBroadcastPlayableSrc(jb) {
+    if (!jb || typeof jb !== 'object') return '';
+    if (jb.presetKey && TRACKS[jb.presetKey]) {
+      return TRACKS[jb.presetKey].src;
+    }
+    const presetHit = jb.presetKey && JUKEBOX_TRACKS.find(t => t.id === jb.presetKey || t.trackKey === jb.presetKey);
+    if (presetHit && TRACKS[presetHit.trackKey]) {
+      return TRACKS[presetHit.trackKey].src;
+    }
+    const rawUrl = String(jb.audioUrl || '').trim();
+    if (rawUrl && (/^https?:\/\//i.test(rawUrl) || /^data:audio\//i.test(rawUrl) || /^blob:/i.test(rawUrl) || rawUrl.startsWith('media/'))) {
+      return rawUrl;
+    }
+    return '';
+  }
+
+  // ==========================================================================
+  // Item 10: Gacha Hall & Summon Cinema BGM (`bgm_gacha_jjk.mp3?v=33.0`)
+  // ==========================================================================
+  function playGachaHallBgm() {
+    gachaBgmOverrideActive = true;
+    gachaBgmOverrideUntilMs = Date.now() + 4500;
+    const hadPrevious = Boolean(currentTrackKey);
+    currentTrackKey = 'gacha_hall';
+    const track = TRACKS.gacha_hall;
+    cueTrackSrc(track.src, hadPrevious, 0);
+    if (enabled && unlocked && decks && decks[activeIdx]) {
+      safePlayDeck(decks[activeIdx]);
+    }
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return true;
+  }
+
+  function stopGachaHallBgm() {
+    gachaBgmOverrideActive = false;
+    gachaBgmOverrideUntilMs = 0;
+    const st = global.DioramaState && global.DioramaState.state;
+    const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
+    const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
+    if (String(mapNow).toLowerCase() !== 'gacha_hall') {
+      currentTrackKey = '';
+      setScene(mapNow, wingNow);
+    }
+    return true;
+  }
+
   function setScene(mapId, wingId) {
-    lastAutoMapId = String(mapId || 'studio');
-    lastAutoWingId = String(wingId || 'cn');
-    // Respect manual Gramophone Jukebox selection until user clicks "Auto by Map"!
+    const prevMap = lastAutoMapId;
+    const prevWing = lastAutoWingId;
+    lastAutoMapId = String(mapId || 'studio').trim().toLowerCase();
+    lastAutoWingId = normalizeWing(wingId || 'cn');
+
+    // Keep JJK Gacha BGM active while inside `gacha_hall` or while Gacha Cinema modal is open
+    if (lastAutoMapId === 'gacha_hall') {
+      gachaBgmOverrideActive = false;
+    } else if (gachaBgmOverrideActive) {
+      if (Date.now() < gachaBgmOverrideUntilMs || isGachaOverlayVisible()) {
+        return;
+      }
+      gachaBgmOverrideActive = false;
+    }
+
+    // If user entered a courtyard or switched courtyard wing, trigger immediate Jukebox sync check
+    if (lastAutoMapId === 'courtyard' && (prevMap !== 'courtyard' || prevWing !== lastAutoWingId)) {
+      if (activeSharedBroadcast && normalizeWing(activeSharedBroadcast.wing) !== lastAutoWingId) {
+        activeSharedBroadcast = null;
+      }
+      pollCourtyardJukeboxOnce(lastAutoWingId);
+    }
+
+    // Respect local preview or manual Gramophone lock
+    if (customLocalPreview && customLocalPreview.audioUrl) {
+      return;
+    }
     if (manualTrackKey && TRACKS[manualTrackKey]) {
       return;
     }
+
+    // Respect active multiplayer Courtyard DJ broadcast while inside that courtyard (unless opted out!)
+    if (hasActiveSharedBroadcastForCurrentCourtyard()) {
+      const sharedSrc = resolveBroadcastPlayableSrc(activeSharedBroadcast);
+      if (sharedSrc) {
+        const offsetSec = activeSharedBroadcast.startedAtMs > 0
+          ? Math.max(0, (Date.now() - activeSharedBroadcast.startedAtMs) / 1000)
+          : 0;
+        cueTrackSrc(sharedSrc, Boolean(currentTrackKey), offsetSec);
+        currentTrackKey = activeSharedBroadcast.presetKey && TRACKS[activeSharedBroadcast.presetKey]
+          ? activeSharedBroadcast.presetKey
+          : resolveTrackKey(lastAutoMapId, lastAutoWingId);
+        renderPill();
+        return;
+      }
+    }
+
     const nextKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
-    if (nextKey === currentTrackKey) return;
+    const curDeckSrc = decks && decks[activeIdx] ? decks[activeIdx].src : '';
+    const nextTrack = TRACKS[nextKey] || TRACKS['studio:cn'];
+    if (nextKey === currentTrackKey && curDeckSrc === nextTrack.src) return;
+
     const hadPrevious = Boolean(currentTrackKey);
     currentTrackKey = nextKey;
-
-    const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-    cueTrackSrc(track.src, hadPrevious);
+    cueTrackSrc(nextTrack.src, hadPrevious, 0);
     renderPill();
-    if (jukeboxModalOpen) renderJukeboxModal();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
   }
 
   function selectManualTrack(jukeboxIdOrTrackKey) {
@@ -661,6 +912,7 @@
     if (!nextKey || !TRACKS[nextKey]) return false;
 
     unlocked = true;
+    customLocalPreview = null;
     if (!enabled) {
       enabled = true;
       savePrefs();
@@ -669,28 +921,636 @@
     manualTrackKey = nextKey;
     currentTrackKey = nextKey;
     const track = TRACKS[nextKey];
-    cueTrackSrc(track.src, hadPrevious);
+    cueTrackSrc(track.src, hadPrevious, 0);
     if (decks && decks[activeIdx]) {
       safePlayDeck(decks[activeIdx]);
     }
     renderPill();
-    if (jukeboxModalOpen) renderJukeboxModal();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
     return true;
   }
 
   function clearManualOverride() {
     manualTrackKey = '';
+    customLocalPreview = null;
     const st = global.DioramaState && global.DioramaState.state;
     const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
-    const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
+    const wingNow = normalizeWing((st && st.countryWing) || lastAutoWingId || 'cn');
+
+    if (String(mapNow).toLowerCase() === 'courtyard' && listenToSharedJukebox && activeSharedBroadcast && normalizeWing(activeSharedBroadcast.wing) === wingNow) {
+      const sharedSrc = resolveBroadcastPlayableSrc(activeSharedBroadcast);
+      if (sharedSrc) {
+        const offsetSec = activeSharedBroadcast.startedAtMs > 0
+          ? Math.max(0, (Date.now() - activeSharedBroadcast.startedAtMs) / 1000)
+          : 0;
+        cueTrackSrc(sharedSrc, true, offsetSec);
+        renderPill();
+        if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+        return currentTrackKey;
+      }
+    }
+
     const nextKey = resolveTrackKey(mapNow, wingNow);
     const hadPrevious = Boolean(currentTrackKey);
     currentTrackKey = nextKey;
     const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-    cueTrackSrc(track.src, hadPrevious);
+    cueTrackSrc(track.src, hadPrevious, 0);
     renderPill();
-    if (jukeboxModalOpen) renderJukeboxModal();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
     return currentTrackKey;
+  }
+
+  // ==========================================================================
+  // Item 7: Opt-Out Toggle (`📻 跟随庭院同事点歌` ↔ `🛡️ 不听他人点歌 · 只听默认音乐`)
+  // ==========================================================================
+  function setListenToSharedJukebox(nextVal) {
+    listenToSharedJukebox = Boolean(nextVal);
+    saveOptOutPref();
+
+    const st = global.DioramaState && global.DioramaState.state;
+    const mapNow = (st && st.currentMap) || lastAutoMapId || 'courtyard';
+    const wingNow = normalizeWing((st && st.countryWing) || lastAutoWingId || jukeboxWingContext || 'cn');
+
+    if (!listenToSharedJukebox) {
+      // Immediately stop remote DJ audio & play the courtyard/map's default BGM!
+      customLocalPreview = null;
+      manualTrackKey = '';
+      const defKey = resolveTrackKey(mapNow, wingNow);
+      currentTrackKey = defKey;
+      const defTrack = TRACKS[defKey] || TRACKS['courtyard:cn'];
+      cueTrackSrc(defTrack.src, true, 0);
+    } else {
+      // Opted back IN: immediately resume active courtyard broadcast if present, and poll server
+      if (String(mapNow).toLowerCase() === 'courtyard') {
+        if (activeSharedBroadcast && normalizeWing(activeSharedBroadcast.wing) === wingNow) {
+          applyRemoteJukeboxBroadcast(activeSharedBroadcast, { forceReapply: true });
+        } else {
+          pollCourtyardJukeboxOnce(wingNow);
+        }
+      }
+    }
+
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return listenToSharedJukebox;
+  }
+
+  function toggleListenToSharedJukebox() {
+    return setListenToSharedJukebox(!listenToSharedJukebox);
+  }
+
+  // ==========================================================================
+  // Item 7: Smart QQ Music Share Parser + iTunes Search + Multiplayer Sync
+  // ==========================================================================
+  function extractSongQueryFromInput(rawInput) {
+    const raw = String(rawInput || '').trim();
+    if (!raw) return { kind: 'empty', query: '', directUrl: '' };
+
+    // 1. Direct playable audio stream URL (.mp3/.m4a/.aac/.ogg/.wav) or data:audio/
+    if (/^data:audio\//i.test(raw) || /^https?:\/\/[^\s]+\.(mp3|m4a|aac|ogg|wav|webm)(\?[^\s]*)?$/i.test(raw)) {
+      const cleanName = decodeURIComponent(raw.split('?')[0].split('/').pop() || '在线直链音频')
+        .replace(/\.(mp3|m4a|aac|ogg|wav|webm)$/i, '')
+        .slice(0, 48);
+      return { kind: 'direct_url', query: cleanName || '在线直链音乐', directUrl: raw };
+    }
+
+    // 2. Extract《Song》and surrounding Artist from QQ Music / NetEase / Apple Music share copy
+    // e.g. `周杰伦《晴天》 https://c6.y.qq.com/base/fcgi-bin/u?__=abc @QQ音乐`
+    // e.g. `分享林俊杰的单曲《江南》(来自@QQ音乐) https://y.qq.com/...`
+    let songTitle = '';
+    const bracketMatch = raw.match(/《([^》]{1,60})》/) || raw.match(/「([^」]{1,60})」/);
+    if (bracketMatch && bracketMatch[1]) {
+      songTitle = bracketMatch[1].trim();
+    }
+
+    // Try extracting query params if URL contains songname/title/artist
+    let urlParamHint = '';
+    const urlMatches = raw.match(/https?:\/\/[^\s]+/gi) || [];
+    for (const u of urlMatches) {
+      try {
+        const uo = new URL(u);
+        const sn = uo.searchParams.get('songname') || uo.searchParams.get('title') || uo.searchParams.get('keyword') || uo.searchParams.get('w') || '';
+        const ar = uo.searchParams.get('singer') || uo.searchParams.get('artist') || '';
+        if (sn || ar) urlParamHint = `${ar} ${sn}`.trim();
+      } catch (_) {}
+    }
+
+    const stripped = raw
+      .replace(/https?:\/\/[^\s]+/gi, ' ')
+      .replace(/[@＠]\s*(QQ音乐|网易云音乐|汽水音乐|酷狗音乐|酷我音乐|Apple\s*Music)/gi, ' ')
+      .replace(/[\(（][^\)）]*(QQ音乐|网易云|分享自|来自)[^\)）]*[\)）]/gi, ' ')
+      .replace(/分享\s*([^\s《》「」]{1,24})\s*的\s*(单曲|歌曲|专辑|歌单)/g, '$1 ')
+      .replace(/[《》「」【】\[\]]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (songTitle) {
+      const artistPart = stripped.replace(songTitle, ' ').replace(/\s+/g, ' ').trim();
+      const combined = `${songTitle} ${artistPart}`.trim();
+      return {
+        kind: 'search',
+        songHint: songTitle,
+        artistHint: artistPart,
+        query: combined.slice(0, 72),
+        isQqShare: /qq\.com|QQ音乐/i.test(raw),
+      };
+    }
+
+    const finalQuery = (stripped || urlParamHint).trim();
+    if (!finalQuery && /qq\.com/i.test(raw)) {
+      return {
+        kind: 'qq_bare_url',
+        query: '',
+        isQqShare: true,
+      };
+    }
+
+    return {
+      kind: 'search',
+      query: finalQuery.slice(0, 72),
+      isQqShare: /qq\.com|QQ音乐/i.test(raw),
+    };
+  }
+
+  async function fetchItunesRegion(term, countryCode) {
+    if (typeof global.fetch !== 'function') return [];
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, 5200) : null;
+    try {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${countryCode}&entity=song&limit=6`;
+      const resp = await global.fetch(url, {
+        method: 'GET',
+        signal: ac ? ac.signal : undefined,
+      });
+      if (!resp || !resp.ok) return [];
+      const data = await resp.json();
+      if (!data || !Array.isArray(data.results)) return [];
+      return data.results
+        .filter(r => r && r.previewUrl)
+        .map(r => ({
+          trackId: `itunes_${r.trackId || Math.random().toString(36).slice(2, 8)}`,
+          title: String(r.trackName || term).slice(0, 80),
+          artist: String(r.artistName || '').slice(0, 60),
+          album: String(r.collectionName || '').slice(0, 60),
+          coverUrl: String(r.artworkUrl100 || '').replace('100x100bb', '200x200bb'),
+          audioUrl: String(r.previewUrl || ''),
+          presetKey: '',
+          sourceTag: `256kbps AAC · ${countryCode}`,
+        }));
+    } catch (_) {
+      return [];
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function searchCourtyardSongs(rawInput) {
+    const parsed = extractSongQueryFromInput(rawInput);
+    if (parsed.kind === 'empty') {
+      return { ok: false, message: tr('请输入歌名、歌手或粘贴 QQ 音乐分享文本～', 'Enter a song/artist or paste a QQ Music share text~', '曲名・歌手名またはQQ音楽シェア文を入力してください～'), results: [] };
+    }
+    if (parsed.kind === 'qq_bare_url') {
+      return {
+        ok: false,
+        message: tr(
+          '识别到纯短链：请粘贴完整分享文案（如「周杰伦《晴天》 https://c6.y.qq.com/...」）或直接输入歌名歌手即可搜歌！',
+          'Bare short link detected: paste full share text (with song title) or type song/artist name directly!',
+          'URLのみ検出されました：曲名付きのシェア文を貼るか、曲名・歌手名を直接入力してください！'
+        ),
+        results: [],
+      };
+    }
+    if (parsed.kind === 'direct_url') {
+      const directItem = {
+        trackId: `url_${Date.now().toString(36)}`,
+        title: parsed.query || '在线音频直链',
+        artist: 'URL Direct Stream',
+        coverUrl: '',
+        audioUrl: parsed.directUrl,
+        presetKey: '',
+        sourceTag: 'Audio Stream URL',
+      };
+      return {
+        ok: true,
+        message: tr('✅ 已识别音频直链，可直接试听或同步广播给全院同事！', '✅ Direct audio stream ready to preview or broadcast!', '✅ 音声URLを認識しました！試聴・全員同期が可能です！'),
+        results: [directItem],
+      };
+    }
+
+    const q = parsed.query;
+    const hasKana = /[\u3040-\u30ff]/.test(q);
+    const regions = hasKana ? ['JP', 'CN', 'US'] : ['CN', 'US', 'JP'];
+    const seenUrls = new Set();
+    const merged = [];
+
+    for (const reg of regions) {
+      const list = await fetchItunesRegion(q, reg);
+      for (const item of list) {
+        if (!seenUrls.has(item.audioUrl)) {
+          seenUrls.add(item.audioUrl);
+          merged.push(item);
+        }
+        if (merged.length >= 6) break;
+      }
+      if (merged.length >= 6) break;
+    }
+
+    if (merged.length > 0) {
+      return {
+        ok: true,
+        query: q,
+        message: parsed.isQqShare
+          ? tr(`🎶 已从 QQ 音乐分享提取「${q}」，找到 ${merged.length} 首高清可播音源！`, `🎶 Extracted "${q}" from QQ Music share — ${merged.length} streams ready!`, `🎶 QQ音楽シェアから「${q}」を抽出し、${merged.length}曲見つかりました！`)
+          : tr(`🎶 搜索「${q}」找到 ${merged.length} 首 256kbps 高清试听曲目！`, `🎶 Found ${merged.length} playable AAC tracks for "${q}"!`, `🎶 「${q}」で${merged.length}件の高音質プレビューが見つかりました！`),
+        results: merged,
+      };
+    }
+
+    // Graceful offline / intranet fallback matching built-in studio & anime records
+    const qLower = q.toLowerCase();
+    const localMatches = JUKEBOX_TRACKS.filter(item =>
+      item.nameZh.toLowerCase().includes(qLower) ||
+      item.nameEn.toLowerCase().includes(qLower) ||
+      item.subZh.toLowerCase().includes(qLower)
+    ).slice(0, 4);
+    const fallbackPool = (localMatches.length > 0 ? localMatches : JUKEBOX_TRACKS.slice(0, 3)).map(item => ({
+      trackId: item.id,
+      title: item.nameZh,
+      artist: item.subZh,
+      coverUrl: '',
+      audioUrl: TRACKS[item.trackKey].src,
+      presetKey: item.trackKey,
+      sourceTag: '绿洲内置无损实录',
+    }));
+
+    return {
+      ok: true,
+      offlineFallback: true,
+      query: q,
+      message: tr(
+        `📡 当前网络未连接外网曲库，已为你匹配绿洲内置实录唱片（也可选择本地 .mp3/.m4a 文件点播）`,
+        `📡 External music search unreachable — matched Oasis built-in studio records (or pick a local audio file)`,
+        `📡 外部検索に接続できないため、内蔵スタジオ音源を表示しています（ローカル音声ファイルも選択可能）`
+      ),
+      results: fallbackPool,
+    };
+  }
+
+  function previewCandidateLocally(cand) {
+    if (!cand) return false;
+    unlocked = true;
+    if (!enabled) {
+      enabled = true;
+      savePrefs();
+    }
+    djSelectedCandidate = cand;
+    const src = cand.localBlobUrl || cand.audioUrl || (cand.presetKey && TRACKS[cand.presetKey] ? TRACKS[cand.presetKey].src : '');
+    if (!src) return false;
+    customLocalPreview = {
+      title: cand.title || '试听曲目',
+      artist: cand.artist || '',
+      coverUrl: cand.coverUrl || '',
+      audioUrl: src,
+    };
+    cueTrackSrc(src, true, 0);
+    if (decks && decks[activeIdx]) {
+      safePlayDeck(decks[activeIdx]);
+    }
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return true;
+  }
+
+  // Encode local audio file into compact < 138KB Opus/dataURL clip when browser supports WebAudio + MediaRecorder
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const rawUrl = String(fr.result || '');
+        // Normalize MIME params (e.g. `data:audio/webm;codecs=opus;base64,...` -> `data:audio/webm;base64,...`)
+        const normalized = rawUrl.replace(/^data:(audio\/[A-Za-z0-9.+_-]+)(?:;[^;,]+)*;base64,/, 'data:$1;base64,');
+        resolve(normalized);
+      };
+      fr.onerror = () => reject(new Error('file_read_error'));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function transcodeCompactAudioClip(file) {
+    try {
+      if (file.size <= MAX_SYNC_CLIP_BYTES) {
+        const directDataUrl = await readFileAsDataUrl(file);
+        if (directDataUrl.length <= MAX_SYNC_CLIP_BYTES * 1.38) {
+          return directDataUrl;
+        }
+      }
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx || typeof global.MediaRecorder !== 'function') return '';
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => {
+        try { return global.MediaRecorder.isTypeSupported(m); } catch (_) { return false; }
+      });
+      if (!mime) return '';
+
+      const arrayBuf = await file.arrayBuffer();
+      const ctx = new AudioCtx();
+      let decoded = null;
+      try {
+        decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+      } catch (_) {
+        try { ctx.close(); } catch (_) {}
+        return '';
+      }
+      // Capture a crisp ~18s snippet at 24kbps Opus (< 65KB base64!) for fast cloud broadcast
+      const clipSec = Math.min(18, Math.max(4, decoded.duration || 12));
+      const dest = ctx.createMediaStreamDestination();
+      const srcNode = ctx.createBufferSource();
+      srcNode.buffer = decoded;
+      srcNode.connect(dest);
+
+      const chunks = [];
+      const rec = new global.MediaRecorder(dest.stream, {
+        mimeType: mime,
+        audioBitsPerSecond: 24000,
+      });
+      const donePromise = new Promise(resolve => {
+        rec.ondataavailable = ev => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        rec.onstop = () => resolve();
+      });
+      rec.start();
+      srcNode.start(0, 0, clipSec);
+      await new Promise(r => setTimeout(r, Math.min(2600, Math.round(clipSec * 1000))));
+      try {
+        if (rec.state !== 'inactive') rec.stop();
+        srcNode.stop();
+      } catch (_) {}
+      await donePromise;
+      try { ctx.close(); } catch (_) {}
+
+      if (!chunks.length) return '';
+      const outBlob = new Blob(chunks, { type: mime });
+      if (outBlob.size > MAX_SYNC_CLIP_BYTES) return '';
+      return await readFileAsDataUrl(outBlob);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  async function handleLocalAudioFilePicked(file) {
+    if (!file) return null;
+    const cleanTitle = String(file.name || '本地分享音乐')
+      .replace(/\.(mp3|m4a|wav|ogg|aac|webm|flac)$/i, '')
+      .slice(0, 64) || '本地音乐';
+    const localBlobUrl = (global.URL && typeof global.URL.createObjectURL === 'function')
+      ? global.URL.createObjectURL(file)
+      : '';
+
+    djSearchLoading = true;
+    djSearchStatusKind = 'info';
+    djSearchStatusMsg = tr(
+      `🎵 正在加载本地音频《${cleanTitle}》并生成轻量联机片段...`,
+      `🎵 Loading local file "${cleanTitle}" & preparing compact sync clip...`,
+      `🎵 ローカル音声「${cleanTitle}」を読み込み中...`
+    );
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+
+    let compactDataUrl = '';
+    if (file.size <= MAX_SYNC_CLIP_BYTES) {
+      try { compactDataUrl = await readFileAsDataUrl(file); } catch (_) {}
+    } else {
+      compactDataUrl = await transcodeCompactAudioClip(file);
+    }
+
+    const fallbackPreset = resolveTrackKey('courtyard', getCurrentWingNow());
+    const cand = {
+      trackId: `local_${Date.now().toString(36)}`,
+      title: cleanTitle,
+      artist: tr('本地音频点播', 'Local Audio DJ', 'ローカル音源DJ'),
+      coverUrl: '',
+      audioUrl: compactDataUrl || (TRACKS[fallbackPreset] ? TRACKS[fallbackPreset].src : ''),
+      localBlobUrl: localBlobUrl || compactDataUrl,
+      presetKey: compactDataUrl ? '' : fallbackPreset,
+      sourceTag: compactDataUrl ? '本地原声联机流' : '本地全曲 + 庭院伴奏同步',
+    };
+
+    djSearchLoading = false;
+    djSearchResults = [cand].concat(djSearchResults.slice(0, 5));
+    previewCandidateLocally(cand);
+    djSearchStatusKind = 'ok';
+    djSearchStatusMsg = tr(
+      `✅ 已载入《${cleanTitle}》！点击右侧「📡 同步点播给全院同事」即可全院广播！`,
+      `✅ Loaded "${cleanTitle}"! Click "📡 Broadcast to Courtyard" to share with peers!`,
+      `✅ 「${cleanTitle}」を読み込みました！「📡 庭園の仲間に同期放送」で共有できます！`
+    );
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return cand;
+  }
+
+  function ensureJukeboxBroadcastChannel() {
+    if (jukeboxBcChannel || typeof global.BroadcastChannel !== 'function') return jukeboxBcChannel;
+    try {
+      jukeboxBcChannel = new global.BroadcastChannel('oasis_worldtree_coop_v1');
+      jukeboxBcChannel.addEventListener('message', evt => {
+        const msg = evt && evt.data;
+        if (!msg || msg.type !== 'courtyard_jukebox' || !msg.jukebox) return;
+        if (!isCourtyardMapNow()) return;
+        if (normalizeWing(msg.jukebox.wing) !== getCurrentWingNow()) return;
+        applyRemoteJukeboxBroadcast(msg.jukebox);
+      });
+    } catch (_) {
+      jukeboxBcChannel = null;
+    }
+    return jukeboxBcChannel;
+  }
+
+  async function broadcastCourtyardJukebox(trackInput) {
+    if (!trackInput || typeof trackInput !== 'object') return { ok: false };
+    const wing = normalizeWing(trackInput.wing || jukeboxWingContext || getCurrentWingNow());
+    const presetKey = String(trackInput.presetKey || trackInput.trackKey || '').trim();
+    const presetMeta = presetKey && TRACKS[presetKey] ? TRACKS[presetKey] : null;
+    const rawAudioUrl = String(trackInput.audioUrl || (presetMeta ? presetMeta.src : '') || '').trim();
+    // Never send non-portable `blob:` URLs over the network
+    const portableAudioUrl = /^blob:/i.test(rawAudioUrl)
+      ? (presetMeta ? presetMeta.src : (TRACKS[`courtyard:${wing}`]?.src || ''))
+      : rawAudioUrl;
+
+    const payload = {
+      wing,
+      trackId: String(trackInput.trackId || trackInput.id || `dj_${Date.now().toString(36)}`).slice(0, 64),
+      title: String(trackInput.title || trackInput.nameZh || (presetMeta ? presetMeta.titleZh : '庭院点播曲')).slice(0, 80),
+      artist: String(trackInput.artist || trackInput.subZh || '').slice(0, 64),
+      coverUrl: String(trackInput.coverUrl || '').slice(0, 320),
+      audioUrl: portableAudioUrl,
+      presetKey: presetMeta ? presetKey : '',
+      djAlias: String(trackInput.djAlias || getSafeDjAlias()).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '').trim().slice(0, 24) || '绿洲DJ搭子',
+      startedAtMs: Number(trackInput.startedAtMs) > 0 ? Number(trackInput.startedAtMs) : Date.now(),
+    };
+
+    // Apply immediately locally (respecting localBlobUrl if broadcaster picked a local file)
+    unlocked = true;
+    if (!listenToSharedJukebox) {
+      listenToSharedJukebox = true;
+      saveOptOutPref();
+    }
+    manualTrackKey = '';
+    if (!trackInput.localBlobUrl) {
+      customLocalPreview = null;
+    }
+    applyRemoteJukeboxBroadcast(
+      Object.assign({}, payload, trackInput.localBlobUrl ? { localOverrideUrl: trackInput.localBlobUrl } : {}),
+      { forceReapply: true }
+    );
+
+    try {
+      const bc = ensureJukeboxBroadcastChannel();
+      if (bc) bc.postMessage({ type: 'courtyard_jukebox', jukebox: payload });
+    } catch (_) {}
+
+    let serverOk = false;
+    if (typeof global.fetch === 'function' && !(!(global.OasisCloudBridge && global.OasisCloudBridge.active) && global.location && (global.location.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(global.location.hostname || '')))) {
+      try {
+        const resp = await global.fetch(buildApiUrl('/api/oasis/courtyard_jukebox'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (resp && resp.ok) {
+          serverOk = true;
+        }
+      } catch (_) {}
+    }
+
+    djSearchStatusKind = 'ok';
+    djSearchStatusMsg = tr(
+      `📡 已向本院全体同事同步广播：《${payload.title}》（DJ：${payload.djAlias}）！`,
+      `📡 Live broadcasted "${payload.title}" to all courtyard colleagues!`,
+      `📡 庭園の仲間全員に『${payload.title}』を同期放送しました！`
+    );
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return { ok: true, serverOk, broadcast: payload };
+  }
+
+  function extractBroadcastFromApiData(data, fallbackWing) {
+    if (!data || typeof data !== 'object') return null;
+    if (data.active === false) return null;
+    const raw = data.jukebox || data.broadcast || data.track || data.nowPlaying || (data.title || data.audioUrl || data.presetKey ? data : null);
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.active === false) return null;
+    const title = String(raw.title || '').trim();
+    const audioUrl = String(raw.audioUrl || '').trim();
+    const presetKey = String(raw.presetKey || '').trim();
+    if (!title && !audioUrl && !presetKey) return null;
+
+    const startedAtMs = Number(raw.startedAtMs || raw.updatedAtMs || (raw.createdAtTs ? Number(raw.createdAtTs) * 1000 : 0) || 0);
+    if (startedAtMs > 0 && Date.now() - startedAtMs > MAX_BROADCAST_AGE_MS) {
+      return null;
+    }
+
+    return {
+      wing: normalizeWing(raw.wing || fallbackWing || 'cn'),
+      trackId: String(raw.trackId || '').slice(0, 64),
+      title: title || (presetKey && TRACKS[presetKey] ? TRACKS[presetKey].titleZh : '庭院共享点歌'),
+      artist: String(raw.artist || '').slice(0, 64),
+      coverUrl: String(raw.coverUrl || '').slice(0, 320),
+      audioUrl,
+      localOverrideUrl: String(raw.localOverrideUrl || ''),
+      presetKey,
+      djAlias: String(raw.djAlias || raw.authorAlias || '绿洲DJ搭子').slice(0, 24),
+      startedAtMs: startedAtMs > 0 ? startedAtMs : Date.now(),
+    };
+  }
+
+  function applyRemoteJukeboxBroadcast(jbObj, opts) {
+    const clean = extractBroadcastFromApiData(jbObj, jbObj && jbObj.wing);
+    if (!clean) return false;
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const sig = `${clean.wing}|${clean.trackId}|${clean.title}|${clean.audioUrl}|${clean.presetKey}|${clean.startedAtMs}`;
+    const prevSig = activeSharedBroadcast ? activeSharedBroadcast.syncSignature : '';
+    clean.syncSignature = sig;
+    activeSharedBroadcast = clean;
+
+    if (!listenToSharedJukebox) {
+      renderPill();
+      if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+      return false;
+    }
+
+    const st = global.DioramaState && global.DioramaState.state;
+    const mapNow = String((st && st.currentMap) || lastAutoMapId || 'courtyard').toLowerCase();
+    const wingNow = normalizeWing((st && st.countryWing) || lastAutoWingId || clean.wing);
+    if (mapNow !== 'courtyard' || wingNow !== clean.wing) {
+      return false;
+    }
+    if (manualTrackKey && TRACKS[manualTrackKey] && !options.forceReapply) {
+      return false;
+    }
+
+    const playSrc = clean.localOverrideUrl || resolveBroadcastPlayableSrc(clean);
+    if (!playSrc) return false;
+
+    if (sig !== prevSig || options.forceReapply) {
+      const elapsedSec = clean.startedAtMs > 0
+        ? Math.max(0, (Date.now() - clean.startedAtMs) / 1000)
+        : 0;
+      cueTrackSrc(playSrc, Boolean(currentTrackKey), elapsedSec);
+      if (clean.presetKey && TRACKS[clean.presetKey]) {
+        currentTrackKey = clean.presetKey;
+      } else if (!currentTrackKey) {
+        currentTrackKey = resolveTrackKey('courtyard', clean.wing);
+      }
+      renderPill();
+      if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    }
+    return true;
+  }
+
+  async function pollCourtyardJukeboxOnce(wingOpt) {
+    if (jukeboxPollInFlight || typeof global.fetch !== 'function' || (!(global.OasisCloudBridge && global.OasisCloudBridge.active) && global.location && (global.location.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(global.location.hostname || '')))) return false;
+    const st = global.DioramaState && global.DioramaState.state;
+    const mapNow = String((st && st.currentMap) || lastAutoMapId || '').toLowerCase();
+    if (!wingOpt && mapNow !== 'courtyard') return false;
+    const targetWing = normalizeWing(wingOpt || (st && st.countryWing) || lastAutoWingId || 'cn');
+
+    jukeboxPollInFlight = true;
+    try {
+      const resp = await global.fetch(
+        buildApiUrl(`/api/oasis/courtyard_jukebox?wing=${encodeURIComponent(targetWing)}`),
+        { method: 'GET', headers: { Accept: 'application/json' } }
+      );
+      if (!resp || !resp.ok) return false;
+      const data = await resp.json();
+      const parsed = extractBroadcastFromApiData(data, targetWing);
+      if (parsed) {
+        return applyRemoteJukeboxBroadcast(parsed);
+      }
+      if (activeSharedBroadcast && normalizeWing(activeSharedBroadcast.wing) === targetWing && data && data.active === false) {
+        activeSharedBroadcast = null;
+        if (!manualTrackKey && !customLocalPreview && mapNow === 'courtyard') {
+          const defKey = resolveTrackKey('courtyard', targetWing);
+          currentTrackKey = defKey;
+          cueTrackSrc(TRACKS[defKey].src, true, 0);
+        }
+        renderPill();
+        if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+      }
+      return false;
+    } catch (_) {
+      return false;
+    } finally {
+      jukeboxPollInFlight = false;
+    }
+  }
+
+  function startMultiplayerJukeboxSync() {
+    ensureJukeboxBroadcastChannel();
+    if (jukeboxPollTimer || typeof global.setInterval !== 'function') return;
+    jukeboxPollTimer = global.setInterval(() => {
+      if (isCourtyardMapNow()) {
+        pollCourtyardJukeboxOnce(getCurrentWingNow());
+      }
+    }, JUKEBOX_POLL_MS);
   }
 
   function setEnabled(nextVal) {
@@ -702,14 +1562,17 @@
     }
     if (enabled) {
       unlocked = true;
+      const sharedSrc = hasActiveSharedBroadcastForCurrentCourtyard()
+        ? resolveBroadcastPlayableSrc(activeSharedBroadcast)
+        : '';
       const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-      cueTrackSrc(track.src, false);
+      cueTrackSrc(sharedSrc || track.src, false, 0);
       if (decks && decks[activeIdx]) {
         safePlayDeck(decks[activeIdx]);
       }
     }
     renderPill();
-    if (jukeboxModalOpen) renderJukeboxModal();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
   }
 
   function setVolume(v) {
@@ -743,8 +1606,11 @@
     unlocked = true;
     disarmUnlockListeners();
     if (enabled) {
+      const sharedSrc = hasActiveSharedBroadcastForCurrentCourtyard()
+        ? resolveBroadcastPlayableSrc(activeSharedBroadcast)
+        : '';
       const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-      cueTrackSrc(track.src, false);
+      cueTrackSrc(sharedSrc || track.src, false, 0);
       if (decks && decks[activeIdx]) {
         safePlayDeck(decks[activeIdx]);
       }
@@ -768,8 +1634,32 @@
     });
   }
 
+  function getLiveDisplayLabel(langOpt) {
+    const lang = getLang(langOpt);
+    if (customLocalPreview && customLocalPreview.title) {
+      return tr(
+        `🎧 本地试听：《${customLocalPreview.title}》`,
+        `🎧 Preview: "${customLocalPreview.title}"`,
+        `🎧 試聴中：『${customLocalPreview.title}』`,
+        lang
+      );
+    }
+    if (hasActiveSharedBroadcastForCurrentCourtyard()) {
+      const dj = activeSharedBroadcast.djAlias || '绿洲DJ搭子';
+      const song = activeSharedBroadcast.title || '庭院共享点歌';
+      return tr(
+        `🎧 全院同步点歌中：${dj} 点播《${song}》`,
+        `🎧 Courtyard DJ Live: ${dj} playing "${song}"`,
+        `🎧 庭園全体で同期中：${dj} が『${song}』を選曲`,
+        lang
+      );
+    }
+    const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
+    return getTrackTitle(track, lang);
+  }
+
   // ==========================================================================
-  // Courtyard Vinyl Jukebox Modal (`#oasis-vinyl-jukebox-modal`)
+  // Courtyard Live Multiplayer DJ Jukebox Modal (`#oasis-vinyl-jukebox-modal`)
   // ==========================================================================
   function ensureJukeboxStyles() {
     if (typeof document === 'undefined' || !document.head || document.getElementById(JUKEBOX_STYLE_ID)) return;
@@ -784,17 +1674,17 @@
         position: fixed;
         inset: 0;
         z-index: 9640;
-        background: rgba(20, 16, 12, 0.56);
+        background: rgba(20, 16, 12, 0.58);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: 14px;
         font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", sans-serif;
         color: #1E1B18;
       }
       .ovj-shell {
-        width: min(760px, 95vw);
-        max-height: min(88vh, 800px);
+        width: min(820px, 96vw);
+        max-height: min(90vh, 840px);
         background: #FFF8EA;
         border: 3px solid #1E1B18;
         border-radius: 22px;
@@ -806,16 +1696,16 @@
       .ovj-head {
         display: flex;
         align-items: center;
-        gap: 16px;
-        padding: 15px 18px;
+        gap: 15px;
+        padding: 13px 18px;
         background: #FAF0DC;
         border-bottom: 2.5px solid #1E1B18;
       }
       .ovj-turntable {
         position: relative;
-        width: 84px;
-        height: 84px;
-        flex: 0 0 84px;
+        width: 78px;
+        height: 78px;
+        flex: 0 0 78px;
         border-radius: 16px;
         background: #78350F;
         border: 2.5px solid #1E1B18;
@@ -825,8 +1715,8 @@
         justify-content: center;
       }
       .ovj-vinyl-disc {
-        width: 68px;
-        height: 68px;
+        width: 62px;
+        height: 62px;
         border-radius: 50%;
         border: 2.5px solid #09090B;
         background:
@@ -834,13 +1724,11 @@
         position: relative;
         animation: ovjVinylSpin 4.2s linear infinite;
       }
-      .ovj-vinyl-disc.paused {
-        animation-play-state: paused;
-      }
+      .ovj-vinyl-disc.paused { animation-play-state: paused; }
       .ovj-vinyl-disc::after {
         content: "♪";
         position: absolute;
-        top: 5px;
+        top: 4px;
         left: 50%;
         transform: translateX(-50%);
         font-size: 10px;
@@ -850,8 +1738,8 @@
       .ovj-tonearm {
         position: absolute;
         top: 7px;
-        right: 6px;
-        width: 26px;
+        right: 5px;
+        width: 24px;
         height: 6px;
         background: #FBBF24;
         border: 1.5px solid #1E1B18;
@@ -860,13 +1748,8 @@
         transform: rotate(-32deg);
         transition: transform 0.25s ease;
       }
-      .ovj-tonearm.paused {
-        transform: rotate(-8deg);
-      }
-      .ovj-head-meta {
-        flex: 1;
-        min-width: 0;
-      }
+      .ovj-tonearm.paused { transform: rotate(-8deg); }
+      .ovj-head-meta { flex: 1; min-width: 0; }
       .ovj-kicker {
         display: inline-flex;
         align-items: center;
@@ -880,12 +1763,7 @@
         color: #78350F;
         margin-bottom: 4px;
       }
-      .ovj-title {
-        margin: 0;
-        font-size: 19px;
-        font-weight: 900;
-        line-height: 1.25;
-      }
+      .ovj-title { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.25; }
       .ovj-now {
         margin-top: 3px;
         font-size: 12.5px;
@@ -914,8 +1792,8 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 10px;
-        padding: 10px 18px;
+        gap: 8px;
+        padding: 9px 18px;
         background: #FAF5E8;
         border-bottom: 2px solid #1E1B18;
       }
@@ -923,7 +1801,7 @@
         appearance: none;
         border: 2px solid #1E1B18;
         border-radius: 11px;
-        padding: 6px 12px;
+        padding: 6px 11px;
         font-size: 12px;
         font-weight: 900;
         background: #FFFDF7;
@@ -931,14 +1809,65 @@
         box-shadow: 0 2px 0 #1E1B18;
         cursor: pointer;
       }
-      .ovj-btn.active-mode {
-        background: #DCFCE7;
-        color: #14532D;
+      .ovj-btn.active-mode { background: #DCFCE7; color: #14532D; }
+      .ovj-btn.manual-mode { background: #FEF08A; color: #713F12; }
+      .ovj-btn.optout-mode { background: #E0E7FF; color: #312E81; }
+      .ovj-btn.broadcast-cta { background: #10B981; color: #FFFFFF; }
+      .ovj-dj-panel {
+        background: #FFFDF7;
+        border: 2px solid #1E1B18;
+        border-radius: 16px;
+        box-shadow: 0 3px 0 #1E1B18;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
       }
-      .ovj-btn.manual-mode {
-        background: #FEF08A;
-        color: #713F12;
+      .ovj-dj-search-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
       }
+      .ovj-dj-input {
+        flex: 1 1 280px;
+        padding: 8px 12px;
+        border-radius: 11px;
+        border: 2px solid #1E1B18;
+        background: #FFF8EA;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1E1B18;
+        outline: none;
+      }
+      .ovj-dj-results {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 8px;
+      }
+      .ovj-dj-card {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 2px solid #1E1B18;
+        background: #FFF8EA;
+        box-shadow: 0 2px 0 #1E1B18;
+      }
+      .ovj-dj-cover {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 9px;
+        border: 1.5px solid #1E1B18;
+        background: #FEF3C7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 18px;
+      }
+      .ovj-dj-cover img { width: 100%; height: 100%; object-fit: cover; }
       .ovj-vol-box {
         display: flex;
         align-items: center;
@@ -949,63 +1878,59 @@
       .ovj-body {
         flex: 1;
         overflow-y: auto;
-        padding: 14px 18px 18px;
+        padding: 13px 18px 18px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 13px;
       }
-      .ovj-group-title {
-        font-size: 12.5px;
-        font-weight: 900;
-        color: #57534E;
-        margin: 0 0 7px;
-      }
+      .ovj-group-title { font-size: 12.5px; font-weight: 900; color: #57534E; margin: 0 0 7px; }
       .ovj-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
         gap: 9px;
       }
       .ovj-track-card {
-        appearance: none;
         text-align: left;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
+        gap: 9px;
+        padding: 9px 11px;
         border-radius: 14px;
         border: 2px solid #1E1B18;
         background: #FFFDF7;
         box-shadow: 0 3px 0 #1E1B18;
-        cursor: pointer;
         color: #1E1B18;
-        transition: transform 0.08s ease, background-color 0.12s ease;
       }
-      .ovj-track-card:hover {
-        transform: translateY(-1px);
-        background: #FEF9E7;
-      }
-      .ovj-track-card.playing {
-        background: #FEF3C7;
-        border-width: 2.5px;
+      .ovj-track-card.playing { background: #FEF3C7; border-width: 2.5px; }
+      .ovj-track-main {
+        appearance: none;
+        background: transparent;
+        border: none;
+        padding: 0;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        cursor: pointer;
+        color: inherit;
       }
       .ovj-track-icon {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 38px;
-        border-radius: 11px;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border-radius: 10px;
         border: 2px solid #1E1B18;
         background: #FAF0DC;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 19px;
+        font-size: 18px;
       }
-      .ovj-track-info {
-        flex: 1;
-        min-width: 0;
-      }
+      .ovj-track-info { flex: 1; min-width: 0; }
       .ovj-track-name {
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 900;
         line-height: 1.3;
         white-space: nowrap;
@@ -1024,13 +1949,14 @@
       .ovj-track-badge {
         font-size: 10.5px;
         font-weight: 900;
-        padding: 3px 8px;
+        padding: 3px 7px;
         border-radius: 999px;
         border: 1.5px solid #1E1B18;
         background: #FFF8EA;
         flex-shrink: 0;
+        cursor: pointer;
       }
-      .ovj-track-card.playing .ovj-track-badge {
+      .ovj-track-card.playing .ovj-track-badge.state {
         background: #10B981;
         color: #FFFFFF;
       }
@@ -1038,37 +1964,61 @@
     document.head.appendChild(style);
   }
 
-  function renderJukeboxModal() {
-    if (typeof document === 'undefined') return;
-    const modal = document.getElementById(JUKEBOX_MODAL_ID);
-    if (!modal) return;
+  function buildDjResultsHtml(lang) {
+    const statusHtml = djSearchStatusMsg
+      ? `<div style="font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:9px;border:1.5px solid #1E1B18;background:${djSearchStatusKind === 'ok' ? '#DCFCE7' : (djSearchStatusKind === 'warn' ? '#FEF3C7' : '#E0F2FE')};color:#1E1B18;">${esc(djSearchStatusMsg)}</div>`
+      : '';
+    const cardsHtml = djSearchResults.length > 0
+      ? `<div class="ovj-dj-results">
+          ${djSearchResults.map((item, idx) => `
+            <div class="ovj-dj-card">
+              <div class="ovj-dj-cover">
+                ${item.coverUrl ? `<img src="${esc(item.coverUrl)}" alt="" />` : '🎵'}
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.title)}</div>
+                <div style="font-size:11px;color:#57534E;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.artist || item.sourceTag || '')}</div>
+              </div>
+              <button type="button" class="ovj-btn" style="padding:4px 8px;font-size:11px;" data-ovj-preview-idx="${idx}">
+                ▶️ ${esc(tr('试听', 'Preview', '試聴', lang))}
+              </button>
+              <button type="button" class="ovj-btn broadcast-cta" style="padding:4px 9px;font-size:11px;" data-ovj-broadcast-idx="${idx}">
+                📡 ${esc(tr('同步点播给全院同事', 'Broadcast Live', '全員に同期放送', lang))}
+              </button>
+            </div>
+          `).join('')}
+        </div>`
+      : '';
+    return statusHtml + cardsHtml;
+  }
 
-    const lang = getLang();
+  function buildVinylGroupsHtml(lang) {
     const curTrack = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
     const curSrc = curTrack.src;
-    const pct = Math.round(volume * 100);
-    const isManual = Boolean(manualTrackKey && TRACKS[manualTrackKey]);
-    const spinning = enabled;
-
-    const groupsHtml = JUKEBOX_GROUPS.map(g => {
+    return JUKEBOX_GROUPS.map(g => {
       const gTitle = lang === 'en' ? g.en : (lang === 'ja' ? g.ja : g.zh);
       const cards = g.items.map(item => {
         const tMeta = TRACKS[item.trackKey];
-        const isCurrent = Boolean(tMeta && tMeta.src === curSrc);
+        const isCurrent = Boolean(!customLocalPreview && !hasActiveSharedBroadcastForCurrentCourtyard() && tMeta && tMeta.src === curSrc);
         const nameTxt = lang === 'en' ? item.nameEn : (lang === 'ja' ? item.nameJa : item.nameZh);
         const subTxt = lang === 'en' ? item.subEn : (lang === 'ja' ? item.subJa : item.subZh);
         const badgeTxt = isCurrent
           ? tr('♫ 播放中', '♫ Playing', '♫ 再生中', lang)
-          : `${tMeta ? tMeta.bpm : 80} BPM`;
+          : tr('本地点播', 'Play', '再生', lang);
         return `
-          <button type="button" class="ovj-track-card ${isCurrent ? 'playing' : ''}" data-ovj-pick="${esc(item.id)}">
-            <span class="ovj-track-icon" style="border-color:#1E1B18;">${esc(item.icon)}</span>
-            <span class="ovj-track-info">
-              <div class="ovj-track-name">${esc(nameTxt)}</div>
-              <div class="ovj-track-sub">${esc(subTxt)}</div>
-            </span>
-            <span class="ovj-track-badge">${esc(badgeTxt)}</span>
-          </button>
+          <div class="ovj-track-card ${isCurrent ? 'playing' : ''}">
+            <button type="button" class="ovj-track-main" data-ovj-pick="${esc(item.id)}">
+              <span class="ovj-track-icon">${esc(item.icon)}</span>
+              <span class="ovj-track-info">
+                <div class="ovj-track-name">${esc(nameTxt)}</div>
+                <div class="ovj-track-sub">${esc(subTxt)}</div>
+              </span>
+              <span class="ovj-track-badge state">${esc(badgeTxt)}</span>
+            </button>
+            <button type="button" class="ovj-track-badge" style="background:#FEF08A;" data-ovj-broadcast-preset="${esc(item.id)}" title="${esc(tr('同步点播给全院同事', 'Broadcast this record to all courtyard peers', '庭園の仲間全員に同期放送', lang))}">
+              📡 ${esc(tr('全院广播', 'DJ Sync', '全員放送', lang))}
+            </button>
+          </div>
         `;
       }).join('');
       return `
@@ -1078,9 +2028,90 @@
         </div>
       `;
     }).join('');
+  }
+
+  function updateJukeboxDynamicRegions() {
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById(JUKEBOX_MODAL_ID);
+    if (!modal) return;
+    const inputEl = modal.querySelector('#ovj-qq-search-input');
+    // If input is NOT focused/mounted yet, safe to do full render; if focused/composing, update around it so IME is NEVER disrupted!
+    if (!inputEl) {
+      renderJukeboxModal();
+      return;
+    }
+    const lang = getLang();
+    const isManual = Boolean(manualTrackKey && TRACKS[manualTrackKey]);
+    const spinning = enabled;
+
+    const disc = modal.querySelector('.ovj-vinyl-disc');
+    const arm = modal.querySelector('.ovj-tonearm');
+    if (disc) disc.classList.toggle('paused', !spinning);
+    if (arm) arm.classList.toggle('paused', !spinning);
+
+    const nowEl = modal.querySelector('#ovj-now-playing-line');
+    if (nowEl) {
+      nowEl.textContent = `🎼 ${tr('当前播放：', 'Now Playing: ', '再生中：', lang)}${getLiveDisplayLabel(lang)}`;
+    }
+    const optBtn = modal.querySelector('#ovj-optout-toggle-btn');
+    if (optBtn) {
+      optBtn.className = `ovj-btn ${listenToSharedJukebox ? 'active-mode' : 'optout-mode'}`;
+      optBtn.textContent = listenToSharedJukebox
+        ? tr('📻 跟随庭院同事点歌（同步中）', '📻 Following Courtyard DJ (Synced)', '📻 庭園の仲間の選曲を同期中', lang)
+        : tr('🛡️ 不听他人点歌 · 只听默认音乐', '🛡️ Opt-Out · Default Music Only', '🛡️ 他人の選曲をオフ・デフォルト音楽のみ', lang);
+    }
+    const muteBtn = modal.querySelector('[data-ovj-act="toggle-mute"]');
+    if (muteBtn) {
+      muteBtn.className = `ovj-btn ${enabled ? 'active-mode' : ''}`;
+      muteBtn.textContent = enabled
+        ? tr('🔊 配乐开启中（点此静音）', '🔊 Music On (Mute)', '🔊 再生中（ミュート切替）', lang)
+        : tr('🔇 已静音（点此开启）', '🔇 Muted (Unmute)', '🔇 ミュート中（再生する）', lang);
+    }
+    const autoBtn = modal.querySelector('[data-ovj-act="auto-map"]');
+    if (autoBtn) {
+      autoBtn.className = `ovj-btn ${!isManual ? 'active-mode' : 'manual-mode'}`;
+    }
+    const searchBtn = modal.querySelector('#ovj-search-btn');
+    if (searchBtn) {
+      searchBtn.disabled = djSearchLoading;
+      searchBtn.textContent = djSearchLoading
+        ? tr('⏳ 搜歌中...', '⏳ Searching...', '⏳ 検索中...')
+        : tr('🔍 搜歌试听', '🔍 Search & Preview', '🔍 曲を検索・試聴');
+    }
+    const resBox = modal.querySelector('#ovj-dj-results-region');
+    if (resBox) {
+      resBox.innerHTML = buildDjResultsHtml(lang);
+    }
+    const groupsBox = modal.querySelector('#ovj-vinyl-groups-region');
+    if (groupsBox) {
+      groupsBox.innerHTML = buildVinylGroupsHtml(lang);
+    }
+  }
+
+  function renderJukeboxModal() {
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById(JUKEBOX_MODAL_ID);
+    if (!modal) return;
+
+    const lang = getLang();
+    const pct = Math.round(volume * 100);
+    const isManual = Boolean(manualTrackKey && TRACKS[manualTrackKey]);
+    const spinning = enabled;
+
+    const activeSharedBanner = activeSharedBroadcast
+      ? `<div style="font-size:12px;font-weight:800;padding:7px 11px;border-radius:11px;border:1.5px solid #1E1B18;background:${listenToSharedJukebox ? '#DCFCE7' : '#F5F5F4'};color:#1E1B18;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span>🎧 ${esc(tr(
+            `本院实时广播：${activeSharedBroadcast.djAlias} 点播《${activeSharedBroadcast.title}》`,
+            `Live Courtyard DJ: ${activeSharedBroadcast.djAlias} · "${activeSharedBroadcast.title}"`,
+            `庭園ライブ放送中：${activeSharedBroadcast.djAlias}『${activeSharedBroadcast.title}』`,
+            lang
+          ))}</span>
+          <span style="font-size:11px;color:#0F766E;">${esc(listenToSharedJukebox ? tr('已实时同步收听', 'Synced Live', 'リアルタイム同期中', lang) : tr('已开启只听默认音乐', 'Opted out (Default BGM)', 'デフォルトBGMのみ再生中', lang))}</span>
+        </div>`
+      : '';
 
     modal.innerHTML = `
-      <div class="ovj-shell" role="dialog" aria-modal="true" aria-label="Courtyard Vinyl Gramophone Jukebox">
+      <div class="ovj-shell" role="dialog" aria-modal="true" aria-label="Courtyard Live Multiplayer DJ Jukebox">
         <div class="ovj-head">
           <div class="ovj-turntable" aria-hidden="true">
             <div class="ovj-vinyl-disc ${spinning ? '' : 'paused'}"></div>
@@ -1088,19 +2119,24 @@
           </div>
           <div class="ovj-head-meta">
             <span class="ovj-kicker">💿 ${esc(tr(
-              isManual ? '黑胶锁定点播中 · 跨图不断播' : '随地图自动叠化切歌中',
-              isManual ? 'Manual Vinyl Locked · Plays Across Maps' : 'Auto-Switching Smoothly by Map',
-              isManual ? 'レコード手動固定中・マップ移動でも継続' : 'マップ連動オート切替中',
+              '庭院多人联机 DJ 唱片机 · QQ音乐/搜歌全院同步广播',
+              'Live Multiplayer Courtyard DJ Jukebox · Synced Room Radio',
+              '庭園マルチプレイDJ蓄音機・曲検索＆全員リアルタイム同期',
               lang
             ))}</span>
-            <h3 class="ovj-title">🎵 ${esc(tr('庭院复古黑胶唱片机 · 自由点歌台', 'Courtyard Vinyl Gramophone · Free Jukebox', '庭園レトロ蓄音機・自由選曲ジュークボックス', lang))}</h3>
-            <div class="ovj-now">🎼 ${esc(tr('当前播放：', 'Now Playing: ', '再生中：', lang))}${esc(getTrackTitle(curTrack, lang))}</div>
+            <h3 class="ovj-title">🎵 ${esc(tr('庭院复古黑胶唱片机 · 智能搜歌与全院点歌台', 'Courtyard DJ Gramophone · Smart Search & Live Sync', '庭園レトロ蓄音機・スマート検索＆全体リクエスト台', lang))}</h3>
+            <div class="ovj-now" id="ovj-now-playing-line">🎼 ${esc(tr('当前播放：', 'Now Playing: ', '再生中：', lang))}${esc(getLiveDisplayLabel(lang))}</div>
           </div>
           <button type="button" class="ovj-close" data-ovj-act="close" title="${esc(tr('关闭', 'Close', '閉じる', lang))}">×</button>
         </div>
 
         <div class="ovj-controls">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <button type="button" id="ovj-optout-toggle-btn" class="ovj-btn ${listenToSharedJukebox ? 'active-mode' : 'optout-mode'}" data-ovj-act="toggle-shared-sync">
+              ${esc(listenToSharedJukebox
+                ? tr('📻 跟随庭院同事点歌（同步中）', '📻 Following Courtyard DJ (Synced)', '📻 庭園の仲間の選曲を同期中', lang)
+                : tr('🛡️ 不听他人点歌 · 只听默认音乐', '🛡️ Opt-Out · Default Music Only', '🛡️ 他人の選曲をオフ・デフォルト音楽のみ', lang))}
+            </button>
             <button type="button" class="ovj-btn ${enabled ? 'active-mode' : ''}" data-ovj-act="toggle-mute">
               ${enabled
                 ? esc(tr('🔊 配乐开启中（点此静音）', '🔊 Music On (Mute)', '🔊 再生中（ミュート切替）', lang))
@@ -1112,20 +2148,44 @@
           </div>
           <div class="ovj-vol-box">
             <span>🔉 ${esc(tr('音量', 'Volume', '音量', lang))}</span>
-            <input type="range" min="5" max="85" value="${pct}" id="ovj-vol-slider" style="width:128px;accent-color:#0F766E;cursor:pointer;" />
+            <input type="range" min="5" max="85" value="${pct}" id="ovj-vol-slider" style="width:112px;accent-color:#0F766E;cursor:pointer;" />
             <span id="ovj-vol-pct" style="min-width:34px;text-align:right;">${pct}%</span>
           </div>
         </div>
 
         <div class="ovj-body">
-          ${groupsHtml}
-          <div style="font-size:11px;color:#78716C;font-weight:700;text-align:center;padding-top:2px;">
-            ✨ ${esc(tr(
-              '全部 10 张黑胶均为真乐器实录原声 · 点击任意唱片 1.0 秒丝滑叠化切歌',
-              'All 10 vinyl records are real studio instrumental recordings · 1.0s smooth crossfade',
-              '全10枚のレコードは生楽器スタジオ録音・クリックで1.0秒クロスフェード切替',
-              lang
-            ))}
+          ${activeSharedBanner}
+
+          <div class="ovj-dj-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="font-size:13px;font-weight:900;">📡 ${esc(tr('QQ 音乐 / 歌名智能搜歌全院点播（院内同事实时同步共听！）', 'QQ Music / Smart Song Search & Courtyard Live Broadcast', 'QQ音楽シェア文・曲名スマート検索＆庭園ライブ同期放送', lang))}</div>
+              <span style="font-size:11px;color:#78716C;font-weight:700;">${esc(tr('不想听随时可点上方「🛡️ 只听默认音乐」一键屏蔽', '1-click opt-out anytime via button above', '上のボタンでいつでもデフォルト音楽のみに切替可能', lang))}</span>
+            </div>
+            <form id="ovj-dj-search-form" class="ovj-dj-search-row">
+              <input
+                type="text"
+                id="ovj-qq-search-input"
+                class="ovj-dj-input"
+                value="${esc(djSearchInputText)}"
+                maxlength="260"
+                autocomplete="off"
+                placeholder="${esc(tr('粘贴 QQ 音乐分享文案（如：周杰伦《晴天》 https://c6.y.qq.com/...）、输入歌名歌手（如：江南 林俊杰 / Idol YOASOBI）或 .mp3 直链', 'Paste QQ Music share text, type any song/artist (e.g.晴天 / Idol YOASOBI), or direct .mp3/.m4a URL', 'QQ音楽シェア文、曲名・歌手名（例：晴天 / Idol YOASOBI）、または .mp3/.m4a URLを入力', lang))}"
+              />
+              <button type="submit" id="ovj-search-btn" class="ovj-btn" style="background:#FEF08A;">
+                ${esc(djSearchLoading ? tr('⏳ 搜歌中...', '⏳ Searching...', '⏳ 検索中...', lang) : tr('🔍 搜歌试听', '🔍 Search & Preview', '🔍 曲を検索・試聴', lang))}
+              </button>
+              <button type="button" class="ovj-btn" data-ovj-act="pick-local-file" title="${esc(tr('从电脑选择本地音频文件 (.mp3/.m4a/.wav/.ogg)', 'Pick local audio file (.mp3/.m4a/.wav/.ogg)', 'PCから音声ファイルを選択 (.mp3/.m4a/.wav/.ogg)', lang))}">
+                📂 ${esc(tr('本地音乐文件', 'Local Audio', 'ローカル音楽', lang))}
+              </button>
+              <input type="file" id="ovj-local-file-input" accept=".mp3,.m4a,.wav,.ogg,audio/*" style="display:none;" />
+            </form>
+            <div id="ovj-dj-results-region">
+              ${buildDjResultsHtml(lang)}
+            </div>
+          </div>
+
+          <div id="ovj-vinyl-groups-region" style="display:flex;flex-direction:column;gap:13px;">
+            ${buildVinylGroupsHtml(lang)}
           </div>
         </div>
       </div>
@@ -1135,14 +2195,102 @@
     if (jbSlider) {
       jbSlider.addEventListener('input', e => setVolume(Number(e.target.value) / 100));
     }
+    const searchInput = modal.querySelector('#ovj-qq-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('compositionstart', () => { isJukeboxImeComposing = true; });
+      searchInput.addEventListener('compositionend', e => {
+        isJukeboxImeComposing = false;
+        djSearchInputText = e.target.value;
+      });
+      searchInput.addEventListener('input', e => {
+        djSearchInputText = e.target.value;
+      });
+      searchInput.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Enter' && (e.isComposing || isJukeboxImeComposing || e.keyCode === 229)) {
+          e.preventDefault();
+        }
+      });
+      searchInput.addEventListener('keyup', e => e.stopPropagation());
+      searchInput.addEventListener('keypress', e => e.stopPropagation());
+    }
+    const searchForm = modal.querySelector('#ovj-dj-search-form');
+    if (searchForm) {
+      searchForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (isJukeboxImeComposing) return;
+        const inp = modal.querySelector('#ovj-qq-search-input');
+        const qTxt = inp ? inp.value.trim() : djSearchInputText.trim();
+        djSearchInputText = qTxt;
+        djSearchLoading = true;
+        djSearchStatusKind = 'info';
+        djSearchStatusMsg = tr('🔍 正在检索高清可播曲库...', '🔍 Searching 256kbps AAC streams...', '🔍 高音質ストリームを検索中...');
+        updateJukeboxDynamicRegions();
+        const res = await searchCourtyardSongs(qTxt);
+        djSearchLoading = false;
+        djSearchStatusKind = res.ok ? (res.offlineFallback ? 'warn' : 'ok') : 'warn';
+        djSearchStatusMsg = res.message || '';
+        djSearchResults = Array.isArray(res.results) ? res.results : [];
+        if (djSearchResults.length === 1 && res.results[0]) {
+          previewCandidateLocally(djSearchResults[0]);
+        }
+        updateJukeboxDynamicRegions();
+      });
+    }
+    const fileInp = modal.querySelector('#ovj-local-file-input');
+    if (fileInp) {
+      fileInp.addEventListener('change', e => {
+        const f = e.target && e.target.files && e.target.files[0];
+        if (f) handleLocalAudioFilePicked(f);
+        e.target.value = '';
+      });
+    }
   }
 
   function bindJukeboxEvents(modal) {
     modal.addEventListener('pointerdown', e => e.stopPropagation());
+    modal.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape' && !e.isComposing && !isJukeboxImeComposing && e.keyCode !== 229) {
+        closeVinylJukeboxModal();
+      }
+    });
+    modal.addEventListener('keyup', e => e.stopPropagation());
+    modal.addEventListener('keypress', e => e.stopPropagation());
     modal.addEventListener('click', e => {
       e.stopPropagation();
       if (e.target === modal) {
         closeVinylJukeboxModal();
+        return;
+      }
+      const previewBtn = e.target.closest && e.target.closest('[data-ovj-preview-idx]');
+      if (previewBtn) {
+        const idx = Number(previewBtn.getAttribute('data-ovj-preview-idx'));
+        if (djSearchResults[idx]) previewCandidateLocally(djSearchResults[idx]);
+        return;
+      }
+      const bcBtn = e.target.closest && e.target.closest('[data-ovj-broadcast-idx]');
+      if (bcBtn) {
+        const idx = Number(bcBtn.getAttribute('data-ovj-broadcast-idx'));
+        if (djSearchResults[idx]) {
+          broadcastCourtyardJukebox(djSearchResults[idx]);
+        }
+        return;
+      }
+      const bcPresetBtn = e.target.closest && e.target.closest('[data-ovj-broadcast-preset]');
+      if (bcPresetBtn) {
+        const pid = bcPresetBtn.getAttribute('data-ovj-broadcast-preset');
+        const hit = JUKEBOX_TRACKS.find(item => item.id === pid);
+        if (hit && TRACKS[hit.trackKey]) {
+          broadcastCourtyardJukebox({
+            wing: jukeboxWingContext || getCurrentWingNow(),
+            trackId: hit.id,
+            title: hit.nameZh,
+            artist: hit.subZh,
+            audioUrl: TRACKS[hit.trackKey].src,
+            presetKey: hit.trackKey,
+          });
+        }
         return;
       }
       const pickBtn = e.target.closest && e.target.closest('[data-ovj-pick]');
@@ -1156,6 +2304,11 @@
         if (cmd === 'close') closeVinylJukeboxModal();
         else if (cmd === 'toggle-mute') setEnabled(!enabled);
         else if (cmd === 'auto-map') clearManualOverride();
+        else if (cmd === 'toggle-shared-sync') toggleListenToSharedJukebox();
+        else if (cmd === 'pick-local-file') {
+          const fi = modal.querySelector('#ovj-local-file-input');
+          if (fi) fi.click();
+        }
       }
     });
   }
@@ -1163,7 +2316,8 @@
   function openVinylJukeboxModal(contextWing) {
     if (typeof document === 'undefined' || !document.body) return false;
     ensureJukeboxStyles();
-    if (contextWing) jukeboxWingContext = String(contextWing);
+    if (contextWing) jukeboxWingContext = normalizeWing(contextWing);
+    else jukeboxWingContext = getCurrentWingNow();
     popoverOpen = false;
     renderPill();
 
@@ -1178,6 +2332,7 @@
     const ctrl = document.getElementById('oasis-courtyard-ctrl');
     if (ctrl) ctrl.style.display = 'none';
     renderJukeboxModal();
+    pollCourtyardJukeboxOnce(jukeboxWingContext);
     return true;
   }
 
@@ -1185,6 +2340,7 @@
     const modal = typeof document !== 'undefined' ? document.getElementById(JUKEBOX_MODAL_ID) : null;
     if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
     jukeboxModalOpen = false;
+    isJukeboxImeComposing = false;
     const ctrl = typeof document !== 'undefined' ? document.getElementById('oasis-courtyard-ctrl') : null;
     if (ctrl) ctrl.style.display = '';
     return true;
@@ -1195,7 +2351,7 @@
   }
 
   // ==========================================================================
-  // Compact Warm Storybook Parchment Bottom-Left BGM Pill (`bottom:14px; left:118px;`)
+  // Compact Warm Storybook Parchment Bottom-Left BGM Pill (`#oasis-bgm-pill`)
   // ==========================================================================
   function renderPill() {
     if (typeof document === 'undefined' || !document.body) return;
@@ -1218,6 +2374,8 @@
           openVinylJukeboxModal();
         } else if (cmd === 'auto-map') {
           clearManualOverride();
+        } else if (cmd === 'toggle-shared-sync') {
+          toggleListenToSharedJukebox();
         }
       });
       document.body.appendChild(pill);
@@ -1225,15 +2383,27 @@
 
     const lang = getLang();
     const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-    const localizedTitle = getTrackTitle(track, lang);
-    const localizedRef = getTrackRefTag(track, lang);
+    const isSyncedLive = hasActiveSharedBroadcastForCurrentCourtyard();
+    const localizedTitle = getLiveDisplayLabel(lang);
+    const localizedRef = isSyncedLive
+      ? tr(
+          `庭院联机广播 · ${activeSharedBroadcast.artist || '实时同步共听'}`,
+          `Live Courtyard Broadcast · ${activeSharedBroadcast.artist || 'Synced'}`,
+          `庭園リアルタイム放送・${activeSharedBroadcast.artist || '同期再生'}`,
+          lang
+        )
+      : getTrackRefTag(track, lang);
     const isManual = Boolean(manualTrackKey && TRACKS[manualTrackKey]);
-    const icon = enabled ? (isManual ? '💿' : '🎵') : '🔇';
+    const icon = enabled ? (isSyncedLive ? '🎧' : (isManual ? '💿' : '🎵')) : '🔇';
     const pct = Math.round(volume * 100);
+    const optIcon = listenToSharedJukebox ? '📻' : '🛡️';
+    const optTip = listenToSharedJukebox
+      ? tr('📻 跟随庭院同事点歌（同步中）· 点击切换「只听默认音乐」', '📻 Following Courtyard DJ · Click to play default music only', '📻 仲間の選曲を同期中・クリックでデフォルト音楽のみに切替', lang)
+      : tr('🛡️ 不听他人点歌 · 只听默认音乐（点击恢复同步）', '🛡️ Default Music Only · Click to follow Courtyard DJ', '🛡️ デフォルト音楽のみ・クリックで同期再開', lang);
 
     pill.innerHTML = `
       ${popoverOpen ? `
-        <div style="position:absolute;bottom:42px;left:0;width:276px;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:14px;box-shadow:0 6px 0 #1E1B18,0 14px 28px rgba(20,16,12,0.28);padding:11px 13px;color:#1E1B18;">
+        <div style="position:absolute;bottom:42px;left:0;width:302px;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:14px;box-shadow:0 6px 0 #1E1B18,0 14px 28px rgba(20,16,12,0.28);padding:11px 13px;color:#1E1B18;">
           <div style="font-size:12px;font-weight:900;margin-bottom:3px;">🎼 ${esc(localizedTitle)}</div>
           <div style="font-size:11px;color:#0F766E;font-weight:800;margin-bottom:8px;">${esc(localizedRef)}</div>
           <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;margin-bottom:8px;">
@@ -1241,9 +2411,14 @@
             <input type="range" min="5" max="85" value="${pct}" id="oasis-bgm-vol-slider" style="flex:1;accent-color:#0F766E;cursor:pointer;" />
             <span id="oasis-bgm-vol-pct" style="min-width:30px;text-align:right;">${pct}%</span>
           </div>
+          <button type="button" data-bgm-act="toggle-shared-sync" style="width:100%;margin-bottom:7px;appearance:none;background:${listenToSharedJukebox ? '#DCFCE7' : '#E0E7FF'};border:1.8px solid #1E1B18;border-radius:9px;box-shadow:0 2px 0 #1E1B18;padding:5px 8px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;">
+            ${esc(listenToSharedJukebox
+              ? tr('📻 跟随庭院同事点歌（同步中）', '📻 Following Courtyard DJ (Synced)', '📻 庭園の仲間の選曲を同期中', lang)
+              : tr('🛡️ 不听他人点歌 · 只听默认音乐', '🛡️ Opt-Out · Default Music Only', '🛡️ 他人の選曲をオフ・デフォルト音楽のみ', lang))}
+          </button>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" data-bgm-act="open-jukebox" style="flex:1;appearance:none;background:#FEF08A;border:1.8px solid #1E1B18;border-radius:9px;box-shadow:0 2px 0 #1E1B18;padding:5px 8px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;">
-              💿 ${esc(tr('打开唱片机点歌', 'Vinyl Jukebox', '蓄音機で選曲', lang))}
+              💿 ${esc(tr('打开点歌台 / QQ音乐广播', 'DJ Jukebox', '蓄音機・全員選曲', lang))}
             </button>
             ${isManual ? `
               <button type="button" data-bgm-act="auto-map" style="appearance:none;background:#DCFCE7;border:1.8px solid #1E1B18;border-radius:9px;box-shadow:0 2px 0 #1E1B18;padding:5px 8px;font-size:11px;font-weight:900;color:#14532D;cursor:pointer;">
@@ -1251,19 +2426,14 @@
               </button>
             ` : ''}
           </div>
-          <div style="font-size:10.5px;color:#57534E;margin-top:7px;">✨ ${esc(tr(
-            '切换地图或点播黑胶时，真乐器原声 1.0s 平滑叠化',
-            '1.0s smooth instrumental crossfade across maps & vinyls',
-            'マップ移動や選曲時に1.0秒スムーズにクロスフェード',
-            lang
-          ))}</div>
-          <div style="font-size:9.5px;color:#A8A29E;margin-top:3px;">Audio: ${esc(track.credit)}</div>
+          <div style="font-size:9.5px;color:#A8A29E;margin-top:6px;">Audio: ${esc(track.credit)}</div>
         </div>
       ` : ''}
-      <div style="display:inline-flex;align-items:center;gap:6px;background:#FFF8EA;border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18;padding:4px 8px 4px 6px;font-size:11.5px;font-weight:900;color:#1E1B18;">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:${isSyncedLive ? '#ECFDF5' : '#FFF8EA'};border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18;padding:4px 8px 4px 6px;font-size:11.5px;font-weight:900;color:#1E1B18;">
         <button type="button" data-bgm-act="toggle" title="${esc(enabled ? tr('点击静音配乐', 'Mute BGM', 'BGMをミュート', lang) : tr('点击开启配乐', 'Unmute BGM', 'BGMを再生', lang))}" style="appearance:none;background:${enabled ? '#DCFCE7' : '#F5F5F4'};border:1.5px solid #1E1B18;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:900;cursor:pointer;">${icon}</button>
-        <button type="button" data-bgm-act="popover" title="${esc(tr('查看配乐与音量', 'Track info & volume', '曲名と音量設定', lang))}" style="appearance:none;background:transparent;border:none;padding:0;font-size:11.5px;font-weight:900;color:#1E1B18;cursor:pointer;max-width:162px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(localizedTitle)}</button>
-        <button type="button" data-bgm-act="open-jukebox" title="${esc(tr('打开黑胶唱片机自由点歌', 'Open Vinyl Gramophone Jukebox', '蓄音機ジュークボックスを開く', lang))}" style="appearance:none;background:#FEF3C7;border:1.5px solid #1E1B18;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:900;color:#78350F;cursor:pointer;">💿</button>
+        <button type="button" data-bgm-act="popover" title="${esc(localizedTitle)}" style="appearance:none;background:transparent;border:none;padding:0;font-size:11.5px;font-weight:900;color:#1E1B18;cursor:pointer;max-width:${isSyncedLive ? '248px' : '164px'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(localizedTitle)}</button>
+        <button type="button" data-bgm-act="toggle-shared-sync" title="${esc(optTip)}" style="appearance:none;background:${listenToSharedJukebox ? '#DCFCE7' : '#E0E7FF'};border:1.5px solid #1E1B18;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:900;color:#1E1B18;cursor:pointer;">${optIcon}</button>
+        <button type="button" data-bgm-act="open-jukebox" title="${esc(tr('打开庭院多人点歌唱片机', 'Open Courtyard DJ Jukebox', '庭園マルチDJ蓄音機を開く', lang))}" style="appearance:none;background:#FEF3C7;border:1.5px solid #1E1B18;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:900;color:#78350F;cursor:pointer;">💿</button>
       </div>
     `;
     const slider = document.getElementById('oasis-bgm-vol-slider');
@@ -1281,7 +2451,7 @@
     global.addEventListener('oasis:langChanged', handleLangSwitch);
     global.addEventListener('oasis:lang-changed', handleLangSwitch);
     global.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && isJukeboxModalOpen()) {
+      if (e.key === 'Escape' && !e.isComposing && !isJukeboxImeComposing && e.keyCode !== 229 && isJukeboxModalOpen()) {
         closeVinylJukeboxModal();
       }
     });
@@ -1290,13 +2460,13 @@
   function boot() {
     const st = global.DioramaState && global.DioramaState.state;
     lastAutoMapId = st?.currentMap || 'studio';
-    lastAutoWingId = st?.countryWing || 'cn';
+    lastAutoWingId = normalizeWing(st?.countryWing || 'cn');
     if (!currentTrackKey) {
       currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
     }
     ensureDecks();
     const initialTrack = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-    cueTrackSrc(initialTrack.src, false);
+    cueTrackSrc(initialTrack.src, false, 0);
     renderPill();
 
     if (global.DioramaState && typeof global.DioramaState.on === 'function') {
@@ -1316,6 +2486,10 @@
         if (s) setScene(s.currentMap || 'studio', s.countryWing || 'cn');
       }, 900);
     }
+    startMultiplayerJukeboxSync();
+    if (String(lastAutoMapId).toLowerCase() === 'courtyard') {
+      pollCourtyardJukeboxOnce(lastAutoWingId);
+    }
     armUnlockListeners();
   }
 
@@ -1326,24 +2500,38 @@
 
   const api = {
     VERSION: BGM_VER,
+    OPT_OUT_STORAGE_KEY,
     TRACKS,
     JUKEBOX_GROUPS,
     JUKEBOX_TRACKS,
     resolveTrackKey,
     getTrackTitle,
     getTrackRefTag,
+    getLiveDisplayLabel,
     setScene,
     setEnabled,
     setVolume,
     duckFor,
+    playGachaHallBgm,
+    stopGachaHallBgm,
     selectManualTrack,
     clearManualOverride,
     setAutoByMap: clearManualOverride,
     isManualOverride: () => Boolean(manualTrackKey && TRACKS[manualTrackKey]),
+    extractSongQueryFromInput,
+    searchCourtyardSongs,
+    broadcastCourtyardJukebox,
+    pollCourtyardJukeboxOnce,
+    applyRemoteJukeboxBroadcast,
+    getActiveSharedBroadcast: () => activeSharedBroadcast,
+    isListeningToSharedJukebox: () => listenToSharedJukebox,
+    setListenToSharedJukebox,
+    toggleListenToSharedJukebox,
     openVinylJukeboxModal,
     openJukeboxModal: openVinylJukeboxModal,
     closeVinylJukeboxModal,
     isJukeboxModalOpen,
+    isJukeboxOpen: isJukeboxModalOpen,
     getCurrentTrack: () => TRACKS[currentTrackKey] || TRACKS['studio:cn'],
     isEnabled: () => enabled,
   };

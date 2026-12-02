@@ -28,11 +28,230 @@
     BONUS_DEW_LOOT_THRESHOLD: 81,
   });
 
+  const PET_RARITY_LADDER = Object.freeze(['C', 'B', 'A', 'S', 'SR', 'SSR']);
+  const PET_LEVEL_MAX = 5;
+  const EXP_PER_LEVEL = 100;
+
+  const PET_RARITY_META = Object.freeze({
+    C:   Object.freeze({ rank: 'C',   order: 0, label: 'C 级 · 翠芽',     baseCp: 100, skillMult: 1.05, skillSlots: 1, raidBonusPct: 10, color: '#166534', bg: '#DCFCE7', auraHex: '#22C55E' }),
+    B:   Object.freeze({ rank: 'B',   order: 1, label: 'B 级 · 晴空',     baseCp: 120, skillMult: 1.12, skillSlots: 1, raidBonusPct: 14, color: '#075985', bg: '#E0F2FE', auraHex: '#38BDF8' }),
+    A:   Object.freeze({ rank: 'A',   order: 2, label: 'A 级 · 星辉',     baseCp: 142, skillMult: 1.20, skillSlots: 2, raidBonusPct: 18, color: '#5B21B6', bg: '#EDE9FE', auraHex: '#A855F7' }),
+    S:   Object.freeze({ rank: 'S',   order: 3, label: 'S 级 · 炽阳',     baseCp: 168, skillMult: 1.28, skillSlots: 2, raidBonusPct: 23, color: '#92400E', bg: '#FEF3C7', auraHex: '#F59E0B' }),
+    SR:  Object.freeze({ rank: 'SR',  order: 4, label: 'SR · 绯紫超凡',   baseCp: 195, skillMult: 1.36, skillSlots: 3, raidBonusPct: 27, color: '#6B21A8', bg: '#F3E8FF', auraHex: '#C084FC' }),
+    SSR: Object.freeze({ rank: 'SSR', order: 5, label: 'SSR · 传说神话',  baseCp: 225, skillMult: 1.45, skillSlots: 3, raidBonusPct: 32, color: '#9A3412', bg: '#FDE68A', auraHex: '#FACC15' }),
+  });
+
+  function normalizePetRarity(rawRarity, fallback = 'C') {
+    const s = String(rawRarity || '').trim().toUpperCase();
+    if (PET_RARITY_LADDER.includes(s)) return s;
+    const fb = String(fallback || 'C').trim().toUpperCase();
+    return PET_RARITY_LADDER.includes(fb) ? fb : 'C';
+  }
+
+  function rollNormalDiyPetRarity(codeLen = 0, rngFn = Math.random) {
+    const r = Math.max(0, Math.min(99.999, Number(rngFn()) * 100));
+    const bonus = Number(codeLen) > 300 ? 6 : 0;
+    // Standard DIY without ticket: C (36%), B (30%), A (20%), S (10%), SR (4%) — NEVER SSR!
+    if (r < Math.max(24, 36 - bonus)) return 'C';
+    if (r < Math.max(54, 66 - Math.floor(bonus / 2))) return 'B';
+    if (r < 86) return 'A';
+    if (r < 96) return 'S';
+    return 'SR';
+  }
+
+  function rollLegendaryTicketPetRarity(rngFn = Math.random) {
+    const r = Math.max(0, Math.min(99.999, Number(rngFn()) * 100));
+    // Legendary Pet DIY Ticket: STRICTLY SR (65%) or SSR (35%)!
+    return r < 65 ? 'SR' : 'SSR';
+  }
+
+  function buildDefaultCombatSkills(pet, meta) {
+    const out = [];
+    const customList = Array.isArray(pet && pet.skills) ? pet.skills : [];
+    customList.forEach(sk => {
+      if (typeof sk === 'string' && sk.trim()) {
+        out.push({ name: sk.trim().slice(0, 28), mult: meta.skillMult });
+      } else if (sk && typeof sk === 'object' && (sk.name || sk.skillName)) {
+        out.push({
+          name: String(sk.name || sk.skillName).trim().slice(0, 28),
+          desc: String(sk.desc || sk.description || '').trim().slice(0, 96),
+          mult: Number.isFinite(Number(sk.mult)) ? Number(sk.mult) : meta.skillMult,
+        });
+      }
+    });
+    if (out.length === 0 && pet && pet.skillName) {
+      out.push({ name: String(pet.skillName).trim().slice(0, 28), mult: meta.skillMult });
+    }
+    const defaultsByPool = [
+      `${(pet && pet.emoji) || '🐾'} 星芒疾风击`,
+      '⚡ 灵脉破防连斩',
+      '🌟 世界树终极共鸣斩',
+    ];
+    while (out.length < meta.skillSlots) {
+      out.push({ name: defaultsByPool[out.length % defaultsByPool.length], mult: meta.skillMult });
+    }
+    return out.slice(0, meta.skillSlots);
+  }
+
+  function computePetCombatStats(rawPet = {}) {
+    const p = (rawPet && typeof rawPet === 'object') ? rawPet : {};
+    const rarity = normalizePetRarity(p.rarity, 'C');
+    const meta = PET_RARITY_META[rarity] || PET_RARITY_META.C;
+    const level = Math.max(1, Math.min(PET_LEVEL_MAX, Math.floor(Number(p.level) || 1)));
+    const lvSteps = level - 1;
+    const scaleFactor = 1 + 0.55 * lvSteps;
+    const ratio = meta.baseCp / 100;
+
+    // Base stats at Lv.1: C=100, B=120, A=142, S=168, SR=195, SSR=225
+    const baseCp = meta.baseCp;
+    const baseHp = Math.round(120 * ratio);
+    const baseAtk = Math.round(28 * ratio);
+    const baseDef = Math.round(16 * ratio);
+    const baseSpd = Math.round(20 * ratio);
+
+    // Level Scaling (Lv.1..Lv.5): effectiveStat = Math.round(baseStat * (1 + 0.55 * (level - 1)) + flatBonus * (level - 1))
+    // Lv.3 C => CP = Math.round(100 * 2.10 + 25 * 2) = 260 > Lv.1 SR (195) & Lv.1 SSR (225); equal level => SSR > SR > S > A > B > C!
+    const combatPower = Math.round(baseCp * scaleFactor + 25 * lvSteps);
+    const maxHp = Math.round(baseHp * scaleFactor + 35 * lvSteps);
+    const atk = Math.round(baseAtk * scaleFactor + 11 * lvSteps);
+    const def = Math.round(baseDef * scaleFactor + 6 * lvSteps);
+    const spd = Math.round(baseSpd * scaleFactor + 8 * lvSteps);
+    const skills = buildDefaultCombatSkills(p, meta);
+
+    return {
+      name: String(p.name || '守护灵宠'),
+      emoji: String(p.emoji || '🐾'),
+      rarity,
+      rarityLabel: meta.label,
+      rarityColor: meta.color,
+      rarityBg: meta.bg,
+      auraHex: p.auraHex || meta.auraHex,
+      level,
+      combatPower,
+      cp: combatPower,
+      maxHp,
+      hp: maxHp,
+      atk,
+      def,
+      spd,
+      skillMultiplier: meta.skillMult,
+      skillSlots: meta.skillSlots,
+      raidBonusPct: Math.max(meta.raidBonusPct, Number(p.raidBonusPct) || 0),
+      skills,
+    };
+  }
+
+  function simulatePetBattle(attPet, defPet) {
+    const att = computePetCombatStats(attPet || { name: '我方灵宠', rarity: 'C', level: 1 });
+    const def = computePetCombatStats(defPet || { name: '守园灵宠', rarity: 'B', level: 2 });
+    let attHp = att.maxHp;
+    let defHp = def.maxHp;
+    const rounds = [];
+
+    const calcHit = (actor, target, roundIdx) => {
+      const skList = actor.skills && actor.skills.length ? actor.skills : [{ name: '星光冲撞' }];
+      const sk = skList[(roundIdx - 1) % skList.length];
+      const slotWave = 1 + (((roundIdx - 1) % Math.max(1, actor.skillSlots)) * 0.05);
+      const raw = actor.atk * actor.skillMultiplier * slotWave - target.def * 0.42;
+      const damage = Math.max(8, Math.round(raw));
+      return { skillName: sk.name || '星光冲击', damage };
+    };
+
+    for (let r = 1; r <= 12 && attHp > 0 && defHp > 0; r++) {
+      const attackerFirst = att.spd >= def.spd;
+      if (attackerFirst) {
+        const h1 = calcHit(att, def, r);
+        defHp = Math.max(0, defHp - h1.damage);
+        rounds.push({
+          round: r,
+          actor: 'attacker',
+          actorName: att.name,
+          targetName: def.name,
+          skillName: h1.skillName,
+          damage: h1.damage,
+          attackerHp: attHp,
+          defenderHp: defHp,
+          logText: `▶ 第${r}回合：【${att.name}】(${att.rarity}·Lv.${att.level}) 发动「${h1.skillName}」，对【${def.name}】造成 -${h1.damage} HP！`,
+        });
+        if (defHp <= 0) break;
+
+        const h2 = calcHit(def, att, r);
+        attHp = Math.max(0, attHp - h2.damage);
+        rounds.push({
+          round: r,
+          actor: 'defender',
+          actorName: def.name,
+          targetName: att.name,
+          skillName: h2.skillName,
+          damage: h2.damage,
+          attackerHp: attHp,
+          defenderHp: defHp,
+          logText: `▷ 第${r}回合：守园【${def.name}】(${def.rarity}·Lv.${def.level}) 反击「${h2.skillName}」，我方 -${h2.damage} HP！`,
+        });
+      } else {
+        const h1 = calcHit(def, att, r);
+        attHp = Math.max(0, attHp - h1.damage);
+        rounds.push({
+          round: r,
+          actor: 'defender',
+          actorName: def.name,
+          targetName: att.name,
+          skillName: h1.skillName,
+          damage: h1.damage,
+          attackerHp: attHp,
+          defenderHp: defHp,
+          logText: `▷ 第${r}回合：守园【${def.name}】(${def.rarity}·Lv.${def.level}) 先手「${h1.skillName}」，我方 -${h1.damage} HP！`,
+        });
+        if (attHp <= 0) break;
+
+        const h2 = calcHit(att, def, r);
+        defHp = Math.max(0, defHp - h2.damage);
+        rounds.push({
+          round: r,
+          actor: 'attacker',
+          actorName: att.name,
+          targetName: def.name,
+          skillName: h2.skillName,
+          damage: h2.damage,
+          attackerHp: attHp,
+          defenderHp: defHp,
+          logText: `▶ 第${r}回合：【${att.name}】(${att.rarity}·Lv.${att.level}) 强袭「${h2.skillName}」，对【${def.name}】造成 -${h2.damage} HP！`,
+        });
+      }
+    }
+
+    let winner = 'defender';
+    if (defHp <= 0 && attHp > 0) {
+      winner = 'attacker';
+    } else if (attHp <= 0 && defHp > 0) {
+      winner = 'defender';
+    } else {
+      const attPct = attHp / Math.max(1, att.maxHp);
+      const defPct = defHp / Math.max(1, def.maxHp);
+      winner = (attPct > defPct || (attPct === defPct && att.combatPower >= def.combatPower)) ? 'attacker' : 'defender';
+    }
+
+    return {
+      winner,
+      attackerWon: winner === 'attacker',
+      rounds,
+      totalRounds: rounds.length ? rounds[rounds.length - 1].round : 1,
+      attackerStats: att,
+      defenderStats: def,
+      remainingAttackerHp: attHp,
+      remainingDefenderHp: defHp,
+      summaryText: winner === 'attacker'
+        ? `🏆 激战告捷！【${att.name}】(${att.rarity}·Lv.${att.level} CP:${att.combatPower}) 击败【${def.name}】(${def.rarity}·Lv.${def.level} CP:${def.combatPower})！`
+        : `💥 不敌对方守园【${def.name}】(${def.rarity}·Lv.${def.level} CP:${def.combatPower})！提升灵宠等级（3级C也能打赢1级SR）或趁打盹💤时潜行吧！`,
+    };
+  }
+
   const PET_GUARD_TIERS = Object.freeze([
     Object.freeze({ level: 1, minUploads: 0, title: 'Lv.1 萌宠', dailyGuardCap: 5, nextUploadsAt: 2, nextCap: 10 }),
     Object.freeze({ level: 2, minUploads: 2, title: 'Lv.2 灵宠', dailyGuardCap: 10, nextUploadsAt: 4, nextCap: 15 }),
     Object.freeze({ level: 3, minUploads: 4, title: 'Lv.3 仙宠', dailyGuardCap: 15, nextUploadsAt: 6, nextCap: 20 }),
-    Object.freeze({ level: 4, minUploads: 6, title: 'Lv.4 宗师神宠', dailyGuardCap: 20, nextUploadsAt: null, nextCap: 20 }),
+    Object.freeze({ level: 4, minUploads: 6, title: 'Lv.4 宗师神宠', dailyGuardCap: 20, nextUploadsAt: 8, nextCap: 25 }),
+    Object.freeze({ level: 5, minUploads: 8, title: 'Lv.5 传说至尊宠', dailyGuardCap: 25, nextUploadsAt: null, nextCap: 25 }),
   ]);
 
   const DEFAULT_WORKSHOP_PADS = Object.freeze([
@@ -94,7 +313,7 @@
 
   function computePetTierFromUploads(rawCount, minLevelOpt = 1) {
     const cnt = Math.max(0, Math.floor(Number(rawCount) || 0));
-    const floorLv = Math.max(1, Math.min(4, Math.floor(Number(minLevelOpt) || 1)));
+    const floorLv = Math.max(1, Math.min(PET_LEVEL_MAX, Math.floor(Number(minLevelOpt) || 1)));
     let picked = PET_GUARD_TIERS[0];
     for (let i = 0; i < PET_GUARD_TIERS.length; i++) {
       if (cnt >= PET_GUARD_TIERS[i].minUploads || PET_GUARD_TIERS[i].level <= floorLv) {
@@ -120,6 +339,7 @@
     uploadedWorksCount: 0,
     vitalityExpiresAt: 0,
     savedPetLevel: 1,
+    petExp: 0,
     affection: 60,
     followsPlayer: false,
     patrolLogs: [],
@@ -138,7 +358,8 @@
         memoryGuardQuota.dailyGuardedStarlight = Math.max(0, Math.floor(Number(parsed.dailyGuardedStarlight) || 0));
         memoryGuardQuota.uploadedWorksCount = Math.max(0, Math.floor(Number(parsed.uploadedWorksCount) || 0));
         memoryGuardQuota.vitalityExpiresAt = Math.max(0, Math.floor(Number(parsed.vitalityExpiresAt) || 0));
-        memoryGuardQuota.savedPetLevel = Math.max(1, Math.min(4, Math.floor(Number(parsed.savedPetLevel) || 1)));
+        memoryGuardQuota.savedPetLevel = Math.max(1, Math.min(PET_LEVEL_MAX, Math.floor(Number(parsed.savedPetLevel) || 1)));
+        memoryGuardQuota.petExp = Math.max(0, Math.min(9999, Math.floor(Number(parsed.petExp) || 0)));
         memoryGuardQuota.affection = Math.max(0, Math.min(999, Math.floor(Number(parsed.affection ?? 60) || 60)));
         memoryGuardQuota.followsPlayer = Boolean(parsed.followsPlayer);
         if (Array.isArray(parsed.patrolLogs)) {
@@ -173,6 +394,7 @@
       uploadedWorksCount: memoryGuardQuota.uploadedWorksCount,
       vitalityExpiresAt: memoryGuardQuota.vitalityExpiresAt,
       savedPetLevel: memoryGuardQuota.savedPetLevel,
+      petExp: memoryGuardQuota.petExp || 0,
       affection: memoryGuardQuota.affection,
       followsPlayer: Boolean(memoryGuardQuota.followsPlayer),
       patrolLogs: memoryGuardQuota.patrolLogs.slice(0, 8),
@@ -258,33 +480,52 @@
       dirty = true;
     }
 
-    const inheritedLv = Math.max(
-      memoryGuardQuota.savedPetLevel || 1,
-      Number(petObj && petObj.level) || 1,
-      Number(st && st.petGuardQuota && st.petGuardQuota.savedPetLevel) || 1
+    const petHasExplicitLevel = Boolean(petObj && Number.isFinite(Number(petObj.level)) && Number(petObj.level) >= 1);
+    const curPetExp = petObj && Number.isFinite(Number(petObj.exp))
+      ? Math.max(0, Math.floor(Number(petObj.exp)))
+      : Math.max(0, memoryGuardQuota.petExp || 0);
+    const expDerivedLevel = Math.min(PET_LEVEL_MAX, 1 + Math.floor(curPetExp / EXP_PER_LEVEL));
+
+    let effectiveLv = 1;
+    if (petObj && petObj.directAdoption && Number(petObj.exp || 0) === 0 && Number(petObj.level || 1) === 1) {
+      effectiveLv = 1;
+    } else if (petHasExplicitLevel) {
+      effectiveLv = Math.max(1, Math.min(PET_LEVEL_MAX, Math.max(Math.floor(Number(petObj.level)), expDerivedLevel)));
+    } else {
+      const inheritedLv = Math.max(
+        memoryGuardQuota.savedPetLevel || 1,
+        expDerivedLevel,
+        Number(st && st.petGuardQuota && st.petGuardQuota.savedPetLevel) || 1
+      );
+      effectiveLv = Math.min(PET_LEVEL_MAX, Math.floor(inheritedLv));
+    }
+
+    const tier = computePetTierFromUploads(
+      petObj && petObj.directAdoption && curPetExp === 0 ? 0 : uploadedCount,
+      effectiveLv
     );
-    if (inheritedLv > memoryGuardQuota.savedPetLevel) {
-      memoryGuardQuota.savedPetLevel = Math.min(4, Math.floor(inheritedLv));
+    const resolvedLv = petObj && petObj.directAdoption && curPetExp === 0 && Number(petObj.level || 1) === 1
+      ? 1
+      : tier.level;
+    const tierMeta = PET_GUARD_TIERS.find(t => t.level === resolvedLv) || tier;
+    if (resolvedLv > memoryGuardQuota.savedPetLevel) {
+      memoryGuardQuota.savedPetLevel = resolvedLv;
       dirty = true;
     }
 
-    const tier = computePetTierFromUploads(uploadedCount, memoryGuardQuota.savedPetLevel);
-    if (tier.level > memoryGuardQuota.savedPetLevel) {
-      memoryGuardQuota.savedPetLevel = tier.level;
-      dirty = true;
-    }
-    const dailyGuardedToday = Math.min(tier.dailyGuardCap, Math.max(0, memoryGuardQuota.dailyGuardedStarlight));
+    const dailyGuardedToday = Math.min(tierMeta.dailyGuardCap, Math.max(0, memoryGuardQuota.dailyGuardedStarlight));
     const remMs = memoryGuardQuota.vitalityExpiresAt > 0
       ? Math.max(0, memoryGuardQuota.vitalityExpiresAt - nowMs)
       : VITALITY_DURATION_MS;
     const vitalityHoursLeft = Number((remMs / (3600 * 1000)).toFixed(1));
     const vitalityActive = remMs > 0;
-    const isCapReached = dailyGuardedToday >= tier.dailyGuardCap;
+    const isCapReached = dailyGuardedToday >= tierMeta.dailyGuardCap;
 
     if (petObj && typeof petObj === 'object') {
-      petObj.level = tier.level;
-      petObj.levelTitle = tier.levelTitle;
-      petObj.dailyGuardCap = tier.dailyGuardCap;
+      petObj.level = resolvedLv;
+      petObj.exp = curPetExp;
+      petObj.levelTitle = tierMeta.title;
+      petObj.dailyGuardCap = tierMeta.dailyGuardCap;
       petObj.dailyGuardedStarlight = dailyGuardedToday;
       petObj.vitalityExpiresAt = memoryGuardQuota.vitalityExpiresAt;
       petObj.affection = memoryGuardQuota.affection;
@@ -298,18 +539,20 @@
     const statusText = !vitalityActive
       ? '🍙 24h守护灵力已歇息 · 点「投喂互动」或传新作品自动续满'
       : memoryGuardQuota.followsPlayer
-        ? `👣 ${tier.levelTitle}正在身边贴身跟随 · 今日已守护 ${dailyGuardedToday}/${tier.dailyGuardCap}✨`
+        ? `👣 ${tierMeta.title}正在身边贴身跟随 · 今日已守护 ${dailyGuardedToday}/${tierMeta.dailyGuardCap}✨`
         : isCapReached
-          ? `🛡️ 今日守护额度已满 (${tier.dailyGuardCap}/${tier.dailyGuardCap}✨) · 传新作品升阶提上限`
-          : `🛡️ ${tier.levelTitle}巡园护宝中 · 今日已守护 ${dailyGuardedToday}/${tier.dailyGuardCap}✨ · 守护灵力剩余 ${vitalityHoursLeft}h`;
+          ? `🛡️ 今日守护额度已满 (${tierMeta.dailyGuardCap}/${tierMeta.dailyGuardCap}✨) · 传新作品升阶提上限`
+          : `🛡️ ${tierMeta.title}巡园护宝中 · 今日已守护 ${dailyGuardedToday}/${tierMeta.dailyGuardCap}✨ · 守护灵力剩余 ${vitalityHoursLeft}h`;
 
     return {
-      level: tier.level,
-      levelTitle: tier.levelTitle,
+      level: resolvedLv,
+      exp: curPetExp,
+      nextLevelExp: resolvedLv >= PET_LEVEL_MAX ? curPetExp : resolvedLv * EXP_PER_LEVEL,
+      levelTitle: tierMeta.title,
       uploadedCount,
       nextLevelUploadsNeeded: tier.nextLevelUploadsNeeded,
-      nextCap: tier.nextCap,
-      dailyGuardCap: tier.dailyGuardCap,
+      nextCap: tierMeta.nextCap,
+      dailyGuardCap: tierMeta.dailyGuardCap,
       dailyGuardedToday,
       dailyGuardedStarlight: dailyGuardedToday,
       isCapReached,
@@ -323,6 +566,46 @@
     };
   }
 
+  function gainPetExp(expDelta = 35, reason = 'battle_win', opts = {}) {
+    const ds = opts.ds || global.DioramaState || null;
+    const st = opts.st || (ds && (typeof ds.getState === 'function' ? ds.getState() : ds.state)) || null;
+    const petObj = opts.petObj || (st && st.customAiPet) || null;
+    const nowMs = Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
+    hydrateGuardQuotaOnce(ds);
+    const addExp = Math.max(1, Math.floor(Number(expDelta) || 25));
+    const prevExp = petObj && Number.isFinite(Number(petObj.exp))
+      ? Math.max(0, Math.floor(Number(petObj.exp)))
+      : Math.max(0, memoryGuardQuota.petExp || 0);
+    const prevLv = Math.max(1, Math.min(PET_LEVEL_MAX, Math.floor(Number(petObj && petObj.level) || memoryGuardQuota.savedPetLevel || 1)));
+    const nextExp = Math.min(PET_LEVEL_MAX * EXP_PER_LEVEL, prevExp + addExp);
+    const nextLv = Math.min(PET_LEVEL_MAX, Math.max(prevLv, 1 + Math.floor(nextExp / EXP_PER_LEVEL)));
+    memoryGuardQuota.petExp = nextExp;
+    memoryGuardQuota.savedPetLevel = Math.max(memoryGuardQuota.savedPetLevel || 1, nextLv);
+    if (petObj && typeof petObj === 'object') {
+      petObj.directAdoption = false;
+      petObj.exp = nextExp;
+      petObj.level = nextLv;
+      if (ds && typeof ds.tuneCustomAiPet === 'function') {
+        try { ds.tuneCustomAiPet({ exp: nextExp, level: nextLv }, { silent: true }); } catch (_) {}
+      }
+    }
+    const leveledUp = nextLv > prevLv;
+    if (leveledUp) {
+      const pName = (petObj && petObj.name) || '灵宠';
+      appendPetPatrolLog(`🎉 恭喜【${pName}】升级至 Lv.${nextLv}！战力大幅跃升（3级C级灵宠也能稳赢1级SR）！`, ds);
+    }
+    persistGuardQuota(ds, st, petObj);
+    return {
+      expGained: addExp,
+      exp: nextExp,
+      prevLevel: prevLv,
+      level: nextLv,
+      leveledUp,
+      reason,
+      summary: syncAndBuildGuardQuotaSummary({ ds, st, petObj, nowMs }),
+    };
+  }
+
   function feedPetVitalitySnack(opts = {}) {
     const ds = opts.ds || global.DioramaState || null;
     const st = opts.st || (ds && (typeof ds.getState === 'function' ? ds.getState() : ds.state)) || null;
@@ -333,8 +616,9 @@
     memoryGuardQuota.vitalityExpiresAt = nowMs + VITALITY_DURATION_MS;
     const gain = Math.max(5, Math.floor(Number(opts.affectionGain ?? 15) || 15));
     memoryGuardQuota.affection = Math.min(999, (memoryGuardQuota.affection || 60) + gain);
+    const expRes = gainPetExp(Number(opts.expGain ?? 35) || 35, 'feed', { ds, st, petObj, nowMs });
     const pName = (petObj && petObj.name) || '灵宠';
-    appendPetPatrolLog(`🍖 给【${pName}】投喂了香喷喷灵粮，好感度 +${gain}（当前 ❤️${memoryGuardQuota.affection}），24h守护活力续满！`);
+    appendPetPatrolLog(`🍖 给【${pName}】投喂灵粮：经验 +${expRes.expGained} EXP（Lv.${expRes.level}），好感 +${gain}（❤️${memoryGuardQuota.affection}），24h活力续满！`);
     persistGuardQuota(ds, st, petObj);
     return syncAndBuildGuardQuotaSummary({ ds, st, petObj, nowMs });
   }
@@ -391,8 +675,11 @@
     } else {
       memoryGuardQuota.uploadedWorksCount = baseCount;
     }
-    // Uploading a work or adopting/forging a pet refreshes full 24h active guard vitality!
+    // Uploading a work refreshes full 24h active guard vitality & grants +50 Pet EXP!
     memoryGuardQuota.vitalityExpiresAt = nowMs + VITALITY_DURATION_MS;
+    if (opts.increment !== false) {
+      gainPetExp(50, 'upload_skill', { ds, st, petObj, nowMs });
+    }
     persistGuardQuota(ds, st, petObj);
     return syncAndBuildGuardQuotaSummary({ ds, st, petObj, nowMs });
   }
@@ -565,21 +852,33 @@
     const vitalityExpiresAt = Number(rawPet.vitalityExpiresAt) > 0
       ? Math.floor(Number(rawPet.vitalityExpiresAt))
       : (nowMs + VITALITY_DURATION_MS);
+    const rarity = normalizePetRarity(rawPet.rarity, 'C');
+    const level = Math.max(1, Math.min(PET_LEVEL_MAX, Math.floor(Number(rawPet.level) || 1)));
+    const exp = Number.isFinite(Number(rawPet.exp)) ? Math.max(0, Math.floor(Number(rawPet.exp))) : 0;
 
     return {
       id: String(rawPet.id || ('pet_' + nowMs.toString(36))).slice(0, 48),
       name: (cleanedName || '噜噜大王').slice(0, 24),
+      title: typeof rawPet.title === 'string' ? rawPet.title.trim().slice(0, 48) : '',
       species: String(rawPet.species || 'king_chubby').trim().slice(0, 24),
       emoji: String(rawPet.emoji || '👑').trim().slice(0, 12),
       spriteKey: String(rawPet.spriteKey || 'char_redpanda').trim().slice(0, 32),
-      auraHex: /^#[0-9a-f]{3,8}$/i.test(String(rawPet.auraHex || '').trim()) ? String(rawPet.auraHex).trim() : '#facc15',
+      auraHex: /^#[0-9a-f]{3,8}$/i.test(String(rawPet.auraHex || '').trim()) ? String(rawPet.auraHex).trim() : (PET_RARITY_META[rarity]?.auraHex || '#facc15'),
+      rarity,
+      level,
+      exp,
+      directAdoption: Boolean(rawPet.directAdoption),
+      personaPrompt: typeof rawPet.personaPrompt === 'string' ? rawPet.personaPrompt.trim().slice(0, 400) : '',
+      element: typeof rawPet.element === 'string' ? rawPet.element.trim().slice(0, 24) : '',
+      skills: Array.isArray(rawPet.skills) ? rawPet.skills.slice(0, 4) : [],
+      ...(rawPet.visualSpec && typeof rawPet.visualSpec === 'object' ? { visualSpec: rawPet.visualSpec } : {}),
       compositional: Boolean(rawPet.compositional),
       bodyArchetype: String(rawPet.bodyArchetype || '').slice(0, 24),
       overlays: Array.isArray(rawPet.overlays) ? rawPet.overlays.slice(0, 4).map(s => String(s)) : [],
-      level: Math.max(1, Math.min(4, Math.floor(Number(rawPet.level) || 1))),
       affection: Math.max(0, Math.min(999, Math.floor(Number(rawPet.affection ?? 60) || 60))),
       followsPlayer: Boolean(rawPet.followsPlayer),
       ...bal,
+      raidBonusPct: Math.max(PET_RARITY_META[rarity]?.raidBonusPct || 10, Number(rawPet.raidBonusPct) || bal.raidBonusPct),
       skillName: sanitizeCoCreationLine(rawPet.skillName || skillObj?.name || '👑 王冠震田护宝盾').trim().slice(0, 32),
       skillDesc: sanitizeCoCreationLine(rawPet.skillDesc || skillObj?.desc || `天平240点均衡守护（守护星光田+${bal.gardenShieldPct}% · 灵巧闪鹅${bal.gooseDodgePct}% · 串门采风+${bal.raidBonusPct}%）！`).trim().slice(0, 160),
       battleCry,
@@ -1541,16 +1840,202 @@
         ]),
       ]),
     }),
+    uchiha_sasuke: Object.freeze({
+      key: 'uchiha_sasuke',
+      labelZh: '宇智波佐助',
+      emoji: '⚡',
+      auraHex: '#8b5cf6',
+      vfxStyle: 'lightning',
+      movementStyle: 'swift_dash',
+      palette: Object.freeze({
+        K: '#0f172a',
+        N: '#1e293b',
+        S: '#ffedd5',
+        R: '#ef4444',
+        V: '#a855f7',
+        B: '#1e3a8a',
+        W: '#f8fafc',
+        G: '#cbd5e1',
+        C: '#38bdf8',
+      }),
+      frames: Object.freeze([
+        Object.freeze([
+          '.K..KK....KK..K.',
+          '.KKKNNKKKKNNKKK.',
+          '..KNNNNNNNNNNK..',
+          '.KNNKSSSSSSKNNK.',
+          '.KNKSRKSSKSVKNK.',
+          '..KKSSSSSSSSKK..',
+          '..KBBWWWWWWBBK..',
+          '.KBBBBWWWWBBBBK.',
+          'CKBBBBWWWWBBBBKG',
+          'CCKWWVVVVVVWWKGG',
+          '.CKWWWWWWWWWWKG.',
+          '...KWWWWWWWWK...',
+          '...KNNK..KNNK...',
+          '...KBBK..KBBK...',
+          '...KKK....KKK...',
+          '................',
+        ]),
+        Object.freeze([
+          'CK..KK....KK..K.',
+          'CKKKNNKKKKNNKKK.',
+          '.CKNNNNNNNNNNK..',
+          '.KNNKSSSSSSKNNK.',
+          '.KNKSRKSSKSVKNK.',
+          '..KKSSSSSSSSKK..',
+          '.CKBBWWWWWWBBK.G',
+          'CCKBBBBWWWWBBBBG',
+          'WC.KBBBWWBBBBKG.',
+          '.C.KWWVVVVWWK.G.',
+          '...KWWWWWWWWK...',
+          '..KNNK....KNNK..',
+          '..KBBK....KBBK..',
+          '..KKK......KKK..',
+          '................',
+          '................',
+        ]),
+      ]),
+    }),
+    uzumaki_naruto: Object.freeze({
+      key: 'uzumaki_naruto',
+      labelZh: '漩涡鸣人',
+      emoji: '🍥',
+      auraHex: '#f97316',
+      vfxStyle: 'orbit_stars',
+      movementStyle: 'swift_dash',
+      palette: Object.freeze({
+        K: '#1c1917',
+        Y: '#facc15',
+        B: '#2563eb',
+        S: '#ffedd5',
+        O: '#f97316',
+        W: '#f8fafc',
+        C: '#38bdf8',
+      }),
+      frames: Object.freeze([
+        Object.freeze([
+          '.Y..YY....YY..Y.',
+          '..YYYYYYYYYYYY..',
+          '..KBBBBGGGBBBK..',
+          '..KSSSSSSSSSSK..',
+          '..KSBKSSSSKBSK..',
+          '...KSSSSSSSSK...',
+          '..KWWOOOOOOWWK..',
+          '.KOOOOOOOOOOOOKC',
+          '.KOOOKKKKKKOOOCC',
+          '..KOOOOOOOOOOKCW',
+          '...KOOOOOOOO....',
+          '...KOO....OOK...',
+          '...KBB....BBK...',
+          '...KKK....KKK...',
+          '................',
+          '................',
+        ]),
+        Object.freeze([
+          '..Y.YY....YY.Y.C',
+          '..YYYYYYYYYYYYCC',
+          '..KBBBBWWBBBBKCW',
+          '..KSSSSSSSSSSK.C',
+          '..KSBKSSSSKBSK..',
+          '...KSSSSSSSSK...',
+          '.CKWWOOOOOOWWK..',
+          'CCKOOOOOOOOOOOK.',
+          '.CKOOOKKKKOOOOK.',
+          '...KOOOOOOOOOK..',
+          '..KOO......OOK..',
+          '..KBB......BBK..',
+          '..KKK......KKK..',
+          '................',
+          '................',
+          '................',
+        ]),
+      ]),
+    }),
   });
+
+  function convertFrameAndPaletteToHexGrid16(rows, pal) {
+    const grid = [];
+    const safePal = pal || FALLBACK_16_PALETTE;
+    for (let r = 0; r < 16; r++) {
+      const line = String((rows && rows[r]) || '');
+      const rowArr = [];
+      for (let c = 0; c < 16; c++) {
+        const ch = line[c];
+        if (!ch || ch === '.' || ch === ' ') {
+          rowArr.push('');
+        } else {
+          const hex = safePal[ch];
+          rowArr.push(hex && hex !== 'transparent' ? hex : '');
+        }
+      }
+      grid.push(rowArr);
+    }
+    return grid;
+  }
+
+  function extractCustomGrid16x16Matrix(petObj) {
+    if (!petObj || typeof petObj !== 'object') return null;
+    const vs = (petObj.visualSpec && typeof petObj.visualSpec === 'object') ? petObj.visualSpec : null;
+    const rawGrid = (vs && Array.isArray(vs.pixelGrid16x16) && vs.pixelGrid16x16.length >= 8)
+      ? vs.pixelGrid16x16
+      : (Array.isArray(petObj.pixelGrid16x16) && petObj.pixelGrid16x16.length >= 8 ? petObj.pixelGrid16x16 : null);
+    if (!rawGrid) return null;
+
+    const pal = (vs && vs.palette && typeof vs.palette === 'object')
+      ? vs.palette
+      : (petObj.palette && typeof petObj.palette === 'object' ? petObj.palette : FALLBACK_16_PALETTE);
+
+    const matrix = [];
+    let nonEmptyCount = 0;
+    for (let r = 0; r < Math.min(24, rawGrid.length); r++) {
+      const row = rawGrid[r];
+      const outRow = [];
+      if (Array.isArray(row)) {
+        for (let c = 0; c < Math.min(24, row.length); c++) {
+          const cell = String(row[c] ?? '').trim();
+          if (!cell || cell === '.' || cell === 'transparent' || cell === '0' || cell === 'none') {
+            outRow.push('');
+          } else if (/^(#[0-9a-f]{3,8}|rgba?\([^)]+\))$/i.test(cell)) {
+            outRow.push(cell);
+            nonEmptyCount++;
+          } else if (pal[cell] && pal[cell] !== 'transparent') {
+            outRow.push(pal[cell]);
+            nonEmptyCount++;
+          } else {
+            outRow.push('');
+          }
+        }
+      } else if (typeof row === 'string') {
+        for (let c = 0; c < Math.min(24, row.length); c++) {
+          const ch = row[c];
+          if (!ch || ch === '.' || ch === ' ') {
+            outRow.push('');
+          } else if (pal[ch] && pal[ch] !== 'transparent') {
+            outRow.push(pal[ch]);
+            nonEmptyCount++;
+          } else {
+            outRow.push('');
+          }
+        }
+      }
+      if (outRow.length > 0) matrix.push(outRow);
+    }
+    return nonEmptyCount >= 10 && matrix.length >= 8 ? matrix : null;
+  }
 
   function resolveRecognizablePetVisuals(petObj) {
     if (!petObj || typeof petObj !== 'object') return null;
+    const vsArch = petObj.visualSpec && petObj.visualSpec.archetype ? String(petObj.visualSpec.archetype) : '';
     const hint = [
       petObj.name,
+      petObj.title,
       petObj.promptPreview,
+      petObj.personaPrompt,
       petObj.species,
       petObj.key,
       petObj.bodyArchetype,
+      vsArch,
     ].filter(Boolean).join(' ').trim();
     if (!hint) return null;
 
@@ -1559,7 +2044,11 @@
 
     let arch = null;
     let customPal = null;
-    if (/(奥特曼|迪迦|赛罗|泰罗|泽塔|光之巨人|m78|凹凸曼|ultraman|tiga)/i.test(hint)) {
+    if (/(佐助|宇智波|写轮眼|轮回眼|须佐|千鸟|雷切|草薙|sasuke|uchiha|sharingan|rinnegan|chidori|susanoo)/i.test(hint)) {
+      arch = ICONIC_PET_ARCHETYPES.uchiha_sasuke;
+    } else if (/(鸣人|漩涡|九尾|螺旋丸|仙人模式|木叶|naruto|uzumaki|rasengan|kurama)/i.test(hint)) {
+      arch = ICONIC_PET_ARCHETYPES.uzumaki_naruto;
+    } else if (/(奥特曼|迪迦|赛罗|泰罗|泽塔|光之巨人|m78|凹凸曼|ultraman|tiga)/i.test(hint)) {
       arch = ICONIC_PET_ARCHETYPES.ultraman;
     } else if (/(皮卡丘|皮卡|电鼠|闪电鼠|雷丘|pikachu|pika)/i.test(hint)) {
       arch = ICONIC_PET_ARCHETYPES.pikachu;
@@ -1599,6 +2088,7 @@
       vfxStyle: arch.vfxStyle,
       movementStyle: arch.movementStyle,
       emoji: arch.emoji,
+      pixelGrid16x16: convertFrameAndPaletteToHexGrid16(arch.frames[0], palette),
     };
   }
 
@@ -1607,8 +2097,17 @@
       return { frames: FALLBACK_16_FRAMES, palette: FALLBACK_16_PALETTE };
     }
     const iconic = resolveRecognizablePetVisuals(petObj);
-    if (iconic) {
+    const customMatrix = extractCustomGrid16x16Matrix(petObj);
+    // If iconic Sasuke/Naruto/Ultraman matched AND customMatrix wasn't explicitly hand-authored with >= 30 cells, prefer iconic crisp silhouette;
+    // if customMatrix exists (from AI forge `visualSpec.pixelGrid16x16`), support it cleanly!
+    if (iconic && (!customMatrix || iconic.archetypeKey === 'uchiha_sasuke' || iconic.archetypeKey === 'uzumaki_naruto')) {
+      if (petObj.visualSpec && typeof petObj.visualSpec === 'object' && !petObj.visualSpec.pixelGrid16x16) {
+        petObj.visualSpec.pixelGrid16x16 = iconic.pixelGrid16x16;
+      }
       return { frames: iconic.frames, palette: iconic.palette, archetypeKey: iconic.archetypeKey };
+    }
+    if (customMatrix) {
+      return { customMatrix, frames: FALLBACK_16_FRAMES, palette: FALLBACK_16_PALETTE };
     }
     if (Array.isArray(petObj.pixelFrames) && petObj.pixelFrames.length >= 1 && petObj.palette) {
       return { frames: petObj.pixelFrames, palette: petObj.palette };
@@ -1636,15 +2135,51 @@
     const ctx = canvasEl.getContext('2d');
     if (!ctx) return;
     const vis = ensurePetPixelVisuals(petObj);
-    const rows = vis.frames[Math.abs(Math.floor(frameIdx)) % vis.frames.length] || vis.frames[0];
-    const pal = vis.palette || FALLBACK_16_PALETTE;
-    const gridH = rows.length || 16;
-    const gridW = (rows[0] && rows[0].length) || 16;
     const cw = canvasEl.width || 64;
     const ch = canvasEl.height || 64;
     ctx.clearRect(0, 0, cw, ch);
     ctx.imageSmoothingEnabled = false;
     const pad = 2;
+
+    if (vis.customMatrix) {
+      const mat = vis.customMatrix;
+      const gridH = mat.length || 16;
+      const gridW = (mat[0] && mat[0].length) || 16;
+      const cell = Math.max(1, Math.floor(Math.min((cw - pad * 2) / gridW, (ch - pad * 2) / gridH)));
+      const ox = Math.floor((cw - cell * gridW) / 2);
+      const bobY = (Math.abs(Math.floor(frameIdx)) % 2 === 1) ? -Math.max(1, Math.floor(cell * 0.35)) : 0;
+      const oy = Math.floor((ch - cell * gridH) / 2) + bobY;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      for (let r = 0; r < gridH; r++) {
+        const row = mat[r] || [];
+        for (let c = 0; c < gridW; c++) {
+          const col = row[c];
+          if (!col) continue;
+          const drawCol = flipX ? (gridW - 1 - c) : c;
+          const px = ox + drawCol * cell;
+          const py = oy + r * cell;
+          ctx.fillRect(px - 1, py, cell + 2, cell);
+          ctx.fillRect(px, py - 1, cell, cell + 2);
+        }
+      }
+      for (let r = 0; r < gridH; r++) {
+        const row = mat[r] || [];
+        for (let c = 0; c < gridW; c++) {
+          const col = row[c];
+          if (!col) continue;
+          ctx.fillStyle = col;
+          const drawCol = flipX ? (gridW - 1 - c) : c;
+          ctx.fillRect(ox + drawCol * cell, oy + r * cell, cell, cell);
+        }
+      }
+      return;
+    }
+
+    const rows = vis.frames[Math.abs(Math.floor(frameIdx)) % vis.frames.length] || vis.frames[0];
+    const pal = vis.palette || FALLBACK_16_PALETTE;
+    const gridH = rows.length || 16;
+    const gridW = (rows[0] && rows[0].length) || 16;
     const cell = Math.max(1, Math.floor(Math.min((cw - pad * 2) / gridW, (ch - pad * 2) / gridH)));
     const ox = Math.floor((cw - cell * gridW) / 2);
     const oy = Math.floor((ch - cell * gridH) / 2);
@@ -1681,51 +2216,204 @@
     }
   }
 
-  // --- Department Guardian Pets for Neighbor Farms (`neighbor`) ---
+  // --- Direct Free Default Pet Adoption (`rarity: 'C', level: 1` ALWAYS) ---
+  function adoptDefaultPet(presetOrOpts = {}) {
+    const p = (presetOrOpts && typeof presetOrOpts === 'object') ? presetOrOpts : {};
+    const ds = p.ds || global.DioramaState || null;
+    const st = (ds && (typeof ds.getState === 'function' ? ds.getState() : ds.state)) || null;
+    const rawName = String(p.name || '暖阳小柴').trim().slice(0, 20);
+    const promptText = String(p.prompt || p.promptPreview || rawName).trim();
+    const iconic = resolveRecognizablePetVisuals({ name: rawName, promptPreview: promptText });
+    let syn = null;
+    if (!iconic && global.DioramaAI && typeof global.DioramaAI.synthesizeCompositionalPixelPet === 'function') {
+      try { syn = global.DioramaAI.synthesizeCompositionalPixelPet(promptText); } catch (_) {}
+    }
+    const freshPet = sanitizePetObject({
+      ...(syn || {}),
+      id: 'pet_adopt_' + Date.now().toString(36),
+      name: rawName,
+      title: 'C级 · 绿洲初心伙伴',
+      emoji: p.emoji || (iconic && iconic.emoji) || (syn && syn.emoji) || '🐕',
+      rarity: 'C',
+      level: 1,
+      exp: 0,
+      directAdoption: true,
+      auraHex: '#22C55E',
+      personaPrompt: `你是绿洲工区里乖巧元气的 C 级初心灵宠「${rawName}」，喜欢陪主人看护菜园、吃灵粮升级，说话软萌温暖。`,
+      skillName: p.skillName || (syn && syn.skillName) || '🌱 初心护苗冲撞',
+      skills: [
+        { name: p.skillName || (syn && syn.skillName) || '🌱 初心护苗冲撞', desc: 'C级初心守护技，努力升级到 Lv.3 也能战胜 Lv.1 SR 强敌！' },
+      ],
+      battleCry: p.battleCry || `「汪呜！我是 C 级 Lv.1 ${rawName}，多喂我升级就能打赢高阶守园宠啦！」`,
+      promptPreview: promptText,
+      palette: (iconic && iconic.palette) || (syn && syn.palette) || FALLBACK_16_PALETTE,
+      pixelFrames: (iconic && iconic.frames) || (syn && syn.pixelFrames) || FALLBACK_16_FRAMES,
+      visualSpec: {
+        archetype: (iconic && iconic.archetypeKey) || 'chibi_pet',
+        pixelGrid16x16: (iconic && iconic.pixelGrid16x16) || convertFrameAndPaletteToHexGrid16(
+          ((syn && syn.pixelFrames && syn.pixelFrames[0]) || FALLBACK_16_FRAMES[0]),
+          (syn && syn.palette) || FALLBACK_16_PALETTE
+        ),
+      },
+    });
+    // Reset active pet quota exp/level for fresh C Lv.1 adoption
+    hydrateGuardQuotaOnce(ds);
+    memoryGuardQuota.petExp = 0;
+    memoryGuardQuota.savedPetLevel = 1;
+    persistGuardQuota(ds, st, freshPet);
+    if (ds && typeof ds.saveCustomAiPet === 'function') {
+      ds.saveCustomAiPet(freshPet);
+    } else if (st) {
+      st.customAiPet = freshPet;
+    }
+    return freshPet;
+  }
+
+  // --- Department Guardian Pets & Patrol/Sleep Stealth Cycle (`neighbor`) ---
   const DEPT_GUARDIAN_ROSTER = {
     dept_agent: [
-      { id: 'gd_agent_1', name: '狮城椰林大王', emoji: '👑', level: 3, prompt: '金色皇冠噜噜大王', battleCry: '「站住！这片椰林田归本大王罩着！」', anchorX: 0.27, anchorY: 0.48, radiusX: 0.08, radiusY: 0.11, phase: 0.2 },
-      { id: 'gd_agent_2', name: '智能体零号机', emoji: '🤖', level: 2, prompt: '蓝色赛博护田机甲', battleCry: '「哔哔！智能体雷达锁定，借星光请过招！」', anchorX: 0.73, anchorY: 0.62, radiusX: 0.07, radiusY: 0.10, phase: 2.1 },
+      { id: 'gd_agent_1', name: '狮城椰林大王', emoji: '👑', rarity: 'SR', level: 1, prompt: '金色皇冠噜噜大王', battleCry: '「站住！这片椰林田归本 SR 大王罩着！」', anchorX: 0.27, anchorY: 0.48, radiusX: 0.08, radiusY: 0.11, phase: 0.2 },
+      { id: 'gd_agent_2', name: '智能体零号机', emoji: '🤖', rarity: 'B', level: 2, prompt: '蓝色赛博护田机甲', battleCry: '「哔哔！智能体雷达锁定，借星光请过招！」', anchorX: 0.73, anchorY: 0.62, radiusX: 0.07, radiusY: 0.10, phase: 2.1 },
     ],
     dept_search: [
-      { id: 'gd_search_1', name: '搜索闪电柴', emoji: '⚡', level: 3, prompt: '金色闪电柴犬王', battleCry: '「汪⚡！这片水车田归本闪电柴罩着！」', anchorX: 0.27, anchorY: 0.50, radiusX: 0.08, radiusY: 0.12, phase: 0.6 },
-      { id: 'gd_search_2', name: '毫秒索引喵', emoji: '🐱', level: 2, prompt: '蓝色机甲小猫', battleCry: '「喵呜！毫秒级巡田检索中，休想白顺果子！」', anchorX: 0.73, anchorY: 0.56, radiusX: 0.07, radiusY: 0.10, phase: 2.8 },
+      { id: 'gd_search_1', name: '搜索闪电柴', emoji: '⚡', rarity: 'SR', level: 1, prompt: '金色闪电柴犬王', battleCry: '「汪⚡！这片水车田归本闪电柴罩着！」', anchorX: 0.27, anchorY: 0.50, radiusX: 0.08, radiusY: 0.12, phase: 0.6 },
+      { id: 'gd_search_2', name: '毫秒索引喵', emoji: '🐱', rarity: 'B', level: 2, prompt: '蓝色机甲小猫', battleCry: '「喵呜！毫秒级巡田检索中，休想白顺果子！」', anchorX: 0.73, anchorY: 0.56, radiusX: 0.07, radiusY: 0.10, phase: 2.8 },
     ],
     dept_multimodal: [
-      { id: 'gd_mm_1', name: '多模态小火龙', emoji: '🐉', level: 3, prompt: '红色喷火小火龙', battleCry: '「嗷呜🔥！花谷星光田由本火龙喷火守护！」', anchorX: 0.27, anchorY: 0.46, radiusX: 0.08, radiusY: 0.11, phase: 1.1 },
-      { id: 'gd_mm_2', name: '星瞳幻羽鸟', emoji: '🪽', level: 2, prompt: '紫色翅膀精灵鸟', battleCry: '「啾啾✨！视觉听觉全开，谁动果子都看清啦！」', anchorX: 0.73, anchorY: 0.64, radiusX: 0.07, radiusY: 0.10, phase: 3.3 },
+      { id: 'gd_mm_1', name: '多模态小火龙', emoji: '🐉', rarity: 'SR', level: 1, prompt: '红色喷火小火龙', battleCry: '「嗷呜🔥！花谷星光田由本火龙喷火守护！」', anchorX: 0.27, anchorY: 0.46, radiusX: 0.08, radiusY: 0.11, phase: 1.1 },
+      { id: 'gd_mm_2', name: '星瞳幻羽鸟', emoji: '🪽', rarity: 'B', level: 2, prompt: '紫色翅膀精灵鸟', battleCry: '「啾啾✨！视觉听觉全开，谁动果子都看清啦！」', anchorX: 0.73, anchorY: 0.64, radiusX: 0.07, radiusY: 0.10, phase: 3.3 },
     ],
     dept_growth: [
-      { id: 'gd_growth_1', name: '增长噜噜王', emoji: '👑', level: 4, prompt: '噜噜大王', battleCry: '「站住！这片蜜桃田归本大王罩着！」', anchorX: 0.27, anchorY: 0.52, radiusX: 0.08, radiusY: 0.12, phase: 0.4 },
-      { id: 'gd_growth_2', name: '蜜桃招财兔', emoji: '🍑', level: 2, prompt: '粉色皇冠跳跳兔', battleCry: '「蹦蹦！增长果子颗颗珍贵，先比划两招～」', anchorX: 0.73, anchorY: 0.48, radiusX: 0.07, radiusY: 0.10, phase: 2.5 },
+      { id: 'gd_growth_1', name: '增长噜噜王', emoji: '👑', rarity: 'A', level: 2, prompt: '噜噜大王', battleCry: '「站住！这片蜜桃田归本大王罩着！」', anchorX: 0.27, anchorY: 0.52, radiusX: 0.08, radiusY: 0.12, phase: 0.4 },
+      { id: 'gd_growth_2', name: '蜜桃招财兔', emoji: '🍑', rarity: 'B', level: 2, prompt: '粉色皇冠跳跳兔', battleCry: '「蹦蹦！增长果子颗颗珍贵，先比划两招～」', anchorX: 0.73, anchorY: 0.48, radiusX: 0.07, radiusY: 0.10, phase: 2.5 },
     ],
     dept_infra: [
-      { id: 'gd_infra_1', name: '云原生铁甲蛙', emoji: '🐸', level: 3, prompt: '绿色机甲荷叶蛙', battleCry: '「呱呱🛡️！四个九高可用护田盾已开启！」', anchorX: 0.27, anchorY: 0.56, radiusX: 0.08, radiusY: 0.11, phase: 1.5 },
-      { id: 'gd_infra_2', name: '算力追风犬', emoji: '🐕', level: 2, prompt: '蓝色闪电狗', battleCry: '「汪！满载算力巡逻中，来切磋一下吧！」', anchorX: 0.73, anchorY: 0.52, radiusX: 0.07, radiusY: 0.11, phase: 3.7 },
+      { id: 'gd_infra_1', name: '云原生铁甲蛙', emoji: '🐸', rarity: 'SR', level: 1, prompt: '绿色机甲荷叶蛙', battleCry: '「呱呱🛡️！四个九高可用护田盾已开启！」', anchorX: 0.27, anchorY: 0.56, radiusX: 0.08, radiusY: 0.11, phase: 1.5 },
+      { id: 'gd_infra_2', name: '算力追风犬', emoji: '🐕', rarity: 'B', level: 2, prompt: '蓝色闪电狗', battleCry: '「汪！满载算力巡逻中，来切磋一下吧！」', anchorX: 0.73, anchorY: 0.52, radiusX: 0.07, radiusY: 0.11, phase: 3.7 },
     ],
     dept_data: [
-      { id: 'gd_data_1', name: '晶泉星数猫', emoji: '🔮', level: 3, prompt: '紫色星空皇冠小猫', battleCry: '「喵✨！每颗星光都在账本里，借果先过招！」', anchorX: 0.27, anchorY: 0.50, radiusX: 0.08, radiusY: 0.12, phase: 0.9 },
-      { id: 'gd_data_2', name: '数仓大王豚', emoji: '👑', level: 2, prompt: '蓝色大王团子', battleCry: '「站住！晶泉良田由本大王稳稳看守！」', anchorX: 0.73, anchorY: 0.60, radiusX: 0.07, radiusY: 0.10, phase: 2.9 },
+      { id: 'gd_data_1', name: '晶泉星数猫', emoji: '🔮', rarity: 'SR', level: 1, prompt: '紫色星空皇冠小猫', battleCry: '「喵✨！每颗星光都在账本里，借果先过招！」', anchorX: 0.27, anchorY: 0.50, radiusX: 0.08, radiusY: 0.12, phase: 0.9 },
+      { id: 'gd_data_2', name: '数仓大王豚', emoji: '👑', rarity: 'B', level: 2, prompt: '蓝色大王团子', battleCry: '「站住！晶泉良田由本大王稳稳看守！」', anchorX: 0.73, anchorY: 0.60, radiusX: 0.07, radiusY: 0.10, phase: 2.9 },
     ],
     dept_security: [
-      { id: 'gd_sec_1', name: '竹林剑客猴', emoji: '⚔️', level: 4, prompt: '拿剑的绿色齐天小灵猴', battleCry: '「站住⚔️！安全风控结界在此，先接俺老孙一招！」', anchorX: 0.27, anchorY: 0.48, radiusX: 0.08, radiusY: 0.11, phase: 0.3 },
-      { id: 'gd_sec_2', name: '风控镇田王', emoji: '🛡️', level: 3, prompt: '黑色铁甲大王', battleCry: '「零信任护田巡逻中，来堂堂正正比一场！」', anchorX: 0.73, anchorY: 0.62, radiusX: 0.07, radiusY: 0.10, phase: 2.4 },
+      { id: 'gd_sec_1', name: '竹林剑客猴', emoji: '⚔️', rarity: 'A', level: 2, prompt: '拿剑的绿色齐天小灵猴', battleCry: '「站住⚔️！安全风控结界在此，先接俺老孙一招！」', anchorX: 0.27, anchorY: 0.48, radiusX: 0.08, radiusY: 0.11, phase: 0.3 },
+      { id: 'gd_sec_2', name: '风控镇田王', emoji: '🛡️', rarity: 'SR', level: 1, prompt: '黑色铁甲大王', battleCry: '「零信任护田巡逻中，来堂堂正正比一场！」', anchorX: 0.73, anchorY: 0.62, radiusX: 0.07, radiusY: 0.10, phase: 2.4 },
     ],
     dept_product: [
-      { id: 'gd_prod_1', name: '向日葵暖阳兔', emoji: '🌻', level: 3, prompt: '金色皇冠跳跳兔', battleCry: '「站住🌻！体验组精心种的好果子，切磋赢了才给尝！」', anchorX: 0.27, anchorY: 0.52, radiusX: 0.08, radiusY: 0.12, phase: 1.2 },
+      { id: 'gd_prod_1', name: '向日葵暖阳兔', emoji: '🌻', rarity: 'SR', level: 1, prompt: '金色皇冠跳跳兔', battleCry: '「站住🌻！体验组精心种的好果子，切磋赢了才给尝！」', anchorX: 0.27, anchorY: 0.52, radiusX: 0.08, radiusY: 0.12, phase: 1.2 },
     ],
     dept_eval: [
-      { id: 'gd_eval_1', name: '星盘天平鸟', emoji: '⚖️', level: 3, prompt: '金色翅膀巡田鸟', battleCry: '「啾啾⚖️！评测标准严得很，先考考你的灵宠！」', anchorX: 0.27, anchorY: 0.50, radiusX: 0.08, radiusY: 0.12, phase: 0.8 },
-      { id: 'gd_eval_2', name: '基准小火龙', emoji: '🐉', level: 2, prompt: '紫色小火龙', battleCry: '「嗷呜！通过本龙的护田小测验才能摘星光～」', anchorX: 0.73, anchorY: 0.58, radiusX: 0.07, radiusY: 0.10, phase: 2.6 },
+      { id: 'gd_eval_1', name: '星盘天平鸟', emoji: '⚖️', rarity: 'SR', level: 1, prompt: '金色翅膀巡田鸟', battleCry: '「啾啾⚖️！评测标准严得很，先考考你的灵宠！」', anchorX: 0.27, anchorY: 0.50, radiusX: 0.08, radiusY: 0.12, phase: 0.8 },
+      { id: 'gd_eval_2', name: '基准小火龙', emoji: '🐉', rarity: 'B', level: 2, prompt: '紫色小火龙', battleCry: '「嗷呜！通过本龙的护田小测验才能摘星光～」', anchorX: 0.73, anchorY: 0.58, radiusX: 0.07, radiusY: 0.10, phase: 2.6 },
     ],
     dept_platform: [
-      { id: 'gd_plat_1', name: '效能涡轮机甲', emoji: '🤖', level: 3, prompt: '红色高达机甲剑士', battleCry: '「站住🚀！流水线全自动护田，来比比手速！」', anchorX: 0.27, anchorY: 0.48, radiusX: 0.08, radiusY: 0.11, phase: 1.4 },
+      { id: 'gd_plat_1', name: '效能涡轮机甲', emoji: '🤖', rarity: 'SR', level: 1, prompt: '红色高达机甲剑士', battleCry: '「站住🚀！流水线全自动护田，来比比手速！」', anchorX: 0.27, anchorY: 0.48, radiusX: 0.08, radiusY: 0.11, phase: 1.4 },
     ],
     dept_ops: [
-      { id: 'gd_ops_1', name: '樱花团子王', emoji: '🌸', level: 3, prompt: '粉色皇冠噜噜大王', battleCry: '「站住🌸！这片樱花茶垄归本大王罩着！」', anchorX: 0.27, anchorY: 0.52, radiusX: 0.08, radiusY: 0.12, phase: 0.5 },
-      { id: 'gd_ops_2', name: '茶垄月桂兔', emoji: '🐰', level: 2, prompt: '粉色翅膀跳跳兔', battleCry: '「蹦蹦～运营组的甜果子由我贴心看护！」', anchorX: 0.73, anchorY: 0.56, radiusX: 0.07, radiusY: 0.10, phase: 2.7 },
+      { id: 'gd_ops_1', name: '樱花团子王', emoji: '🌸', rarity: 'SR', level: 1, prompt: '粉色皇冠噜噜大王', battleCry: '「站住🌸！这片樱花茶垄归本大王罩着！」', anchorX: 0.27, anchorY: 0.52, radiusX: 0.08, radiusY: 0.12, phase: 0.5 },
+      { id: 'gd_ops_2', name: '茶垄月桂兔', emoji: '🐰', rarity: 'B', level: 2, prompt: '粉色翅膀跳跳兔', battleCry: '「蹦蹦～运营组的甜果子由我贴心看护！」', anchorX: 0.73, anchorY: 0.56, radiusX: 0.07, radiusY: 0.10, phase: 2.7 },
     ],
   };
+
+  const GUARD_CYCLE_ALERT_MS = 26000;
+  const GUARD_CYCLE_ROAM_MS = 9000;
+  const GUARD_CYCLE_SLEEP_MS = 11000;
+  const GUARD_CYCLE_TOTAL_MS = GUARD_CYCLE_ALERT_MS + GUARD_CYCLE_ROAM_MS + GUARD_CYCLE_SLEEP_MS; // 46s
+  const neighborGuardStateOverrides = {};
+
+  function normalizeNeighborDeptKey(deptId) {
+    const rawDept = String(deptId || 'dept_search').trim();
+    const deptAliasMap = {
+      dept_risk: 'dept_security',
+      dept_sg_local: 'dept_product',
+      dept_cs: 'dept_platform',
+    };
+    return deptAliasMap[rawDept] || rawDept;
+  }
+
+  function hashDeptPhaseMs(deptKey) {
+    let h = 0;
+    const s = String(deptKey || 'dept_search');
+    for (let i = 0; i < s.length; i++) {
+      h = (h * 31 + s.charCodeAt(i)) % 46000;
+    }
+    return h;
+  }
+
+  function setNeighborGuardStateOverride(deptId, stateOrNull) {
+    const cleanDept = normalizeNeighborDeptKey(deptId);
+    if (!stateOrNull) {
+      delete neighborGuardStateOverrides[cleanDept];
+      return null;
+    }
+    const norm = String(stateOrNull).trim().toLowerCase();
+    if (norm === 'alert' || norm === 'roaming_away' || norm === 'sleeping') {
+      neighborGuardStateOverrides[cleanDept] = norm;
+      return norm;
+    }
+    return null;
+  }
+
+  function buildNeighborGuardStatePayload(cleanDept, state, remainingSec, nowMs) {
+    const tSec = nowMs / 1000;
+    let x = 0.48 + Math.cos(tSec * 0.62) * 0.16;
+    let y = 0.54 + Math.sin(tSec * 0.84) * 0.12;
+    let label = '🛡️ 警戒护菜中';
+    let bubble = '🛡️';
+    if (state === 'roaming_away') {
+      x = 0.88;
+      y = 0.24;
+      label = '🍙 溜达喝水中';
+      bubble = '🍙';
+    } else if (state === 'sleeping') {
+      x = 0.78;
+      y = 0.28;
+      label = '💤 打盹呼呼大睡';
+      bubble = '💤';
+    }
+    return {
+      deptId: cleanDept,
+      state,
+      status: state,
+      label,
+      badgeText: `${label} (${Math.max(1, Math.ceil(remainingSec))}s)`,
+      bubble,
+      emoji: bubble,
+      isAlert: state === 'alert',
+      isRoamingAway: state === 'roaming_away',
+      isSleeping: state === 'sleeping',
+      stealthWindowOpen: state === 'sleeping' || state === 'roaming_away',
+      x: Number(x.toFixed(3)),
+      y: Number(y.toFixed(3)),
+      remainingSec: Math.max(1, Number(remainingSec.toFixed(1))),
+      cycleMs: GUARD_CYCLE_TOTAL_MS,
+      toString() { return state; },
+      valueOf() { return state; },
+    };
+  }
+
+  function getNeighborGuardState(deptId, nowMs = Date.now()) {
+    const cleanDept = normalizeNeighborDeptKey(deptId);
+    const ts = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    const override = neighborGuardStateOverrides[cleanDept] || neighborGuardStateOverrides['*'] || null;
+    if (override) {
+      return buildNeighborGuardStatePayload(cleanDept, override, 9.0, ts);
+    }
+    const phaseOffset = hashDeptPhaseMs(cleanDept);
+    const slotMs = ((ts + phaseOffset) % GUARD_CYCLE_TOTAL_MS + GUARD_CYCLE_TOTAL_MS) % GUARD_CYCLE_TOTAL_MS;
+    if (slotMs < GUARD_CYCLE_ALERT_MS) {
+      return buildNeighborGuardStatePayload(cleanDept, 'alert', (GUARD_CYCLE_ALERT_MS - slotMs) / 1000, ts);
+    }
+    if (slotMs < GUARD_CYCLE_ALERT_MS + GUARD_CYCLE_ROAM_MS) {
+      return buildNeighborGuardStatePayload(
+        cleanDept,
+        'roaming_away',
+        (GUARD_CYCLE_ALERT_MS + GUARD_CYCLE_ROAM_MS - slotMs) / 1000,
+        ts
+      );
+    }
+    return buildNeighborGuardStatePayload(cleanDept, 'sleeping', (GUARD_CYCLE_TOTAL_MS - slotMs) / 1000, ts);
+  }
 
   const guardianSpriteCache = {};
 
@@ -1736,14 +2424,17 @@
     if (!iconic && global.DioramaAI && typeof global.DioramaAI.synthesizeCompositionalPixelPet === 'function') {
       try { syn = global.DioramaAI.synthesizeCompositionalPixelPet(def.prompt); } catch (_) {}
     }
+    const rarity = normalizePetRarity(def.rarity || (def.level >= 3 ? 'SR' : 'B'), 'B');
     const pet = Object.assign({}, syn || {}, {
       id: def.id,
       name: def.name,
       promptPreview: def.prompt,
       emoji: def.emoji || (iconic && iconic.emoji) || (syn && syn.emoji) || '🛡️',
-      level: def.level || 3,
+      rarity,
+      level: def.level || 1,
+      skillName: (syn && syn.skillName) || `${def.emoji || '🛡️'} 护园结界重击`,
       battleCry: def.battleCry,
-      auraHex: (iconic && iconic.auraHex) || (syn && syn.auraHex) || '#facc15',
+      auraHex: (iconic && iconic.auraHex) || (syn && syn.auraHex) || PET_RARITY_META[rarity].auraHex,
       palette: (iconic && iconic.palette) || (syn && syn.palette) || FALLBACK_16_PALETTE,
       pixelFrames: (iconic && iconic.frames) || (syn && syn.pixelFrames) || FALLBACK_16_FRAMES,
       vfxStyle: (iconic && iconic.vfxStyle) || (syn && syn.vfxStyle) || 'starlight',
@@ -1756,30 +2447,48 @@
 
   function getNeighborGuardianPets(deptId, nowSec = 0) {
     const rawDept = String(deptId || 'dept_search').trim();
-    const deptAliasMap = {
-      dept_risk: 'dept_security',
-      dept_sg_local: 'dept_product',
-      dept_cs: 'dept_platform',
-    };
-    const cleanDept = deptAliasMap[rawDept] || rawDept;
+    const cleanDept = normalizeNeighborDeptKey(rawDept);
     const defs = DEPT_GUARDIAN_ROSTER[cleanDept] || DEPT_GUARDIAN_ROSTER[rawDept] || DEPT_GUARDIAN_ROSTER.dept_search;
-    const t = Number.isFinite(nowSec) ? nowSec : (Date.now() / 1000);
+    const t = Number.isFinite(nowSec) && nowSec > 0 ? nowSec : (Date.now() / 1000);
+    const nowMs = t > 1e11 ? t : Math.round(t * 1000);
+    const guardInfo = getNeighborGuardState(cleanDept, nowMs);
+
     const out = defs.map((d, idx) => {
       const petObj = buildGuardianPetInstance(d);
-      const ang = t * (0.58 + idx * 0.14) + d.phase;
-      const wx = Math.max(0.14, Math.min(0.86, d.anchorX + Math.cos(ang) * d.radiusX));
-      const wy = Math.max(0.32, Math.min(0.82, d.anchorY + Math.sin(ang * 1.3) * d.radiusY));
-      const facing = -Math.sin(ang) >= 0 ? 1 : -1;
+      let wx;
+      let wy;
+      let facing = 1;
+      if (guardInfo.state === 'roaming_away') {
+        wx = Math.min(0.92, 0.88 - idx * 0.05);
+        wy = Math.max(0.20, 0.24 + idx * 0.04);
+        facing = -1;
+      } else if (guardInfo.state === 'sleeping') {
+        wx = d.anchorX + (idx * 0.04);
+        wy = d.anchorY;
+        facing = 1;
+      } else {
+        const ang = (nowMs / 1000) * (0.58 + idx * 0.14) + d.phase;
+        wx = Math.max(0.14, Math.min(0.86, d.anchorX + Math.cos(ang) * d.radiusX));
+        wy = Math.max(0.32, Math.min(0.82, d.anchorY + Math.sin(ang * 1.3) * d.radiusY));
+        facing = -Math.sin(ang) >= 0 ? 1 : -1;
+      }
+      const rarity = normalizePetRarity(d.rarity || petObj.rarity, 'B');
       return {
         id: d.id,
         x: wx,
         y: wy,
         facing,
+        rarity,
         level: d.level,
         name: d.name,
         emoji: d.emoji,
         battleCry: d.battleCry,
-        badgeText: `${d.emoji} ${d.name} Lv.${d.level} · 🛡️ 护田中`,
+        guardState: guardInfo.state,
+        isSleeping: guardInfo.isSleeping,
+        isRoamingAway: guardInfo.isRoamingAway,
+        bubble: guardInfo.bubble,
+        stateLabel: guardInfo.label,
+        badgeText: `${d.emoji} ${d.name} [${rarity}·Lv.${d.level}] · ${guardInfo.label}`,
         petObj,
         isOnlinePeerPet: false,
       };
@@ -1797,26 +2506,33 @@
             const peerPet = p.petState || p.pet || p.customAiPet;
             if (!peerPet) return false;
             const pDept = String(p.deptId || p.departmentId || '').trim();
-            const normPDept = deptAliasMap[pDept] || pDept;
+            const normPDept = normalizeNeighborDeptKey(pDept);
             return !pDept || pDept === rawDept || normPDept === cleanDept;
           });
           matchedPeers.slice(0, 2).forEach((p, idx) => {
             const peerPet = p.petState || p.pet || p.customAiPet;
-            const ang = t * 0.65 + idx * 1.9 + 1.0;
-            const wx = 0.50 + Math.cos(ang) * 0.14;
-            const wy = 0.56 + Math.sin(ang) * 0.12;
+            const ang = (nowMs / 1000) * 0.65 + idx * 1.9 + 1.0;
+            const wx = guardInfo.state === 'roaming_away' ? 0.85 : (0.50 + Math.cos(ang) * 0.14);
+            const wy = guardInfo.state === 'roaming_away' ? 0.27 : (0.56 + Math.sin(ang) * 0.12);
             ensurePetPixelVisuals(peerPet);
             const ownerName = p.displayName || p.anonName || p.name || '同事';
+            const pRarity = normalizePetRarity(peerPet.rarity, 'C');
             out.push({
               id: `peer_gd_${p.peerId || idx}`,
               x: wx,
               y: wy,
               facing: -Math.sin(ang) >= 0 ? 1 : -1,
+              rarity: pRarity,
               level: Number(peerPet.level) || 2,
               name: peerPet.name || '同事灵宠',
               emoji: peerPet.emoji || '🐾',
               battleCry: peerPet.battleCry || '「这片田由我和主人一起守护！」',
-              badgeText: `${peerPet.emoji || '🐾'} ${peerPet.name || '同事灵宠'} (${ownerName}) · 🛡️ 护田中`,
+              guardState: guardInfo.state,
+              isSleeping: guardInfo.isSleeping,
+              isRoamingAway: guardInfo.isRoamingAway,
+              bubble: guardInfo.bubble,
+              stateLabel: guardInfo.label,
+              badgeText: `${peerPet.emoji || '🐾'} ${peerPet.name || '同事灵宠'} (${ownerName}) · ${guardInfo.label}`,
               petObj: peerPet,
               isOnlinePeerPet: true,
             });
@@ -1825,6 +2541,79 @@
       } catch (_) {}
     }
     return out;
+  }
+
+  // --- Shared AI Pet Persona Chat Helper (Item 4) ---
+  const petChatHistories = {};
+
+  async function chatWithMyPet(petObj, userText, opts = {}) {
+    const cleanText = String(userText || '').trim().slice(0, 240);
+    if (!cleanText) return { ok: false, reply: '想对你的灵宠说点什么呢？' };
+    const pName = (petObj && petObj.name) || '守护灵宠';
+    const pEmoji = (petObj && petObj.emoji) || '🐾';
+    const pRarity = normalizePetRarity(petObj && petObj.rarity, 'C');
+    const pLv = Math.max(1, Math.floor(Number(petObj && petObj.level) || 1));
+    const pSkill = (petObj && petObj.skillName) || '星光守护术';
+    const key = String((petObj && petObj.id) || pName);
+    const history = Array.isArray(petChatHistories[key]) ? petChatHistories[key] : (petChatHistories[key] = []);
+
+    const personaPrompt = String(
+      (petObj && petObj.personaPrompt) ||
+      `你是玩家的专属 AI 灵宠「${pName}」（品质 ${pRarity} · Lv.${pLv}，得意绝招「${pSkill}」）。请始终以灵宠的第一人称口吻亲切、活泼、简短地回应主人（不超过60字），可以带动作神态或颜文字。`
+    );
+
+    let reply = '';
+    let blocked = false;
+    let source = 'local-persona';
+    if (global.DioramaAI && typeof global.DioramaAI.chatWithPersona === 'function') {
+      try {
+        const res = await global.DioramaAI.chatWithPersona({
+          npcId: `pet_${key}`,
+          npcName: pName,
+          personaPrompt,
+          userText: cleanText,
+          lang: opts.lang || 'zh',
+          history: history.slice(-6),
+        });
+        if (res && typeof res === 'object') {
+          blocked = Boolean(res.blocked);
+          reply = String(res.reply || res.text || res.message || '').trim();
+          source = res.source || 'diorama-ai';
+        }
+      } catch (_) {}
+    }
+
+    if (!reply) {
+      if (/(佐助|写轮眼|千鸟|雷切|须佐|sasuke)/i.test(pName + ' ' + personaPrompt)) {
+        reply = `⚡（写轮眼微闪）「哼…既然你是我的契约搭档，「${cleanText.slice(0, 18)}」就交给我和草薙剑来守护吧。千鸟随时待命！」`;
+      } else if (/(打架|偷菜|战斗|升级|强)/i.test(cleanText)) {
+        reply = `${pEmoji}「嗷呜！我现在是 ${pRarity}级 Lv.${pLv}，多喂灵粮或上传 Skill 升到 Lv.3，连 SR 守园宠都能轻松拿下！」`;
+      } else {
+        reply = `${pEmoji}（开心地蹭了蹭你）「收到啦主人！听到你说“${cleanText.slice(0, 18)}”，${pName}今天看田护宝更有干劲啦✨！」`;
+      }
+    }
+
+    if (!blocked) {
+      history.push({ role: 'user', content: cleanText });
+      history.push({ role: 'assistant', content: reply });
+      if (history.length > 12) history.splice(0, history.length - 12);
+    }
+    return { ok: !blocked, blocked, reply, source, history: history.slice() };
+  }
+
+  function bindImeSafeInputEvents(inputEl, onEnterSubmit) {
+    if (!inputEl) return;
+    ['keydown', 'keyup', 'keypress'].forEach(evtName => {
+      inputEl.addEventListener(evtName, (ev) => {
+        ev.stopPropagation();
+        if (evtName === 'keydown' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229) {
+          if (typeof onEnterSubmit === 'function') {
+            ev.preventDefault();
+            onEnterSubmit();
+          }
+        }
+      });
+    });
   }
 
   // --- `🐾 我的灵宠看板` (`openPetDashboard`) ---
@@ -1871,6 +2660,7 @@
 
     closePetDashboard();
     const quota = singleton.getGuardQuotaSummary({ ds, st, petObj });
+    const combat = computePetCombatStats(Object.assign({}, petObj, { level: quota.level }));
     const status = singleton.getStatus();
     const padCode = `P-${String(((status && status.targetPadIdx) || 0) + 1).padStart(2, '0')}`;
     const gardenLabel = resolveMyHomeGardenLabel(st);
@@ -1882,96 +2672,120 @@
         ? '👣 正在你身边贴身跟随（全岛随行）'
         : `🏡 正在【${gardenLabel}】${padCode} 巡逻看田`;
     const starlightNow = Math.max(0, Math.floor(Number(st && st.points) || 0));
-    const speedStat = Number(petObj.speedStat) || 80;
-    const guardStat = Number(petObj.guardStat) || 80;
-    const lootStat = Number(petObj.lootStat) || 80;
     const guardPct = Math.min(100, Math.round((quota.dailyGuardedToday / Math.max(1, quota.dailyGuardCap)) * 100));
     const vitalityPct = Math.min(100, Math.round((quota.vitalityHoursLeft / 24) * 100));
-    const auraColor = /^#[0-9a-f]{3,8}$/i.test(String(petObj.auraHex || '')) ? petObj.auraHex : '#facc15';
+    const expInCurLv = quota.level >= PET_LEVEL_MAX ? EXP_PER_LEVEL : (quota.exp % EXP_PER_LEVEL);
+    const expPct = quota.level >= PET_LEVEL_MAX ? 100 : Math.min(100, Math.round((expInCurLv / EXP_PER_LEVEL) * 100));
+    const chatKey = String(petObj.id || petObj.name || 'default');
+    const existingChat = Array.isArray(petChatHistories[chatKey]) ? petChatHistories[chatKey] : [];
 
     const tierStepsHtml = [
       { lv: 1, cap: 5, label: 'Lv.1 萌宠' },
       { lv: 2, cap: 10, label: 'Lv.2 灵宠' },
       { lv: 3, cap: 15, label: 'Lv.3 仙宠' },
       { lv: 4, cap: 20, label: 'Lv.4 宗师' },
+      { lv: 5, cap: 25, label: 'Lv.5 至尊' },
     ].map(item => {
       const unlocked = quota.level >= item.lv;
       const isCurrent = quota.level === item.lv;
-      return `<div style="flex:1;min-width:112px;padding:10px 12px;border-radius:12px;text-align:center;border:2.5px solid #1E1B18;background:${isCurrent ? '#FDE68A' : unlocked ? '#DCFCE7' : '#F3E7CE'};box-shadow:${isCurrent ? '0 3px 0 #1E1B18' : 'none'};">
-        <div style="font-size:13px;font-weight:900;color:#1E1B18;">${escHtml(item.label)}</div>
-        <div style="font-size:13px;font-weight:800;color:${unlocked ? '#166534' : '#6B5B47'};margin-top:4px;">上限 ${item.cap} ✨/天</div>
+      return `<div style="flex:1;min-width:96px;padding:8px 10px;border-radius:12px;text-align:center;border:2.5px solid #1E1B18;background:${isCurrent ? '#FDE68A' : unlocked ? '#DCFCE7' : '#F3E7CE'};box-shadow:${isCurrent ? '0 3px 0 #1E1B18' : 'none'};">
+        <div style="font-size:12.5px;font-weight:900;color:#1E1B18;">${escHtml(item.label)}</div>
+        <div style="font-size:12px;font-weight:800;color:${unlocked ? '#166534' : '#6B5B47'};margin-top:3px;">上限 ${item.cap} ✨/天</div>
       </div>`;
     }).join('');
 
     const logs = (quota.patrolLogs && quota.patrolLogs.length > 0)
       ? quota.patrolLogs
       : [
-          `🛡️ 【${petObj.name || '灵宠'}】正在 ${padCode} 精神抖擞看田中，今日已守护 ${quota.dailyGuardedToday}/${quota.dailyGuardCap} ✨`,
-          `✨ 每上传/更新 2 件小工具自动升阶（每日守护上限 5 → 10 → 15 → 20 ✨）！`,
+          `🛡️ 【${petObj.name || '灵宠'}】(${combat.rarity}·Lv.${quota.level} CP:${combat.combatPower}) 正在 ${padCode} 看田中`,
+          `✨ 投喂互动(+35 EXP)、上传原创 Skill(+50 EXP) 或护园击败对手(+35 EXP) 均可快速升级！3级C也能稳赢1级SR！`,
         ];
 
     const wrap = document.createElement('div');
     wrap.id = DASHBOARD_MODAL_ID;
     wrap.style.cssText = 'position:fixed;inset:0;z-index:10950;background:rgba(30,27,24,0.58);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;';
     wrap.innerHTML = `
-      <div role="dialog" aria-label="我的灵宠看板" style="width:min(660px,95vw);max-height:92vh;overflow-y:auto;background:#FFF8EA;border:3px solid #1E1B18;border-radius:22px;box-shadow:0 10px 0 #1E1B18,0 24px 52px rgba(30,27,24,0.38);color:#1E1B18;padding:22px 24px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2.5px solid #1E1B18;padding-bottom:14px;margin-bottom:18px;">
+      <div role="dialog" aria-label="我的灵宠看板" style="width:min(680px,95vw);max-height:92vh;overflow-y:auto;background:#FFF8EA;border:3px solid #1E1B18;border-radius:22px;box-shadow:0 10px 0 #1E1B18,0 24px 52px rgba(30,27,24,0.38);color:#1E1B18;padding:20px 24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2.5px solid #1E1B18;padding-bottom:12px;margin-bottom:16px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span style="font-size:21px;font-weight:900;color:#1E1B18;letter-spacing:0.2px;">🐾 我的灵宠看板</span>
-            <span id="oasis-pet-dash-starlight" style="padding:4px 12px;border-radius:999px;background:#FDE68A;border:2px solid #1E1B18;color:#1E1B18;font-size:13px;font-weight:900;">✦ 当前星光：${starlightNow} ✨</span>
+            <span style="padding:3px 10px;border-radius:999px;background:${combat.rarityBg};border:2px solid #1E1B18;color:${combat.rarityColor};font-size:12.5px;font-weight:900;">${escHtml(combat.rarityLabel)}</span>
+            <span id="oasis-pet-dash-starlight" style="padding:4px 12px;border-radius:999px;background:#FDE68A;border:2px solid #1E1B18;color:#1E1B18;font-size:13px;font-weight:900;">✦ 星光：${starlightNow} ✨</span>
           </div>
           <button type="button" data-pet-dash="close" style="background:#FAF0DC;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;color:#1E1B18;border-radius:10px;padding:6px 14px;font-size:13.5px;font-weight:900;cursor:pointer;">✕ 关闭</button>
         </div>
 
-        <div style="display:flex;gap:18px;align-items:center;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:18px;padding:16px 18px;flex-wrap:wrap;">
+        <div style="display:flex;gap:18px;align-items:center;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:18px;padding:15px 18px;flex-wrap:wrap;">
           <div style="position:relative;width:108px;height:108px;flex-shrink:0;border-radius:18px;background:#FFFDF7;border:3px solid #1E1B18;box-shadow:0 4px 0 #1E1B18;display:flex;align-items:center;justify-content:center;transition:transform 0.2s ease;">
             <canvas id="oasis-pet-dash-canvas" width="80" height="80" style="width:88px;height:88px;image-rendering:pixelated;"></canvas>
+            <span style="position:absolute;top:-9px;left:-9px;background:${combat.rarityBg};border:2px solid #1E1B18;color:${combat.rarityColor};font-size:11.5px;font-weight:900;padding:1px 8px;border-radius:999px;">${combat.rarity}</span>
             <span style="position:absolute;bottom:-9px;right:-9px;background:#FDE68A;border:2px solid #1E1B18;color:#1E1B18;font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;">Lv.${quota.level}</span>
           </div>
           <div style="flex:1;min-width:220px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:20px;font-weight:900;color:#1E1B18;">${escHtml(petObj.emoji || '🐾')} ${escHtml(petObj.name || '守护灵宠')}</span>
+              <span style="font-size:12.5px;font-weight:900;padding:2px 10px;border-radius:999px;background:#FEF3C7;border:2px solid #1E1B18;color:#92400E;">⚔️ 战力 CP ${combat.combatPower}</span>
               <span id="oasis-pet-dash-affection" style="font-size:12.5px;font-weight:900;padding:2px 10px;border-radius:999px;background:#FBCFE8;border:2px solid #1E1B18;color:#831843;">❤️ 好感 ${quota.affection}</span>
-              <span style="font-size:12.5px;font-weight:900;padding:2px 10px;border-radius:999px;background:#DCFCE7;border:2px solid #1E1B18;color:#14532D;">⚡ 活力 ${quota.vitalityHoursLeft}h</span>
             </div>
-            <div id="oasis-pet-dash-loc" style="font-size:13.5px;color:#0369A1;font-weight:900;margin-top:8px;">${escHtml(locText)}</div>
-            <div style="font-size:13px;color:#3F3326;margin-top:5px;">专属绝招：<strong style="color:#B45309;">${escHtml(petObj.skillName || '👑 王者护田盾')}</strong></div>
-            <div style="font-size:12.5px;color:#5A4634;margin-top:4px;line-height:1.45;">${escHtml(petObj.battleCry || '「本组菜园由我全天候看护！」')}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-              <span style="padding:4px 10px;border-radius:9px;background:#E0F2FE;border:1.5px solid #1E1B18;font-size:12px;font-weight:900;color:#075985;">⚡ 灵巧 ${speedStat}</span>
-              <span style="padding:4px 10px;border-radius:9px;background:#DCFCE7;border:1.5px solid #1E1B18;font-size:12px;font-weight:900;color:#166534;">🛡️ 守护 ${guardStat}</span>
-              <span style="padding:4px 10px;border-radius:9px;background:#FEF3C7;border:1.5px solid #1E1B18;font-size:12px;font-weight:900;color:#92400E;">🎒 采风 ${lootStat}</span>
+            <div id="oasis-pet-dash-loc" style="font-size:13px;color:#0369A1;font-weight:900;margin-top:6px;">${escHtml(locText)}</div>
+            <div style="font-size:12.5px;color:#3F3326;margin-top:4px;">专属绝招：<strong style="color:#B45309;">${escHtml(combat.skills.map(s => s.name).join(' · '))}</strong></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;">
+              <span style="padding:3px 9px;border-radius:8px;background:#DCFCE7;border:1.5px solid #1E1B18;font-size:11.5px;font-weight:900;color:#166534;">HP ${combat.maxHp}</span>
+              <span style="padding:3px 9px;border-radius:8px;background:#FEE2E2;border:1.5px solid #1E1B18;font-size:11.5px;font-weight:900;color:#991B1B;">ATK ${combat.atk}</span>
+              <span style="padding:3px 9px;border-radius:8px;background:#E0F2FE;border:1.5px solid #1E1B18;font-size:11.5px;font-weight:900;color:#075985;">DEF ${combat.def} · SPD ${combat.spd}</span>
+              <span style="padding:3px 9px;border-radius:8px;background:#F3E8FF;border:1.5px solid #1E1B18;font-size:11.5px;font-weight:900;color:#6B21A8;">成长 EXP ${quota.exp} (${expPct}%)</span>
             </div>
           </div>
         </div>
 
-        <div id="oasis-pet-dash-notice" style="display:none;margin-top:14px;padding:11px 14px;border-radius:12px;background:#DCFCE7;border:2px solid #1E1B18;color:#14532D;font-size:13.5px;font-weight:900;"></div>
+        <div id="oasis-pet-dash-notice" style="display:none;margin-top:12px;padding:10px 14px;border-radius:12px;background:#DCFCE7;border:2px solid #1E1B18;color:#14532D;font-size:13px;font-weight:900;"></div>
 
-        <div style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;">
-          <button type="button" data-pet-dash="summon-follow" style="padding:13px 14px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${following ? '#7DD3FC' : '#E0F2FE'};color:#1E1B18;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-            <span>👣 召唤跟随</span>${following ? '<span style="font-size:11.5px;padding:2px 7px;border-radius:999px;background:#1E1B18;color:#FFF8EA;">当前</span>' : ''}
+        <div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+          <button type="button" data-pet-dash="summon-follow" style="padding:11px 12px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${following ? '#7DD3FC' : '#E0F2FE'};color:#1E1B18;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span>👣 召唤跟随</span>${following ? '<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#1E1B18;color:#FFF8EA;">当前</span>' : ''}
           </button>
-          <button type="button" data-pet-dash="send-guard" style="padding:13px 14px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${!following ? '#86EFAC' : '#DCFCE7'};color:#1E1B18;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-            <span>🛡️ 派回看田</span>${!following ? '<span style="font-size:11.5px;padding:2px 7px;border-radius:999px;background:#1E1B18;color:#FFF8EA;">当前</span>' : ''}
+          <button type="button" data-pet-dash="send-guard" style="padding:11px 12px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${!following ? '#86EFAC' : '#DCFCE7'};color:#1E1B18;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span>🛡️ 派回看田</span>${!following ? '<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:#1E1B18;color:#FFF8EA;">当前</span>' : ''}
           </button>
-          <button type="button" data-pet-dash="feed" style="padding:13px 14px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#FBCFE8;color:#1E1B18;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-            <span>🍖 投喂互动</span><span style="font-size:11.5px;color:#831843;font-weight:800;">+15好感 · 续满24h</span>
+          <button type="button" data-pet-dash="feed" style="padding:11px 12px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#FBCFE8;color:#1E1B18;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span>🍖 投喂升级</span><span style="font-size:11.5px;color:#831843;font-weight:800;">+35 EXP · +15好感</span>
           </button>
-          <button type="button" data-pet-dash="dispatch-visit" style="padding:13px 14px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#FDE68A;color:#1E1B18;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-            <span>🐾 派去隔壁偷 Skill</span><span style="font-size:11.5px;color:#78350F;font-weight:800;">跨组采风</span>
+          <button type="button" data-pet-dash="dispatch-visit" style="padding:11px 12px;border-radius:14px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#FDE68A;color:#1E1B18;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span>🐾 派去隔壁偷 Skill</span><span style="font-size:11.5px;color:#78350F;font-weight:800;">潜行/切磋</span>
           </button>
         </div>
 
-        <div style="margin-top:16px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:16px;padding:15px 16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-            <span style="font-size:14px;font-weight:900;color:#1E1B18;">📈 守护等级进度（5 → 10 → 15 → 20 ✨/天）</span>
-            <span style="font-size:13px;font-weight:900;color:#15803D;">今日已守护：${quota.dailyGuardedToday} / ${quota.dailyGuardCap} ✨</span>
+        <!-- Item 4: In-Modal AI Pet Persona Chat -->
+        <div style="margin-top:14px;background:#FFFDF7;border:2.5px solid #1E1B18;border-radius:16px;padding:13px 15px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:14px;font-weight:900;color:#1E1B18;">💬 和我的灵宠聊天（AI）</span>
+            <span style="font-size:11.5px;color:#6B5B47;font-weight:800;">专属性格记忆 · 支持中文输入法</span>
           </div>
-          <div style="height:10px;border-radius:999px;background:#FFFDF7;overflow:hidden;margin-bottom:12px;border:2px solid #1E1B18;">
+          <div id="oasis-pet-chat-feed" style="display:flex;flex-direction:column;gap:6px;max-height:118px;overflow-y:auto;padding:8px 10px;background:#FAF0DC;border:1.5px solid #D6C3A3;border-radius:10px;font-size:12.5px;line-height:1.45;">
+            ${existingChat.length > 0
+              ? existingChat.slice(-6).map(m => m.role === 'user'
+                  ? `<div style="align-self:flex-end;background:#DBEAFE;border:1.5px solid #1E1B18;padding:5px 10px;border-radius:10px;font-weight:800;color:#1E3A8A;">🧑‍💻 我：${escHtml(m.content)}</div>`
+                  : `<div style="align-self:flex-start;background:#FFF8EA;border:1.5px solid #1E1B18;padding:5px 10px;border-radius:10px;font-weight:800;color:#1E1B18;">${escHtml(petObj.emoji || '🐾')} ${escHtml(petObj.name)}：${escHtml(m.content)}</div>`
+                ).join('')
+              : `<div style="color:#5A4634;font-weight:700;">${escHtml(petObj.emoji || '🐾')} ${escHtml(petObj.name)}：${escHtml(petObj.battleCry || '主人好呀！摸摸我或者和我聊聊天吧～')}</div>`
+            }
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input id="oasis-pet-chat-input" type="text" maxlength="140" placeholder="和 ${escHtml(petObj.name || '灵宠')} 聊两句（如：今天去隔壁偷菜有信心吗？）" style="flex:1;padding:8px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;color:#1E1B18;font-size:13px;font-weight:700;outline:none;" />
+            <button type="button" data-pet-dash="send-chat" id="oasis-pet-chat-send" style="padding:8px 15px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FDE68A;color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">发送</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:16px;padding:13px 15px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:13.5px;font-weight:900;color:#1E1B18;">📈 守护等级进度（Lv.3 C级即可战胜 Lv.1 SR！）</span>
+            <span style="font-size:12.5px;font-weight:900;color:#15803D;">今日守护：${quota.dailyGuardedToday} / ${quota.dailyGuardCap} ✨</span>
+          </div>
+          <div style="height:9px;border-radius:999px;background:#FFFDF7;overflow:hidden;margin-bottom:10px;border:2px solid #1E1B18;">
             <div style="width:${guardPct}%;height:100%;background:linear-gradient(90deg,#22C55E,#F59E0B);border-radius:999px;"></div>
           </div>
-          <div style="display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;">${tierStepsHtml}</div>
-          <div style="margin-top:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:#5A4634;font-weight:800;">
+          <div style="display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;">${tierStepsHtml}</div>
+          <div style="margin-top:9px;display:flex;align-items:center;gap:10px;font-size:12px;color:#5A4634;font-weight:800;">
             <span>⚡ 24h守护活力条</span>
             <div style="flex:1;height:8px;border-radius:999px;background:#FFFDF7;border:1.5px solid #1E1B18;overflow:hidden;">
               <div style="width:${vitalityPct}%;height:100%;background:#0EA5E9;border-radius:999px;"></div>
@@ -1980,18 +2794,18 @@
           </div>
         </div>
 
-        <div style="margin-top:14px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:16px;padding:14px 16px;">
-          <div style="font-size:14px;font-weight:900;color:#1E1B18;margin-bottom:9px;">📋 今日看田与采风日志</div>
-          <div id="oasis-pet-dash-logs" style="display:flex;flex-direction:column;gap:7px;max-height:132px;overflow-y:auto;font-size:12.5px;line-height:1.5;color:#1E1B18;">
-            ${logs.map(l => `<div style="padding:7px 11px;background:#FFFDF7;border-radius:10px;border:1.5px solid #D6C3A3;border-left:4px solid #D97706;font-weight:700;">${escHtml(l)}</div>`).join('')}
+        <div style="margin-top:12px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:16px;padding:12px 15px;">
+          <div style="font-size:13.5px;font-weight:900;color:#1E1B18;margin-bottom:7px;">📋 今日看田与采风日志</div>
+          <div id="oasis-pet-dash-logs" style="display:flex;flex-direction:column;gap:6px;max-height:110px;overflow-y:auto;font-size:12px;line-height:1.45;color:#1E1B18;">
+            ${logs.map(l => `<div style="padding:6px 10px;background:#FFFDF7;border-radius:9px;border:1.5px solid #D6C3A3;border-left:4px solid #D97706;font-weight:700;">${escHtml(l)}</div>`).join('')}
           </div>
         </div>
 
-        <div style="margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:2px solid #1E1B18;">
-          <span style="font-size:12px;color:#5A4634;font-weight:700;">🐾 重新脑洞换宠自动继承 Lv.${quota.level} 守护等级与今日进度</span>
+        <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:11px;border-top:2px solid #1E1B18;">
+          <span style="font-size:12px;color:#5A4634;font-weight:700;">📜 拥有传说自制券？可上传任意源码锻造 SR/SSR 专属神宠！</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${global.OASIS_MVP_MODE === false ? '<button type="button" data-pet-dash="open-fusion" style="padding:8px 14px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#E9D5FF;color:#1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">🥚 灵宠融合孵蛋</button>' : ''}
-            <button type="button" data-pet-dash="reforge" style="padding:8px 14px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FDE68A;color:#1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">🔥 去炼金炉换新灵宠</button>
+            <button type="button" data-pet-dash="legendary-forge" style="padding:7px 13px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#F3E8FF;color:#6B21A8;font-size:12.5px;font-weight:900;cursor:pointer;">📜 传说源码锻宠</button>
+            <button type="button" data-pet-dash="reforge" style="padding:7px 13px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FDE68A;color:#1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">🔥 炼金炉换新灵宠</button>
           </div>
         </div>
       </div>
@@ -1999,8 +2813,39 @@
 
     document.body.appendChild(wrap);
 
+    const chatInputEl = wrap.querySelector('#oasis-pet-chat-input');
+    const chatFeedEl = wrap.querySelector('#oasis-pet-chat-feed');
+    const chatSendBtn = wrap.querySelector('#oasis-pet-chat-send');
+    let chatBusy = false;
+    const handleSendPetChat = async () => {
+      if (chatBusy || !chatInputEl || !chatFeedEl) return;
+      const txt = String(chatInputEl.value || '').trim();
+      if (!txt) return;
+      chatBusy = true;
+      chatInputEl.value = '';
+      if (chatSendBtn) chatSendBtn.textContent = '思考中…';
+      const uRow = document.createElement('div');
+      uRow.style.cssText = 'align-self:flex-end;background:#DBEAFE;border:1.5px solid #1E1B18;padding:5px 10px;border-radius:10px;font-weight:800;color:#1E3A8A;';
+      uRow.textContent = `🧑‍💻 我：${txt}`;
+      chatFeedEl.appendChild(uRow);
+      chatFeedEl.scrollTop = chatFeedEl.scrollHeight;
+      try {
+        const res = await chatWithMyPet(petObj, txt);
+        const aRow = document.createElement('div');
+        aRow.style.cssText = `align-self:flex-start;background:${res.blocked ? '#FEE2E2' : '#FFF8EA'};border:1.5px solid #1E1B18;padding:5px 10px;border-radius:10px;font-weight:800;color:${res.blocked ? '#991B1B' : '#1E1B18'};`;
+        aRow.textContent = `${petObj.emoji || '🐾'} ${petObj.name}：${res.reply}`;
+        chatFeedEl.appendChild(aRow);
+        chatFeedEl.scrollTop = chatFeedEl.scrollHeight;
+      } finally {
+        chatBusy = false;
+        if (chatSendBtn) chatSendBtn.textContent = '发送';
+      }
+    };
+    bindImeSafeInputEvents(chatInputEl, handleSendPetChat);
+
     if (typeof window !== 'undefined') {
       dashboardEscListener = (ev) => {
+        if (ev.isComposing || ev.keyCode === 229) return;
         if (ev.key !== 'Escape') return;
         const modalEl = document.getElementById(DASHBOARD_MODAL_ID);
         if (!modalEl) {
@@ -2052,6 +2897,10 @@
         closePetDashboard();
         return;
       }
+      if (act === 'send-chat') {
+        handleSendPetChat();
+        return;
+      }
       if (act === 'summon-follow') {
         setFollowPlayerMode(true, { ds, st, petObj });
         if (ds && typeof ds.setLiveLog === 'function') {
@@ -2079,13 +2928,13 @@
         return;
       }
       if (act === 'feed') {
-        const nextQ = feedPetVitalitySnack({ ds, st, petObj, affectionGain: 15 });
+        const nextQ = feedPetVitalitySnack({ ds, st, petObj, affectionGain: 15, expGain: 35 });
         if (cvs && cvs.parentElement) {
           cvs.parentElement.style.transform = 'scale(1.10)';
           setTimeout(() => { if (cvs.parentElement) cvs.parentElement.style.transform = 'scale(1)'; }, 220);
         }
         if (ds && typeof ds.setLiveLog === 'function') {
-          ds.setLiveLog(`🍖【${petObj.name}】美滋滋吃饱啦！好感度升至 ❤️${nextQ.affection}，24h守护干劲满满！`);
+          ds.setLiveLog(`🍖【${petObj.name}】吃饱升级啦！当前 Lv.${nextQ.level} (EXP ${nextQ.exp})，好感 ❤️${nextQ.affection}！`);
         }
         openPetDashboard(opts);
         return;
@@ -2108,12 +2957,21 @@
         }
         return;
       }
+      if (act === 'legendary-forge') {
+        closePetDashboard();
+        if (global.OasisModules?.GachaCinema?.openLegendaryPetForgeModal) {
+          global.OasisModules.GachaCinema.openLegendaryPetForgeModal();
+        } else {
+          showDashNotice('📜 祈愿殿传说宠物锻造台加载中…', true);
+        }
+        return;
+      }
       if (act === 'open-fusion') {
         closePetDashboard();
         if (global.OasisModules?.CreativeForgeSocial?.openPetFusionModal) {
           global.OasisModules.CreativeForgeSocial.openPetFusionModal();
         } else {
-          showDashNotice('🥚 灵宠融合孵蛋巢正在预热中，去自家菜园右上角蛋巢也可直接打开！', true);
+          showDashNotice('🥚 灵宠融合孵蛋巢正在预热中！', true);
         }
         return;
       }
@@ -2129,7 +2987,7 @@
     return true;
   }
 
-  // --- Pokemon-Style Cross-Department Pet Guard Clash Modal (`⚔️ 护田灵宠交锋`) ---
+  // --- RPG Cross-Department Pet Duel Modal (`⚔️ 灵宠护园遭遇战`) & Stealth Raid Entry ---
   const CLASH_OVERLAY_ID = 'oasis-pet-clash-overlay';
   let clashInProgress = false;
 
@@ -2163,6 +3021,25 @@
     return false;
   }
 
+  function triggerLootedSkillDownload(work, targetDeptName, opts = {}) {
+    if (!work || typeof work !== 'object') return false;
+    if (global.DioramaAI && typeof global.DioramaAI.recordDownloadedSkillFingerprint === 'function') {
+      try { global.DioramaAI.recordDownloadedSkillFingerprint(work); } catch (_) {}
+    }
+    if (typeof opts.onLootSkill === 'function') {
+      try { opts.onLootSkill(work); return true; } catch (_) {}
+    }
+    const econ = sharedDeps.economy || global.DioramaEconomy || null;
+    if (econ && typeof econ.downloadSkillBundleZip === 'function') {
+      try { econ.downloadSkillBundleZip(work); return true; } catch (_) {}
+    }
+    if (econ && typeof econ.exportWorkflowAsZip === 'function') {
+      try { econ.exportWorkflowAsZip(work); return true; } catch (_) {}
+    }
+    safeCopyClashText(`【${work.title || work.name || '隔壁精选 Skill'}】${work.summary || work.prompt || `来自 ${targetDeptName}`}`);
+    return true;
+  }
+
   function launchCrossDeptPetClash(opts = {}) {
     const safeOpts = (opts && typeof opts === 'object') ? opts : {};
     const ds = safeOpts.ds || global.DioramaState || null;
@@ -2173,86 +3050,137 @@
       safeOpts.targetDeptName ||
       (safeOpts.deptName ? `${safeOpts.deptFlag || deptMeta.flag || '🌾'} ${safeOpts.deptName}` : `${deptMeta.flag} ${deptMeta.deptName}`)
     );
-    const cropWork = safeOpts.cropWork || null;
+    const cropWork = safeOpts.skillWork || safeOpts.cropWork || null;
     const cropTitle = cropWork && (cropWork.title || cropWork.name)
       ? String(cropWork.title || cropWork.name).trim()
-      : `${deptMeta.deptName}精选共创作品`;
+      : `${deptMeta.deptName}精选 Skill`;
     const cropCopyPayload = cropWork
       ? `【${cropTitle}】${cropWork.summary || cropWork.prompt || cropWork.desc || `来自${targetDeptName}菜园`}`
       : `【${cropTitle}】来自 ${targetDeptName} 菜园采风灵感`;
 
-    const applyClashStarlight = (won) => {
-      const delta = won ? 20 : -10;
-      const reason = won ? 'cross_dept_pet_clash' : 'cross_dept_pet_clash_loss';
-      if (ds && typeof ds.addPoints === 'function') {
-        try { ds.addPoints(delta, reason); } catch (_) {}
-        if (st && typeof st.points === 'number' && st.points < 0) {
-          st.points = 0;
-        }
-      } else if (st && typeof st.points === 'number') {
-        st.points = Math.max(0, Math.round(st.points + delta));
-      }
-      return delta;
-    };
-
     const myPet = st && st.customAiPet ? st.customAiPet : null;
     const quota = singleton.getGuardQuotaSummary({ ds, st, petObj: myPet });
+    const empName = (st && (st.anonId || (st.employee && st.employee.name))) || '绿洲冒险家';
+    const attackerLv = myPet
+      ? Math.max(1, Math.floor(Number(myPet.directAdoption && Number(myPet.exp || 0) === 0 ? 1 : (quota.level || myPet.level || 1))))
+      : 1;
+    const attackerPetObj = myPet
+      ? Object.assign({}, myPet, { level: attackerLv, rarity: normalizePetRarity(myPet.rarity, 'C') })
+      : {
+          name: `${empName}（赤手出阵）`,
+          emoji: '🏃',
+          rarity: 'C',
+          level: 1,
+          auraHex: '#38bdf8',
+          skillName: '⚡ 敏捷采风闪步',
+          pixelFrames: FALLBACK_16_FRAMES,
+          palette: Object.assign({}, FALLBACK_16_PALETTE, { B: '#38bdf8', D: '#0284c7' }),
+        };
+
     const guardians = getNeighborGuardianPets(targetDeptId, Date.now() / 1000) || [];
-    const fallbackRosterItem = (DEPT_GUARDIAN_ROSTER && DEPT_GUARDIAN_ROSTER.dept_growth && DEPT_GUARDIAN_ROSTER.dept_growth[0]) || {
+    const fallbackRosterItem = (DEPT_GUARDIAN_ROSTER && DEPT_GUARDIAN_ROSTER.dept_search && DEPT_GUARDIAN_ROSTER.dept_search[0]) || {
       id: 'guard_fallback',
-      name: '护田小灵兽',
-      emoji: '🛡️',
-      level: 2,
-      battleCry: '「站住！这片田归本灵兽罩着！」',
+      name: '护园闪电柴',
+      emoji: '⚡',
+      rarity: 'SR',
+      level: 1,
+      battleCry: '「站住！这片 Skill 菜田归本灵兽罩着！」',
     };
     const rawDefender = safeOpts.defenderOverride || guardians[0] || {
-      name: '增长噜噜王',
-      emoji: '👑',
-      level: 3,
-      battleCry: '「站住！这片田归本大王罩着！」',
+      name: fallbackRosterItem.name,
+      emoji: fallbackRosterItem.emoji,
+      rarity: fallbackRosterItem.rarity,
+      level: fallbackRosterItem.level,
+      battleCry: fallbackRosterItem.battleCry,
       petObj: buildGuardianPetInstance(fallbackRosterItem),
     };
+    const defPetObj = Object.assign(
+      {},
+      rawDefender.petObj || buildGuardianPetInstance(fallbackRosterItem),
+      {
+        name: String(rawDefender.name || '守园灵宠'),
+        emoji: String(rawDefender.emoji || '🛡️'),
+        rarity: normalizePetRarity(rawDefender.rarity || (rawDefender.petObj && rawDefender.petObj.rarity), 'SR'),
+        level: Math.max(1, Math.floor(Number(rawDefender.level) || 1)),
+      }
+    );
     const defender = {
-      name: String(rawDefender.name || '护田灵兽'),
-      emoji: String(rawDefender.emoji || '🛡️'),
-      level: Math.max(1, Math.floor(Number(rawDefender.level) || 2)),
+      name: defPetObj.name,
+      emoji: defPetObj.emoji,
+      rarity: defPetObj.rarity,
+      level: defPetObj.level,
       battleCry: String(rawDefender.battleCry || '「站住！这片田归本灵兽罩着！」'),
-      petObj: rawDefender.petObj || buildGuardianPetInstance(fallbackRosterItem),
+      petObj: defPetObj,
     };
 
-    const attackerLv = myPet ? Math.max(1, Math.floor(Number(quota.level) || 1)) : 1;
-    const powerDelta = (attackerLv + (myPet ? 0.65 : -0.25) + Math.random() * 1.15) - defender.level;
-    const isNarrowWin = typeof safeOpts.forceOutcome === 'boolean'
+    const sim = simulatePetBattle(attackerPetObj, defender.petObj);
+    const isWin = typeof safeOpts.forceOutcome === 'boolean'
       ? safeOpts.forceOutcome
-      : (safeOpts.forceOutcome === 'win' ? true : (safeOpts.forceOutcome === 'loss' ? false : powerDelta >= -0.25));
-    const starlightDelta = isNarrowWin ? 20 : -10;
-    const winCopy = `⚔️ 切磋获胜！获得 +20✨（已顺手带回《${cropTitle}》灵感！）`;
-    const lossCopy = '😅 切磋惜败！扣除 -10✨（给灵宠升级再战！）';
-    const resultText = isNarrowWin ? winCopy : lossCopy;
+      : (safeOpts.forceOutcome === 'win' ? true : (safeOpts.forceOutcome === 'loss' ? false : sim.attackerWon));
 
-    // Headless / non-DOM fallback
-    if (typeof document === 'undefined' || !document.body) {
-      applyClashStarlight(isNarrowWin);
-      if (typeof safeOpts.onResolved === 'function') {
-        try {
-          safeOpts.onResolved({
-            won: isNarrowWin,
-            outcome: isNarrowWin ? 'win' : 'loss',
-            starlightDelta,
-            starlightEarned: isNarrowWin ? 20 : 0,
-            starlightLost: isNarrowWin ? 0 : 10,
-            message: resultText,
-            defenderName: defender.name,
-            cropTitle,
-            cropWork,
-          });
-        } catch (_) {}
+    const plotSeed = Math.abs(Math.floor(Number(safeOpts.plotIdx) || 0)) + defender.level;
+    const winStarlight = 6 + (plotSeed % 7); // +6 ~ +12 ✨
+    const curPoints = Math.max(0, Math.floor(Number(st && st.points) || 0));
+    const lossDeduct = Math.min(curPoints, 8); // Deduct 8✨, clamped so points NEVER < 0
+
+    const applyClashSettlement = () => {
+      let actualDelta = 0;
+      let expRes = null;
+      if (isWin) {
+        actualDelta = winStarlight;
+        if (ds && typeof ds.addPoints === 'function') {
+          try { ds.addPoints(winStarlight, 'neighbor_pet_battle_win'); } catch (_) {}
+        } else if (st && typeof st.points === 'number') {
+          st.points = Math.max(0, Math.round(st.points + winStarlight));
+        }
+        expRes = gainPetExp(35, 'neighbor_battle_win', { ds, st, petObj: myPet });
+        if (cropWork && safeOpts.skipDownloadOnWin !== true) {
+          triggerLootedSkillDownload(cropWork, targetDeptName, safeOpts);
+        }
+      } else {
+        const curNow = Math.max(0, Math.floor(Number((ds && ds.getState ? ds.getState().points : (st && st.points))) || 0));
+        const toDeduct = Math.min(curNow, 8);
+        actualDelta = -toDeduct;
+        if (toDeduct > 0) {
+          if (ds && typeof ds.addPoints === 'function') {
+            try { ds.addPoints(-toDeduct, 'neighbor_pet_battle_loss'); } catch (_) {}
+          } else if (st && typeof st.points === 'number') {
+            st.points = Math.max(0, Math.round(st.points - toDeduct));
+          }
+        }
+        if (st && typeof st.points === 'number' && st.points < 0) st.points = 0;
       }
-      return true;
+      return { actualDelta, expRes };
+    };
+
+    const winCopy = `🏆 护园遭遇战获胜！成功带走《${cropTitle}》.zip 礼包，赢得 +${winStarlight}✨ 星光 & +35 灵宠经验！`;
+    const lossCopy = `💥 不敌对方守园灵宠，掉落 -8✨ 星光！提示：提升灵宠等级（3级C也能打赢1级SR）或趁它打盹 💤 时潜行偷菜！`;
+    const resultText = isWin ? winCopy : lossCopy;
+
+    // Headless / non-DOM or explicit instant autoSettle fallback
+    if (typeof document === 'undefined' || !document.body || safeOpts.headless === true) {
+      const { actualDelta, expRes } = applyClashSettlement();
+      const payload = {
+        won: isWin,
+        outcome: isWin ? 'win' : 'loss',
+        starlightDelta: actualDelta,
+        starlightEarned: isWin ? winStarlight : 0,
+        starlightLost: isWin ? 0 : Math.abs(actualDelta),
+        expEarned: isWin ? 35 : 0,
+        newPetLevel: expRes ? expRes.level : attackerLv,
+        message: resultText,
+        defenderName: defender.name,
+        cropTitle,
+        cropWork,
+        simulation: sim,
+      };
+      if (typeof safeOpts.onResolved === 'function') {
+        try { safeOpts.onResolved(payload); } catch (_) {}
+      }
+      return payload;
     }
 
     if (clashInProgress) {
-      // Safety check: if overlay was somehow removed externally, recover cleanly instead of deadlocking!
       if (document.getElementById(CLASH_OVERLAY_ID)) return true;
       clashInProgress = false;
     }
@@ -2277,64 +3205,50 @@
     };
 
     try {
-      const empName = (st && (st.anonId || (st.employee && st.employee.name))) || '绿洲冒险家';
-      const attackerPetObj = myPet || {
-        name: `${empName}（亲自出阵）`,
-        emoji: '🏃',
-        level: 1,
-        auraHex: '#38bdf8',
-        skillName: '⚡ 敏捷采风闪步',
-        pixelFrames: FALLBACK_16_FRAMES,
-        palette: Object.assign({}, FALLBACK_16_PALETTE, { B: '#38bdf8', D: '#0284c7' }),
-      };
-      const attackerSkill = String(attackerPetObj.skillName || '✨ 星光冲刺连击').trim();
-      const defenderSkill = String((defender.petObj && defender.petObj.skillName) || '🛡️ 部门护田金钟罩').trim();
-
-      const atkMaxHp = 90 + attackerLv * 15;
-      const defMaxHp = 90 + defender.level * 15;
+      const atkStats = sim.attackerStats;
+      const defStats = sim.defenderStats;
+      const atkMaxHp = atkStats.maxHp;
+      const defMaxHp = defStats.maxHp;
       let atkHp = atkMaxHp;
       let defHp = defMaxHp;
-
-      // Precompute deterministic 3-turn Pokemon-style damage steps
-      const t1Dmg = Math.round(defMaxHp * (isNarrowWin ? 0.44 : 0.30));
-      const t2Dmg = Math.round(atkMaxHp * (isNarrowWin ? 0.34 : 0.46));
-      const t3DmgDef = isNarrowWin ? (defMaxHp - t1Dmg) : Math.round(defMaxHp * 0.18);
-      const t3DmgAtk = isNarrowWin ? Math.round(atkMaxHp * 0.14) : Math.max(10, atkMaxHp - t2Dmg);
 
       const existing = document.getElementById(CLASH_OVERLAY_ID);
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 
-      const primaryBtnLabel = isNarrowWin ? '✨ 收下 +20✨ 继续逛' : '😅 知道了 (-10✨)';
-      const primaryBtnBg = isNarrowWin ? '#86EFAC' : '#FECACA';
-      const copyBtnLabel = isNarrowWin ? '📋 拷贝作品灵感并收下' : '📋 拷贝灵感回去研究';
+      const primaryBtnLabel = isWin ? `✨ 收下 Skill 与 +${winStarlight}✨` : '💡 知道了（去升级或等打盹💤）';
+      const primaryBtnBg = isWin ? '#86EFAC' : '#FECACA';
+      const copyBtnLabel = isWin ? '📦 再次导出/复制 Skill' : '📋 记下对方信息回基地特训';
 
       overlay = document.createElement('div');
       overlay.id = CLASH_OVERLAY_ID;
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:11200;background:rgba(30,27,24,0.60);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:11200;background:rgba(30,27,24,0.62);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;';
       overlay.innerHTML = `
-        <div role="dialog" aria-label="跨部门护田灵宠交锋" style="width:min(620px,95vw);background:#FFF8EA;border:3px solid #1E1B18;border-radius:22px;box-shadow:0 10px 0 #1E1B18,0 26px 56px rgba(30,27,24,0.42);padding:20px 22px;color:#1E1B18;position:relative;overflow:hidden;">
+        <div role="dialog" aria-label="灵宠护园遭遇战" style="width:min(650px,95vw);background:#FFF8EA;border:3px solid #1E1B18;border-radius:22px;box-shadow:0 10px 0 #1E1B18,0 26px 56px rgba(30,27,24,0.42);padding:20px 22px;color:#1E1B18;position:relative;overflow:hidden;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2.5px solid #1E1B18;">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:19px;font-weight:900;color:#1E1B18;">⚔️ 守田灵宠切磋！</span>
-              <span style="font-size:12.5px;font-weight:900;color:#1E1B18;background:#FDE68A;padding:4px 11px;border-radius:999px;border:2px solid #1E1B18;">📍 ${escHtml(targetDeptName)}${safeOpts.plotCode ? ' · ' + escHtml(safeOpts.plotCode) : ''}</span>
+              <span style="font-size:19px;font-weight:900;color:#1E1B18;">⚔️ 灵宠护园遭遇战</span>
+              <span style="font-size:12px;font-weight:900;color:#1E1B18;background:#FDE68A;padding:3px 10px;border-radius:999px;border:2px solid #1E1B18;">📍 ${escHtml(targetDeptName)}${safeOpts.plotCode ? ' · ' + escHtml(safeOpts.plotCode) : ''}</span>
             </div>
-            <button type="button" data-clash-act="close" style="background:#FAF0DC;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;color:#1E1B18;border-radius:9px;padding:5px 12px;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" id="oasis-clash-instant-btn" data-clash-act="instant-settle" style="background:#FDE68A;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;color:#1E1B18;border-radius:9px;padding:5px 12px;font-size:12.5px;font-weight:900;cursor:pointer;">⚡ 立即结算</button>
+              <button type="button" data-clash-act="close" style="background:#FAF0DC;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;color:#1E1B18;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:900;cursor:pointer;">✕</button>
+            </div>
           </div>
 
-          <div style="background:linear-gradient(180deg,#FEF3C7 0%,#DCFCE7 100%);border:2.5px solid #1E1B18;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;">
-            <!-- Left: Attacker (Player's Pet) -->
+          <div style="background:linear-gradient(180deg,#FEF3C7 0%,#DCFCE7 100%);border:2.5px solid #1E1B18;border-radius:16px;padding:15px 16px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;">
+            <!-- Left: Attacker (Player + Pet) -->
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div style="background:#FFFDF7;border:2px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;border-radius:12px;padding:9px 11px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span style="font-size:13.5px;font-weight:900;color:#075985;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(attackerPetObj.emoji || '🐾')} ${escHtml(attackerPetObj.name)}</span>
-                  <span style="font-size:12px;font-weight:900;color:#1E1B18;background:#BAE6FD;padding:1px 6px;border-radius:999px;border:1.5px solid #1E1B18;flex-shrink:0;">Lv.${attackerLv}</span>
+                  <span style="font-size:11.5px;font-weight:900;color:${atkStats.rarityColor};background:${atkStats.rarityBg};padding:1px 7px;border-radius:999px;border:1.5px solid #1E1B18;flex-shrink:0;">${atkStats.rarity} · Lv.${atkStats.level} (CP ${atkStats.combatPower})</span>
                 </div>
                 <div style="margin-top:6px;display:flex;align-items:center;gap:7px;">
                   <span style="font-size:11px;font-weight:900;color:#B45309;">HP</span>
                   <div style="flex:1;height:10px;background:#E7DEC8;border-radius:999px;overflow:hidden;border:1.5px solid #1E1B18;">
-                    <div id="oasis-clash-atk-hpbar" style="width:100%;height:100%;background:#22c55e;border-radius:999px;transition:width 0.36s ease-out,background-color 0.3s ease;"></div>
+                    <div id="oasis-clash-atk-hpbar" style="width:100%;height:100%;background:#22c55e;border-radius:999px;transition:width 0.32s ease-out,background-color 0.25s ease;"></div>
                   </div>
-                  <span id="oasis-clash-atk-hptxt" style="font-size:11.5px;font-weight:900;color:#1E1B18;min-width:54px;text-align:right;">${atkHp}/${atkMaxHp}</span>
+                  <span id="oasis-clash-atk-hptxt" style="font-size:11.5px;font-weight:900;color:#1E1B18;min-width:56px;text-align:right;">${atkHp}/${atkMaxHp}</span>
                 </div>
               </div>
               <div id="oasis-clash-left-wrap" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;transition:transform 0.18s ease-out;">
@@ -2345,23 +3259,23 @@
 
             <!-- Center VS / Hit Callout -->
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
-              <div id="oasis-clash-sparks" style="font-size:25px;font-weight:900;color:#B45309;text-align:center;transition:transform 0.16s ease;">⚡VS⚡</div>
-              <div id="oasis-clash-turn-pill" style="font-size:12px;font-weight:900;color:#1E1B18;background:#FDE68A;border:2px solid #1E1B18;padding:3px 10px;border-radius:999px;">准备过招</div>
+              <div id="oasis-clash-sparks" style="font-size:24px;font-weight:900;color:#B45309;text-align:center;transition:transform 0.16s ease;">⚡VS⚡</div>
+              <div id="oasis-clash-turn-pill" style="font-size:12px;font-weight:900;color:#1E1B18;background:#FDE68A;border:2px solid #1E1B18;padding:3px 10px;border-radius:999px;">警戒拦截</div>
             </div>
 
             <!-- Right: Defender (Dept Guardian Pet) -->
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div style="background:#FFFDF7;border:2px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;border-radius:12px;padding:9px 11px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span style="font-size:13.5px;font-weight:900;color:#9A3412;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(defender.emoji || '🛡️')} ${escHtml(defender.name)}</span>
-                  <span style="font-size:12px;font-weight:900;color:#1E1B18;background:#FDE68A;padding:1px 6px;border-radius:999px;border:1.5px solid #1E1B18;flex-shrink:0;">Lv.${defender.level}</span>
+                  <span style="font-size:11.5px;font-weight:900;color:${defStats.rarityColor};background:${defStats.rarityBg};padding:1px 7px;border-radius:999px;border:1.5px solid #1E1B18;flex-shrink:0;">${defStats.rarity} · Lv.${defStats.level} (CP ${defStats.combatPower})</span>
                 </div>
                 <div style="margin-top:6px;display:flex;align-items:center;gap:7px;">
                   <span style="font-size:11px;font-weight:900;color:#B45309;">HP</span>
                   <div style="flex:1;height:10px;background:#E7DEC8;border-radius:999px;overflow:hidden;border:1.5px solid #1E1B18;">
-                    <div id="oasis-clash-def-hpbar" style="width:100%;height:100%;background:#22c55e;border-radius:999px;transition:width 0.36s ease-out,background-color 0.3s ease;"></div>
+                    <div id="oasis-clash-def-hpbar" style="width:100%;height:100%;background:#22c55e;border-radius:999px;transition:width 0.32s ease-out,background-color 0.25s ease;"></div>
                   </div>
-                  <span id="oasis-clash-def-hptxt" style="font-size:11.5px;font-weight:900;color:#1E1B18;min-width:54px;text-align:right;">${defHp}/${defMaxHp}</span>
+                  <span id="oasis-clash-def-hptxt" style="font-size:11.5px;font-weight:900;color:#1E1B18;min-width:56px;text-align:right;">${defHp}/${defMaxHp}</span>
                 </div>
               </div>
               <div id="oasis-clash-right-wrap" style="display:flex;flex-direction:column;align-items:center;padding:6px 0;transition:transform 0.18s ease-out;">
@@ -2372,20 +3286,20 @@
           </div>
 
           <!-- Turn-by-Turn Move Log -->
-          <div style="margin-top:14px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:14px;padding:12px 14px;">
-            <div style="font-size:12.5px;font-weight:900;color:#1E1B18;margin-bottom:8px;">📜 切磋播报（胜 +20✨ / 败 -10✨）</div>
-            <div id="oasis-clash-log" style="display:flex;flex-direction:column;gap:6px;min-height:84px;max-height:128px;overflow-y:auto;font-size:13px;line-height:1.45;color:#1E1B18;font-weight:700;">
-              <div style="padding:6px 10px;border-radius:8px;background:#FFFDF7;border:1.5px solid #D6C3A3;border-left:4px solid #D97706;">⚔️ 遭遇【${escHtml(targetDeptName)}】守田灵宠【${escHtml(defender.name)}】！目标 Skill：《${escHtml(cropTitle)}》</div>
+          <div style="margin-top:13px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:14px;padding:11px 14px;">
+            <div style="font-size:12.5px;font-weight:900;color:#1E1B18;margin-bottom:7px;">📜 遭遇战实况（胜：打包 Skill +${winStarlight}✨ +35 EXP ｜ 败：掉落 -8✨）</div>
+            <div id="oasis-clash-log" style="display:flex;flex-direction:column;gap:6px;min-height:82px;max-height:132px;overflow-y:auto;font-size:12.5px;line-height:1.45;color:#1E1B18;font-weight:700;">
+              <div style="padding:6px 10px;border-radius:8px;background:#FFFDF7;border:1.5px solid #D6C3A3;border-left:4px solid #D97706;">🛡️ 守园灵宠【${escHtml(defender.name)}】正处于警戒状态，大喝一声拦截偷菜！目标：《${escHtml(cropTitle)}》</div>
             </div>
           </div>
 
           <!-- Outcome & Actions -->
-          <div id="oasis-clash-outcome" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#FEF3C7;border:2.5px solid #1E1B18;text-align:center;font-size:14px;font-weight:900;color:#1E1B18;">
-            ⚡ 回合交锋进行中，请稍候…
+          <div id="oasis-clash-outcome" style="margin-top:11px;padding:11px 14px;border-radius:12px;background:#FEF3C7;border:2.5px solid #1E1B18;text-align:center;font-size:13.5px;font-weight:900;color:#1E1B18;">
+            ⚡ 灵宠技能交锋进行中（可点右上角「⚡ 立即结算」）…
           </div>
-          <div id="oasis-clash-actions" style="display:none;margin-top:12px;grid-template-columns:1fr 1fr;gap:10px;">
-            <button type="button" data-clash-act="copy-claim" style="padding:11px 14px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#BAE6FD;color:#1E1B18;font-size:13.5px;font-weight:900;cursor:pointer;">${copyBtnLabel}</button>
-            <button type="button" data-clash-act="claim" style="padding:11px 14px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${primaryBtnBg};color:#1E1B18;font-size:13.5px;font-weight:900;cursor:pointer;">${primaryBtnLabel}</button>
+          <div id="oasis-clash-actions" style="display:none;margin-top:11px;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" data-clash-act="copy-claim" style="padding:11px 14px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#BAE6FD;color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">${copyBtnLabel}</button>
+            <button type="button" data-clash-act="claim" style="padding:11px 14px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${primaryBtnBg};color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">${primaryBtnLabel}</button>
           </div>
         </div>
       `;
@@ -2400,6 +3314,7 @@
       const logEl = overlay.querySelector('#oasis-clash-log');
       const outcomeEl = overlay.querySelector('#oasis-clash-outcome');
       const actionsEl = overlay.querySelector('#oasis-clash-actions');
+      const instantBtn = overlay.querySelector('#oasis-clash-instant-btn');
       const atkHpBar = overlay.querySelector('#oasis-clash-atk-hpbar');
       const atkHpTxt = overlay.querySelector('#oasis-clash-atk-hptxt');
       const defHpBar = overlay.querySelector('#oasis-clash-def-hpbar');
@@ -2438,17 +3353,37 @@
       };
 
       let settled = false;
-      const finishClash = () => {
+      let displayedStepCount = 0;
+      const shownRounds = sim.rounds.slice(0, 6);
+
+      const finishClash = (flushRemainingLogs = false) => {
         if (settled) return;
         settled = true;
-        applyClashStarlight(isNarrowWin);
-        if (isNarrowWin && st && st.neighborDepts && st.neighborDepts[targetDeptId]) {
+        while (turnTimers.length) clearTimeout(turnTimers.pop());
+        if (flushRemainingLogs) {
+          for (let i = displayedStepCount; i < shownRounds.length; i++) {
+            const stp = shownRounds[i];
+            atkHp = stp.attackerHp;
+            defHp = stp.defenderHp;
+            appendClashLog(stp.logText, stp.actor === 'attacker' ? '#38bdf8' : '#f59e0b');
+          }
+          displayedStepCount = shownRounds.length;
+        }
+        atkHp = isWin ? Math.max(1, sim.remainingAttackerHp) : 0;
+        defHp = isWin ? 0 : Math.max(1, sim.remainingDefenderHp);
+        updateHpBars();
+        if (leftWrap) leftWrap.style.transform = 'translate(0, 0)';
+        if (rightWrap) rightWrap.style.transform = 'translate(0, 0)';
+        if (instantBtn) instantBtn.style.display = 'none';
+
+        const { actualDelta, expRes } = applyClashSettlement();
+        if (isWin && st && st.neighborDepts && st.neighborDepts[targetDeptId]) {
           st.neighborDepts[targetDeptId].stolen = true;
         }
         appendPetPatrolLog(
-          isNarrowWin
-            ? `⚔️ 去【${targetDeptName}】切磋【${defender.name}】获胜！获得 +20✨ 并偷学《${cropTitle}》！`
-            : `😅 去【${targetDeptName}】切磋【${defender.name}】惜败，扣除 -10✨（给灵宠升级再战！）`,
+          isWin
+            ? `⚔️ 击败【${targetDeptName}】守园宠【${defender.name}】！收获《${cropTitle}》+${winStarlight}✨ +35 EXP！`
+            : `💥 遭遇【${targetDeptName}】守园宠【${defender.name}】击退，掉落 ${actualDelta}✨（升到Lv.3或趁打盹💤再来！）`,
           ds
         );
         if (ds && typeof ds.setLiveLog === 'function') {
@@ -2460,31 +3395,34 @@
         if (typeof safeOpts.onResolved === 'function') {
           try {
             safeOpts.onResolved({
-              won: isNarrowWin,
-              outcome: isNarrowWin ? 'win' : 'loss',
-              starlightDelta,
-              starlightEarned: isNarrowWin ? 20 : 0,
-              starlightLost: isNarrowWin ? 0 : 10,
+              won: isWin,
+              outcome: isWin ? 'win' : 'loss',
+              starlightDelta: actualDelta,
+              starlightEarned: isWin ? winStarlight : 0,
+              starlightLost: isWin ? 0 : Math.abs(actualDelta),
+              expEarned: isWin ? 35 : 0,
+              newPetLevel: expRes ? expRes.level : atkStats.level,
               message: resultText,
               defenderName: defender.name,
               cropTitle,
               cropWork,
+              simulation: sim,
             });
           } catch (_) {}
         }
         if (outcomeEl) {
-          outcomeEl.style.background = isNarrowWin ? '#DCFCE7' : '#FEE2E2';
+          outcomeEl.style.background = isWin ? '#DCFCE7' : '#FEE2E2';
           outcomeEl.style.borderColor = '#1E1B18';
-          outcomeEl.style.color = isNarrowWin ? '#14532D' : '#991B1B';
+          outcomeEl.style.color = isWin ? '#14532D' : '#991B1B';
           outcomeEl.textContent = resultText;
         }
         if (sparksEl) {
-          sparksEl.textContent = isNarrowWin ? '🏆+20✨' : '😅-10✨';
-          sparksEl.style.color = isNarrowWin ? '#15803D' : '#DC2626';
+          sparksEl.textContent = isWin ? `🏆+${winStarlight}✨` : `💥-8✨`;
+          sparksEl.style.color = isWin ? '#15803D' : '#DC2626';
         }
         if (turnPillEl) {
-          turnPillEl.textContent = isNarrowWin ? '🎉 切磋获胜' : '😅 切磋惜败';
-          turnPillEl.style.background = isNarrowWin ? '#86EFAC' : '#FECACA';
+          turnPillEl.textContent = isWin ? '🎉 遭遇战胜利' : '💥 闯关受挫';
+          turnPillEl.style.background = isWin ? '#86EFAC' : '#FECACA';
         }
         if (actionsEl) {
           actionsEl.style.display = 'grid';
@@ -2507,62 +3445,40 @@
         turnTimers.push(id);
       };
 
-      // Turn 1: Attacker attacks Defender!
-      scheduleTurn(360, () => {
-        if (turnPillEl) turnPillEl.textContent = '第 1 回合';
-        if (leftWrap) leftWrap.style.transform = 'translate(34px, -10px)';
-        if (rightWrap) rightWrap.style.transform = 'translate(8px, 0px)';
-        if (sparksEl) { sparksEl.style.transform = 'scale(1.25)'; sparksEl.textContent = '💥⚡💥'; }
-        defHp = Math.max(0, defHp - t1Dmg);
-        updateHpBars();
-        appendClashLog(`▶ 回合1：我方【${attackerPetObj.name}】使出「${attackerSkill}」！对【${defender.name}】造成 -${t1Dmg} HP！`, '#38bdf8');
-        scheduleTurn(220, () => {
-          if (leftWrap) leftWrap.style.transform = 'translate(0, 0)';
-          if (rightWrap) rightWrap.style.transform = 'translate(0, 0)';
-          if (sparksEl) sparksEl.style.transform = 'scale(1)';
+      if (safeOpts.autoSettle === true) {
+        finishClash(true);
+      } else {
+        shownRounds.forEach((stp, idx) => {
+          scheduleTurn(340 + idx * 480, () => {
+            if (settled) return;
+            displayedStepCount = idx + 1;
+            if (turnPillEl) turnPillEl.textContent = `第 ${stp.round} 回合`;
+            if (stp.actor === 'attacker') {
+              if (leftWrap) leftWrap.style.transform = 'translate(34px, -10px)';
+              if (rightWrap) rightWrap.style.transform = 'translate(8px, 0px)';
+              if (sparksEl) { sparksEl.style.transform = 'scale(1.24)'; sparksEl.textContent = '💥⚡💥'; }
+            } else {
+              if (rightWrap) rightWrap.style.transform = 'translate(-34px, -10px)';
+              if (leftWrap) leftWrap.style.transform = 'translate(-8px, 0px)';
+              if (sparksEl) { sparksEl.style.transform = 'scale(1.24)'; sparksEl.textContent = '🛡️💥🛡️'; }
+            }
+            atkHp = stp.attackerHp;
+            defHp = stp.defenderHp;
+            updateHpBars();
+            appendClashLog(stp.logText, stp.actor === 'attacker' ? '#38bdf8' : '#f59e0b');
+            scheduleTurn(200, () => {
+              if (settled) return;
+              if (leftWrap) leftWrap.style.transform = 'translate(0, 0)';
+              if (rightWrap) rightWrap.style.transform = 'translate(0, 0)';
+              if (sparksEl) sparksEl.style.transform = 'scale(1)';
+            });
+          });
         });
-      });
 
-      // Turn 2: Defender counter-attacks!
-      scheduleTurn(1020, () => {
-        if (turnPillEl) turnPillEl.textContent = '第 2 回合';
-        if (rightWrap) rightWrap.style.transform = 'translate(-34px, -10px)';
-        if (leftWrap) leftWrap.style.transform = 'translate(-8px, 0px)';
-        if (sparksEl) { sparksEl.style.transform = 'scale(1.25)'; sparksEl.textContent = '🛡️💥🛡️'; }
-        atkHp = Math.max(0, atkHp - t2Dmg);
-        updateHpBars();
-        appendClashLog(`▶ 回合2：对方【${defender.name}】发动「${defenderSkill}」护田反击！我方 -${t2Dmg} HP！`, '#facc15');
-        scheduleTurn(220, () => {
-          if (leftWrap) leftWrap.style.transform = 'translate(0, 0)';
-          if (rightWrap) rightWrap.style.transform = 'translate(0, 0)';
-          if (sparksEl) sparksEl.style.transform = 'scale(1)';
+        scheduleTurn(420 + shownRounds.length * 480, () => {
+          finishClash(true);
         });
-      });
-
-      // Turn 3: Decisive Climax & Settlement!
-      scheduleTurn(1700, () => {
-        if (turnPillEl) turnPillEl.textContent = '终极回合';
-        if (isNarrowWin) {
-          if (leftWrap) leftWrap.style.transform = 'translate(38px, -12px)';
-          if (rightWrap) rightWrap.style.transform = 'translate(12px, 4px)';
-          defHp = Math.max(0, defHp - t3DmgDef);
-          atkHp = Math.max(12, atkHp - t3DmgAtk);
-          updateHpBars();
-          appendClashLog(`▶ 回合3：【${attackerPetObj.name}】打出绝杀会心一击（-${t3DmgDef} HP）！⚔️ 切磋获胜！获得 +20✨，顺手带回《${cropTitle}》！`, '#34d399');
-        } else {
-          if (rightWrap) rightWrap.style.transform = 'translate(-36px, -10px)';
-          if (leftWrap) leftWrap.style.transform = 'translate(-12px, 4px)';
-          defHp = Math.max(16, defHp - t3DmgDef);
-          atkHp = Math.max(0, atkHp - t3DmgAtk);
-          updateHpBars();
-          appendClashLog(`▶ 回合3：【${defender.name}】金钟罩稳守菜田（我方 -${t3DmgAtk} HP）！😅 切磋惜败！扣除 -10✨（给灵宠升级再战！）`, '#ef4444');
-        }
-        scheduleTurn(240, () => {
-          if (leftWrap) leftWrap.style.transform = 'translate(0, 0)';
-          if (rightWrap) rightWrap.style.transform = 'translate(0, 0)';
-          finishClash();
-        });
-      });
+      }
 
       let closed = false;
       const closeAll = () => {
@@ -2574,7 +3490,7 @@
           window.removeEventListener('keydown', clashEscListener, true);
           clashEscListener = null;
         }
-        finishClash();
+        finishClash(true);
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
         clashInProgress = false;
       };
@@ -2598,14 +3514,15 @@
         const btn = ev.target && ev.target.closest ? ev.target.closest('[data-clash-act]') : null;
         if (!btn) return;
         const act = btn.getAttribute('data-clash-act');
+        if (act === 'instant-settle') {
+          finishClash(true);
+          return;
+        }
         if (act === 'copy-claim') {
-          safeCopyClashText(cropCopyPayload);
-          if (ds && typeof ds.setLiveLog === 'function') {
-            try {
-              ds.setLiveLog(isNarrowWin
-                ? `📋 已复制《${cropTitle}》灵感并获得 +20✨！`
-                : `📋 已复制《${cropTitle}》灵感回去研究（本次切磋 -10✨，升级灵宠再战！）`);
-            } catch (_) {}
+          if (isWin && cropWork) {
+            triggerLootedSkillDownload(cropWork, targetDeptName, safeOpts);
+          } else {
+            safeCopyClashText(cropCopyPayload);
           }
           closeAll();
           return;
@@ -2625,15 +3542,131 @@
     }
   }
 
+  function attemptNeighborSkillRaid(opts = {}) {
+    const safeOpts = (opts && typeof opts === 'object') ? opts : {};
+    const ds = safeOpts.ds || global.DioramaState || null;
+    const st = (ds && (typeof ds.getState === 'function' ? ds.getState() : ds.state)) || null;
+    const deptId = String(safeOpts.deptId || safeOpts.targetDeptId || (st && st.activeNeighborDeptId) || 'dept_search');
+    const cleanDept = normalizeNeighborDeptKey(deptId);
+    const deptMeta = DEFAULT_NEIGHBOR_DEPTS.find(d => d.id === deptId || d.id === cleanDept) || DEFAULT_NEIGHBOR_DEPTS[1] || DEFAULT_NEIGHBOR_DEPTS[0];
+    const targetDeptName = `${deptMeta.flag || '🌾'} ${deptMeta.deptName || '隔壁部门'}`;
+    const plotIdx = Math.max(0, Math.min(15, Math.floor(Number(safeOpts.plotIdx ?? 0) || 0)));
+    const stdSpot = DEFAULT_WORKSHOP_PADS[plotIdx] || DEFAULT_WORKSHOP_PADS[0];
+    const plotPos = (safeOpts.plotPos && Number.isFinite(Number(safeOpts.plotPos.x)) && Number.isFinite(Number(safeOpts.plotPos.y)))
+      ? { x: Number(safeOpts.plotPos.x), y: Number(safeOpts.plotPos.y) }
+      : { x: stdSpot.x, y: stdSpot.y };
+    const nowMs = Number.isFinite(Number(safeOpts.nowMs)) ? Number(safeOpts.nowMs) : Date.now();
+    const guardInfo = safeOpts.forceGuardState
+      ? buildNeighborGuardStatePayload(cleanDept, String(safeOpts.forceGuardState).trim().toLowerCase(), 9.0, nowMs)
+      : getNeighborGuardState(cleanDept, nowMs);
+
+    const distToGuard = Math.hypot(plotPos.x - guardInfo.x, plotPos.y - guardInfo.y);
+    const skillWork = safeOpts.skillWork || safeOpts.cropWork || null;
+    const skillTitle = skillWork && (skillWork.title || skillWork.name)
+      ? String(skillWork.title || skillWork.name).trim()
+      : `${deptMeta.deptName}精选 Skill`;
+
+    const isStealthSuccess = guardInfo.state === 'sleeping' || (guardInfo.state === 'roaming_away' && distToGuard > 0.36);
+
+    if (isStealthSuccess) {
+      const stealthReward = 8;
+      if (ds && typeof ds.addPoints === 'function') {
+        try { ds.addPoints(stealthReward, 'neighbor_stealth_steal'); } catch (_) {}
+      } else if (st && typeof st.points === 'number') {
+        st.points = Math.max(0, Math.round(st.points + stealthReward));
+      }
+      if (st && st.neighborDepts && st.neighborDepts[deptId]) {
+        st.neighborDepts[deptId].stolen = true;
+      }
+      if (skillWork) {
+        triggerLootedSkillDownload(skillWork, targetDeptName, safeOpts);
+      }
+      const stealthReason = guardInfo.state === 'sleeping' ? '打盹💤' : '溜达喝水不在旁🍙';
+      const msg = `🐾 趁守园灵宠${stealthReason}，静步潜行偷菜成功！获得《${skillTitle}》与 +${stealthReward}✨ 星光！`;
+      appendPetPatrolLog(msg, ds);
+      if (ds && typeof ds.setLiveLog === 'function') {
+        try { ds.setLiveLog(msg); } catch (_) {}
+      }
+      const res = {
+        ok: true,
+        mode: 'stealth',
+        stealth: true,
+        combatTriggered: false,
+        won: true,
+        guardState: guardInfo.state,
+        distToGuard: Number(distToGuard.toFixed(3)),
+        starlightDelta: stealthReward,
+        starlightEarned: stealthReward,
+        starlightLost: 0,
+        skillTitle,
+        skillWork,
+        message: msg,
+      };
+      if (typeof safeOpts.onComplete === 'function') {
+        try { safeOpts.onComplete(res); } catch (_) {}
+      }
+      return res;
+    }
+
+    // Otherwise: MANDATORY RPG PET BATTLE!
+    const clashRes = launchCrossDeptPetClash({
+      ...safeOpts,
+      deptId,
+      targetDeptId: deptId,
+      plotIdx,
+      plotCode: stdSpot.code,
+      skillWork,
+      cropWork: skillWork,
+      onResolved: (battleRes) => {
+        if (typeof safeOpts.onComplete === 'function') {
+          try {
+            safeOpts.onComplete({
+              ...battleRes,
+              ok: true,
+              mode: 'combat',
+              stealth: false,
+              combatTriggered: true,
+              guardState: guardInfo.state,
+              distToGuard: Number(distToGuard.toFixed(3)),
+            });
+          } catch (_) {}
+        }
+      },
+    });
+
+    return {
+      ok: true,
+      mode: 'combat',
+      stealth: false,
+      combatTriggered: true,
+      guardState: guardInfo.state,
+      distToGuard: Number(distToGuard.toFixed(3)),
+      clashResult: clashRes,
+    };
+  }
+
   const PetGardenAI = {
     NAME: MODULE_NAME,
     VERSION: MODULE_VERSION,
     version: MODULE_VERSION,
     GARDEN_ONLY_MAPS,
     PET_BALANCE_RULES,
+    PET_RARITY_LADDER,
+    PET_RARITY_META,
+    PET_LEVEL_MAX,
+    EXP_PER_LEVEL,
     PET_GUARD_TIERS,
     VITALITY_DURATION_MS,
     ICONIC_PET_ARCHETYPES,
+    normalizePetRarity,
+    rollNormalDiyPetRarity,
+    rollLegendaryTicketPetRarity,
+    computePetCombatStats,
+    simulatePetBattle,
+    gainPetExp,
+    adoptDefaultPet,
+    chatWithMyPet,
+    bindImeSafeInputEvents,
     resolveRecognizablePetVisuals,
     extractCleanPetNameFromPrompt,
     balancePetStatsFairly,
@@ -2650,7 +3683,10 @@
     drawPixelPetToCanvas,
     openPetDashboard,
     closePetDashboard,
+    getNeighborGuardState,
+    setNeighborGuardStateOverride,
     getNeighborGuardianPets,
+    attemptNeighborSkillRaid,
     launchCrossDeptPetClash,
     createController,
     init(ctx = {}) {

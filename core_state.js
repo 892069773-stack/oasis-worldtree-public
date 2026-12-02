@@ -21,8 +21,12 @@
   const TOTAL_OUTFITS = 108;
   const DEFAULT_UNLOCKED_OUTFITS = 68;
 
-  const ACTIVE_MAP_IDS = Object.freeze(['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'pizza_kitchen']);
-  const MAP_IDS = ['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'pizza_kitchen'];
+  const LEGENDARY_PET_TICKETS_KEY = 'oasis_legendary_pet_tickets_v1';
+  const LEGENDARY_STARTER_CLAIMED_KEY = 'oasis_legendary_pet_starter_claimed_v1';
+  const PET_ROSTER_KEY = 'oasis_pet_roster_v1';
+
+  const ACTIVE_MAP_IDS = Object.freeze(['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen']);
+  const MAP_IDS = ['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen'];
   const LEGACY_MAP_IDS = Object.freeze(['wardrobe', 'bazaar']);
 
   function normalizeMapId(rawMapId) {
@@ -2345,6 +2349,37 @@
       ],
     },
 
+    gacha_hall: {
+      id: 'gacha_hall',
+      icon: '🎰',
+      shortZh: '祈愿抽卡大厅',
+      shortEn: 'Gacha Hall',
+      titleZh: '🎰 星光祈愿抽卡大厅 · 传说神装与源码锻宠台',
+      titleEn: 'Starlight Gacha Hall · Legendary Outfits & Pet Code Forge',
+      subtitleZh: '中央星盘召唤祭坛 · 左侧传说六翼/御剑礼装展台 · 右侧传说宠物源码召唤台',
+      subtitleEn: 'Center Summon Altar · Left SSR Outfit Stage · Right Pet Code Forge',
+      bg: 'maps/map_gacha_hall.webp?v=33.0',
+      spawn: { x: 0.24, y: 0.72 },
+      defaultSpawn: { x: 0.24, y: 0.72 },
+      walkBounds: { minX: 0.10, maxX: 0.90, minY: 0.30, maxY: 0.90 },
+      altarPos: { x: 0.50, y: 0.50, r: 0.14, labelZh: '🌠 星盘召唤祭坛 · 点击开启祈愿' },
+      portals: [
+        {
+          id: 'portal_gacha_hall_to_studio',
+          to: 'studio',
+          dir: 'W',
+          x: 0.14,
+          y: 0.74,
+          r: 0.08,
+          targetSpawn: { x: 0.875, y: 0.515 },
+          labelZh: '🏢 返回我的工区',
+          labelEn: '🏢 Back to My Workspace',
+          color: '#f59e0b',
+          vfx: 'return_arch',
+        },
+      ],
+    },
+
     pizza_kitchen: {
       id: 'pizza_kitchen',
       icon: '🍕',
@@ -3445,18 +3480,96 @@
     const pixelFrames = sanitizePetPixelFrames(rawPet.pixelFrames);
     const spriteDataUrls = sanitizePetSpriteDataUrls(rawPet.spriteDataUrls || rawPet.spriteDataUrl);
 
+    const VALID_PET_RARITIES = ['C', 'B', 'A', 'S', 'SR', 'SSR'];
+    const rawRar = String(rawPet.rarity || '').trim().toUpperCase();
+    const rarity = VALID_PET_RARITIES.includes(rawRar) ? rawRar : 'C';
+    const level = Number.isFinite(Number(rawPet.level))
+      ? Math.max(1, Math.min(5, Math.floor(Number(rawPet.level))))
+      : 1;
+    const exp = Number.isFinite(Number(rawPet.exp))
+      ? Math.max(0, Math.min(9999, Math.floor(Number(rawPet.exp))))
+      : 0;
+    const title = typeof rawPet.title === 'string' && rawPet.title.trim()
+      ? rawPet.title.trim().slice(0, 48)
+      : '';
+    const personaPrompt = typeof rawPet.personaPrompt === 'string' && rawPet.personaPrompt.trim()
+      ? rawPet.personaPrompt.trim().slice(0, 400)
+      : '';
+    const element = typeof rawPet.element === 'string' && rawPet.element.trim()
+      ? rawPet.element.trim().slice(0, 24)
+      : '';
+    const skills = Array.isArray(rawPet.skills)
+      ? rawPet.skills.slice(0, 4).map(sk => {
+          if (typeof sk === 'string') return { name: sk.trim().slice(0, 32), desc: '' };
+          if (sk && typeof sk === 'object' && !Array.isArray(sk)) {
+            return {
+              name: String(sk.name || sk.skillName || '星辉一击').trim().slice(0, 32),
+              desc: String(sk.desc || sk.description || '').trim().slice(0, 120),
+              mult: Number.isFinite(Number(sk.mult)) ? Number(sk.mult) : undefined,
+              element: typeof sk.element === 'string' ? sk.element.slice(0, 16) : undefined,
+            };
+          }
+          return null;
+        }).filter(Boolean)
+      : [];
+
+    let visualSpec = null;
+    if (rawPet.visualSpec && typeof rawPet.visualSpec === 'object' && !Array.isArray(rawPet.visualSpec)) {
+      const vs = rawPet.visualSpec;
+      let cleanGrid = null;
+      if (Array.isArray(vs.pixelGrid16x16) && vs.pixelGrid16x16.length > 0) {
+        cleanGrid = vs.pixelGrid16x16.slice(0, 24).map(row => {
+          if (Array.isArray(row)) {
+            return row.slice(0, 24).map(cell => String(cell == null ? '' : cell).trim().slice(0, 24));
+          }
+          return String(row == null ? '' : row).slice(0, 32);
+        });
+      }
+      const cleanVsPalette = vs.palette && typeof vs.palette === 'object' ? sanitizePetPalette(vs.palette) : undefined;
+      visualSpec = {
+        archetype: String(vs.archetype || '').trim().slice(0, 32),
+        skinHex: String(vs.skinHex || '').trim().slice(0, 16),
+        hairStyle: String(vs.hairStyle || '').trim().slice(0, 24),
+        hairHex: String(vs.hairHex || '').trim().slice(0, 16),
+        eyeStyle: String(vs.eyeStyle || '').trim().slice(0, 24),
+        eyeHex: String(vs.eyeHex || '').trim().slice(0, 16),
+        outfitHex: String(vs.outfitHex || '').trim().slice(0, 16),
+        capeHex: String(vs.capeHex || '').trim().slice(0, 16),
+        auraHex: String(vs.auraHex || auraHex).trim().slice(0, 16),
+        auraType: String(vs.auraType || '').trim().slice(0, 24),
+        weaponType: String(vs.weaponType || '').trim().slice(0, 24),
+        ...(cleanVsPalette ? { palette: cleanVsPalette } : {}),
+        ...(cleanGrid ? { pixelGrid16x16: cleanGrid } : {}),
+      };
+    }
+
     return {
       id: String(rawPet.id || ('pet_' + Date.now().toString(36))).slice(0, 48),
       name: cleanName,
+      title,
       species,
       emoji,
       spriteKey,
       auraHex,
+      rarity,
+      level,
+      exp,
+      personaPrompt,
+      element,
+      skills,
+      ...(visualSpec ? { visualSpec } : {}),
+      compositional: Boolean(rawPet.compositional),
+      bodyArchetype: typeof rawPet.bodyArchetype === 'string' ? rawPet.bodyArchetype.slice(0, 24) : '',
+      overlays: Array.isArray(rawPet.overlays) ? rawPet.overlays.slice(0, 4).map(s => String(s).slice(0, 24)) : [],
+      affection: Number.isFinite(Number(rawPet.affection)) ? Math.max(0, Math.min(999, Math.floor(Number(rawPet.affection)))) : 60,
+      followsPlayer: Boolean(rawPet.followsPlayer),
+      vitalityExpiresAt: Number.isFinite(Number(rawPet.vitalityExpiresAt)) ? Math.floor(Number(rawPet.vitalityExpiresAt)) : undefined,
+      dailyGuardedStarlight: Number.isFinite(Number(rawPet.dailyGuardedStarlight)) ? Math.max(0, Math.floor(Number(rawPet.dailyGuardedStarlight))) : 0,
       speedStat: bal.speedStat,
       guardStat: bal.guardStat,
       lootStat: bal.lootStat,
       totalBudget: bal.totalBudget,
-      raidBonusPct: bal.raidBonusPct,
+      raidBonusPct: Number.isFinite(Number(rawPet.raidBonusPct)) ? Math.max(10, Math.min(35, Math.round(Number(rawPet.raidBonusPct)))) : bal.raidBonusPct,
       gooseDodgePct: bal.gooseDodgePct,
       gardenShieldPct: bal.gardenShieldPct,
       balanceAdjusted: Boolean(rawPet.balanceAdjusted || bal.balanceAdjusted),
@@ -4003,6 +4116,8 @@
       dailyGalleryTryDate: '',
       lastGalleryVerdict: null,
       customAiPet: null,
+      petRoster: [],
+      legendaryPetTickets: 1,
       dailyPetForgeDate: '',
       dailyCaps: createDefaultDailyCaps(ymd),
       gacha: createDefaultGachaState(),
@@ -4170,7 +4285,7 @@
     'pizzaFourDims', 'pizzaFourDimsBonusClaimed', 'lastMerchantAiEval',
     'pizzaSquad',
     'galleryExhibits', 'reusedGalleryIds', 'dailyGallerySoldDate', 'dailyGalleryTryDate', 'lastGalleryVerdict',
-    'customAiPet', 'dailyPetForgeDate',
+    'customAiPet', 'petRoster', 'legendaryPetTickets', 'dailyPetForgeDate',
     'dailyCaps', 'gacha',
     'treeBottlenecks', 'upvotedBottleneckIds', 'dailyBottleneckVoteDate', 'dailyBottleneckVoteCount', 'dailyRootCauseDate',
   ];
@@ -5077,6 +5192,15 @@
       const cleanCustomPet = sanitizeCustomAiPetObject(parsed.customAiPet);
       if (cleanCustomPet) {
         target.customAiPet = cleanCustomPet;
+      }
+      if (Array.isArray(parsed.petRoster)) {
+        target.petRoster = parsed.petRoster
+          .map(p => sanitizeCustomAiPetObject(p))
+          .filter(Boolean)
+          .slice(0, 24);
+      }
+      if (Number.isFinite(Number(parsed.legendaryPetTickets))) {
+        target.legendaryPetTickets = Math.max(0, Math.min(999, Math.floor(Number(parsed.legendaryPetTickets))));
       }
       if (parsed.dailyCaps && typeof parsed.dailyCaps === 'object' && !Array.isArray(parsed.dailyCaps)) {
         const dc = parsed.dailyCaps;
@@ -10146,6 +10270,94 @@
     };
   }
 
+  function ensureStarterLegendaryPetTicketInitialized() {
+    const lsRaw = safeStorageGet(LEGENDARY_PET_TICKETS_KEY);
+    if (lsRaw !== null && lsRaw !== undefined && lsRaw !== '') {
+      const parsed = Math.max(0, Math.min(999, Math.floor(Number(lsRaw) || 0)));
+      rawState.legendaryPetTickets = parsed;
+      return parsed;
+    }
+    const starterClaimed = safeStorageGet(LEGENDARY_STARTER_CLAIMED_KEY) === '1';
+    const initialTickets = Number.isFinite(Number(rawState.legendaryPetTickets))
+      ? Math.max(0, Math.floor(Number(rawState.legendaryPetTickets)))
+      : (starterClaimed ? 0 : 1);
+    rawState.legendaryPetTickets = initialTickets;
+    safeStorageSet(LEGENDARY_PET_TICKETS_KEY, String(initialTickets));
+    return initialTickets;
+  }
+
+  function getLegendaryPetTickets() {
+    return ensureStarterLegendaryPetTicketInitialized();
+  }
+
+  function addLegendaryPetTicket(delta = 1) {
+    const cur = ensureStarterLegendaryPetTicketInitialized();
+    const step = Number.isFinite(Number(delta)) ? Math.trunc(Number(delta)) : 1;
+    const next = Math.max(0, Math.min(999, cur + step));
+    batch(st => {
+      st.legendaryPetTickets = next;
+    });
+    safeStorageSet(LEGENDARY_PET_TICKETS_KEY, String(next));
+    saveNow();
+    emit('gacha:legendaryTicketChanged', { tickets: next, delta: next - cur });
+    return next;
+  }
+
+  function consumeLegendaryPetTicket() {
+    const cur = getLegendaryPetTickets();
+    if (cur <= 0) return false;
+    addLegendaryPetTicket(-1);
+    return true;
+  }
+
+  function canClaimStarterLegendaryPetTicket() {
+    return safeStorageGet(LEGENDARY_STARTER_CLAIMED_KEY) !== '1';
+  }
+
+  function claimStarterLegendaryPetTicket() {
+    if (!canClaimStarterLegendaryPetTicket()) {
+      return { ok: false, alreadyClaimed: true, tickets: getLegendaryPetTickets() };
+    }
+    safeStorageSet(LEGENDARY_STARTER_CLAIMED_KEY, '1');
+    const next = addLegendaryPetTicket(1);
+    return { ok: true, alreadyClaimed: false, tickets: next };
+  }
+
+  function getPetRoster() {
+    if (!Array.isArray(rawState.petRoster)) {
+      const lsRoster = safeStorageGet(PET_ROSTER_KEY);
+      if (lsRoster) {
+        try {
+          const parsed = JSON.parse(lsRoster);
+          if (Array.isArray(parsed)) {
+            rawState.petRoster = parsed.map(p => sanitizeCustomAiPetObject(p)).filter(Boolean).slice(0, 24);
+          }
+        } catch (_) {}
+      }
+      if (!Array.isArray(rawState.petRoster)) rawState.petRoster = [];
+    }
+    const active = getCustomAiPet();
+    if (active && !rawState.petRoster.some(p => p && p.id === active.id)) {
+      rawState.petRoster.unshift(active);
+    }
+    return rawState.petRoster.map(p => ({ ...p }));
+  }
+
+  function addPetToRoster(petObj) {
+    const sanitized = sanitizeCustomAiPetObject(petObj);
+    if (!sanitized) return getPetRoster();
+    const cur = getPetRoster().filter(p => p && p.id !== sanitized.id);
+    cur.unshift(sanitized);
+    const trimmed = cur.slice(0, 24);
+    batch(st => {
+      st.petRoster = trimmed;
+    });
+    safeStorageSet(PET_ROSTER_KEY, JSON.stringify(trimmed));
+    saveNow();
+    emit('pet:rosterUpdated', { roster: trimmed, added: sanitized });
+    return trimmed;
+  }
+
   function getCustomAiPet() {
     if (!rawState.customAiPet || typeof rawState.customAiPet !== 'object' || Array.isArray(rawState.customAiPet)) {
       return null;
@@ -10174,10 +10386,13 @@
 
     batch(st => {
       st.customAiPet = sanitized;
+      const prevRoster = Array.isArray(st.petRoster) ? st.petRoster.filter(p => p && p.id !== sanitized.id) : [];
+      st.petRoster = [sanitized, ...prevRoster].slice(0, 24);
       if (firstToday) {
         st.dailyPetForgeDate = ymd;
       }
     });
+    safeStorageSet(PET_ROSTER_KEY, JSON.stringify(rawState.petRoster));
 
     const rewardPoints = firstToday ? 25 : 0;
     if (rewardPoints > 0) {
@@ -12635,6 +12850,14 @@
     saveCustomAiPet,
     tuneCustomAiPet,
     updateCustomAiPet: tuneCustomAiPet,
+    getPetRoster,
+    addPetToRoster,
+    LEGENDARY_PET_TICKETS_KEY,
+    getLegendaryPetTickets,
+    addLegendaryPetTicket,
+    consumeLegendaryPetTicket,
+    canClaimStarterLegendaryPetTicket,
+    claimStarterLegendaryPetTicket,
     balancePetStatsFairly,
     PET_BALANCE_RULES,
     getTreeBottleneckWall,

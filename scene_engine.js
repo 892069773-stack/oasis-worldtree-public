@@ -277,8 +277,9 @@
       flag: '🇨🇳',
       icon: '🏔️',
       bgKey: 'courtyard_cn',
-      bg: 'maps/map_courtyard_cn.webp?v=32.6',
+      bg: 'maps/map_courtyard_cn.webp?v=33.0',
       accent: '#0F766E',
+      polaroidCalib: Object.freeze({ x: 0.844, y: 0.282, skewY: 0.44, skewX: 0.0, w: 132, h: 92 }),
       vfxType: 'ink_mist',
       portalLabelZh: '🏔️ 水墨山水庭院 · 后花园',
       portalLabelEn: '🏔️ Ink-Wash Courtyard',
@@ -307,8 +308,9 @@
       flag: '🇺🇸',
       icon: '🌅',
       bgKey: 'courtyard_us',
-      bg: 'maps/map_courtyard_us.webp?v=32.6',
+      bg: 'maps/map_courtyard_us.webp?v=33.0',
       accent: '#EA580C',
+      polaroidCalib: Object.freeze({ x: 0.771, y: 0.278, skewY: 0.43, skewX: 0.0, w: 124, h: 88 }),
       vfxType: 'california_sunset',
       portalLabelZh: '🌅 加州落日庭院 · 后花园',
       portalLabelEn: '🌅 California Sunset Courtyard',
@@ -337,8 +339,9 @@
       flag: '🇸🇬',
       icon: '🦁',
       bgKey: 'courtyard_sg',
-      bg: 'maps/map_courtyard_sg.webp?v=32.6',
+      bg: 'maps/map_courtyard_sg.webp?v=33.0',
       accent: '#059669',
+      polaroidCalib: Object.freeze({ x: 0.816, y: 0.395, skewY: 0.20, skewX: 0.0, w: 102, h: 72 }),
       vfxType: 'merlion_spray',
       portalLabelZh: '🦁 花园城市狮城庭院 · 后花园',
       portalLabelEn: '🦁 Merlion Garden Courtyard',
@@ -367,8 +370,9 @@
       flag: '🇯🇵',
       icon: '🌸',
       bgKey: 'courtyard_jp',
-      bg: 'maps/map_courtyard_jp.webp?v=32.6',
+      bg: 'maps/map_courtyard_jp.webp?v=33.0',
       accent: '#DB2777',
+      polaroidCalib: Object.freeze({ x: 0.868, y: 0.218, skewY: 0.44, skewX: 0.0, w: 106, h: 76 }),
       vfxType: 'sakura_petals',
       portalLabelZh: '🌸 樱花庭院 · 后花园',
       portalLabelEn: '🌸 Sakura Courtyard',
@@ -993,18 +997,19 @@
     studio_us:            'maps/map_studio_us.webp?v=32.1',
     studio_sg:            'maps/map_studio_sg.webp?v=32.1',
     studio_jp:            'maps/map_studio_jp.webp?v=32.1',
-    courtyard:            'maps/map_courtyard_cn.webp?v=32.6',
-    courtyard_cn:         'maps/map_courtyard_cn.webp?v=32.6',
-    courtyard_us:         'maps/map_courtyard_us.webp?v=32.6',
-    courtyard_sg:         'maps/map_courtyard_sg.webp?v=32.6',
-    courtyard_jp:         'maps/map_courtyard_jp.webp?v=32.6',
+    courtyard:            'maps/map_courtyard_cn.webp?v=33.0',
+    courtyard_cn:         'maps/map_courtyard_cn.webp?v=33.0',
+    courtyard_us:         'maps/map_courtyard_us.webp?v=33.0',
+    courtyard_sg:         'maps/map_courtyard_sg.webp?v=33.0',
+    courtyard_jp:         'maps/map_courtyard_jp.webp?v=33.0',
     plaza:                'maps/map_plaza.webp?v=32.1',
     studio_wing2:         'maps/map_studio_wing2.webp?v=31.0',
     studio_wing3:         'maps/map_studio_wing3.webp?v=31.0',
     studio_wing4:         'maps/map_studio_wing4.webp?v=31.0',
     pizza_kitchen:        'maps/map_pizza_kitchen.webp?v=31.0',
     gacha:                'maps/map_gacha.webp?v=31.0',
-    gallery:              'maps/map_gallery.webp?v=32.6',
+    gacha_hall:           'maps/map_gacha_hall.webp?v=33.0',
+    gallery:              'maps/map_gallery.webp?v=33.0',
     gallery_futuristic:   'maps/map_gallery_futuristic.webp?v=31.0',
     gallery_pizza_museum: 'maps/map_gallery_pizza_museum.webp?v=31.0',
     palace:               'maps/map_palace.webp?v=23',
@@ -1328,6 +1333,9 @@
   let gramophonePropImg = null;
   let gramophoneImgReady = false;
 
+  let bpHoodedElderImg = null;
+  let bpHoodedElderImgReady = false;
+
   function preloadAssets() {
     Object.entries(MAP_BG_FILES).forEach(([id, src]) => {
       const img = new Image();
@@ -1353,8 +1361,19 @@
       gImg.decoding = 'async';
       gImg.onload = () => { gramophoneImgReady = true; };
       gImg.onerror = () => { gramophoneImgReady = false; };
-      gImg.src = 'sprites/cameos/prop_gramophone.png?v=32.6';
+      gImg.src = 'sprites/cameos/prop_gramophone.png?v=33.0';
       gramophonePropImg = gImg;
+
+      const bpImg = new Image();
+      bpImg.decoding = 'async';
+      bpImg.onload = () => {
+        bpHoodedElderImgReady = true;
+        sprites.npc_bp_hooded_elder = bpImg;
+      };
+      bpImg.onerror = () => { bpHoodedElderImgReady = false; };
+      bpImg.src = 'sprites/npcs/npc_bp_hooded_elder.png?v=33.0';
+      bpHoodedElderImg = bpImg;
+      sprites.npc_bp_hooded_elder = bpImg;
     }
   }
 
@@ -2261,6 +2280,7 @@
     neighbor:          Object.freeze({ minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 }),
     lighthouse:        Object.freeze({ minX: 0.045, maxX: 0.930, minY: 0.355, maxY: 0.745 }),
     gacha:             Object.freeze({ minX: 0.060, maxX: 0.940, minY: 0.380, maxY: 0.920 }),
+    gacha_hall:        Object.freeze({ minX: 0.115, maxX: 0.885, minY: 0.295, maxY: 0.885 }),
   });
 
   function getStudioRectObstacles() {
@@ -2563,6 +2583,18 @@
       return { x: wx, y: wy };
     }
 
+    if (mapId === 'gacha_hall') {
+      let gx = Math.max(0.115, Math.min(0.885, x));
+      let gy = Math.max(0.295, Math.min(0.885, y));
+      if (!isAstral) {
+        // Smoothly slide around the central golden armillary sphere plinth (`0.500, 0.495`)
+        const c = resolveEllipseObstacle(prevX, prevY, gx, gy, 0.500, 0.495, 0.086, 0.054);
+        gx = Math.max(0.115, Math.min(0.885, c.x));
+        gy = Math.max(0.295, Math.min(0.885, c.y));
+      }
+      return { x: gx, y: gy };
+    }
+
     if (mapId === 'gacha') {
       const g = getGachaWalkGeom();
       const gx = Math.max(b.minX, Math.min(b.maxX, x));
@@ -2640,7 +2672,8 @@
     // v32.1 Mega 80-Seat Country Office Wings (CN / US / SG / JP):
     // Wide open central cross corridors (`x: 0.44..0.56`, `y: 0.47..0.57`) + open walkable aisles across all 4 bays!
     if (isMvpMode()) {
-      let sx = Math.max(0.085, Math.min(0.915, x));
+      const inEastHall = y >= 0.435 && y <= 0.585;
+      let sx = Math.max(0.075, Math.min(inEastHall ? 0.938 : 0.915, x));
       let sy = Math.max(0.145, Math.min(0.915, y));
       if (!isAstral && sy < 0.192 && (sx < 0.340 || sx > 0.660)) {
         sy = 0.192;
@@ -2715,6 +2748,10 @@
 
     if (mapId === 'gallery') {
       return !isMvpMode() && Math.hypot((nx - 0.500) / 0.048, (ny - 0.285) / 0.030) < 1.0;
+    }
+
+    if (mapId === 'gacha_hall') {
+      return Math.hypot((nx - 0.500) / 0.086, (ny - 0.495) / 0.054) < 1.0;
     }
 
     if (mapId === 'gacha') {
@@ -2966,7 +3003,7 @@
     if (!ds.MAPS.gallery) {
       ds.MAPS.gallery = {
         id: 'gallery',
-        bg: 'maps/map_gallery.webp?v=32.6',
+        bg: 'maps/map_gallery.webp?v=33.0',
         icon: mvp ? '🏆' : '🏛️',
         shortZh: mvp ? 'Top Skill' : '知识画廊',
         shortEn: mvp ? 'Top Skill' : 'Knowledge Gallery',
@@ -2985,7 +3022,7 @@
         portals: [],
       };
     }
-    ds.MAPS.gallery.bg = 'maps/map_gallery.webp?v=32.6';
+    ds.MAPS.gallery.bg = 'maps/map_gallery.webp?v=33.0';
     ds.MAPS.gallery.icon = mvp ? '🏆' : '🏛️';
     ds.MAPS.gallery.shortZh = mvp ? 'Top Skill' : '知识画廊';
     ds.MAPS.gallery.shortEn = mvp ? 'Top Skill' : 'Knowledge Gallery';
@@ -3259,6 +3296,22 @@
             labelJa: ctMeta.portalLabelJa,
             color: ctMeta.accent,
             vfx: 'courtyard_garden_arch',
+          },
+          {
+            id: 'portal_studio_to_gacha_hall',
+            to: 'gacha_hall',
+            dir: 'E',
+            x: 0.935,
+            y: 0.500,
+            standX: 0.875,
+            standY: 0.515,
+            r: 0.084,
+            targetSpawn: { x: 0.255, y: 0.735 },
+            labelZh: tScene('portal.toGachaHall', '🎰 星光抽卡大厅', '🎰 Starlight Gacha Hall', '🎰 星光ガチャ聖殿'),
+            labelEn: '🎰 Starlight Gacha Hall',
+            labelJa: '🎰 星光ガチャ聖殿',
+            color: '#F59E0B',
+            vfx: 'gacha_astral_arch',
           },
         ];
       } else {
@@ -3541,6 +3594,42 @@
         ds.MAPS.gacha.portals[0].targetSpawn = { x: 0.60, y: 0.80 };
       }
     }
+
+    // v33.0 Walkable `gacha_hall` (`🎰 星光祈愿抽卡大厅` — Direct Right-Side Annex of `studio`)
+    ds.MAPS.gacha_hall = {
+      id: 'gacha_hall',
+      icon: '🎰',
+      shortZh: tScene('gachaHall.short', '星光抽卡大厅', 'Starlight Gacha Hall', '星光ガチャ聖殿'),
+      shortEn: 'Starlight Gacha Hall',
+      shortJa: '星光ガチャ聖殿',
+      titleZh: tScene('gachaHall.title', '🎰 星光祈愿抽卡大厅 · 传说神装 & 源码灵宠召唤殿', '🎰 Starlight Gacha Hall · SSR Outfits & Pet Code Forge', '🎰 星光ガチャ聖殿・伝説衣装＆AIペット召喚'),
+      titleEn: '🎰 Starlight Gacha Hall · SSR Outfits & Pet Code Forge',
+      titleJa: '🎰 星光ガチャ聖殿・伝説衣装＆AIペット召喚',
+      subtitleZh: '中央星盘抽卡 · 左侧展台试穿5★神装 · 右侧符文砧上传源码自制传说灵宠 · 左下木门回我的工区',
+      subtitleEn: 'Center Summon Astrolabe · Left SSR Outfit Stage · Right Source-Code Pet Forge · SW Archway to Office',
+      subtitleJa: '中央天球儀ガチャ・左ステージSSR試着・右ルーン金床AIペット鍛造・左下扉でオフィスへ',
+      bg: 'maps/map_gacha_hall.webp?v=33.0',
+      defaultSpawn: { x: 0.500, y: 0.735 },
+      walkBounds: { minX: 0.115, maxX: 0.885, minY: 0.295, maxY: 0.885 },
+      portals: [
+        {
+          id: 'portal_gacha_hall_to_studio',
+          to: 'studio',
+          dir: 'SW',
+          x: 0.148,
+          y: 0.745,
+          standX: 0.245,
+          standY: 0.735,
+          r: 0.088,
+          targetSpawn: { x: 0.875, y: 0.515 },
+          labelZh: tScene('gachaHall.returnOffice', '🚪 返回我的工区', '🚪 Back to My Office', '🚪 オフィスへ戻る'),
+          labelEn: '🚪 Back to My Office',
+          labelJa: '🚪 オフィスへ戻る',
+          color: '#F59E0B',
+          vfx: 'return_arch',
+        },
+      ],
+    };
 
     // 4. Sync Studio Desks (MVP: 80-seat Mega Country Hall `CN/US/SG/JP-01..80`; Legacy: 36-seat) & 16 Symmetrical Farm Plots
     const targetDeskTemplates = getActiveStudioDeskTemplateList(st);
@@ -4983,17 +5072,99 @@
     return true;
   }
 
+  let imeComposingNow = false;
+  if (typeof global !== 'undefined' && typeof global.addEventListener === 'function') {
+    global.addEventListener('compositionstart', () => { imeComposingNow = true; }, true);
+    global.addEventListener('compositionend', () => { imeComposingNow = false; }, true);
+  }
+
+  function isEditableElement(el) {
+    if (!el || typeof el !== 'object') return false;
+    const tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (el.isContentEditable) return true;
+    if (typeof el.closest === 'function' && el.closest('input, textarea, select, [contenteditable="true"]')) {
+      return true;
+    }
+    return false;
+  }
+
+  function isGoldenGuideActionPermitted(actionCtx) {
+    const gg = global.OasisGoldenGuide;
+    if (!gg || typeof gg.isActive !== 'function' || !gg.isActive()) return true;
+    if (typeof gg.isActionAllowed === 'function') {
+      try {
+        return gg.isActionAllowed(actionCtx) !== false;
+      } catch (_) {
+        return true;
+      }
+    }
+    return true;
+  }
+
+  function resolveGoldenGuideCanvasTarget(mapId, ds, st) {
+    const gg = global.OasisGoldenGuide;
+    if (!gg || typeof gg.isActive !== 'function' || !gg.isActive()) return null;
+    let raw = null;
+    try {
+      if (typeof gg.getCurrentTarget === 'function') raw = gg.getCurrentTarget();
+      else if (typeof gg.getTarget === 'function') raw = gg.getTarget();
+    } catch (_) {}
+    const stepId = String((raw && (raw.stepId || raw.id || raw.step)) || (typeof gg.getCurrentStepId === 'function' ? gg.getCurrentStepId() : '') || '').toLowerCase();
+    const targetMap = String((raw && (raw.mapId || raw.map)) || '').trim();
+    if (targetMap && targetMap !== mapId) return null;
+
+    if (raw && Number.isFinite(Number(raw.x)) && Number.isFinite(Number(raw.y))) {
+      const normR = Number.isFinite(Number(raw.r))
+        ? Number(raw.r)
+        : (Number.isFinite(Number(raw.radius)) ? Number(raw.radius) : 0.085);
+      return {
+        x: Number(raw.x),
+        y: Number(raw.y),
+        r: normR,
+        radius: normR,
+        label: String(raw.label || raw.labelZh || raw.title || '').trim(),
+        stepId,
+      };
+    }
+    if (mapId === 'studio') {
+      if (stepId.includes('mood') || stepId.includes('desk') || stepId === '1' || stepId === 'step_1') {
+        const myDesk = getMyAssignedDesk(ds, st);
+        const seat = myDesk ? getDeskVisualSeat(myDesk) : { x: 0.42, y: 0.44 };
+        return { x: seat.x, y: seat.y, r: 0.085, radius: 0.085, label: '✨ 点击工位或顶部【今日心情】设置状态', stepId };
+      }
+      if (stepId.includes('gacha') || stepId.includes('portal') || stepId === '2' || stepId === 'step_2') {
+        return { x: 0.935, y: 0.500, r: 0.088, radius: 0.088, label: '✨ 顺金光前往右侧【🎰 星光抽卡大厅】', stepId };
+      }
+    }
+    if (mapId === 'gacha_hall') {
+      return { x: 0.500, y: 0.500, r: 0.115, radius: 0.115, label: '✨ 点击中央星盘召唤祭坛体验祈愿抽卡', stepId };
+    }
+    return null;
+  }
+
   function isCourtyardMomentsOpen() {
     return Boolean(
       (global.OasisCourtyardMoments && typeof global.OasisCourtyardMoments.isOpen === 'function' && global.OasisCourtyardMoments.isOpen()) ||
       (global.OasisCourtyardCameos && typeof global.OasisCourtyardCameos.isOpen === 'function' && global.OasisCourtyardCameos.isOpen()) ||
       (global.OasisBgmEngine && typeof global.OasisBgmEngine.isJukeboxModalOpen === 'function' && global.OasisBgmEngine.isJukeboxModalOpen()) ||
       (global.OasisBgmEngine && typeof global.OasisBgmEngine.isJukeboxOpen === 'function' && global.OasisBgmEngine.isJukeboxOpen()) ||
-      (typeof document !== 'undefined' && document.getElementById('oasis-vinyl-jukebox-modal'))
+      (global.OasisModules?.GachaCinema && typeof global.OasisModules.GachaCinema.isOpen === 'function' && global.OasisModules.GachaCinema.isOpen()) ||
+      (typeof document !== 'undefined' && (
+        document.getElementById('oasis-vinyl-jukebox-modal') ||
+        document.getElementById('oasis-legendary-pet-forge-modal') ||
+        document.getElementById('oasis-pet-duel-modal')
+      ))
     );
   }
 
-  function isTypingInInput() {
+  function isTypingInInput(ev) {
+    if (ev && (ev.isComposing || ev.keyCode === 229 || isEditableElement(ev.target))) {
+      return true;
+    }
+    if (imeComposingNow) {
+      return true;
+    }
     if (isCourtyardMomentsOpen()) {
       return true;
     }
@@ -5001,10 +5172,7 @@
       return true;
     }
     if (typeof document === 'undefined') return false;
-    const el = document.activeElement;
-    if (!el) return false;
-    const tag = el.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+    return isEditableElement(document.activeElement);
   }
 
   function syncPlayerFromState(snapCamera = false) {
@@ -7203,6 +7371,90 @@
           ),
         });
       }
+    } else if (mapId === 'gacha_hall') {
+      list.push({
+        id: 'gacha_summon_altar',
+        kind: 'gacha_summon_altar',
+        mapId: 'gacha_hall',
+        name: triScene('🎰 中央星盘祈愿祭坛', '🎰 Center Astrolabe Summon Altar', '🎰 中央天球儀ガチャ祭壇', curLang),
+        sprite: 'prop_beacon',
+        x: 0.500,
+        y: 0.500,
+        r: 0.145,
+        standX: 0.500,
+        standY: 0.735,
+        interactionRadius: 0.255,
+        priority: 8,
+        promptLabel: triScene(
+          '🎰 星盘祈愿召唤台 · 点击或按 [E] 开启抽卡',
+          '🎰 Astrolabe Summon Altar · Click or [E] to Pull',
+          '🎰 天球儀ガチャ祭壇・クリック / [E] で召喚',
+          curLang
+        ),
+      });
+
+      list.push({
+        id: 'gacha_outfit_stage',
+        kind: 'gacha_outfit_stage',
+        mapId: 'gacha_hall',
+        name: triScene('👑 5★ 传说神装试穿展台', '👑 5★ SSR Legendary Outfit Stage', '👑 5★ 伝説衣装プレビューステージ', curLang),
+        sprite: 'char_stylist',
+        x: 0.225,
+        y: 0.360,
+        r: 0.118,
+        standX: 0.330,
+        standY: 0.500,
+        interactionRadius: 0.185,
+        priority: 6,
+        promptLabel: triScene(
+          '👑 传说级六翼/黑闪/御剑/浮游炮神装展台 · 点击或按 [E] 试穿',
+          '👑 5★ SSR Legendary Outfit Stage · Click or [E] to Preview',
+          '👑 5★ 伝説衣装ステージ・クリック / [E] で試着',
+          curLang
+        ),
+      });
+
+      list.push({
+        id: 'gacha_pet_code_altar',
+        kind: 'gacha_pet_code_altar',
+        mapId: 'gacha_hall',
+        name: triScene('📜 传说级宠物自制券 · 上传源码召唤台', '📜 Legendary Pet Source-Code Forge', '📜 伝説ペット自作券・コード召喚台', curLang),
+        sprite: 'prop_alchemist',
+        x: 0.802,
+        y: 0.745,
+        r: 0.118,
+        standX: 0.665,
+        standY: 0.765,
+        interactionRadius: 0.185,
+        priority: 7,
+        promptLabel: triScene(
+          '📜 传说级宠物自制券 · 点击或按 [E] 上传源码召唤 SR/SSR 灵宠',
+          '📜 Legendary Pet Ticket · Click or [E] to Forge SR/SSR Pet from Code',
+          '📜 伝説ペット自作券・クリック / [E] でコード召喚',
+          curLang
+        ),
+      });
+
+      list.push({
+        id: 'gacha_return_studio',
+        kind: 'gacha_return_studio',
+        mapId: 'gacha_hall',
+        name: triScene('🚪 返回我的工区', '🚪 Back to My Office', '🚪 オフィスへ戻る', curLang),
+        sprite: 'prop_beacon',
+        x: 0.148,
+        y: 0.745,
+        r: 0.088,
+        standX: 0.245,
+        standY: 0.735,
+        interactionRadius: 0.125,
+        priority: 5,
+        promptLabel: triScene(
+          '🚪 返回我的工区（右侧走廊）· 点击或按 [E]',
+          '🚪 Return to Office Hall · Click or [E]',
+          '🚪 オフィスへ戻る・クリック / [E]',
+          curLang
+        ),
+      });
     }
 
     // Clickable Autonomous Garden AI Pet ONLY in `neighbor` (never follows player into indoor/hall maps!)
@@ -7403,15 +7655,86 @@
 
   const GACHA_DEMO_VARIANTS = Object.freeze(['capybara', 'corgi_crit', 'tehtaric']);
   let gachaDemoVariantIdx = 0;
+  const SSR_LEGENDARY_PREVIEW_OUTFITS = [
+    { id: 'outfit_091', nameZh: '苍穹星神·六翼圣辉礼装', nameEn: 'Seraphic 6-Wing Regalia' },
+    { id: 'outfit_096', nameZh: '暗夜君王·黑闪咒力披风', nameEn: 'Abyssal Black-Flash Monarch Cloak' },
+    { id: 'outfit_101', nameZh: '九天剑仙·御剑流光霓裳', nameEn: 'Immortal Spirit-Sword Robes' },
+    { id: 'outfit_107', nameZh: '赛博神明·霓虹浮游炮战甲', nameEn: 'Cyber Deity Neon Funnel Armor' },
+  ];
+  let previewLegendaryOutfitIdx = -1;
+  let previewLegendaryOutfitId = '';
 
   function triggerEntityInteraction(entity) {
     if (!entity) return false;
     const st = getState();
+    if (!isGoldenGuideActionPermitted({ type: 'entity', mapId: st?.currentMap || 'studio', entity, entityId: entity.id, entityKind: entity.kind })) {
+      return false;
+    }
     pendingInteractEntity = null;
     player.waypoints = [];
     player.onArrive = null;
     if (Math.abs(entity.x - player.x) > 0.005) {
       player.facing = entity.x >= player.x ? 1 : -1;
+    }
+
+    if (entity.kind === 'gacha_summon_altar') {
+      try { global.OasisGoldenGuide?.notifyAction?.('gacha_summon_altar', { mapId: 'gacha_hall' }); } catch (_) {}
+      try { global.OasisGoldenGuide?.onStepAction?.('step_summon_or_explore'); } catch (_) {}
+      const gc = global.OasisModules?.GachaCinema || global.OasisGachaCinema;
+      if (gc && typeof gc.openModal === 'function') {
+        gc.openModal();
+        return true;
+      }
+      if (gc && typeof gc.openHallModal === 'function') {
+        gc.openHallModal();
+        return true;
+      }
+      if (global.DioramaEconomy && typeof global.DioramaEconomy.openGachaHall === 'function') {
+        global.DioramaEconomy.openGachaHall();
+        return true;
+      }
+      spawnFloatText(entity.x, Math.max(0.12, entity.y - 0.10), '🎰 星盘祈愿池正在汇聚星光…', '#fde047');
+      return true;
+    }
+
+    if (entity.kind === 'gacha_outfit_stage') {
+      previewLegendaryOutfitIdx = (previewLegendaryOutfitIdx + 1) % SSR_LEGENDARY_PREVIEW_OUTFITS.length;
+      const picked = SSR_LEGENDARY_PREVIEW_OUTFITS[previewLegendaryOutfitIdx];
+      previewLegendaryOutfitId = picked.id;
+      spawnGachaConfettiBurst(player.x, player.y);
+      spawnFloatText(
+        player.x,
+        Math.max(0.12, player.y - 0.12),
+        triScene(`👑 试穿 5★ 神装：${picked.nameZh}`, `👑 Previewing 5★: ${picked.nameEn}`, `👑 5★ 試着：${picked.nameZh}`),
+        '#fde047'
+      );
+      if (previewLegendaryOutfitIdx === SSR_LEGENDARY_PREVIEW_OUTFITS.length - 1) {
+        openSelfWardrobe({ highlightOutfitId: picked.id });
+      }
+      return true;
+    }
+
+    if (entity.kind === 'gacha_pet_code_altar') {
+      const gc = global.OasisModules?.GachaCinema || global.OasisGachaCinema;
+      if (gc && typeof gc.openLegendaryPetForgeModal === 'function') {
+        gc.openLegendaryPetForgeModal();
+        return true;
+      }
+      if (global.OasisModules?.CreativeForgeSocial && typeof global.OasisModules.CreativeForgeSocial.openPetForgeModal === 'function') {
+        global.OasisModules.CreativeForgeSocial.openPetForgeModal({ useLegendaryTicket: true });
+        return true;
+      }
+      if (global.OasisModules?.PetGardenAI && typeof global.OasisModules.PetGardenAI.openPetDashboard === 'function') {
+        global.OasisModules.PetGardenAI.openPetDashboard({ tab: 'forge' });
+        return true;
+      }
+      spawnFloatText(entity.x, Math.max(0.12, entity.y - 0.10), '📜 传说级宠物源码召唤台准备就绪…', '#c084fc');
+      return true;
+    }
+
+    if (entity.kind === 'gacha_return_studio') {
+      switchScene('studio', { x: 0.875, y: 0.515 }, { viaPortal: true });
+      return true;
     }
 
     if (entity.kind === 'my_desk' && st && !st.seatedAtDesk && !st.astral) {
@@ -7682,25 +8005,45 @@
       const econDept = global.DioramaEconomy?.getNeighborDeptById?.(targetDeptId) || null;
       const isDeptStolen = Boolean(econDept?.stolen);
       const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
-      if (entity.cropWork && !isDeptStolen && petAI && typeof petAI.launchCrossDeptPetClash === 'function') {
+      if (entity.cropWork && !isDeptStolen && petAI) {
         const deptMeta = getActiveNeighborDeptMeta(getDS(), st);
-        petAI.launchCrossDeptPetClash({
-          targetDeptId,
-          deptId: targetDeptId,
-          deptName: deptMeta?.deptName || '友军部门',
-          deptFlag: deptMeta?.flag || '🏡',
-          onResolved: (res) => {
-            if (res && (res.won === true || res.outcome === 'win')) {
-              if (global.DioramaEconomy && typeof global.DioramaEconomy.stealNeighborCrop === 'function') {
-                try { global.DioramaEconomy.stealNeighborCrop(targetDeptId); } catch (_) {}
+        if (typeof petAI.attemptNeighborSkillRaid === 'function') {
+          petAI.attemptNeighborSkillRaid({
+            deptId: targetDeptId,
+            targetDeptId,
+            plotIdx: entity.plotIdx,
+            skillWork: entity.cropWork,
+            deptName: deptMeta?.deptName || '友军部门',
+            deptFlag: deptMeta?.flag || '🏡',
+            onComplete: (res) => {
+              if (res && (res.won === true || res.stealth === true || res.outcome === 'win' || res.outcome === 'stealth')) {
+                if (global.DioramaEconomy && typeof global.DioramaEconomy.stealNeighborCrop === 'function') {
+                  try { global.DioramaEconomy.stealNeighborCrop(targetDeptId); } catch (_) {}
+                }
               }
-            }
-            if (global.OasisDialogue && typeof global.OasisDialogue.openForEntity === 'function') {
-              global.OasisDialogue.openForEntity(entity);
-            }
-          },
-        });
-        return true;
+            },
+          });
+          return true;
+        }
+        if (typeof petAI.launchCrossDeptPetClash === 'function') {
+          petAI.launchCrossDeptPetClash({
+            targetDeptId,
+            deptId: targetDeptId,
+            deptName: deptMeta?.deptName || '友军部门',
+            deptFlag: deptMeta?.flag || '🏡',
+            onResolved: (res) => {
+              if (res && (res.won === true || res.outcome === 'win')) {
+                if (global.DioramaEconomy && typeof global.DioramaEconomy.stealNeighborCrop === 'function') {
+                  try { global.DioramaEconomy.stealNeighborCrop(targetDeptId); } catch (_) {}
+                }
+              }
+              if (global.OasisDialogue && typeof global.OasisDialogue.openForEntity === 'function') {
+                global.OasisDialogue.openForEntity(entity);
+              }
+            },
+          });
+          return true;
+        }
       }
     }
 
@@ -7854,6 +8197,9 @@
     if (!portal || !portal.to) return false;
     const ds = getDS();
     const st = getState();
+    if (!isGoldenGuideActionPermitted({ type: 'portal', mapId: st?.currentMap || 'studio', portal, portalId: portal.id, toMap: portal.to })) {
+      return false;
+    }
     let tSpawn = portal.targetSpawn || null;
     const extraOpts = { viaPortal: true };
     if (portal.returnToOwnDesk || (portal.to === 'studio' && !tSpawn)) {
@@ -8012,15 +8358,18 @@
         ? (ds.MAPS[fromMap].portals || []).find(p => p.to === toMap)
         : null;
       const returningFromCourtyard = Boolean(fromMap === 'courtyard' && toMap === 'studio' && opts.viaPortal && !spawnPt);
+      const returningFromGachaHall = Boolean(fromMap === 'gacha_hall' && toMap === 'studio' && opts.viaPortal && !spawnPt);
       const wantsOwnDesk = Boolean(
         toMap === 'studio' &&
         !spawnPt &&
         !returningFromCourtyard &&
+        !returningFromGachaHall &&
         (opts.sitAtOwnDesk || portalMatch?.returnToOwnDesk || isMvpMode())
       );
       const ctSpawn = toMap === 'courtyard' ? getCourtyardThemeMeta(null, st).defaultSpawn : null;
       const effSpawn = spawnPt
         || (returningFromCourtyard ? { x: 0.145, y: 0.530 } : null)
+        || (returningFromGachaHall ? { x: 0.875, y: 0.515 } : null)
         || (wantsOwnDesk ? resolveStudioOwnDeskSpawn(ds, st) : null)
         || ctSpawn
         || (portalMatch && !portalMatch.returnToOwnDesk ? portalMatch.targetSpawn : null)
@@ -8031,10 +8380,17 @@
         viaPortal: Boolean(opts.viaPortal),
         force: Boolean(opts.force || spawnPt),
       });
-      // Guarantee `neighbor` stays on `'neighbor'` even if a legacy switchMap tried redirecting
+      // Guarantee `neighbor` and `gacha_hall` stay on their map even if a legacy switchMap tried redirecting
       if (toMap === 'neighbor' && st.currentMap !== 'neighbor') {
         st.currentMap = 'neighbor';
       }
+      if (toMap === 'gacha_hall' && st.currentMap !== 'gacha_hall') {
+        st.currentMap = 'gacha_hall';
+      }
+      if (toMap !== 'gacha_hall' && previewLegendaryOutfitId) {
+        previewLegendaryOutfitId = '';
+      }
+      try { global.OasisGoldenGuide?.onMapChanged?.(toMap, { fromMap }); } catch (_) {}
       st.activeWorkshopDeptId = 'home';
       if (toMap === 'studio' && (wantsOwnDesk || opts.sitAtOwnDesk) && !st.astral) {
         const myDesk = getMyAssignedDesk(ds, st);
@@ -9080,6 +9436,8 @@
         ent.kind === 'gallery_ambient_pedestal' ? 0.072 :
         ent.kind === 'studio_country_wing_kiosk' ? 0.088 :
         ent.kind === 'neighbor_pet_duel' ? 0.090 :
+        ent.kind === 'gacha_summon_altar' ? 0.105 :
+        ent.kind === 'gacha_outfit_stage' || ent.kind === 'gacha_pet_code_altar' || ent.kind === 'gacha_return_studio' ? 0.092 :
         ent.kind === 'gacha_exit_south' || ent.kind === 'gacha_preview_left' ? 0.085 :
         ent.kind === 'wandering_merchant' || ent.kind === 'neighbor_storefront' ? 0.078 :
         ent.kind === 'neighbor_guardian_pet' ? 0.074 :
@@ -9221,6 +9579,9 @@
         const hitGate = Math.hypot(pt.x - portal.x, pt.y - portal.y) <= (portal.r || 0.068) * 1.35;
         const hitBadge = Math.abs(pt.x - badgePos.x) <= 0.155 && Math.abs(pt.y - badgePos.y) <= 0.040;
         if (hitGate || hitBadge) {
+          if (!isGoldenGuideActionPermitted({ type: 'portal', mapId, portal, portalId: portal.id, toMap: portal.to })) {
+            return;
+          }
           pendingInteractEntity = null;
           const walkGoalX = Number.isFinite(portal.standX) ? portal.standX : portal.x;
           const walkGoalY = Number.isFinite(portal.standY) ? portal.standY : portal.y;
@@ -9354,7 +9715,8 @@
     }, { passive: true });
 
     global.addEventListener('keydown', e => {
-      if (isTypingInInput()) return;
+      if (e.isComposing || imeComposingNow || e.keyCode === 229 || isEditableElement(e.target) || isEditableElement(document?.activeElement)) return;
+      if (isTypingInInput(e)) return;
 
       const k = (e.key || '').toLowerCase();
 
@@ -9424,6 +9786,7 @@
     });
 
     global.addEventListener('keyup', e => {
+      if (e.isComposing || imeComposingNow || e.keyCode === 229 || isEditableElement(e.target) || isEditableElement(document?.activeElement)) return;
       const k = (e.key || '').toLowerCase();
       keys[k] = false;
     });
@@ -9605,27 +9968,181 @@
     ctx.restore();
   }
 
+  // v33.0 Ergonomic Swivel Chair (`part === 'back' | 'seat'`) + Bent Seated Knees & Typing Paws
+  function drawErgonomicSwivelChair(px, py, size, facing, part, t) {
+    const sc = Math.max(0.75, (Number(size) || 54) / 56);
+    const dir = (facing || 1) >= 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(sc, sc);
+
+    if (part === 'seat') {
+      // Ground shadow + 5-star ergonomic swivel caster base beneath lowered seat
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 7, 20, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Caster legs + tiny wheels
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.4;
+      [-13, -5, 5, 13].forEach(lx => {
+        ctx.beginPath();
+        ctx.moveTo(0, 1);
+        ctx.lineTo(lx, 6);
+        ctx.stroke();
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.arc(lx, 7, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Pneumatic center stem
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-2.4, -7, 4.8, 9);
+
+      // Cushioned ergonomic swivel seat pad
+      ctx.fillStyle = '#1E293B';
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.6;
+      roundedPath(ctx, -16, -11, 32, 8.5, 4.2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Warm amber ergonomic cushion piping
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-12, -6.5);
+      ctx.lineTo(12, -6.5);
+      ctx.stroke();
+    } else if (part === 'back') {
+      // Curved lumbar swivel backrest & armrest behind the seated character (`-dir`)
+      const bx = -dir * 12.5;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(-dir * 8, -8);
+      ctx.quadraticCurveTo(bx - dir * 3, -18, bx, -31);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1E293B';
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.7;
+      roundedPath(ctx, bx - 6.5, -40, 13, 22, 5.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cushioned headrest highlight
+      ctx.fillStyle = '#334155';
+      roundedPath(ctx, bx - 4.5, -37, 9, 7, 3);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSeatedBentLegsAndTypingPaws(px, py, size, facing, t, pawHex = '#FDE68A', bob = 0) {
+    const sc = Math.max(0.75, (Number(size) || 54) / 56);
+    const dir = (facing || 1) >= 0 ? 1 : -1;
+    const typeL = Math.sin(t * 11.5) * 2.1;
+    const typeR = Math.cos(t * 11.5 + 1.4) * 2.1;
+
+    ctx.save();
+    ctx.translate(px, py - bob * 0.45);
+    ctx.scale(sc, sc);
+
+    // Bent seated thighs & tucked forward feet resting on front edge of swivel seat
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
+    // Near & far bent knees
+    roundedPath(ctx, dir > 0 ? -4 : -11, -11.5, 15, 6.2, 3.1);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tucked cute shoes/paws dangling forward off seat front
+    ctx.fillStyle = '#F8FAFC';
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(dir * 9.5, -4.5, 4.2, 2.8, dir * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(dir * 5.2, -3.8, 3.9, 2.6, dir * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gently alternating typing paws/hands reaching toward desk keyboard!
+    ctx.fillStyle = pawHex;
+    ctx.strokeStyle = '#1E1B18';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(dir * 12.5, -21 + typeL, 3.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(dir * 15.8, -19.5 + typeR, 2.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle glowing keystroke ripple under typing paws
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.58)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(dir * 14.5, -16.5, 6.5, 2.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawSeatedWorkerSprite(seatKey, px, py, opts = {}) {
+    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001;
+    const rawFlip = opts.flip || 1;
+    const facing = -rawFlip;
+    const h = opts.height || 58;
+    const bob = Number(opts.bob) || 0;
+    const seatAnchorY = py + 6;
+
+    drawErgonomicSwivelChair(px, seatAnchorY, h, facing, 'back', t);
+    drawErgonomicSwivelChair(px, seatAnchorY, h, facing, 'seat', t);
+
     const im = sprites[seatKey];
     if (!im || !im.complete || !im.naturalWidth) {
-      drawSprite(opts.fallbackKey || 'char_otter', px, py, 48, opts);
+      // Crop lower standing legs so fallback standing sprite sits naturally on swivel cushion!
+      const fbIm = sprites[opts.fallbackKey || 'char_otter'];
+      if (fbIm && fbIm.complete && fbIm.naturalWidth) {
+        const fw = (h - 6) * (fbIm.naturalWidth / fbIm.naturalHeight);
+        const fh = h - 6;
+        const isNativeLeft = NATIVE_LEFT_SPRITES.has(opts.fallbackKey) || String(opts.fallbackKey || '').startsWith('char_');
+        const drawFlip = isNativeLeft ? -facing : facing;
+        ctx.save();
+        ctx.translate(px, seatAnchorY - 5 - bob);
+        ctx.scale(drawFlip, 1);
+        ctx.drawImage(
+          fbIm,
+          0, 0, fbIm.naturalWidth, Math.round(fbIm.naturalHeight * 0.80),
+          -fw / 2, -fh * 0.84, fw, fh * 0.80
+        );
+        ctx.restore();
+      } else {
+        drawSprite(opts.fallbackKey || 'char_otter', px, seatAnchorY - 4, 46, { ...opts, noShadow: true });
+      }
+      drawSeatedBentLegsAndTypingPaws(px, seatAnchorY, h, facing, t, '#FDE68A', bob);
       return;
     }
-    const h = opts.height || 58;
+
     const w = h * (im.naturalWidth / im.naturalHeight);
-    const anchorY = py + 8;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.translate(px, anchorY);
-    ctx.fillStyle = 'rgba(18, 14, 10, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(0, -3, w * 0.35, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.translate(px, seatAnchorY + 2);
     if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
-    ctx.translate(0, -(opts.bob || 0));
-    ctx.scale(opts.flip || 1, 1);
+    ctx.translate(0, -bob);
+    ctx.scale(rawFlip, 1);
     ctx.drawImage(im, -w / 2, -h, w, h);
     ctx.restore();
+
+    drawSeatedBentLegsAndTypingPaws(px, seatAnchorY, h, facing, t, '#FDE68A', bob);
   }
 
   // Real-Time 108-Outfit Paper-Doll Overlay (`DioramaWardrobe.renderEquippedOverlay`)
@@ -10142,37 +10659,365 @@
     ctx.restore();
   }
 
+  // v33.0 Universal Outfit Trim + Jaw-Dropping 5★ SSR Legendary Outfits (`outfit_091`, `outfit_096`, `outfit_101`, `outfit_107`)
+  function drawLegendaryAndEnhancedOutfitVfx(px, py, size, outfitId, app, facing, t, layer, bob = 0) {
+    const oid = String(outfitId || (app && (app.outfitId || app.id)) || '');
+    if (!oid && !app) return;
+    const sc = Math.max(0.76, (Number(size) || 54) / 54);
+    const dir = (facing || 1) >= 0 ? 1 : -1;
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(sc, sc);
+
+    // 1. 5★ SSR Legendary Outfit #1: `outfit_091` — 苍穹星神·六翼圣辉礼装 (6 Animated Feathered Seraph Wings + Starlight Magic Circle + Golden Halo)
+    if (oid === 'outfit_091') {
+      if (layer === 'under') {
+        // Rotating celestial starlight magic circle on ground
+        ctx.save();
+        ctx.translate(0, 2);
+        ctx.scale(1, 0.44);
+        ctx.rotate(t * 0.85);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.82)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(254, 249, 195, 0.65)';
+        ctx.lineWidth = 1.3;
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const a2 = ((i + 2) * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 32, Math.sin(a) * 32);
+          ctx.lineTo(Math.cos(a2) * 32, Math.sin(a2) * 32);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 6 Animated Feathered Ivory-Gold Seraph Wings (3 pairs fanning behind torso!)
+        ctx.save();
+        ctx.translate(0, -28 - bob);
+        for (let pair = 0; pair < 3; pair++) {
+          const flap = Math.sin(t * 3.4 - pair * 0.55) * 0.16;
+          const spanX = 32 - pair * 5;
+          const baseY = -8 + pair * 9;
+          const liftY = -18 + pair * 8;
+          for (const sgn of [-1, 1]) {
+            ctx.save();
+            ctx.rotate(sgn * (0.12 + flap - pair * 0.14));
+            const wg = ctx.createLinearGradient(0, baseY, sgn * spanX, liftY);
+            wg.addColorStop(0, '#FFFBEB');
+            wg.addColorStop(0.65, '#FEF08A');
+            wg.addColorStop(1, '#F59E0B');
+            ctx.fillStyle = wg;
+            ctx.strokeStyle = '#B45309';
+            ctx.lineWidth = 1.35;
+            ctx.beginPath();
+            ctx.moveTo(sgn * 4, baseY);
+            ctx.quadraticCurveTo(sgn * (spanX * 0.72), liftY - 10, sgn * spanX, liftY);
+            ctx.quadraticCurveTo(sgn * (spanX * 0.68), baseY + 8, sgn * 5, baseY + 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      } else if (layer === 'over') {
+        // Floating radiant golden seraph halo above head + drifting feather motes
+        const hy = -58 - bob + Math.sin(t * 2.8) * 2.0;
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, hy, 13, 4.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const p = (t * 0.55 + i * 0.25) % 1;
+          const fx = Math.sin(t * 2.1 + i * 1.7) * 24;
+          const fy = -10 - p * 44;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
+          ctx.fillStyle = i % 2 === 0 ? '#FEF9C3' : '#FDE047';
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, 3.2, 1.4, t + i, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 2. 5★ SSR Legendary Outfit #2: `outfit_096` — 暗夜君王·黑闪咒力披风 (Billowing Abyssal Crimson Cloak + Black-Flash Lightning + Obsidian Crown)
+    if (oid === 'outfit_096') {
+      if (layer === 'under') {
+        // Dark-crimson abyssal aura vortex under feet
+        const pulse = 0.90 + Math.sin(t * 5.2) * 0.10;
+        const g = ctx.createRadialGradient(0, 2, 4, 0, 2, 34 * pulse);
+        g.addColorStop(0, 'rgba(220, 38, 38, 0.45)');
+        g.addColorStop(0.6, 'rgba(15, 23, 42, 0.42)');
+        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 34 * pulse, 14 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Billowing dark-crimson monarch cloak behind avatar
+        const wave = Math.sin(t * 4.4) * 5.5;
+        const cg = ctx.createLinearGradient(0, -36 - bob, -dir * 26, 2);
+        cg.addColorStop(0, '#09090B');
+        cg.addColorStop(0.55, '#7F1D1D');
+        cg.addColorStop(1, '#DC2626');
+        ctx.fillStyle = cg;
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-10, -34 - bob);
+        ctx.lineTo(10, -34 - bob);
+        ctx.quadraticCurveTo(-dir * 22 + wave, -14 - bob, -dir * 24 + wave, -1);
+        ctx.lineTo(dir * 11, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (layer === 'over') {
+        // Crackling Black-Flash (`黒閃`) crimson-black lightning arcs + obsidian monarch crown
+        for (let i = 0; i < 4; i++) {
+          const a = t * 6.2 + i * 1.57;
+          const lx = Math.cos(a) * 22;
+          const ly = -26 - bob + Math.sin(a * 1.3) * 16;
+          ctx.strokeStyle = '#EF4444';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(lx - 4, ly - 6);
+          ctx.lineTo(lx + 2, ly - 1);
+          ctx.lineTo(lx - 2, ly + 2);
+          ctx.lineTo(lx + 4, ly + 7);
+          ctx.stroke();
+          ctx.strokeStyle = '#09090B';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+        const cy = -58 - bob + Math.sin(t * 3.4) * 1.8;
+        ctx.fillStyle = '#09090B';
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-9, cy + 4);
+        ctx.lineTo(-10, cy - 4);
+        ctx.lineTo(-4, cy + 1);
+        ctx.lineTo(0, cy - 6);
+        ctx.lineTo(4, cy + 1);
+        ctx.lineTo(10, cy - 4);
+        ctx.lineTo(9, cy + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 3. 5★ SSR Legendary Outfit #3: `outfit_101` — 九天剑仙·御剑流光霓裳 (3 Orbiting Spirit Swords + Celestial Silk Ribbon + Lotus Sigil)
+    if (oid === 'outfit_101') {
+      if (layer === 'under') {
+        // Cyan-gold celestial lotus sigil under feet
+        ctx.save();
+        ctx.translate(0, 2);
+        ctx.scale(1, 0.44);
+        ctx.rotate(-t * 0.9);
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let p = 0; p < 8; p++) {
+          ctx.save();
+          ctx.rotate((p * Math.PI) / 4);
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(20, 0, 10, 4.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Flowing translucent celestial silk ribbon (`流光仙绶`)
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-16, -24 - bob);
+        ctx.bezierCurveTo(-28, -46 - bob + Math.sin(t * 3.0) * 5, 28, -46 - bob - Math.sin(t * 3.0) * 5, 16, -24 - bob);
+        ctx.stroke();
+      } else if (layer === 'over') {
+        // 3 Orbiting Cyan-Gold Immortal Spirit Swords (`御剑`)
+        for (let i = 0; i < 3; i++) {
+          const ang = t * 2.4 + (i * Math.PI * 2) / 3;
+          const sx = Math.cos(ang) * 28;
+          const sy = -28 - bob + Math.sin(ang) * 10;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(Math.sin(t * 2.0 + i) * 0.18);
+          // Sword-qi cyan glow
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -11);
+          ctx.lineTo(0, 9);
+          ctx.stroke();
+          // Crisp jade-cyan blade + gold hilt
+          ctx.strokeStyle = '#E0F2FE';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(0, -12);
+          ctx.lineTo(0, 6);
+          ctx.stroke();
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-4, 4);
+          ctx.lineTo(4, 4);
+          ctx.moveTo(0, 4);
+          ctx.lineTo(0, 9);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 4. 5★ SSR Legendary Outfit #4: `outfit_107` — 赛博神明·霓虹浮游炮战甲 (4 Neon Funnel Drones + Cyber Hex Ring + Holo Visor)
+    if (oid === 'outfit_107') {
+      if (layer === 'under') {
+        // Rotating neon cyan-magenta cyber hex ring under feet
+        ctx.save();
+        ctx.translate(0, 2);
+        ctx.scale(1, 0.44);
+        ctx.rotate(t * 1.25);
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          const hx = Math.cos(a) * 33;
+          const hy = Math.sin(a) * 33;
+          if (k === 0) ctx.moveTo(hx, hy);
+          else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      } else if (layer === 'over') {
+        // 4 Floating Neon Holographic Funnel Drones (`浮游炮`)
+        const droneSlots = [
+          [-25, -42],
+          [25, -42],
+          [-29, -22],
+          [29, -22],
+        ];
+        droneSlots.forEach(([dx, dy], idx) => {
+          const hover = Math.sin(t * 4.2 + idx * 1.3) * 3.0;
+          const fx = dx;
+          const fy = dy - bob + hover;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = idx % 2 === 0 ? '#22D3EE' : '#F472B6';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -6);
+          ctx.lineTo(5, 0);
+          ctx.lineTo(0, 6);
+          ctx.lineTo(-5, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Glowing thruster core
+          ctx.fillStyle = '#FEF08A';
+          ctx.beginPath();
+          ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+        // Translucent cyber neon holo visor across eyes
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.58)';
+        ctx.strokeStyle = '#F472B6';
+        ctx.lineWidth = 1.2;
+        roundedPath(ctx, dir > 0 ? -4 : -10, -42 - bob, 14, 4.8, 2.2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 5. Universal Crisp Outfit Trim Upgrade for all non-default outfits (`collar lapel + belt jewel`)
+    if (layer === 'over' && app && oid && oid !== 'outfit_001') {
+      const accent = app.colors?.accent || '#FDE047';
+      const primary = app.colors?.primary || '#38BDF8';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-5.5, -26 - bob);
+      ctx.lineTo(0, -20.5 - bob);
+      ctx.lineTo(5.5, -26 - bob);
+      ctx.stroke();
+      ctx.fillStyle = primary;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(0, -14.5 - bob, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   function drawPlayerSpeciesWorldAvatar(px, py, size, opts = {}) {
     const species = opts.species || getPlayerAvatarSpecies();
     const isSeated = opts.pose === 'seated';
     const facing = (opts.facing != null ? opts.facing : opts.flip) >= 0 ? 1 : -1;
     const bob = Number(opts.bob) || 0;
     const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001;
+    const curSt = getState();
+    const effOutfitOverride = (opts.isLocalPlayer && previewLegendaryOutfitId && curSt?.currentMap === 'gacha_hall')
+      ? previewLegendaryOutfitId
+      : opts.outfit;
+    const effOpts = effOutfitOverride !== opts.outfit ? { ...opts, outfit: effOutfitOverride } : opts;
     const dw = global.DioramaWardrobe;
-    const resolvedApp = resolveWardrobeAppForScene(dw, opts);
-    const coatOnlyOutfit = resolvedApp ? { ...resolvedApp, headId: 'head_none', accId: 'acc_none' } : opts.outfit;
+    const resolvedApp = resolveWardrobeAppForScene(dw, effOpts);
+    const activeOutfitId = effOutfitOverride || (resolvedApp && (resolvedApp.outfitId || resolvedApp.id)) || '';
+    const coatOnlyOutfit = resolvedApp ? { ...resolvedApp, headId: 'head_none', accId: 'acc_none' } : effOpts.outfit;
+    const seatBaseY = isSeated ? py + 6 : py;
+
+    if (isSeated) {
+      drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'back', t);
+      drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'seat', t);
+    }
+    drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'under', bob);
 
     if (species === 'nailong' || species === 'cloudspirit') {
       const sbArt = global.OasisModules && global.OasisModules.StorybookArt;
       const csHover = species === 'cloudspirit'
         ? (sbArt && typeof sbArt.getCloudSpiritHoverFloat === 'function' ? sbArt.getCloudSpiritHoverFloat(t, bob) : Math.sin(t * 3.1) * 2.8 + bob)
         : bob;
-      const overlayY = isSeated ? py + (species === 'cloudspirit' ? 4 : 5) : (species === 'cloudspirit' ? py - 3 : py);
-      drawEquippedOutfitIfAvailable(px, overlayY, size, { ...opts, pose: opts.pose || 'stand', facing, bob: csHover, layer: 'back' });
+      const overlayY = isSeated ? py + (species === 'cloudspirit' ? 5 : 6) : (species === 'cloudspirit' ? py - 3 : py);
+      drawEquippedOutfitIfAvailable(px, overlayY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: csHover, layer: 'back' });
       let drewStory = false;
       if (sbArt && typeof sbArt.drawStorybookAvatar === 'function') {
-        drewStory = Boolean(sbArt.drawStorybookAvatar(ctx, species, px, py, size, { ...opts, facing, bob }));
+        drewStory = Boolean(sbArt.drawStorybookAvatar(ctx, species, px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob }));
       }
       if (!drewStory) {
-        if (species === 'nailong') drawCuteNailongAvatar(px, py, size, { ...opts, facing, bob });
-        else drawCuteCloudSpiritAvatar(px, py, size, { ...opts, facing, bob });
+        if (species === 'nailong') drawCuteNailongAvatar(px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob });
+        else drawCuteCloudSpiritAvatar(px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob });
       }
       if (resolvedApp) {
         if (species === 'nailong') {
           drawEquippedOutfitIfAvailable(px, overlayY, Math.round(size * 1.04), {
-            ...opts,
+            ...effOpts,
             outfit: coatOnlyOutfit,
-            pose: opts.pose || 'stand',
+            pose: effOpts.pose || 'stand',
             facing,
             bob: csHover,
             layer: 'front',
@@ -10180,66 +11025,89 @@
         }
         drawSpeciesFittedHeadwearAndAcc(px, overlayY - csHover, size, species, resolvedApp, t, isSeated, facing);
       } else {
-        drawEquippedOutfitIfAvailable(px, overlayY, size, { ...opts, pose: opts.pose || 'stand', facing, bob: csHover, layer: 'front' });
+        drawEquippedOutfitIfAvailable(px, overlayY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: csHover, layer: 'front' });
       }
+      if (isSeated) {
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, species === 'nailong' ? '#FDE047' : '#E0F2FE', bob);
+      }
+      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', csHover);
       return;
     }
     if (species === 'corgi') {
-      const overlayY = isSeated ? py + 4 : py;
+      const overlayY = isSeated ? py + 6 : py;
       const corgiH = isSeated ? 48 : 46;
-      drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...opts, pose: opts.pose || 'stand', facing, bob, layer: 'back' });
-      const wp = Number(opts.walkPhase) || 0;
-      const isWalk = !isSeated && opts.pose === 'walk' && wp > 0;
+      drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'back' });
+      const wp = Number(effOpts.walkPhase) || 0;
+      const isWalk = !isSeated && effOpts.pose === 'walk' && wp > 0;
       const corgiKey = isSeated
         ? 'pet_corgi_sit'
         : (isWalk ? (Math.floor(wp * 0.7) % 2 === 0 ? 'pet_corgi_walk1' : 'pet_corgi_walk2') : 'pet_corgi_sit');
       drawSprite(corgiKey, px, overlayY, corgiH, {
         bob,
         flip: facing,
+        noShadow: isSeated,
         shadowWidthRatio: 0.34,
       });
       if (resolvedApp) {
         drawSpeciesFittedHeadwearAndAcc(px, overlayY - bob, corgiH, 'corgi', resolvedApp, t, isSeated, facing, { isWalking: isWalk });
       } else {
-        drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...opts, pose: opts.pose || 'stand', facing, bob, layer: 'front' });
+        drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'front' });
       }
+      if (isSeated) {
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, corgiH, facing, t, '#FDBA74', bob);
+      }
+      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, corgiH, activeOutfitId, resolvedApp, facing, t, 'over', bob);
       return;
     }
     if (species === 'goose') {
-      const overlayY = isSeated ? py + 5 : py;
+      const overlayY = isSeated ? py + 6 : py;
       const gooseH = 54;
-      drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...opts, pose: opts.pose || 'stand', facing, bob, layer: 'back' });
+      drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'back' });
       drawSprite('prop_goose', px, overlayY, gooseH, {
         bob,
         flip: facing,
+        noShadow: isSeated,
         shadowWidthRatio: 0.30,
       });
       if (resolvedApp) {
         drawSpeciesFittedHeadwearAndAcc(px, overlayY - bob, gooseH, 'goose', resolvedApp, t, isSeated, facing);
       } else {
-        drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...opts, pose: opts.pose || 'stand', facing, bob, layer: 'front' });
+        drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'front' });
       }
+      if (isSeated) {
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, gooseH, facing, t, '#FDBA74', bob);
+      }
+      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, gooseH, activeOutfitId, resolvedApp, facing, t, 'over', bob);
       return;
     }
 
     const meta = getAvatarSpeciesMeta(species);
     drawWorldAvatarOrFallback(
       px,
-      isSeated ? py + 5 : py,
+      seatBaseY,
       size,
       {
-        ...opts,
+        ...effOpts,
         facing,
         species: meta.wardrobeSpecies || 'otter',
       },
       () => {
         if (isSeated) {
-          drawSeatedWorkerSprite(meta.seatSprite || 'seat_otter', px, py, {
-            height: size,
-            bob,
-            flip: -facing,
-            fallbackKey: meta.sprite || 'char_otter',
-          });
+          const im = sprites[meta.seatSprite || 'seat_otter'];
+          if (im && im.complete && im.naturalWidth) {
+            const w = size * (im.naturalWidth / im.naturalHeight);
+            ctx.save();
+            ctx.translate(px, seatBaseY + 2 - bob);
+            ctx.scale(-facing, 1);
+            ctx.drawImage(im, -w / 2, -size, w, size);
+            ctx.restore();
+          } else {
+            drawSprite(meta.sprite || 'char_otter', px, seatBaseY - 4, size - 6, {
+              bob,
+              flip: facing,
+              noShadow: true,
+            });
+          }
         } else {
           drawSprite(meta.sprite || 'char_otter', px, py, size - 2, {
             bob,
@@ -10247,9 +11115,13 @@
             shadow: 'rgba(12, 18, 30, 0.28)',
           });
         }
-        drawEquippedOutfitIfAvailable(px, py, size, { pose: opts.pose || 'stand', facing, bob });
+        drawEquippedOutfitIfAvailable(px, seatBaseY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob });
       }
     );
+    if (isSeated) {
+      drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, '#FDE68A', bob);
+    }
+    drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', bob);
   }
 
   function drawPlantedSkillPlotWorld(px, py, planted, hasReady, t, seedIdx = 0) {
@@ -11109,6 +11981,12 @@
     if (portal.id === 'portal_studio_to_courtyard') {
       return { x: 0.132, y: 0.456 };
     }
+    if (portal.id === 'portal_studio_to_gacha_hall') {
+      return { x: 0.876, y: 0.442 };
+    }
+    if (portal.id === 'portal_gacha_hall_to_studio') {
+      return { x: 0.168, y: 0.658 };
+    }
     if (portal.id === 'portal_courtyard_to_studio') {
       return { x: Math.min(0.880, portal.x - 0.015), y: Math.max(0.240, portal.y - 0.064) };
     }
@@ -11249,6 +12127,73 @@
         const fy = Math.sin(t * 2.2 + i * 1.9) * 26;
         ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.82;
         ctx.fillStyle = i % 2 === 0 ? gCol : '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (portal.vfx === 'gacha_astral_arch' || portal.id === 'portal_studio_to_gacha_hall') {
+      const archPulse = 0.90 + Math.sin(t * 2.8) * 0.10;
+      ctx.save();
+      ctx.translate(px, py);
+      // Warm golden-violet astral threshold pool
+      const glow = ctx.createRadialGradient(0, -6, 6, 0, -6, 68 * archPulse);
+      glow.addColorStop(0, near ? 'rgba(253, 224, 71, 0.46)' : 'rgba(250, 204, 21, 0.28)');
+      glow.addColorStop(0.55, 'rgba(168, 85, 247, 0.24)');
+      glow.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 68 * archPulse, 42 * archPulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ornate golden-violet vertical astral archway frame
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = near ? 3.4 : 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 28 * archPulse, 44 * archPulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#C084FC';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = -t * 20;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 20 * archPulse, 34 * archPulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Top 4-point starlight keystone
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      const sy = -48 * archPulse;
+      ctx.moveTo(0, sy - 8);
+      ctx.lineTo(2.6, sy - 2.6);
+      ctx.lineTo(8, sy);
+      ctx.lineTo(2.6, sy + 2.6);
+      ctx.lineTo(0, sy + 8);
+      ctx.lineTo(-2.6, sy + 2.6);
+      ctx.lineTo(-8, sy);
+      ctx.lineTo(-2.6, sy - 2.6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rightward beckoning chevrons showing walk-right entry into Gacha Hall!
+      const cx = 6 + ((t * 16) % 14);
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.90;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, -9);
+      ctx.lineTo(cx + 3, 0);
+      ctx.lineTo(cx - 6, 9);
+      ctx.stroke();
+
+      for (let i = 0; i < 6; i++) {
+        const phase = (t * 0.64 + i * 0.17) % 1;
+        const fx = -16 + phase * 38;
+        const fy = Math.sin(t * 2.4 + i * 1.8) * 26;
+        ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.86;
+        ctx.fillStyle = i % 2 === 0 ? '#FEF08A' : '#E9D5FF';
         ctx.beginPath();
         ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
         ctx.fill();
@@ -11516,27 +12461,140 @@
     ctx.restore();
   }
 
-  // v22.1 Custom DIY AI Pet (`st.customAiPet`) World Renderer (Supports .zip Pixel-Art Frames, Custom Sprites & Balanced VFX!)
+  // v33.0 Custom DIY AI Pet (`st.customAiPet`) World Renderer — Supports `visualSpec.pixelGrid16x16` (3x 48x48 crisp pixel matrix), `visualSpec` procedural synthesis & Rarity Aura (`C`->`SSR`)!
   const customPetBitmapCache = new Map();
+  const PET_RARITY_AURA_META = {
+    C:   { ringHex: '#94A3B8', subHex: '#CBD5E1', lineWidth: 1.6, glowAlpha: 0.16, sparks: 0 },
+    B:   { ringHex: '#38BDF8', subHex: '#BAE6FD', lineWidth: 1.9, glowAlpha: 0.22, sparks: 1 },
+    A:   { ringHex: '#A855F7', subHex: '#E9D5FF', lineWidth: 2.2, glowAlpha: 0.28, sparks: 2 },
+    S:   { ringHex: '#FACC15', subHex: '#FEF08A', lineWidth: 2.5, glowAlpha: 0.34, sparks: 3 },
+    SR:  { ringHex: '#F43F5E', subHex: '#C084FC', lineWidth: 2.8, glowAlpha: 0.40, sparks: 4 },
+    SSR: { ringHex: '#FDE047', subHex: '#22D3EE', lineWidth: 3.2, glowAlpha: 0.48, sparks: 6, rainbow: true },
+  };
+
+  function build16x16GridFromVisualSpec(vs) {
+    if (!vs || typeof vs !== 'object') return null;
+    if (Array.isArray(vs.pixelGrid16x16) && vs.pixelGrid16x16.length >= 8) {
+      return vs.pixelGrid16x16;
+    }
+    const c1 = String(vs.primaryHex || '#38BDF8');
+    const c2 = String(vs.secondaryHex || '#FEF08A');
+    const eye = '#0F172A';
+    const hi = '#FFFFFF';
+    const grid = Array.from({ length: 16 }, () => Array(16).fill(null));
+    const shape = String(vs.bodyShape || 'round').toLowerCase();
+    // Ears / Horns
+    const ear = String(vs.earOrHorn || 'ears').toLowerCase();
+    if (ear.includes('horn') || ear.includes('dragon')) {
+      grid[1][4] = c2; grid[2][4] = c2; grid[2][5] = c1;
+      grid[1][11] = c2; grid[2][11] = c2; grid[2][10] = c1;
+    } else {
+      grid[2][4] = c1; grid[3][3] = c1; grid[3][4] = c2; grid[3][5] = c1;
+      grid[2][11] = c1; grid[3][10] = c1; grid[3][11] = c2; grid[3][12] = c1;
+    }
+    // Cute rounded 16x16 pixel creature body
+    for (let y = 4; y <= 13; y++) {
+      const half = (y === 4 || y === 13) ? 4 : (y === 5 || y === 12 ? 5 : 6);
+      for (let x = 8 - half; x <= 7 + half; x++) {
+        if (x >= 1 && x <= 14) {
+          grid[y][x] = (y >= 9 && x >= 5 && x <= 10) ? c2 : c1;
+        }
+      }
+    }
+    if (shape.includes('wing') || String(vs.tailOrWing || '').includes('wing')) {
+      grid[7][1] = c2; grid[8][1] = c2; grid[8][2] = c1;
+      grid[7][14] = c2; grid[8][14] = c2; grid[8][13] = c1;
+    } else {
+      grid[10][13] = c2; grid[9][14] = c2;
+    }
+    // Eyes & feet
+    grid[7][5] = eye; grid[7][10] = eye;
+    grid[6][5] = hi; grid[6][10] = hi;
+    grid[14][5] = c2; grid[14][6] = c2;
+    grid[14][9] = c2; grid[14][10] = c2;
+    return grid;
+  }
+
+  function renderPixelGrid16x16ToCanvas(grid16) {
+    if (!Array.isArray(grid16) || grid16.length < 8 || typeof document === 'undefined') return null;
+    const gh = Math.min(24, grid16.length);
+    const gw = Math.min(24, Math.max(...grid16.map(r => (Array.isArray(r) ? r.length : 0)), 16));
+    const scale = 3; // 16x16 -> 48x48 crisp pixel sprite!
+    const pad = 3;
+    const c = document.createElement('canvas');
+    c.width = gw * scale + pad * 2;
+    c.height = gh * scale + pad * 2;
+    const pctx = c.getContext('2d');
+    if (!pctx) return null;
+    pctx.imageSmoothingEnabled = false;
+
+    const getCol = (ry, rx) => {
+      const row = grid16[ry];
+      if (!Array.isArray(row)) return '';
+      const v = row[rx];
+      if (!v || typeof v !== 'string') return '';
+      const s = v.trim();
+      if (!s || s === '.' || s === 'transparent' || s === 'none') return '';
+      return s;
+    };
+
+    // 1px dark silhouette outline
+    pctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+    for (let ry = 0; ry < gh; ry++) {
+      for (let rx = 0; rx < gw; rx++) {
+        if (!getCol(ry, rx)) continue;
+        const px0 = pad + rx * scale;
+        const py0 = pad + ry * scale;
+        pctx.fillRect(px0 - 1, py0, scale + 2, scale);
+        pctx.fillRect(px0, py0 - 1, scale, scale + 2);
+      }
+    }
+    // Crisp 3x pixel fill
+    for (let ry = 0; ry < gh; ry++) {
+      for (let rx = 0; rx < gw; rx++) {
+        const col = getCol(ry, rx);
+        if (!col) continue;
+        pctx.fillStyle = col;
+        pctx.fillRect(pad + rx * scale, pad + ry * scale, scale, scale);
+      }
+    }
+    return c;
+  }
 
   function getCustomPetVisualCacheEntry(customPet) {
     if (!customPet || typeof customPet !== 'object') return null;
-    const iconicVis = global.OasisModules?.PetGardenAI?.resolveRecognizablePetVisuals?.(customPet) || null;
+    const vs = customPet.visualSpec && typeof customPet.visualSpec === 'object' ? customPet.visualSpec : null;
+    const hasGrid16 = Boolean(vs && Array.isArray(vs.pixelGrid16x16) && vs.pixelGrid16x16.length >= 8);
+    const iconicVis = (!hasGrid16 && global.OasisModules?.PetGardenAI?.resolveRecognizablePetVisuals?.(customPet)) || null;
     const effFrames = iconicVis ? iconicVis.frames : customPet.pixelFrames;
     const effPalette = iconicVis ? iconicVis.palette : customPet.palette;
-    const cacheKey = iconicVis
-      ? `iconic_${iconicVis.archetypeKey}_${effPalette?.B || ''}`
-      : `${customPet.id || customPet.name || 'pet'}_${(effFrames && effFrames.length) || 0}_${(customPet.spriteDataUrls && customPet.spriteDataUrls.length) || 0}`;
+    const gridSig = hasGrid16
+      ? `g16_${(vs.pixelGrid16x16[7] || []).slice(4, 12).join('')}_${vs.primaryHex || ''}`
+      : (vs ? `vs_${vs.bodyShape || ''}_${vs.primaryHex || ''}_${vs.secondaryHex || ''}` : '');
+    const cacheKey = gridSig
+      ? `${customPet.id || customPet.name || 'pet'}_${gridSig}`
+      : (iconicVis
+          ? `iconic_${iconicVis.archetypeKey}_${effPalette?.B || ''}`
+          : `${customPet.id || customPet.name || 'pet'}_${(effFrames && effFrames.length) || 0}_${(customPet.spriteDataUrls && customPet.spriteDataUrls.length) || 0}`);
     if (customPetBitmapCache.has(cacheKey)) {
       return customPetBitmapCache.get(cacheKey);
     }
-    if (customPetBitmapCache.size > 16) {
+    if (customPetBitmapCache.size > 24) {
       const oldest = customPetBitmapCache.keys().next().value;
       if (oldest) customPetBitmapCache.delete(oldest);
     }
-    const entry = { images: [], pixelCanvases: [] };
+    const entry = { images: [], pixelCanvases: [], hasCustomGrid16: false };
 
-    if (!iconicVis && Array.isArray(customPet.spriteDataUrls) && customPet.spriteDataUrls.length > 0 && typeof Image !== 'undefined') {
+    if (vs) {
+      const grid16 = build16x16GridFromVisualSpec(vs);
+      const gridCanvas = renderPixelGrid16x16ToCanvas(grid16);
+      if (gridCanvas) {
+        entry.pixelCanvases.push(gridCanvas);
+        entry.hasCustomGrid16 = true;
+      }
+    }
+
+    if (!entry.hasCustomGrid16 && !iconicVis && Array.isArray(customPet.spriteDataUrls) && customPet.spriteDataUrls.length > 0 && typeof Image !== 'undefined') {
       customPet.spriteDataUrls.slice(0, 4).forEach(url => {
         if (typeof url === 'string' && url.startsWith('data:image/')) {
           const img = new Image();
@@ -11547,6 +12605,7 @@
     }
 
     if (
+      !entry.hasCustomGrid16 &&
       Array.isArray(effFrames) &&
       effFrames.length > 0 &&
       effPalette &&
@@ -11602,10 +12661,13 @@
   }
 
   function drawCustomAiPetWorld(px, py, customPet, facing, t) {
+    const rarityRaw = String(customPet?.rarity || customPet?.visualSpec?.rarity || '').trim().toUpperCase();
+    const rarityKey = PET_RARITY_AURA_META[rarityRaw] ? rarityRaw : '';
+    const rarityMeta = rarityKey ? PET_RARITY_AURA_META[rarityKey] : null;
     const iconicVis = global.OasisModules?.PetGardenAI?.resolveRecognizablePetVisuals?.(customPet) || null;
-    const auraHex = String((iconicVis && iconicVis.auraHex) || customPet?.auraHex || customPet?.color || '#38bdf8');
+    const auraHex = String((rarityMeta && rarityMeta.ringHex) || (iconicVis && iconicVis.auraHex) || customPet?.auraHex || customPet?.color || '#38bdf8');
     const moveStyle = String((iconicVis && iconicVis.movementStyle) || customPet?.movementStyle || 'orbit_float');
-    const vfxStyle = String((iconicVis && iconicVis.vfxStyle) || customPet?.vfxStyle || 'starlight');
+    const vfxStyle = String((iconicVis && iconicVis.vfxStyle) || customPet?.vfxStyle || (rarityKey === 'SSR' ? 'lightning' : 'starlight'));
     const petStNow = global.OasisModules?.PetGardenAI?.getStatus();
     const isRaiding = Boolean(petStNow && (petStNow.mode === 'departing_raid' || petStNow.mode === 'returning_raid' || petStNow.raidAnim));
     const pulse = 0.92 + Math.sin(t * (isRaiding ? 8.5 : 4.0)) * 0.09;
@@ -11633,28 +12695,54 @@
     ctx.save();
     ctx.translate(px, py);
 
-    // Ground shadow + glowing custom-colored AI aura ring
-    ctx.globalAlpha = 0.26;
+    // Ground shadow + Rarity-Tiered (`C`->`SSR`) glowing AI aura ring!
+    ctx.globalAlpha = rarityMeta ? rarityMeta.glowAlpha : 0.26;
     ctx.fillStyle = auraHex;
     ctx.beginPath();
-    ctx.ellipse(0, 1, 22 * pulse, 10.5 * pulse, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 1, (rarityKey === 'SSR' ? 27 : 22) * pulse, (rarityKey === 'SSR' ? 12.5 : 10.5) * pulse, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.globalAlpha = 0.88;
-    ctx.strokeStyle = auraHex;
-    ctx.lineWidth = isRaiding ? 2.6 : 2.0;
+    ctx.globalAlpha = 0.92;
+    if (rarityMeta && rarityMeta.rainbow) {
+      const rg = ctx.createLinearGradient(-26, 0, 26, 0);
+      const shift = (t * 0.8) % 1;
+      rg.addColorStop(0, shift < 0.5 ? '#FDE047' : '#F472B6');
+      rg.addColorStop(0.5, '#22D3EE');
+      rg.addColorStop(1, shift < 0.5 ? '#C084FC' : '#FDE047');
+      ctx.strokeStyle = rg;
+    } else {
+      ctx.strokeStyle = auraHex;
+    }
+    ctx.lineWidth = isRaiding ? 2.8 : (rarityMeta ? rarityMeta.lineWidth : 2.0);
     ctx.beginPath();
-    ctx.ellipse(0, 1, 21 * pulse, 10 * pulse, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 1, (rarityKey === 'SSR' ? 25 : 21) * pulse, (rarityKey === 'SSR' ? 11.5 : 10) * pulse, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = (rarityMeta && rarityMeta.subHex) || '#fde047';
+    ctx.lineWidth = rarityKey === 'SSR' || rarityKey === 'SR' ? 1.6 : 1.1;
     ctx.setLineDash([4, 3]);
-    ctx.lineDashOffset = -t * (isRaiding ? 28 : 14);
+    ctx.lineDashOffset = -t * (isRaiding || rarityKey === 'SSR' ? 28 : 14);
     ctx.beginPath();
-    ctx.ellipse(0, 1, 15 * pulse, 7 * pulse, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 1, (rarityKey === 'SSR' ? 18 : 15) * pulse, (rarityKey === 'SSR' ? 8.2 : 7) * pulse, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // SSR Rainbow-Gold Lightning Sparks!
+    if (rarityKey === 'SSR') {
+      for (let s = 0; s < 3; s++) {
+        const sa = t * 5.8 + (s * Math.PI * 2) / 3;
+        const sx = Math.cos(sa) * 24;
+        const sy = -18 - bob * 0.5 + Math.sin(sa) * 9;
+        ctx.strokeStyle = s % 2 === 0 ? '#FEF08A' : '#22D3EE';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(sx - 2.5, sy - 4);
+        ctx.lineTo(sx + 1.5, sy);
+        ctx.lineTo(sx - 1.5, sy + 1);
+        ctx.lineTo(sx + 2.5, sy + 5);
+        ctx.stroke();
+      }
+    }
 
     // Custom VFX particles by style (`flame`/`flame_puff`, `lightning`, `orbit_stars`, `leaf`, `hearts`, `sparkles`/`starlight`)
     const petVfxCnt = pScale <= 0.55 ? 1 : (pScale < 0.9 ? 2 : 3);
@@ -11722,9 +12810,23 @@
     }
     ctx.restore();
 
+    const visualEntry = getCustomPetVisualCacheEntry(customPet);
+    // Priority 1: Player-forged 16x16 pixelGrid16x16 / visualSpec crisp 48x48 pixel canvas!
+    if (visualEntry && visualEntry.hasCustomGrid16 && visualEntry.pixelCanvases.length > 0) {
+      const gridDrawable = visualEntry.pixelCanvases[0];
+      const targetH = 48;
+      const targetW = 48;
+      ctx.save();
+      ctx.translate(px, py - bob);
+      ctx.scale((facing || 1) * stretchX, stretchY);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(gridDrawable, -targetW / 2, -targetH + 3, targetW, targetH);
+      ctx.restore();
+      return;
+    }
+
     const sbArt = global.OasisModules && global.OasisModules.StorybookArt;
     if (sbArt && typeof sbArt.drawStorybookPixelPet === 'function') {
-      const visualEntry = getCustomPetVisualCacheEntry(customPet);
       const readyImgs = visualEntry ? visualEntry.images.filter(im => im && im.complete && im.naturalWidth > 0) : [];
       const bmp = readyImgs.length > 0 ? readyImgs[Math.floor(t * (isRaiding ? 7.5 : 3.6)) % readyImgs.length] : null;
       if (sbArt.drawStorybookPixelPet(ctx, px, py, customPet, facing, t, bmp)) {
@@ -11732,7 +12834,6 @@
       }
     }
 
-    const visualEntry = getCustomPetVisualCacheEntry(customPet);
     const readyImgs = visualEntry ? visualEntry.images.filter(im => im && im.complete && im.naturalWidth > 0) : [];
     const readyPix = visualEntry ? visualEntry.pixelCanvases : [];
 
@@ -13117,112 +14218,150 @@
     ctx.restore();
   }
 
-  // v31.0 Stormy Misty Lighthouse Cloaked Elder (`drawCloakedLighthouseElder` — ZERO `char_otter`!)
+  // v33.0 Wise Kindly Hooded Elder BP Counselor (`sprites/npcs/npc_bp_hooded_elder.png` + Warm Rosy Face & Snowy Beard Fallback — ZERO dark silhouette face!)
   function drawCloakedLighthouseElder(px, py, t, bpOnline) {
     const sway = Math.sin(t * 2.1) * 1.4;
+    const bob = Math.abs(Math.sin(t * 2.4)) * 1.6;
     const lanternFlicker = 0.88 + Math.sin(t * 6.4) * 0.12;
     ctx.save();
     ctx.translate(px, py);
 
-    // Warm lantern floor aura pool
+    // Warm emerald/amber lantern floor aura pool
     const lanternColor = bpOnline ? '52, 211, 153' : '251, 191, 36';
-    const aura = ctx.createRadialGradient(-16, -24, 4, -12, -16, 62 * lanternFlicker);
-    aura.addColorStop(0, `rgba(254, 240, 138, ${(0.56 * lanternFlicker).toFixed(3)})`);
+    const aura = ctx.createRadialGradient(-8, -22, 4, -6, -14, 62 * lanternFlicker);
+    aura.addColorStop(0, `rgba(254, 240, 138, ${(0.54 * lanternFlicker).toFixed(3)})`);
     aura.addColorStop(0.45, `rgba(${lanternColor}, ${(0.28 * lanternFlicker).toFixed(3)})`);
     aura.addColorStop(1, `rgba(${lanternColor}, 0)`);
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(-10, -20, 62 * lanternFlicker, 0, Math.PI * 2);
+    ctx.arc(-6, -18, 62 * lanternFlicker, 0, Math.PI * 2);
     ctx.fill();
 
     // Ground shadow
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
     ctx.beginPath();
-    ctx.ellipse(0, 2, 16, 6.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 3, 20, 7.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Wooden staff on right hand
-    ctx.strokeStyle = '#1E1B18';
-    ctx.lineWidth = 4.2;
-    ctx.beginPath();
-    ctx.moveTo(14, 2);
-    ctx.lineTo(17, -46);
-    ctx.stroke();
-    ctx.strokeStyle = '#92400E';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(14, 2);
-    ctx.lineTo(17, -46);
-    ctx.stroke();
+    // Primary: Illustrated Wise Hooded Elder BP Sprite (`sprites/npcs/npc_bp_hooded_elder.png?v=33.0`)
+    if (bpHoodedElderImgReady && bpHoodedElderImg && (bpHoodedElderImg.naturalWidth || bpHoodedElderImg.width) > 0) {
+      const iw = bpHoodedElderImg.naturalWidth || bpHoodedElderImg.width || 128;
+      const ih = bpHoodedElderImg.naturalHeight || bpHoodedElderImg.height || 128;
+      const drawH = 76;
+      const drawW = drawH * (iw / Math.max(1, ih));
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(bpHoodedElderImg, -drawW / 2, -drawH + 6 - bob, drawW, drawH);
+      ctx.restore();
+      return;
+    }
 
-    // Flowing deep-navy / slate hooded traveling cloak body
-    ctx.fillStyle = '#1E293B';
-    ctx.strokeStyle = '#0F172A';
+    // Fallback while sprite loads: Warm Kindly Sage Elder with Leaf-Embroidered Hood, Rosy Face, Gold Glasses & Snowy White Beard!
+    ctx.translate(0, -bob);
+
+    // Leaf-topped wooden sage staff on right hand
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(15, 2);
+    ctx.lineTo(18, -48);
+    ctx.stroke();
+    ctx.fillStyle = '#34D399';
+    ctx.beginPath();
+    ctx.arc(18, -51, 4.5 * lanternFlicker, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flowing forest-sage & warm-ivory leaf-trimmed robe
+    ctx.fillStyle = '#1E4D3B';
+    ctx.strokeStyle = '#143327';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-16, 2);
-    ctx.quadraticCurveTo(-15, -24, -10, -38);
-    ctx.lineTo(10, -38);
+    ctx.quadraticCurveTo(-15, -24, -11, -38);
+    ctx.lineTo(11, -38);
     ctx.quadraticCurveTo(15, -24, 16, 2);
     ctx.quadraticCurveTo(0, 6, -16, 2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Subtle weathered amber cloak hem & shoulder mantle trim
-    ctx.strokeStyle = '#D97706';
-    ctx.lineWidth = 1.8;
+    // Warm ivory & gold leaf embroidery hem and mantle
+    ctx.strokeStyle = '#FBBF24';
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
     ctx.moveTo(-14, -2);
     ctx.quadraticCurveTo(0, 2, 14, -2);
     ctx.stroke();
 
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 2.0;
+    ctx.fillStyle = '#FEF3C7';
+    ctx.strokeStyle = '#92400E';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-14, -26);
-    ctx.quadraticCurveTo(0, -20, 14, -26);
-    ctx.lineTo(11, -39);
-    ctx.lineTo(-11, -39);
+    ctx.moveTo(-13, -27);
+    ctx.quadraticCurveTo(0, -21, 13, -27);
+    ctx.lineTo(10, -39);
+    ctx.lineTo(-10, -39);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Shadowed pointed hood + wise silver-white beard glimpse
-    ctx.fillStyle = '#1E293B';
-    ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 2.2;
+    // Cozy forest-green sage hood framing face warmly
+    ctx.fillStyle = '#1E4D3B';
+    ctx.strokeStyle = '#FBBF24';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(0, -45, 11.5, Math.PI * 0.92, Math.PI * 2.08, false);
-    ctx.lineTo(10, -37);
-    ctx.quadraticCurveTo(0, -34, -10, -37);
+    ctx.arc(0, -45, 12.2, Math.PI * 0.88, Math.PI * 2.12, false);
+    ctx.lineTo(11, -36);
+    ctx.quadraticCurveTo(0, -33, -11, -36);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Hood shadow face opening
-    ctx.fillStyle = '#0B1120';
+    // Warm rosy peach face (NEVER black/dark silhouette!)
+    ctx.fillStyle = '#FBD3B6';
     ctx.beginPath();
-    ctx.ellipse(-1, -43.5, 6.2, 6.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Gentle warm lantern-lit eyes & soft white beard tuft
-    ctx.fillStyle = '#FDE68A';
-    ctx.beginPath();
-    ctx.arc(-3.2, -44.5, 1.2, 0, Math.PI * 2);
-    ctx.arc(1.2, -44.5, 1.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#E2E8F0';
-    ctx.beginPath();
-    ctx.moveTo(-4, -39.5);
-    ctx.quadraticCurveTo(-1, -33.5, 2.5, -39.5);
-    ctx.closePath();
+    ctx.ellipse(0, -43.5, 7.6, 7.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Glowing brass storm lantern held forward on left arm (swaying gently!)
+    // Rosy cheeks
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+    ctx.beginPath();
+    ctx.arc(-4.6, -42.2, 1.8, 0, Math.PI * 2);
+    ctx.arc(4.6, -42.2, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Friendly smiling eyes + round gold-rimmed spectacles
+    ctx.fillStyle = '#451A03';
+    ctx.beginPath();
+    ctx.arc(-2.8, -44.2, 1.15, 0, Math.PI * 2);
+    ctx.arc(2.8, -44.2, 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(-2.8, -44.2, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(2.8, -44.2, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Fluffy snowy-white sage beard & mustache
+    ctx.fillStyle = '#F8FAFC';
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-6.8, -40.5);
+    ctx.quadraticCurveTo(-7.5, -31.5, 0, -29.5);
+    ctx.quadraticCurveTo(7.5, -31.5, 6.8, -40.5);
+    ctx.quadraticCurveTo(0, -38.0, -6.8, -40.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Warm brass healing lantern held on left hand
     const lx = -17 + sway * 0.6;
     const ly = -24 + Math.abs(sway) * 0.3;
-    ctx.strokeStyle = '#1E1B18';
+    ctx.strokeStyle = '#78350F';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-10, -31);
@@ -13235,11 +14374,6 @@
     roundedPath(ctx, lx - 4.5, ly - 7, 9, 12, 3);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#B45309';
-    roundedPath(ctx, lx - 5.5, ly - 9, 11, 3, 1.5);
-    ctx.fill();
-    roundedPath(ctx, lx - 5.5, ly + 4, 11, 2.6, 1.2);
-    ctx.fill();
 
     ctx.restore();
   }
@@ -14022,7 +15156,15 @@
         bg: '#FFF8EA',
       });
     }
-    if (!mvp && camera.cx + camera.halfVisX < 0.90) {
+    if (mvp && camera.cx + camera.halfVisX < 0.88) {
+      hints.push({
+        edge: 'right',
+        text: triScene('→ 🎰 右侧大门 · 星光抽卡大厅', '→ 🎰 East Gate · Starlight Gacha Hall', '→ 🎰 東ゲート・星光ガチャホール', curLang),
+        border: '#1E1B18',
+        color: '#1E1B18',
+        bg: '#FEF3C7',
+      });
+    } else if (!mvp && camera.cx + camera.halfVisX < 0.90) {
       hints.push({
         edge: 'right',
         text: triScene('→ 部门 Skill 基地 / 🍕 披萨 / 🎵 点歌台', '→ Dept Skill Base / 🍕 Pizza / 🎵 Jukebox', '→ 部門 Skill 基地 / 🍕 ピザ / 🎵 選曲', curLang),
@@ -14138,6 +15280,8 @@
     const isAlwaysProminent = Boolean(
       portal.id === 'portal_studio_to_plaza' ||
       portal.id === 'portal_studio_to_courtyard' ||
+      portal.id === 'portal_studio_to_gacha_hall' ||
+      portal.id === 'portal_gacha_hall_to_studio' ||
       portal.id === 'portal_courtyard_to_studio' ||
       portal.id === 'portal_gallery_to_plaza' ||
       String(portal.id || '').startsWith('portal_plaza_to_') ||
@@ -14702,6 +15846,7 @@
 
     if (typeof window !== 'undefined') {
       sanctuaryPickerEscListener = ev => {
+        if (ev.isComposing || imeComposingNow || ev.keyCode === 229 || isEditableElement(ev.target)) return;
         if (ev.key === 'Escape') {
           ev.preventDefault();
           ev.stopPropagation();
@@ -15625,6 +16770,371 @@
     }
   }
 
+  // v33.0 Courtyard Wooden Board Perspective-Matched Top-Liked Polaroid + Gacha Hall Atmosphere + Golden-Light Guide Beams
+  const courtyardBoardImageCache = new Map();
+  let courtyardPolaroidPopStamp = 0;
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('oasis:momentsChanged', () => {
+      courtyardPolaroidPopStamp = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    });
+  }
+
+  function getCachedCourtyardBoardImage(src) {
+    const clean = typeof src === 'string' ? src.trim() : '';
+    if (!clean || typeof Image === 'undefined') return null;
+    if (courtyardBoardImageCache.has(clean)) {
+      return courtyardBoardImageCache.get(clean);
+    }
+    if (courtyardBoardImageCache.size > 32) {
+      const oldest = courtyardBoardImageCache.keys().next().value;
+      if (oldest) courtyardBoardImageCache.delete(oldest);
+    }
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.src = clean;
+    courtyardBoardImageCache.set(clean, im);
+    return im;
+  }
+
+  function drawCourtyardBoardPerspectivePolaroid(ct, curMapW, curMapH, t) {
+    if (!ct || !ct.polaroidCalib) return;
+    const cm = global.OasisCourtyardMoments;
+    if (!cm || typeof cm.getTopLikedPhotoMoment !== 'function') return;
+    let topPhoto = null;
+    try {
+      topPhoto = cm.getTopLikedPhotoMoment(ct.id);
+    } catch (_) {
+      topPhoto = null;
+    }
+    if (!topPhoto || !topPhoto.imageSrc) return;
+
+    const calib = ct.polaroidCalib;
+    const cx = calib.x * curMapW;
+    const cy = calib.y * curMapH;
+    const fw = Number(calib.w) || 114;
+    const fh = Number(calib.h) || 82;
+    const hw = fw / 2;
+    const hh = fh / 2;
+    const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const popAge = (nowPerf - courtyardPolaroidPopStamp) * 0.001;
+    const popScale = (popAge >= 0 && popAge < 0.45)
+      ? (1.0 + Math.sin((popAge / 0.45) * Math.PI) * 0.12)
+      : 1.0;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.transform(1, Number(calib.skewY) || 0, Number(calib.skewX) || 0, 1, 0, 0);
+    ctx.scale(popScale, popScale);
+
+    // 1. Soft realistic Polaroid shadow cast directly onto wooden noticeboard planks
+    ctx.fillStyle = 'rgba(24, 15, 8, 0.42)';
+    roundedPath(ctx, -hw + 4, -hh + 5, fw, fh, 5);
+    ctx.fill();
+
+    // 2. Warm cream-white Polaroid instant-photo paper frame (classic thicker bottom margin!)
+    ctx.fillStyle = '#FFFDF7';
+    ctx.strokeStyle = '#D6C7B2';
+    ctx.lineWidth = 1.6;
+    roundedPath(ctx, -hw, -hh, fw, fh, 4.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Clipped Top-Liked Photo inside Polaroid window
+    const padSide = 6;
+    const padTop = 6;
+    const padBottom = 20;
+    const imgW = fw - padSide * 2;
+    const imgH = fh - padTop - padBottom;
+    const imgX = -hw + padSide;
+    const imgY = -hh + padTop;
+
+    const photoImg = getCachedCourtyardBoardImage(topPhoto.imageSrc);
+    ctx.save();
+    roundedPath(ctx, imgX, imgY, imgW, imgH, 2.5);
+    ctx.clip();
+    if (photoImg && photoImg.complete && (photoImg.naturalWidth || photoImg.width) > 0) {
+      const iw = photoImg.naturalWidth || photoImg.width;
+      const ih = photoImg.naturalHeight || photoImg.height;
+      const scaleCover = Math.max(imgW / Math.max(1, iw), imgH / Math.max(1, ih));
+      const dw = iw * scaleCover;
+      const dh = ih * scaleCover;
+      ctx.drawImage(photoImg, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
+    } else {
+      const phGrad = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
+      phGrad.addColorStop(0, '#FDE68A');
+      phGrad.addColorStop(1, ct.accent || '#F472B6');
+      ctx.fillStyle = phGrad;
+      ctx.fillRect(imgX, imgY, imgW, imgH);
+    }
+    // Subtle glossy instant-film sheen
+    const sheen = ctx.createLinearGradient(imgX, imgY, imgX + imgW * 0.6, imgY + imgH);
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+    sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(imgX, imgY, imgW, imgH);
+    ctx.restore();
+
+    // 4. Polaroid Bottom Strip: Author / Caption whisper + `❤️ <likesCount>` Top-1 Crown Badge!
+    const likes = Math.max(0, Number(topPhoto.likesCount) || 0);
+    const shortAuthor = Array.from(String(topPhoto.authorAlias || 'TOP1').trim()).slice(0, 6).join('');
+    ctx.fillStyle = '#44403C';
+    ctx.font = '800 8.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`👑 ${shortAuthor}`, imgX + 1, hh - 9.5);
+
+    const likeTxt = `❤️ ${likes}`;
+    ctx.font = '900 9px -apple-system, BlinkMacSystemFont, sans-serif';
+    const lw = Math.max(30, ctx.measureText(likeTxt).width + 9);
+    const lx = hw - padSide - lw;
+    const ly = hh - 16.5;
+    ctx.fillStyle = '#FFE4E6';
+    ctx.strokeStyle = '#FB7185';
+    ctx.lineWidth = 1.2;
+    roundedPath(ctx, lx, ly, lw, 13.5, 6.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#BE123C';
+    ctx.textAlign = 'center';
+    ctx.fillText(likeTxt, lx + lw / 2, ly + 7);
+
+    // 5. 3D Glossy Crimson-Gold Pushpin / Thumbtack (`📌`) pinning the Polaroid onto the wood!
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(2, -hh + 4.5, 5.2, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const pinGrad = ctx.createRadialGradient(-1.5, -hh + 1.5, 1, 0, -hh + 3, 5.8);
+    pinGrad.addColorStop(0, '#FCA5A5');
+    pinGrad.addColorStop(0.45, '#EF4444');
+    pinGrad.addColorStop(1, '#991B1B');
+    ctx.fillStyle = pinGrad;
+    ctx.strokeStyle = '#FEF08A';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, -hh + 3, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle golden sparkle on Top-1 Polaroid corner
+    const tw = 0.55 + 0.45 * Math.sin(t * 3.4);
+    ctx.globalAlpha = tw;
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(hw - 3, -hh + 3, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawGachaHallAtmosphere(t, curMapW, curMapH) {
+    const pulse = 0.90 + Math.sin(t * 2.8) * 0.10;
+    const pScale = getQualityParticleScale();
+
+    // 1. Center Golden Armillary Summon Pool (`0.500, 0.500`) rotating star-rings
+    ctx.save();
+    ctx.translate(0.500 * curMapW, 0.500 * curMapH + 16);
+    ctx.fillStyle = `rgba(250, 204, 21, ${(0.16 * pulse).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 126 * pulse, 58 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(253, 224, 71, ${(0.78 * pulse).toFixed(3)})`;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([10, 6]);
+    ctx.lineDashOffset = -t * 22;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 114 * pulse, 52 * pulse, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 2. Left 5★ Outfit Showcase Stage (`0.225, 0.355`) warm spotlight halo
+    ctx.save();
+    ctx.translate(0.225 * curMapW, 0.355 * curMapH + 18);
+    const sg = ctx.createRadialGradient(0, -18, 8, 0, 0, 88 * pulse);
+    sg.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+    sg.addColorStop(0.6, 'rgba(244, 114, 182, 0.16)');
+    sg.addColorStop(1, 'rgba(244, 114, 182, 0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 88 * pulse, 38 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 3. Right Legendary Pet Source-Code Anvil (`0.805, 0.760`) arcane code runes
+    ctx.save();
+    ctx.translate(0.805 * curMapW, 0.760 * curMapH);
+    ctx.strokeStyle = `rgba(192, 132, 252, ${(0.82 * pulse).toFixed(3)})`;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 5]);
+    ctx.lineDashOffset = t * 18;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 54 * pulse, 24 * pulse, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const glyphs = ['</>', '{✦}', 'SSR', '01'];
+    ctx.font = '900 10px monospace';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < 4; i++) {
+      const ph = (t * 0.45 + i * 0.25) % 1;
+      const gx = (i - 1.5) * 18 + Math.sin(t * 2.4 + i) * 5;
+      const gy = -12 - ph * 38;
+      ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.88;
+      ctx.fillStyle = i % 2 === 0 ? '#67E8F9' : '#FEF08A';
+      ctx.fillText(glyphs[i], gx, gy);
+    }
+    ctx.restore();
+
+    // 4. Drifting golden-violet astral stardust across `gacha_hall`
+    const starCnt = Math.max(12, Math.round(24 * pScale));
+    ctx.save();
+    for (let i = 0; i < starCnt; i++) {
+      const seed = (i + 1) * 131.7;
+      const sx = ((seed * 17.3) % 0.90 + 0.05) * curMapW + Math.sin(t * 0.7 + i) * 12;
+      const ph = (t * (0.045 + (i % 4) * 0.012) + (seed % 1)) % 1;
+      const sy = (0.90 - ph * 0.80) * curMapH;
+      ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.78;
+      ctx.fillStyle = i % 3 === 0 ? '#FEF08A' : (i % 3 === 1 ? '#E9D5FF' : '#BAE6FD');
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 4 === 0 ? 2.7 : 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGoldenGuideFloorTrail(ggTarget, t, curMapW, curMapH) {
+    if (!ggTarget || !Number.isFinite(Number(ggTarget.x)) || !Number.isFinite(Number(ggTarget.y))) return;
+    const targetR = Number.isFinite(Number(ggTarget.r))
+      ? Number(ggTarget.r)
+      : (Number.isFinite(Number(ggTarget.radius)) ? Number(ggTarget.radius) : 0.085);
+    const sx = player.x * curMapW;
+    const sy = player.y * curMapH;
+    const tx = Number(ggTarget.x) * curMapW;
+    const ty = Number(ggTarget.y) * curMapH;
+    const dx = tx - sx;
+    const dy = ty - sy;
+    const distPx = Math.hypot(dx, dy);
+    const pulse = 0.90 + Math.sin(t * 4.2) * 0.10;
+
+    ctx.save();
+    // 1. Target floor golden multi-ring spotlight disc
+    const spotR = Math.max(48, targetR * curMapW * 0.85) * pulse;
+    const floorGlow = ctx.createRadialGradient(tx, ty, 6, tx, ty, spotR * 1.35);
+    floorGlow.addColorStop(0, 'rgba(254, 240, 138, 0.56)');
+    floorGlow.addColorStop(0.55, 'rgba(250, 204, 21, 0.28)');
+    floorGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = floorGlow;
+    ctx.beginPath();
+    ctx.ellipse(tx, ty, spotR * 1.35, spotR * 0.62, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#FDE047';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.ellipse(tx, ty, spotR * 0.82, spotR * 0.38, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFFBEB';
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([8, 6]);
+    ctx.lineDashOffset = -t * 28;
+    ctx.beginPath();
+    ctx.ellipse(tx, ty, spotR * 0.58, spotR * 0.27, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2. Animated flowing golden floor chevrons from player to target!
+    if (distPx > 36) {
+      const ang = Math.atan2(dy, dx);
+      const stepPx = 38;
+      const count = Math.min(28, Math.max(2, Math.floor(distPx / stepPx)));
+      const flowShift = (t * 1.8) % 1;
+      for (let i = 0; i < count; i++) {
+        const u = (i + flowShift) / count;
+        if (u < 0.08 || u > 0.92) continue;
+        const cx = sx + dx * u;
+        const cy = sy + dy * u;
+        const fade = Math.sin(u * Math.PI);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.globalAlpha = 0.35 + fade * 0.62;
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 3.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-6, -6.5);
+        ctx.lineTo(4.5, 0);
+        ctx.lineTo(-6, 6.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGoldenGuideHeavenlyBeam(ggTarget, t, curMapW, curMapH) {
+    if (!ggTarget || !Number.isFinite(Number(ggTarget.x)) || !Number.isFinite(Number(ggTarget.y))) return;
+    const targetR = Number.isFinite(Number(ggTarget.r))
+      ? Number(ggTarget.r)
+      : (Number.isFinite(Number(ggTarget.radius)) ? Number(ggTarget.radius) : 0.085);
+    const tx = Number(ggTarget.x) * curMapW;
+    const ty = Number(ggTarget.y) * curMapH;
+    const pulse = 0.90 + Math.sin(t * 3.8) * 0.10;
+    const beamHalfW = Math.max(28, targetR * curMapW * 0.42) * pulse;
+    const beamTopY = Math.max(-120, ty - 420);
+
+    ctx.save();
+    // Tall luminous heavenly golden light pillar cascading onto the target!
+    const prevComp = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = 'screen';
+    const beamGrad = ctx.createLinearGradient(tx, beamTopY, tx, ty + 14);
+    beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0)');
+    beamGrad.addColorStop(0.35, 'rgba(253, 224, 71, 0.24)');
+    beamGrad.addColorStop(0.85, 'rgba(254, 240, 138, 0.52)');
+    beamGrad.addColorStop(1, 'rgba(255, 251, 235, 0.68)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(tx - beamHalfW * 0.52, beamTopY);
+    ctx.lineTo(tx + beamHalfW * 0.52, beamTopY);
+    ctx.lineTo(tx + beamHalfW, ty + 8);
+    ctx.lineTo(tx - beamHalfW, ty + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = prevComp;
+
+    // Bouncing golden target diamond arrow above target
+    const arrowY = ty - 68 + Math.sin(t * 4.8) * 6;
+    ctx.fillStyle = '#FEF08A';
+    ctx.strokeStyle = '#92400E';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(tx, arrowY + 12);
+    ctx.lineTo(tx + 9, arrowY - 2);
+    ctx.lineTo(tx + 3.5, arrowY - 2);
+    ctx.lineTo(tx + 3.5, arrowY - 12);
+    ctx.lineTo(tx - 3.5, arrowY - 12);
+    ctx.lineTo(tx - 3.5, arrowY - 2);
+    ctx.lineTo(tx - 9, arrowY - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Rising golden starlight motes inside the pillar
+    for (let i = 0; i < 6; i++) {
+      const ph = (t * 0.65 + i / 6) % 1;
+      const mx = tx + Math.sin(t * 2.6 + i * 1.7) * (beamHalfW * 0.68);
+      const my = ty - ph * 190;
+      ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.92;
+      ctx.fillStyle = i % 2 === 0 ? '#FFFBEB' : '#FACC15';
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function renderDiorama(dt, t) {
     if (!ctx) return;
     const ds = getDS();
@@ -15664,6 +17174,7 @@
     hoveredEntity = (!dlgOpenForHover && !transition.active && !grandTour.active && hoverPt.vx >= 0)
       ? findEntityAtNormPt(mapId, hoverPt, { skipMyDesk: isHoveringSelfPlayer })
       : null;
+    const rawHoveredId = hoveredEntity ? hoveredEntity.id : '';
     if (hoveredEntity && activeProximityEntity && hoveredEntity.id === activeProximityEntity.id) {
       hoveredEntity = null;
     }
@@ -15898,6 +17409,8 @@
       ctx.restore();
     } else if (mapId === 'pizza_kitchen') {
       drawPizzaKitchenAtmosphere(t);
+    } else if (mapId === 'gacha_hall') {
+      drawGachaHallAtmosphere(t, curMapW, curMapH);
     } else if (mapId === 'gacha') {
       drawGachaSanctuaryAtmosphere(t);
     } else if (mapId === 'gallery') {
@@ -16061,7 +17574,11 @@
       });
     }
 
-    // 4B. Genshin-Style Flowing Golden Ground Guidance Stream (Glides smoothly on ground layer BENEATH characters!)
+    // 4B. Genshin-Style Flowing Golden Ground Guidance Stream + v33.0 `OasisGoldenGuide` Floor Trail!
+    const activeGoldenTarget = resolveGoldenGuideCanvasTarget(mapId, ds, st);
+    if (activeGoldenTarget) {
+      drawGoldenGuideFloorTrail(activeGoldenTarget, t, curMapW, curMapH);
+    }
     const onboardingGround = global.OasisModules && global.OasisModules.CozyOnboarding;
     if (onboardingGround && typeof onboardingGround.drawGoldenGuidanceOnCanvas === 'function') {
       try { onboardingGround.drawGoldenGuidanceOnCanvas(ctx, curMapW, curMapH, mapId, player, t); } catch (_) {}
@@ -16594,8 +18111,11 @@
               ctx.stroke();
               ctx.restore();
 
-              // Progressive Disclosure: Hide overhead name bars when far (`dist >= 0.16` & not hovered); reveal smoothly on proximity/hover!
-              const cwAlpha = getProximityRevealAlpha(cw.x, cw.y, NPC_LABEL_DIST, 0.048);
+              // v33.0 Clean Office Desk View: Hide seated coworkers' overhead name/status pill by default unless mouse-hovered; restore immediately when standing/walking!
+              const isSeatedQuietAtDesk = Boolean(cw.isSeated && !isToastingNow);
+              const cwAlpha = isSeatedQuietAtDesk
+                ? (rawHoveredId === cw.id ? 1.0 : 0)
+                : getProximityRevealAlpha(cw.x, cw.y, NPC_LABEL_DIST, 0.048);
               if (cwAlpha > 0) {
                 const displayName = snap.isFriend ? snap.alias : (cw.species || snap.alias || snap.anonName);
                 const cwTag = snap.isFriend
@@ -16719,6 +18239,85 @@
               color: '#e0f2fe',
               alpha: annAlpha,
             });
+          }
+        },
+      });
+    } else if (mapId === 'gacha_hall') {
+      // v33.0 Walkable Starlight Gacha Hall (`gacha_hall`) — 4 Interactive Landmarks!
+      drawQueue.push({
+        y: 0.500,
+        draw: () => {
+          if (!isEntityFocused('gacha_summon_altar')) {
+            queueWorldBadge(
+              0.500,
+              0.500,
+              -74,
+              triScene(
+                '🎰 星盘祈愿池 · 点击或按 [E] 抽卡（80抽必出5★神装）',
+                '🎰 Starlight Summon Pool · Click or [E] (80-Pull 5★ Pity)',
+                '🎰 星盤祈願プール・クリック / [E] でガチャ（80連天井）',
+                curLang
+              ),
+              {
+                minimal: false,
+                border: '#FACC15',
+                color: '#FEF08A',
+                height: 27,
+                fontPx: 12.5,
+                padX: 13,
+                pearls: true,
+                glow: 'rgba(250, 204, 21, 0.48)',
+                alpha: 1.0,
+              }
+            );
+          }
+          const stageAlpha = Math.max(0.88, getProximityRevealAlpha(0.225, 0.355, 0.24, 0.105));
+          if (!isEntityFocused('gacha_outfit_stage') && stageAlpha > 0) {
+            queueWorldBadge(
+              0.225,
+              0.355,
+              -58,
+              triScene(
+                '👑 5★ 传说神装展台 · 点击试穿六翼/黑闪/剑仙/浮游炮',
+                '👑 5★ Legendary Outfit Stage · Click to Try On',
+                '👑 5★ 伝説衣装ステージ・クリックで試着',
+                curLang
+              ),
+              {
+                minimal: false,
+                border: '#F472B6',
+                color: '#FDF2F8',
+                height: 24,
+                fontPx: 11.5,
+                padX: 11,
+                glow: 'rgba(244, 114, 182, 0.40)',
+                alpha: stageAlpha,
+              }
+            );
+          }
+          const forgeAlpha = Math.max(0.88, getProximityRevealAlpha(0.805, 0.760, 0.24, 0.105));
+          if (!isEntityFocused('gacha_pet_code_altar') && forgeAlpha > 0) {
+            queueWorldBadge(
+              0.805,
+              0.760,
+              -56,
+              triScene(
+                '📜 宠物源码召唤台 · 点击写代码召唤 SSR 专属神宠',
+                '📜 Pet Code Forge · Click to Summon Custom SSR Pet',
+                '📜 ペットコード召喚台・クリックでSSR神ペット召喚',
+                curLang
+              ),
+              {
+                minimal: false,
+                border: '#C084FC',
+                color: '#F3E8FF',
+                height: 24,
+                fontPx: 11.5,
+                padX: 11,
+                glow: 'rgba(192, 132, 252, 0.44)',
+                alpha: forgeAlpha,
+              }
+            );
           }
         },
       });
@@ -17092,11 +18691,14 @@
           ctx.fill();
           ctx.restore();
 
+          // v33.0 Real-Time Perspective-Matched Top-Liked Polaroid Photo Pinned Directly onto Wooden Noticeboard!
+          drawCourtyardBoardPerspectivePolaroid(ct, curMapW, curMapH, t);
+
           if (!isEntityFocused('courtyard_moments_board') && !isCourtyardUltActiveNow) {
             queueWorldBadge(
               bp.x,
               bp.y,
-              -58,
+              48,
               triScene(
                 `📸 匿名朋友圈看板 (${stats.total}) · 点击或按 [E] 逛动态`,
                 `📸 Anon Moments Board (${stats.total}) · Click or [E]`,
@@ -17117,7 +18719,7 @@
             queueWorldBadge(
               bp.x,
               bp.y,
-              -86,
+              75,
               shortTicker,
               {
                 minimal: false,
@@ -17675,31 +19277,63 @@
       });
 
       const guardianPets = global.OasisModules?.PetGardenAI?.getNeighborGuardianPets?.(activeDept.id, t) || [];
+      const rawGuardState = global.OasisModules?.PetGardenAI?.getNeighborGuardState?.(activeDept.id, Date.now());
+      const guardMode = typeof rawGuardState === 'string'
+        ? rawGuardState
+        : String(rawGuardState?.state || rawGuardState?.mode || 'alert');
       guardianPets.forEach((gp, gIdx) => {
         const gEntId = `neighbor_guardian_pet_${activeDept.id}_${gp.id || gIdx}`;
+        const effGpX = guardMode === 'roaming_away' ? Math.min(0.92, gp.x + 0.085 * (gIdx % 2 === 0 ? 1 : -1)) : gp.x;
+        const effGpY = guardMode === 'roaming_away' ? Math.max(0.24, gp.y - 0.055) : gp.y;
         drawQueue.push({
-          y: gp.y,
+          y: effGpY,
           draw: () => {
-            const gx = gp.x * MAP_W;
-            const gy = gp.y * MAP_H;
-            // Subtle pulsing duel ring beneath clickable roaming guardian pet
+            const gx = effGpX * MAP_W;
+            const gy = effGpY * MAP_H;
+            const ringCol =
+              guardMode === 'sleeping' ? 'rgba(125, 211, 252, 0.62)' :
+              guardMode === 'roaming_away' ? 'rgba(134, 239, 172, 0.65)' :
+              'rgba(248, 113, 113, 0.78)';
             ctx.save();
-            ctx.strokeStyle = isEntityFocused(gEntId) ? '#FEF08A' : 'rgba(245, 158, 11, 0.65)';
-            ctx.lineWidth = isEntityFocused(gEntId) ? 2.4 : 1.6;
+            ctx.strokeStyle = isEntityFocused(gEntId) ? '#FEF08A' : ringCol;
+            ctx.lineWidth = isEntityFocused(gEntId) ? 2.4 : (guardMode === 'alert' ? 2.1 : 1.6);
             ctx.setLineDash([4, 3]);
-            ctx.lineDashOffset = -t * 14;
+            ctx.lineDashOffset = guardMode === 'sleeping' ? 0 : -t * 14;
             ctx.beginPath();
-            ctx.ellipse(gx, gy + 4, 22, 9.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(gx, gy + 4, guardMode === 'alert' ? 26 : 22, guardMode === 'alert' ? 11 : 9.5, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.restore();
 
-            drawCustomAiPetWorld(gx, gy, gp.petObj, gp.facing || 1, t);
-            const gAlpha = getProximityRevealAlpha(gp.x, gp.y, 0.18, 0.068);
+            drawCustomAiPetWorld(gx, gy, gp.petObj, gp.facing || 1, guardMode === 'sleeping' ? t * 0.35 : t);
+
+            // v33.0 Animated Sleeping `💤 Zzz...` Bubbles / Guard State Indicator!
+            if (guardMode === 'sleeping') {
+              ctx.save();
+              ctx.font = '900 11px -apple-system, sans-serif';
+              ctx.textAlign = 'center';
+              for (let z = 0; z < 3; z++) {
+                const ph = (t * 0.48 + z * 0.33) % 1;
+                const zx = gx + 10 + ph * 14 + Math.sin(t * 2.2 + z) * 3;
+                const zy = gy - 32 - ph * 26;
+                ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.92;
+                ctx.fillStyle = '#BAE6FD';
+                ctx.fillText(z === 0 ? '💤' : 'z', zx, zy);
+              }
+              ctx.restore();
+            }
+
+            const gAlpha = Math.max(guardMode === 'sleeping' ? 0.88 : 0.45, getProximityRevealAlpha(effGpX, effGpY, 0.24, 0.068));
             if (!isEntityFocused(gEntId) && gAlpha > 0) {
-              queueWorldBadge(gp.x, gp.y, -48, `⚔️ ${gp.emoji || '🛡️'} ${gp.name} · 点我切磋`, {
+              const stateBadgeTxt =
+                guardMode === 'sleeping'
+                  ? `💤 ${gp.name} 打盹中 · 潜行偷学好时机！`
+                  : guardMode === 'roaming_away'
+                    ? `🍙 ${gp.name} 溜达觅食中 · 防守空虚`
+                    : `🛡️ ${gp.name} 警戒巡逻中 · 点我切磋`;
+              queueWorldBadge(effGpX, effGpY, -48, stateBadgeTxt, {
                 minimal: true,
-                border: (gp.petObj && gp.petObj.auraHex) || '#facc15',
+                border: guardMode === 'sleeping' ? '#7dd3fc' : (guardMode === 'roaming_away' ? '#86efac' : '#f87171'),
                 color: '#fef08a',
                 height: 21,
                 fontPx: 10.5,
@@ -17923,6 +19557,7 @@
             walkPhase: t * 6.5,
             bob: seatBob,
             species: playerSpecies,
+            isLocalPlayer: true,
           });
 
           const seatMoteCnt = getQualityParticleScale() <= 0.55 ? 1 : 3;
@@ -17955,6 +19590,7 @@
               walkPhase: player.walkPhase,
               bob: walkBob,
               species: playerSpecies,
+              isLocalPlayer: true,
             });
           }
         }
@@ -18062,9 +19698,9 @@
                 }
                 const visiblyWalking = distp > 0.0022 || (Boolean(lp.walking) && ageSinceSrvSec < 1.2);
                 lp.walkPhase = visiblyWalking ? ((Number(lp.walkPhase) || 0) + 0.21) : 0;
-                const isSeatedPose = mapId === 'studio' && Boolean(lp.seatedAtDesk) && !visiblyWalking;
+                const isSeatedPose = mapId === 'studio' && Boolean(lp.seatedAtDesk || !visiblyWalking) && !visiblyWalking;
                 drawPlayerSpeciesWorldAvatar(lp.displayX * curMapW, lp.displayY * curMapH, 52, {
-                  pose: isSeatedPose ? 'seated' : 'stand',
+                  pose: isSeatedPose ? 'seated' : (visiblyWalking ? 'walk' : 'stand'),
                   facing: lp.facing || 1,
                   walkPhase: lp.walkPhase,
                   bob: visiblyWalking ? Math.abs(Math.sin(lp.walkPhase * 1.1)) * 2.2 : Math.abs(Math.sin(t * 3.0 + i)) * 1.4,
@@ -18081,7 +19717,7 @@
               typeof global.OasisCourtyardCameos.isUltimateActiveForWing === 'function' &&
               global.OasisCourtyardCameos.isUltimateActiveForWing(activeWingForPeers || getCountryWing(st))
             );
-            // Progressive-Disclosure Live Peer Labels (`dist < 0.16` or hover or inside Domain Expansion -> crisp pill!)
+            // v33.0 Clean Office Desk View: On `studio`, hide seated/stationary livePeers' overhead name pill unless mouse-hovered; restore immediately when standing/walking!
             for (let i = 0; i < livePeersHere.length; i++) {
               const lp = livePeersHere[i];
               if (!lp || !lp.peerId) continue;
@@ -18091,7 +19727,11 @@
               const entId = `live_peer_${lp.peerId}`;
               if (isEntityFocused(entId)) continue;
               const isFr = Boolean(lp.isFriend || global.OasisModules?.LiveCoop?.isLiveFriend?.(lp.peerId));
-              const lpAlpha = forceFullBadgeInDomain ? 1 : getProximityRevealAlpha(lpx, lpy, mapId === 'courtyard' ? 0.34 : NPC_LABEL_DIST, 0.056);
+              const isLpMovingNow = Boolean(lp.walking || Math.hypot(Number(lp.vx) || 0, Number(lp.vy) || 0) > 0.002 || Number(lp.walkPhase) > 0);
+              const isLpSeatedOnStudio = Boolean(mapId === 'studio' && (lp.seatedAtDesk || !isLpMovingNow) && !isLpMovingNow);
+              const lpAlpha = isLpSeatedOnStudio
+                ? (rawHoveredId === entId ? 1.0 : 0)
+                : (forceFullBadgeInDomain ? 1 : getProximityRevealAlpha(lpx, lpy, mapId === 'courtyard' ? 0.34 : NPC_LABEL_DIST, 0.056));
               if (lpAlpha > 0) {
                 const pName = lp.displayName || lp.anonName || triScene('绿洲队友', 'Teammate', 'オアシス仲間', curLang);
                 queueWorldBadge(lpx, lpy, -60, isFr ? `💛 ${pName}` : `✨ ${pName}`, {
@@ -18226,8 +19866,11 @@
       drawSanctuaryPrivacyTwilightOverlay(dt, t, st);
     }
 
-    // 7B. Smooth Built-In v5.0 Micro-Particles (Polaroid Stars, Tea Hearts & Milk-Tea Aroma)
+    // 7B. Smooth Built-In v5.0 Micro-Particles + v33.0 Golden-Light Guide Heavenly Beam!
     drawSceneMicroParticles(dt, t);
+    if (activeGoldenTarget) {
+      drawGoldenGuideHeavenlyBeam(activeGoldenTarget, t, curMapW, curMapH);
+    }
 
     ctx.restore();
     // ================= WORLD-SPACE CAMERA LAYER END =================
@@ -18255,9 +19898,18 @@
     }
 
     // ================= CRISP SCREEN-SPACE UI & PLAQUE LAYER =================
-    // 8A. Single-Focus Proximity Mouse-Direct Pill (Suppressed on Cameo/Board/Gramophone during Courtyard Ultimates!)
+    // 8A. Single-Focus Proximity Mouse-Direct Pill (Suppressed on Cameo/Board/Gramophone during Courtyard Ultimates, and suppressed on unhovered seated Studio coworkers/livePeers!)
     const dlgOpen = Boolean((global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) || isCourtyardMomentsOpen());
     const hideTreePromptForTeaParty = Boolean(treeTeaParty.active && activeProximityEntity && activeProximityEntity.kind === 'world_tree');
+    const hideSeatedStudioActorPrompt = Boolean(
+      mapId === 'studio' &&
+      activeProximityEntity &&
+      rawHoveredId !== activeProximityEntity.id &&
+      (
+        (activeProximityEntity.kind === 'coworker' && activeProximityEntity.coworker && activeProximityEntity.coworker.isSeated && !activeProximityEntity.coworker.toastPhase) ||
+        (activeProximityEntity.kind === 'live_peer' && activeProximityEntity.peer && (activeProximityEntity.peer.seatedAtDesk || !activeProximityEntity.peer.walking))
+      )
+    );
     const hidePromptForCourtyardUlt = Boolean(
       isCourtyardUltActiveNow &&
       activeProximityEntity &&
@@ -18270,7 +19922,7 @@
       hoveredEntity.kind !== 'coworker' &&
       hoveredEntity.kind !== 'live_peer'
     );
-    if (activeProximityEntity && !dlgOpen && !transition.active && !grandTour.active && !hideTreePromptForTeaParty && !hidePromptForCourtyardUlt) {
+    if (activeProximityEntity && !dlgOpen && !transition.active && !grandTour.active && !hideTreePromptForTeaParty && !hideSeatedStudioActorPrompt && !hidePromptForCourtyardUlt) {
       const ent = activeProximityEntity;
       const scr = worldNormToScreenPx(ent.x, ent.y);
       const floatY = Math.sin(t * 4.2) * 2.2;
@@ -18304,6 +19956,9 @@
       } else {
         const offsetPx =
           ent.kind === 'gallery_museum_artwork' ? -92 :
+          ent.kind === 'courtyard_board' ? -52 :
+          ent.kind === 'gacha_summon_altar' ? 92 :
+          ent.kind === 'gacha_outfit_stage' || ent.kind === 'gacha_pet_code_altar' ? 84 :
           ent.kind === 'world_tree' ? 88 :
           ent.kind === 'sanctuary_bp_guardian' ? 86 :
           ent.kind === 'courtyard_cameo' ? 98 :

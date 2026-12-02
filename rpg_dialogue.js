@@ -1050,6 +1050,55 @@
     markDailyStep('work');
     playSfx('type');
 
+    const profile = getCoworkerProfileSafe(cwId, entity);
+
+    // v33.0: Prefer live AI coworker persona dialogue when DioramaAI.chatWithPersona is available
+    if (global.DioramaAI && typeof global.DioramaAI.chatWithPersona === 'function') {
+      let chatArr = null;
+      if (typeof ds.getFriendChat === 'function') {
+        try { chatArr = ds.getFriendChat(cwId); } catch (_) {}
+      }
+      if (!Array.isArray(chatArr)) {
+        if (!st.friendChats || typeof st.friendChats !== 'object') st.friendChats = {};
+        if (!Array.isArray(st.friendChats[cwId])) st.friendChats[cwId] = getFriendMessages(cwId, entity).slice();
+        chatArr = st.friendChats[cwId];
+      }
+      const historySnap = chatArr.filter(m => m && !m._pendingAi).slice(-8);
+      chatArr.push({ from: 'me', text: clean, ts: '刚刚' });
+      const pendingMsg = { from: 'friend', text: '✦ 正在思考回复…', ts: '刚刚', _pendingAi: true };
+      chatArr.push(pendingMsg);
+      try { ds.emit?.('friend:chatUpdated', { cwId }); } catch (_) {}
+      if (typeof onUpdated === 'function') onUpdated();
+
+      (async () => {
+        let replyText = '';
+        try {
+          const res = await global.DioramaAI.chatWithPersona({
+            npcId: cwId,
+            npcName: profile.alias || '邻座搭子',
+            personaPrompt: `你是绿洲工区【${profile.dept}】的同事搭子「${profile.alias}」（工位 ${profile.deskCode}），性格热情松弛、懂AI研发提效也爱聊美食下午茶与准点下班，正在工位与好友轻松聊天。`,
+            userText: clean,
+            lang: getRpgLang(),
+            history: historySnap,
+          });
+          if (res && res.reply) replyText = res.reply;
+        } catch (_) {}
+        if (!replyText) {
+          replyText = generateFallbackFriendReply(profile, clean);
+        }
+        const idx = chatArr.indexOf(pendingMsg);
+        if (idx >= 0) {
+          chatArr.splice(idx, 1, { from: 'friend', text: replyText, ts: '刚刚' });
+        } else {
+          chatArr.push({ from: 'friend', text: replyText, ts: '刚刚' });
+        }
+        playSfx('water');
+        try { ds.emit?.('friend:reply', { cwId, text: replyText }); } catch (_) {}
+        if (typeof onUpdated === 'function') onUpdated();
+      })();
+      return true;
+    }
+
     if (typeof ds.sendFriendChatMessage === 'function') {
       ds.sendFriendChatMessage(cwId, clean);
       setTimeout(() => {
@@ -1063,7 +1112,6 @@
     if (!Array.isArray(st.friendChats[cwId])) st.friendChats[cwId] = getFriendMessages(cwId, entity).slice();
     st.friendChats[cwId].push({ from: 'me', text: clean, ts: '刚刚' });
 
-    const profile = getCoworkerProfileSafe(cwId, entity);
     setTimeout(() => {
       st.friendChats[cwId].push({
         from: 'friend',
@@ -2274,6 +2322,23 @@
       `<path d="M 96 58 H 34 L 24 68 L 34 78 H 96 A 6 6 0 0 0 102 72 V 64 A 6 6 0 0 0 96 58 Z" fill="#10b981"/>` +
       `<circle cx="60" cy="20" r="5.5" fill="#fde047"/>`
     ),
+    'svg:elder': wrapSmoothCozySvg('elder', '#1E3A2F', '#0F241C', '#FBBF24',
+      `<path d="M22 104 Q30 74 60 74 Q90 74 98 104 Z" fill="#0F766E" stroke="#FDE68A" stroke-width="2.2"/>` +
+      `<path d="M26 62 C26 24 94 24 94 62 C94 76 86 84 60 84 C34 84 26 76 26 62 Z" fill="#115E59" stroke="#FDE68A" stroke-width="2.2"/>` +
+      `<circle cx="60" cy="58" r="21" fill="#FDE68A"/>` +
+      `<ellipse cx="47" cy="61" rx="4.2" ry="2.6" fill="#FDA4AF" opacity="0.82"/>` +
+      `<ellipse cx="73" cy="61" rx="4.2" ry="2.6" fill="#FDA4AF" opacity="0.82"/>` +
+      `<circle cx="51" cy="55" r="6.2" fill="#FFFBEB" fill-opacity="0.35" stroke="#D97706" stroke-width="2.2"/>` +
+      `<circle cx="69" cy="55" r="6.2" fill="#FFFBEB" fill-opacity="0.35" stroke="#D97706" stroke-width="2.2"/>` +
+      `<line x1="57.2" y1="55" x2="62.8" y2="55" stroke="#D97706" stroke-width="2.2"/>` +
+      `<path d="M48 54.5 Q51 52 54 54.5" fill="none" stroke="#1E1B18" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M66 54.5 Q69 52 72 54.5" fill="none" stroke="#1E1B18" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<path d="M44 48 Q51 45 56 48" fill="none" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M64 48 Q69 45 76 48" fill="none" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"/>` +
+      `<path d="M39 65 Q60 62 81 65 Q83 88 60 98 Q37 88 39 65 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>` +
+      `<path d="M53 69 Q60 74 67 69" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/>` +
+      `<circle cx="94" cy="84" r="8" fill="#FEF08A" opacity="0.92"/><circle cx="94" cy="84" r="4" fill="#F59E0B"/>`
+    ),
     'svg:wild_ai': wrapSmoothCozySvg('wildai', '#250f3d', '#0f0820', '#c084fc',
       `<ellipse cx="60" cy="98" rx="34" ry="8" fill="#1e1b4b"/>` +
       `<rect x="26" y="28" width="68" height="54" rx="16" fill="#4c1d95" stroke="#38bdf8" stroke-width="2.6"/>` +
@@ -2286,9 +2351,14 @@
   };
 
   // Map portrait keys to smooth hand-drawn Bust Portraits (`sprites/portrait_*.webp`) with soft vector fallbacks
+  const BP_HOODED_ELDER_SPRITE = 'sprites/npcs/npc_bp_hooded_elder.png?v=33.0';
   const BUST_PORTRAIT_MAP = {
-    'svg:pet':                        { src: 'sprites/portrait_pet.webp',      fallbackSvgKey: 'svg:pet',     emoji: '🐶' },
-    'svg:elder':                      { src: 'sprites/portrait_elder.webp',    fallbackSprite: 'sprites/char_otter.webp', emoji: '👴' },
+    'svg:pet':                                        { src: 'sprites/portrait_pet.webp',      fallbackSvgKey: 'svg:pet',     emoji: '🐶' },
+    'svg:elder':                                      { src: BP_HOODED_ELDER_SPRITE,          fallbackSvgKey: 'svg:elder',   emoji: '🧙‍♂️', containSprite: true },
+    'sprites/npcs/npc_bp_hooded_elder.png':           { src: BP_HOODED_ELDER_SPRITE,          fallbackSvgKey: 'svg:elder',   emoji: '🧙‍♂️', containSprite: true },
+    'sprites/npcs/npc_bp_hooded_elder.png?v=33.0':    { src: BP_HOODED_ELDER_SPRITE,          fallbackSvgKey: 'svg:elder',   emoji: '🧙‍♂️', containSprite: true },
+    'npc_bp_hooded_elder.png':                        { src: BP_HOODED_ELDER_SPRITE,          fallbackSvgKey: 'svg:elder',   emoji: '🧙‍♂️', containSprite: true },
+    'sprites/portrait_elder.webp':                    { src: BP_HOODED_ELDER_SPRITE,          fallbackSvgKey: 'svg:elder',   emoji: '🧙‍♂️', containSprite: true },
     'svg:broker':                     { src: 'sprites/portrait_broker.webp',   fallbackSprite: 'sprites/char_cat.webp',   emoji: '🏮' },
     'svg:merchant':                   { src: 'sprites/portrait_merchant.webp', fallbackBust: 'sprites/portrait_broker.webp', fallbackSprite: 'sprites/char_cat.webp', emoji: '🐪' },
     'sprites/portrait_merchant.webp': { src: 'sprites/portrait_merchant.webp', fallbackBust: 'sprites/portrait_broker.webp', fallbackSprite: 'sprites/char_cat.webp', emoji: '🐪' },
@@ -2313,6 +2383,7 @@
 
     if (BUST_PORTRAIT_MAP[p]) {
       const m = BUST_PORTRAIT_MAP[p];
+      const imgCls = m.containSprite ? 'rpg-portrait-img is-elder-sprite' : 'rpg-portrait-img is-bust';
       let fb;
       if (m.fallbackBust && m.fallbackSprite) {
         fb = `if(!this.dataset.fb1){this.dataset.fb1='1';this.src='${esc(m.fallbackBust)}';}else{this.onerror=null;this.classList.remove('is-bust');this.src='${esc(m.fallbackSprite)}';}`;
@@ -2320,11 +2391,11 @@
         fb = `this.onerror=null;this.classList.remove('is-bust');this.src='${esc(m.fallbackSprite)}';`;
       } else if (m.fallbackSvgKey && SMOOTH_COZY_SVGS[m.fallbackSvgKey]) {
         fb = `this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';`;
-        return `<img src="${esc(m.src)}" alt="" class="rpg-portrait-img is-bust" onerror="${fb}" /><div style="display:none;width:100%;height:100%">${SMOOTH_COZY_SVGS[m.fallbackSvgKey]}</div>`;
+        return `<img src="${esc(m.src)}" alt="" class="${imgCls}" onerror="${fb}" /><div style="display:none;width:100%;height:100%">${SMOOTH_COZY_SVGS[m.fallbackSvgKey]}</div>`;
       } else {
         fb = `this.style.display='none';this.parentNode.insertAdjacentHTML('beforeend','<div class=\\'rpg-portrait-emoji\\'>${esc(m.emoji)}</div>');`;
       }
-      return `<img src="${esc(m.src)}" alt="" class="rpg-portrait-img is-bust" onerror="${fb}" />`;
+      return `<img src="${esc(m.src)}" alt="" class="${imgCls}" onerror="${fb}" />`;
     }
 
     if (SMOOTH_COZY_SVGS[p]) {
@@ -2736,6 +2807,162 @@
           object-fit: cover;
           image-rendering: auto;
           animation: none;
+        }
+        .rpg-portrait-img.is-elder-sprite {
+          width: 94%;
+          height: 94%;
+          object-fit: contain;
+          background: radial-gradient(circle at 50% 42%, #FEF3C7 0%, #D1FAE5 68%, #A7F3D0 100%);
+          border-radius: 12px;
+          image-rendering: auto;
+          animation: none;
+        }
+        #oasis-rpg-box.has-ai-chat-dock.is-panel-mode .rpg-slot-host,
+        .rpg-dialogue-card.has-ai-chat-dock.is-panel-mode .rpg-slot-host {
+          max-height: calc(min(82vh, calc(100vh - 82px)) - 196px);
+        }
+        .rpg-ai-chat-dock {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+          padding: 9px 16px 12px;
+          background: #FAF1DE;
+          border-top: 2px dashed rgba(30, 27, 24, 0.28);
+          flex-shrink: 0;
+        }
+        .rpg-ai-chat-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .rpg-ai-chat-title {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12.5px;
+          font-weight: 900;
+          color: #1E1B18;
+        }
+        .rpg-ai-online-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 1.5px 8px;
+          border-radius: 999px;
+          background: #DCFCE7;
+          border: 1.5px solid #166534;
+          color: #14532D;
+          font-size: 10.5px;
+          font-weight: 900;
+        }
+        .rpg-ai-chips {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+        .rpg-ai-qchip {
+          appearance: none;
+          border: 1.5px solid #1E1B18;
+          border-radius: 999px;
+          padding: 2px 9px;
+          font-size: 11px;
+          font-weight: 800;
+          background: #FFFDF7;
+          color: #44403C;
+          cursor: pointer;
+          box-shadow: 0 1.5px 0 #1E1B18;
+        }
+        .rpg-ai-qchip:hover {
+          background: #FDE68A;
+          color: #1E1B18;
+        }
+        .rpg-ai-thread {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          max-height: 112px;
+          overflow-y: auto;
+          padding: 7px 10px;
+          border-radius: 11px;
+          background: #FFFDF7;
+          border: 1.8px solid #1E1B18;
+        }
+        .rpg-ai-msg {
+          font-size: 12.5px;
+          line-height: 1.48;
+          padding: 4px 8px;
+          border-radius: 9px;
+          word-break: break-word;
+        }
+        .rpg-ai-msg.user {
+          align-self: flex-end;
+          background: #FEF08A;
+          border: 1.5px solid #1E1B18;
+          color: #1E1B18;
+          font-weight: 700;
+          max-width: 86%;
+        }
+        .rpg-ai-msg.npc {
+          align-self: flex-start;
+          background: #ECFDF5;
+          border: 1.5px solid #0F766E;
+          color: #134E4A;
+          font-weight: 700;
+          max-width: 92%;
+        }
+        .rpg-ai-msg.blocked {
+          align-self: flex-start;
+          background: #FEE2E2;
+          border: 1.5px solid #991B1B;
+          color: #7F1D1D;
+          font-weight: 800;
+          max-width: 92%;
+        }
+        .rpg-ai-bar {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .rpg-ai-inp {
+          flex: 1;
+          min-width: 0;
+          height: 33px;
+          padding: 0 11px;
+          border-radius: 10px;
+          border: 2px solid #1E1B18;
+          background: #FFFDF7;
+          color: #1E1B18;
+          font-size: 13px;
+          font-weight: 600;
+          font-family: inherit;
+          box-sizing: border-box;
+        }
+        .rpg-ai-inp:focus {
+          outline: none;
+          background: #FFFFFF;
+          box-shadow: 0 0 0 2px #F59E0B;
+        }
+        .rpg-ai-send {
+          appearance: none;
+          height: 33px;
+          padding: 0 13px;
+          border-radius: 10px;
+          border: 2px solid #1E1B18;
+          background: #FDE047;
+          color: #1E1B18;
+          font-size: 12.5px;
+          font-weight: 900;
+          cursor: pointer;
+          box-shadow: 0 2px 0 #1E1B18;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        .rpg-ai-send:disabled {
+          opacity: 0.65;
+          cursor: wait;
         }
         .rpg-cozy-svg {
           width: 100%;
@@ -3303,26 +3530,29 @@
           </div>
 
           <div class="rpg-embedded-slot" id="oasis-rpg-slot"></div>
+          <div class="rpg-ai-chat-dock" id="oasis-rpg-ai-chat-dock" style="display:none"></div>
         </div>
       `;
       document.body.appendChild(root);
 
-      const closeBtn = root.querySelector('#oasis-rpg-close-btn');
-      if (closeBtn) closeBtn.addEventListener('click', () => close('button'));
+      if (typeof root.querySelector === 'function') {
+        const closeBtn = root.querySelector('#oasis-rpg-close-btn');
+        if (closeBtn) closeBtn.addEventListener('click', () => close('button'));
 
-      const headerActionBtn = root.querySelector('#oasis-rpg-header-action');
-      if (headerActionBtn) {
-        headerActionBtn.addEventListener('click', () => {
-          if (typeof activeHeaderAction === 'function') {
-            playSfx('choice');
-            const res = activeHeaderAction(publicApi);
-            if (res === 'close') close('header_action');
-          }
-        });
+        const headerActionBtn = root.querySelector('#oasis-rpg-header-action');
+        if (headerActionBtn) {
+          headerActionBtn.addEventListener('click', () => {
+            if (typeof activeHeaderAction === 'function') {
+              playSfx('choice');
+              const res = activeHeaderAction(publicApi);
+              if (res === 'close') close('header_action');
+            }
+          });
+        }
+
+        const speechEl = root.querySelector('#oasis-rpg-speech');
+        if (speechEl) speechEl.addEventListener('click', () => advanceOrFinishLine());
       }
-
-      const speechEl = root.querySelector('#oasis-rpg-speech');
-      if (speechEl) speechEl.addEventListener('click', () => advanceOrFinishLine());
     }
 
     return { vignette, root };
@@ -3670,6 +3900,381 @@
     }
   }
 
+  // =========================================================================
+  // v33.0 Universal NPC Live AI Chat Dock (`💬 与 TA 自由对话（AI 实时在线）`)
+  // Covers: 小度 (xiaodu), 老墨 (merchant), 可可 (coco), 鲁班 (luban),
+  //         维克多 (gallery_curator), 看门大鹅 (neighbor_goose), 工位同事, 自制灵宠
+  // =========================================================================
+  const npcAiChatHistories = new Map();
+  let isNpcAiComposing = false;
+  let npcAiDockBusy = false;
+
+  function resolveNpcAiDockMeta(spec, entity) {
+    if (!spec || spec.disableAiChatDock) return null;
+    const rawId = String(spec.id || entity?.id || '').trim().toLowerCase();
+    const rawKind = String(entity?.kind || entity?.type || entity?.npcType || '').trim().toLowerCase();
+    const speaker = String(spec.speaker || '').trim();
+
+    // Skip World Tree / BP Whisper wall / Admin / Daily Checkin / Shortcuts
+    if (
+      rawId === 'world_tree' || rawId === 'bp_healing_temple' ||
+      rawId === 'sanctuary_leader_board' || rawId === 'leader_board' ||
+      rawId === 'astral_prism' || rawId === 'daily_box' || rawId === 'daily_goals' ||
+      rawId === 'achievements' || rawId === 'holo_console' || rawId === 'friends_directory' ||
+      rawId === 'self_avatar' || rawId === 'my_desk'
+    ) {
+      return null;
+    }
+
+    // If Coworker Friend Mode B already mounted #rpg-friend-chat-inp inside #oasis-rpg-slot, avoid duplicate bar
+    if (typeof document !== 'undefined' && document.getElementById('rpg-friend-chat-inp')) {
+      return null;
+    }
+
+    const lang = getRpgLang();
+    const trDock = (zh, en, ja) => (lang === 'en' ? en : (lang === 'ja' ? ja : zh));
+
+    // 1. 小度 (`xiaodu` / `pet_guide`)
+    if (rawId === 'pet_guide' || rawKind === 'xiaodu' || rawKind === 'pet_guide' || speaker.includes('小度')) {
+      return {
+        key: 'xiaodu',
+        npcId: 'xiaodu',
+        npcName: trDock('小度', 'Xiaodu', 'シャオドゥ'),
+        personaPrompt: '你是绿洲工区大厅向导柯基犬「小度」，热情摇尾巴、俏皮贴心，熟悉四大国家工区、右侧星光祈愿抽卡大厅（SSR传说翅膀/剑仙时装与传说级宠物自制券）、四国后花园匿名朋友圈与唱片机、世界树匿名BP对话、11部门Skill基地与灵宠切磋玩法。',
+        quickChips: [
+          trDock('🎰 星光抽卡大厅在哪？', '🎰 Where is Gacha Hall?', '🎰 ガチャ聖殿はどこ？'),
+          trDock('📜 怎么用源码造灵宠？', '📜 Forge pet from code?', '📜 コードで霊寵召喚？'),
+          trDock('🍵 今天好忙求摸摸头～', '🍵 Busy day, pat pat~', '🍵 今日は忙しくて癒されたい～'),
+        ],
+      };
+    }
+
+    // 2. 老墨 (`merchant` / `wandering_merchant`)
+    if (rawId === 'wandering_merchant' || rawKind === 'merchant' || rawKind === 'wandering_merchant' || rawKind === 'bazaar_merchant' || speaker.includes('老墨')) {
+      return {
+        key: 'merchant',
+        npcId: 'merchant',
+        npcName: trDock('掌柜老墨', 'Boss Mo', '店主モウ'),
+        personaPrompt: '你是跨部门游走商人「老墨」，牵着骆驼联通全司11部门Skill基地，豪爽幽默、精通AI实战工具鉴定、防呆兜底与跨组建材互换。',
+        quickChips: [
+          trDock('📦 什么样的Skill最抢手？', '📦 Best Skill tips?', '📦 人気のスキルは？'),
+          trDock('💎 怎么攒紫水晶最快？', '💎 Fast amethyst tips?', '💎 紫水晶の集め方は？'),
+          trDock('🐪 讲个跨部门串门趣闻', '🐪 Fun caravan story!', '🐪 部門巡りの面白い話！'),
+        ],
+      };
+    }
+
+    // 3. 可可 (`coco` / `wardrobe_stylist`)
+    if (rawId === 'wardrobe_stylist' || rawKind === 'coco' || rawKind === 'wardrobe_stylist' || rawKind === 'stylist' || speaker.includes('可可')) {
+      return {
+        key: 'coco',
+        npcId: 'coco',
+        npcName: trDock('穿搭主理人·可可', 'Stylist Coco', 'スタイリスト・ココ'),
+        personaPrompt: '你是绿洲穿搭主理人兔子设计师「可可」，甜美俏皮、审美毒辣，熟悉108套潮服与星光祈愿抽卡大厅的4套传说级SSR高定（六翼圣辉礼装、黑闪咒力披风、御剑流光霓裳、赛博浮游炮战甲）。',
+        quickChips: [
+          trDock('👑 哪套SSR传说装最拉风？', '👑 Flashiest SSR outfit?', '👑 一番人気のSSR衣装は？'),
+          trDock('🎨 推荐一套今日好运穿搭', '🎨 Lucky outfit today?', '🎨 今日のラッキーコーデは？'),
+        ],
+      };
+    }
+
+    // 4. 鲁班 (`luban` / `workshop_carpenter`)
+    if (rawId === 'workshop_carpenter' || rawKind === 'luban' || rawKind === 'carpenter' || speaker.includes('鲁班')) {
+      return {
+        key: 'luban',
+        npcId: 'luban',
+        npcName: trDock('匠师鲁班', 'Master Luban', '棟梁ルバン'),
+        personaPrompt: '你是水獭匠师管家「鲁班」，踏实热心、精于计算，负责本部门Skill基地工坊建造升级、木头绿叶调配与灵宠护园防线规划。',
+        quickChips: [
+          trDock('📐 新手优先升级哪座工坊？', '📐 Which workshop first?', '📐 どの工房から建てる？'),
+          trDock('🛡️ 怎么防隔壁来偷Skill？', '🛡️ Guard Skill plots?', '🛡️ スキル畑を守るコツは？'),
+        ],
+      };
+    }
+
+    // 5. 维克多 (`gallery_curator` / `gallery_frame`)
+    if (rawId === 'gallery_curator' || rawId === 'gallery_frame' || rawKind === 'gallery_curator' || rawKind === 'curator' || speaker.includes('维克多')) {
+      return {
+        key: 'gallery_curator',
+        npcId: 'gallery_curator',
+        npcName: trDock('鉴赏官·维克多', 'Curator Victor', '案内員ビクター'),
+        personaPrompt: '你是Top Skill殿堂的银狐首席鉴赏官「维克多」，戴着单片眼镜，优雅睿智而幽默，负责策展技术架构馆、产品创造馆与业务增长馆三大拱门展厅的顶尖实战Skill。',
+        quickChips: [
+          trDock('🏛️ 三大拱门展馆怎么逛？', '🏛️ Tour the 3 wings?', '🏛️ 3つの展示館の見どころは？'),
+          trDock('🏆 什么样的作品能上Top榜？', '🏆 How to rank Top 1?', '🏆 トップ入りの秘訣は？'),
+        ],
+      };
+    }
+
+    // 6. 看门大鹅 (`neighbor_goose` / `neighbor_*` / `goose`)
+    if (
+      rawKind === 'neighbor_goose' || rawKind === 'goose' || rawKind === 'neighbor_plot' ||
+      (rawId.startsWith('neighbor_') && rawId !== 'neighbor_signpost' && !rawId.startsWith('neighbor_distiller') && rawId !== 'neighbor_note_board') ||
+      speaker.includes('迎宾鹅') || speaker.includes('看门鹅') || speaker.includes('大鹅')
+    ) {
+      const deptMeta = getActiveNeighborDeptMeta(entity || {});
+      const gName = deptMeta?.gooseName || '毫秒必争';
+      return {
+        key: 'neighbor_goose_' + (deptMeta?.id || 'default'),
+        npcId: 'neighbor_goose',
+        npcName: trDock(`看门大鹅·${gName}`, `Guardian Goose · ${gName}`, `番ガチョウ・${gName}`),
+        personaPrompt: `你是【${deptMeta?.deptName || '兄弟部门'}】Skill基地的傲娇看门大白鹅「${gName}」，爱伸长脖子嘎嘎叫护菜，刀子嘴豆腐心，熟悉守园灵宠「警戒/溜达/打盹💤」巡逻规律与灵宠遭遇战切磋规则（打输掉8星光，3级C也能逆袭1级SR）。`,
+        quickChips: [
+          trDock('🦢 大鹅别啄我，来串门哒！', '🦢 Friendly visit, no honk!', '🦢 遊びに来ただけだよ！'),
+          trDock('💤 守园灵宠什么时候打盹？', '💤 When does pet nap?', '💤 守護霊寵はいつ居眠りする？'),
+        ],
+      };
+    }
+
+    // 7. 自制灵宠 (`custom_ai_pet` / `alchemy_anvil`)
+    if (
+      rawId === 'custom_ai_pet_forge' || rawId === 'alchemy_anvil' ||
+      rawKind === 'custom_ai_pet' || rawKind === 'ai_pet' || rawKind === 'forged_pet' || rawKind.startsWith('custom_pet')
+    ) {
+      const curPet = getState()?.customAiPet || null;
+      const petName = (curPet && curPet.name) ? curPet.name : trDock('星芒灵宠', 'Astral Pet', '星芒霊寵');
+      const petRarity = (curPet && curPet.rarity) || 'C';
+      const petSkill = (curPet && curPet.skillName) || '护园星闪';
+      return {
+        key: 'custom_pet_' + ((curPet && curPet.id) || 'forge'),
+        npcId: (curPet && curPet.id) || 'custom_pet',
+        npcName: trDock(`灵宠·${petName}`, `Pet · ${petName}`, `霊寵・${petName}`),
+        personaPrompt: (curPet && curPet.personaPrompt)
+          ? curPet.personaPrompt
+          : `你是主人亲手锻造的专属守护灵宠「${petName}」（稀有度 ${petRarity}，招牌技能：${petSkill}），忠诚机敏、元气满满，既能看守本部门Skill基地，也能去隔壁基地参加灵宠切磋战斗。`,
+        quickChips: [
+          trDock('⚡ 露一手你的招牌绝招！', '⚡ Show your signature skill!', '⚡ 必殺スキルを見せて！'),
+          trDock('⚔️ 去隔壁偷菜打得过吗？', '⚔️ Ready for pet battle?', '⚔️ 隣部門との対決はいける？'),
+        ],
+      };
+    }
+
+    // 8. 工位同事 (`coworker` — Stranger Mode A)
+    if (rawKind === 'coworker' || rawKind === 'colleague' || rawId.startsWith('cw_') || rawKind.startsWith('desk_')) {
+      const cwId = resolveCwId(entity || rawId);
+      const profile = getCoworkerProfileSafe(cwId, entity);
+      return {
+        key: 'coworker_' + cwId,
+        npcId: cwId,
+        npcName: profile.anonName || profile.alias || trDock('工位同事', 'Desk Colleague', '同僚メンバー'),
+        personaPrompt: `你是绿洲工区坐在工位 ${profile.deskCode} 的同事「${profile.anonName || profile.alias}」（角色：${profile.pizzaBadge}），松弛友善、懂梗接地气，喜欢分享AI提效小妙招、下午茶冰美式拉茶与准点下班心得。`,
+        quickChips: [
+          trDock('🧋 下午点杯冰美式还是拉茶？', '🧋 Iced Americano or Teh-C?', '🧋 午後はコーヒーそれともラテ？'),
+          trDock('💻 今天手头活儿顺畅吗？', '💻 How is your sprint going?', '💻 今日の進捗はどう？'),
+        ],
+      };
+    }
+
+    // Bonus NPCs (`kopitiam_bar` / `palace_mall`)
+    if (rawId === 'kopitiam_bar' || rawKind === 'kopitiam_bar' || rawKind === 'barista') {
+      return {
+        key: 'kopitiam_uncle',
+        npcId: 'kopitiam_barista',
+        npcName: trDock('茶水间·林叔', 'Uncle Lim', 'カフェ・リンおじさん'),
+        personaPrompt: '你是绿洲南洋茶水间的拉茶大师「林叔」，慈祥爽朗，擅长冲泡少甜冰拉茶、冰美式与烤咖椰吐司，最关心大家有没有好好休息。',
+        quickChips: [
+          trDock('🧋 来杯招牌少甜冰拉茶！', '🧋 One less-sweet Teh-C!', '🧋 甘さ控えめアイスラテお願い！'),
+        ],
+      };
+    }
+
+    return null;
+  }
+
+  function teardownNpcAiChatDock() {
+    isNpcAiComposing = false;
+    npcAiDockBusy = false;
+    if (typeof document === 'undefined') return;
+    const dockEl = document.getElementById('oasis-rpg-ai-chat-dock');
+    const boxEl = document.getElementById('oasis-rpg-box');
+    if (dockEl) {
+      dockEl.style.display = 'none';
+      dockEl.innerHTML = '';
+    }
+    if (boxEl) {
+      boxEl.classList.remove('has-ai-chat-dock');
+    }
+  }
+
+  function mountOrHideNpcAiChatDock(spec, entity) {
+    if (typeof document === 'undefined') return;
+    const dockEl = document.getElementById('oasis-rpg-ai-chat-dock');
+    const boxEl = document.getElementById('oasis-rpg-box');
+    if (!dockEl || !boxEl) return;
+
+    const meta = resolveNpcAiDockMeta(spec, entity);
+    if (!meta) {
+      teardownNpcAiChatDock();
+      return;
+    }
+
+    const lang = getRpgLang();
+    const headerTitle = lang === 'en'
+      ? `💬 Free Chat with ${meta.npcName} (Live AI Online)`
+      : (lang === 'ja'
+        ? `💬 ${meta.npcName}と自由チャット（AIリアルタイム応答）`
+        : `💬 与「${meta.npcName}」自由对话（AI 实时在线）`);
+    const onlineBadge = lang === 'en' ? '🟢 AI Online' : (lang === 'ja' ? '🟢 AIオンライン' : '🟢 AI 实时在线');
+    const placeholderTxt = lang === 'en'
+      ? `Ask ${meta.npcName} anything... (Press Enter to send)`
+      : (lang === 'ja'
+        ? `${meta.npcName}に自由に話しかけてみよう…（Enterで送信）`
+        : `自由输入想对 ${meta.npcName} 说的话（支持中文输入法，回车发送）…`);
+    const sendLabel = lang === 'en' ? '✨ Send' : (lang === 'ja' ? '✨ 送信' : '✨ 发送');
+
+    if (!npcAiChatHistories.has(meta.key)) {
+      npcAiChatHistories.set(meta.key, []);
+    }
+
+    const getHistory = () => npcAiChatHistories.get(meta.key) || [];
+
+    const renderThreadInPlace = () => {
+      const threadEl = dockEl.querySelector('#oasis-rpg-ai-chat-thread');
+      if (!threadEl) return;
+      const list = getHistory();
+      if (!list.length) {
+        threadEl.style.display = 'none';
+        threadEl.innerHTML = '';
+        return;
+      }
+      threadEl.style.display = 'flex';
+      threadEl.innerHTML = list.map(item => {
+        const cls = item.blocked ? 'blocked' : (item.role === 'user' ? 'user' : 'npc');
+        const speakerPrefix = item.role === 'user'
+          ? (lang === 'en' ? 'Me: ' : (lang === 'ja' ? '自分：' : '我：'))
+          : `${meta.npcName}：`;
+        return `<div class="rpg-ai-msg ${cls}"><b>${esc(speakerPrefix)}</b>${esc(item.text)}</div>`;
+      }).join('');
+      threadEl.scrollTop = threadEl.scrollHeight;
+    };
+
+    const chipsHtml = (meta.quickChips || []).map(ch => (
+      `<button type="button" class="rpg-ai-qchip" data-rpg-ai-chip="${esc(ch)}">${esc(ch)}</button>`
+    )).join('');
+
+    dockEl.innerHTML = `
+      <div class="rpg-ai-chat-head">
+        <span class="rpg-ai-chat-title">
+          <span>${esc(headerTitle)}</span>
+          <span class="rpg-ai-online-pill">${esc(onlineBadge)}</span>
+        </span>
+        <div class="rpg-ai-chips">${chipsHtml}</div>
+      </div>
+      <div class="rpg-ai-thread" id="oasis-rpg-ai-chat-thread" style="display:none"></div>
+      <div class="rpg-ai-bar">
+        <input type="text" class="rpg-ai-inp" id="oasis-rpg-ai-chat-input" maxlength="260" autocomplete="off" placeholder="${esc(placeholderTxt)}" />
+        <button type="button" class="rpg-ai-send" id="oasis-rpg-ai-chat-send">${esc(sendLabel)}</button>
+      </div>
+    `;
+    dockEl.style.display = 'flex';
+    boxEl.classList.add('has-ai-chat-dock');
+    renderThreadInPlace();
+
+    const inpEl = dockEl.querySelector('#oasis-rpg-ai-chat-input');
+    const sendBtnEl = dockEl.querySelector('#oasis-rpg-ai-chat-send');
+
+    const handleSend = async (overrideText) => {
+      if (npcAiDockBusy || isNpcAiComposing) return;
+      // Re-resolve dynamic custom pet persona in case user just forged a new pet in the upper panel!
+      const liveMeta = resolveNpcAiDockMeta(activeSpec || spec, activeEntity || entity) || meta;
+      const rawVal = overrideText !== undefined ? overrideText : (inpEl ? inpEl.value : '');
+      const cleanTxt = String(rawVal || '').trim();
+      if (!cleanTxt) return;
+      if (overrideText === undefined && inpEl) inpEl.value = '';
+
+      const hist = getHistory();
+      const priorTurns = hist.filter(m => !m.pending && !m.blocked).slice(-8);
+      hist.push({ role: 'user', text: cleanTxt });
+      const thinkingItem = {
+        role: 'assistant',
+        text: lang === 'en' ? '✦ Thinking...' : (lang === 'ja' ? '✦ 考え中…' : '✦ 思考中…'),
+        pending: true,
+      };
+      hist.push(thinkingItem);
+      npcAiDockBusy = true;
+      if (sendBtnEl) sendBtnEl.disabled = true;
+      playSfx('type');
+      renderThreadInPlace();
+
+      let replyText = '';
+      let isBlocked = false;
+      try {
+        if (global.DioramaAI && typeof global.DioramaAI.chatWithPersona === 'function') {
+          const aiRes = await global.DioramaAI.chatWithPersona({
+            npcId: liveMeta.npcId,
+            npcName: liveMeta.npcName,
+            personaPrompt: liveMeta.personaPrompt,
+            userText: cleanTxt,
+            lang: getRpgLang(),
+            history: priorTurns,
+          });
+          if (aiRes && aiRes.reply) {
+            replyText = aiRes.reply;
+            isBlocked = Boolean(aiRes.blocked);
+          }
+        }
+      } catch (_) {}
+
+      if (!replyText) {
+        replyText = lang === 'en'
+          ? `"Haha, great point! Let's keep exploring Oasis together!"`
+          : (lang === 'ja' ? `「いいね！今日もオアシスを一緒に楽しもう✨」` : `「哈哈说得好！今天在绿洲逛得开心最重要，随时找我聊✨！」`);
+      }
+
+      const idx = hist.indexOf(thinkingItem);
+      const finalMsg = { role: 'assistant', text: replyText, blocked: isBlocked };
+      if (idx >= 0) hist.splice(idx, 1, finalMsg);
+      else hist.push(finalMsg);
+      if (hist.length > 24) hist.splice(0, hist.length - 24);
+
+      npcAiDockBusy = false;
+      if (sendBtnEl) sendBtnEl.disabled = false;
+      playSfx(isBlocked ? 'choice' : 'water');
+      renderThreadInPlace();
+
+      // If non-panel mode (e.g. Xiaodu), also speak the reply in the main speech bubble!
+      if (!panelModeActive && !isBlocked && isOpen()) {
+        stopTypewriter();
+        fullCurrentLine = replyText;
+        typedLength = fullCurrentLine.length;
+        renderSpeechDom(true);
+      }
+      if (inpEl && dockEl.isConnected) {
+        try { inpEl.focus(); } catch (_) {}
+      }
+    };
+
+    // Full keyboard & Chinese IME isolation on the dock!
+    dockEl.addEventListener('pointerdown', ev => ev.stopPropagation());
+    dockEl.addEventListener('keydown', ev => {
+      ev.stopPropagation();
+      if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
+        ev.preventDefault();
+        handleSend();
+      } else if (ev.key === 'Escape' && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
+        ev.preventDefault();
+        if (inpEl && document.activeElement === inpEl) inpEl.blur();
+        else close('esc_ai_dock');
+      }
+    });
+    dockEl.addEventListener('keyup', ev => ev.stopPropagation());
+    dockEl.addEventListener('keypress', ev => ev.stopPropagation());
+
+    if (inpEl) {
+      inpEl.addEventListener('compositionstart', () => { isNpcAiComposing = true; });
+      inpEl.addEventListener('compositionend', () => { isNpcAiComposing = false; });
+    }
+    if (sendBtnEl) {
+      sendBtnEl.addEventListener('click', () => handleSend());
+    }
+    dockEl.querySelectorAll('[data-rpg-ai-chip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-rpg-ai-chip');
+        if (q) handleSend(q);
+      });
+    });
+  }
+
   function open(spec = {}) {
     const dom = ensureStylesAndDom();
     if (!dom) return false;
@@ -3727,6 +4332,7 @@
       Boolean(spec.hideDefaultLeave || isPanel)
     );
     updatePanel(spec.customPanelHtml, spec.mountCallback);
+    mountOrHideNpcAiChatDock(spec, activeEntity);
 
     dom.vignette.classList.add('open');
     dom.root.classList.add('open');
@@ -3767,6 +4373,7 @@
       detachSlotHosts(slotEl);
       slotEl.classList.remove('visible');
     }
+    teardownNpcAiChatDock();
 
     if (wasOpen) {
       if (prevSpec && typeof prevSpec.onClose === 'function') {
@@ -4702,6 +5309,10 @@
                 : `<button type="button" class="btn xs amber" id="rpg-cw-recruit-btn">🍕 邀请加入我的 Pizza 小队</button>`}
             </div>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0">
+            <span style="font-size:12px;font-weight:900;color:#1E1B18">💬 与 TA 自由对话（AI 实时在线）</span>
+            <span class="rpg-ai-online-pill">🟢 AI Gateway 实时响应</span>
+          </div>
           <div class="rpg-friend-chat-box" id="rpg-friend-chat-scroll"></div>
           <div class="rpg-chip-row" aria-label="好友快捷话题气泡">
             <button type="button" class="rpg-topic-chip" data-fchip="中午去喝拉茶吗？" data-fchat-quick="tea">🧋 中午去喝拉茶吗？</button>
@@ -4710,8 +5321,8 @@
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             <input type="text" class="inp" id="rpg-friend-chat-inp" style="flex:1" maxlength="240" autocomplete="off"
-              placeholder="自由打字跟 ${esc(profile.alias)} 畅聊 12 类话题（回车或点发送，打字不触发走动）..." />
-            <button type="button" class="btn sm primary" id="rpg-friend-chat-send">📨 发送</button>
+              placeholder="自由打字跟 ${esc(profile.alias)} 畅聊（支持中文输入法，回车或点发送）..." />
+            <button type="button" class="btn sm primary" id="rpg-friend-chat-send">✨ 发送</button>
           </div>
         `;
 
@@ -4723,8 +5334,10 @@
 
         const inp = slotEl.querySelector('#rpg-friend-chat-inp');
         const sendBtn = slotEl.querySelector('#rpg-friend-chat-send');
+        let friendImeComposing = false;
 
         const submitMsg = (txtOverride) => {
+          if (friendImeComposing && txtOverride === undefined) return;
           const val = txtOverride !== undefined ? txtOverride : (inp ? inp.value : '');
           const trimmed = String(val || '').trim();
           if (!trimmed) return;
@@ -4738,12 +5351,20 @@
 
         if (sendBtn) sendBtn.addEventListener('click', () => submitMsg());
         if (inp) {
+          inp.addEventListener('compositionstart', () => { friendImeComposing = true; });
+          inp.addEventListener('compositionend', () => { friendImeComposing = false; });
           inp.addEventListener('keydown', ev => {
-            if (ev.key === 'Enter') {
+            ev.stopPropagation();
+            if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !friendImeComposing) {
               ev.preventDefault();
               submitMsg();
+            } else if (ev.key === 'Escape' && !ev.isComposing && ev.keyCode !== 229 && !friendImeComposing) {
+              ev.preventDefault();
+              inp.blur();
             }
           });
+          inp.addEventListener('keyup', ev => ev.stopPropagation());
+          inp.addEventListener('keypress', ev => ev.stopPropagation());
           if (extraOpts.autoFocusInput) {
             setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
           }
@@ -7388,14 +8009,18 @@
       let tabBodyHtml = '';
 
       if (activeTab === 'compose') {
+        const bpElderBadgeImgHtml = `<div style="width:46px;height:46px;border-radius:12px;border:2px solid #1E1B18;background:radial-gradient(circle at 50% 42%,#FEF3C7 0%,#D1FAE5 70%,#A7F3D0 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 2px 0 #1E1B18">${resolvePortraitHtml(BP_HOODED_ELDER_SPRITE, '🧙‍♂️')}</div>`;
         const bpHealingIntroHtml = isBpHealing ? `
-          <div style="padding:11px 14px;border-radius:14px;background:#EEF2FF;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;display:flex;flex-direction:column;gap:5px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <b style="font-size:14px;color:#1E1B4B">${esc(tUi.bpIntroTitle)}</b>
-              <span style="padding:2px 10px;border-radius:999px;background:#FFFFFF;border:2px solid #1E1B18;font-size:11.5px;font-weight:900;color:#3730A3">${esc(tUi.bpIntroPill)}</span>
-            </div>
-            <div style="font-size:12.5px;color:#312E81;line-height:1.58;font-weight:700">
-              ${esc(tUi.bpIntroBody)}
+          <div style="padding:11px 14px;border-radius:14px;background:#EEF2FF;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;display:flex;align-items:center;gap:12px">
+            ${bpElderBadgeImgHtml}
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <b style="font-size:14px;color:#1E1B4B">${esc(tUi.bpIntroTitle)}</b>
+                <span style="padding:2px 10px;border-radius:999px;background:#FFFFFF;border:2px solid #1E1B18;font-size:11.5px;font-weight:900;color:#3730A3">${esc(tUi.bpIntroPill)}</span>
+              </div>
+              <div style="font-size:12.5px;color:#312E81;line-height:1.58;font-weight:700">
+                ${esc(tUi.bpIntroBody)}
+              </div>
             </div>
           </div>
         ` : `
@@ -7405,8 +8030,13 @@
                 <span class="tw-vis-sub">${esc(tUi.visPubSub)}</span>
               </button>
               <button type="button" class="tw-vis-pill private ${isPrivate ? 'active' : ''}" data-tw-vis="private_bp" aria-pressed="${isPrivate}">
-                <b style="font-size:14.5px">${esc(tUi.visPrivTitle)}</b>
-                <span class="tw-vis-sub">${esc(tUi.visPrivSub)}</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:32px;height:32px;border-radius:9px;border:1.8px solid #1E1B18;background:#FEF3C7;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden">${resolvePortraitHtml(BP_HOODED_ELDER_SPRITE, '🧙‍♂️')}</div>
+                  <div style="display:flex;flex-direction:column;text-align:left">
+                    <b style="font-size:14px">${esc(tUi.visPrivTitle)}</b>
+                    <span class="tw-vis-sub">${esc(tUi.visPrivSub)}</span>
+                  </div>
+                </div>
               </button>
             </div>
         `;
@@ -7583,12 +8213,15 @@
         });
       }
 
-      // Visibility Switch (`public` vs `private_bp`) -> triggers World Tree dusk privacy ambiance!
+      // Visibility Switch (`public` vs `private_bp`) -> triggers World Tree dusk privacy ambiance + Wise Hooded Elder portrait!
       slotEl.querySelectorAll('[data-tw-vis]').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextPriv = btn.getAttribute('data-tw-vis') === 'private_bp';
           treeWallRuntime.privateMode = nextPriv;
           syncSanctuaryPrivacyVisual(nextPriv);
+          setDialoguePortraitHtml(nextPriv ? BP_HOODED_ELDER_SPRITE : 'svg:tree', nextPriv ? '🧙‍♂️' : '🌳');
+          const spEl = typeof document !== 'undefined' ? document.getElementById('oasis-rpg-speaker') : null;
+          if (spEl) spEl.textContent = nextPriv ? tUi.speakerPriv : tUi.speakerTree;
           playSfx('choice');
           renderWall(0);
         });
@@ -7677,8 +8310,13 @@
           }
         });
         compInp.addEventListener('keydown', ev => {
-          if (ev.key !== 'Escape') ev.stopPropagation();
+          ev.stopPropagation();
+          if (ev.key === 'Escape' && !ev.isComposing && ev.keyCode !== 229) {
+            compInp.blur();
+          }
         });
+        compInp.addEventListener('keyup', ev => ev.stopPropagation());
+        compInp.addEventListener('keypress', ev => ev.stopPropagation());
       }
 
       const polishBtn = slotEl.querySelector('#tw-btn-polish');
@@ -8101,7 +8739,7 @@
         ? tHeaderUi.speakerBp
         : (opts.privateMode ? tHeaderUi.speakerPriv : tHeaderUi.speakerTree),
       titleBadge: isBpHealing ? tHeaderUi.bpIntroPill : stateUi.badge,
-      portrait: isBpHealing ? 'svg:elder' : 'svg:tree',
+      portrait: (isBpHealing || opts.privateMode) ? BP_HOODED_ELDER_SPRITE : 'svg:tree',
       lines: [
         isBpHealing
           ? tHeaderUi.lineBp
@@ -9999,11 +10637,14 @@
         if (sendBtn) sendBtn.addEventListener('click', doSend);
         if (inp) {
           inp.addEventListener('keydown', ev => {
-            if (ev.key === 'Enter') {
+            ev.stopPropagation();
+            if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
               ev.preventDefault();
               doSend();
             }
           });
+          inp.addEventListener('keyup', ev => ev.stopPropagation());
+          inp.addEventListener('keypress', ev => ev.stopPropagation());
         }
       };
       renderPod();
@@ -10013,9 +10654,9 @@
       id: 'lighthouse_keeper',
       entity,
       mood: st.lhMode === 'live_bp' ? 'emerald' : 'cyan',
-      speaker: '👴 守塔老爷爷 · 海边温暖树洞',
-      titleBadge: st.lhMode === 'live_bp' ? '📬 我的匿名回音匣' : `🔥 围炉听故事 & 说句悄悄话 · 🔮药水×${st.secretElixirs}`,
-      portrait: 'svg:elder',
+      speaker: '🧙‍♂️ 守塔智者 · 🔒 匿名与 BP 对话（BP 完全不知道你是谁）',
+      titleBadge: st.lhMode === 'live_bp' ? '🔒 匿名与 BP 对话' : `🔥 围炉夜话 & 匿名倾诉 · 🔮药水×${st.secretElixirs}`,
+      portrait: BP_HOODED_ELDER_SPRITE,
       lines: [
         `「海风轻轻吹着灯塔窗台，快坐到炭炉边喝杯热姜茶暖暖手！听段海风小故事歇口气，或者把心累的小事 1 对 1 匿名发给真人 HRBP（不公开上墙、不足 7 人小队自动合并保护）。${stealthTip}」`,
       ],
@@ -11783,7 +12424,7 @@
       return true;
     }
     if (
-      rawKind === 'neighbor_plot' || rawKind === 'overflow_spot' || rawKind === 'goose' ||
+      rawKind === 'neighbor_plot' || rawKind === 'overflow_spot' || rawKind === 'goose' || rawKind === 'neighbor_goose' ||
       rawKind.startsWith('crate_') || rawKind.startsWith('plot_')
     ) {
       openNeighborPlotDialogue(entity);
@@ -11855,6 +12496,11 @@
     window.addEventListener('keydown', (e) => {
       if (!isOpen()) return;
 
+      if (e.isComposing || e.keyCode === 229) {
+        e.stopPropagation();
+        return;
+      }
+
       if (isInputFocused()) {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -11866,9 +12512,7 @@
           }
           return;
         }
-        if (/^(w|a|s|d|e|p|h|\?| |ArrowUp|ArrowDown|ArrowLeft|ArrowRight|\d)$/i.test(e.key)) {
-          e.stopPropagation();
-        }
+        e.stopPropagation();
         return;
       }
 
@@ -11900,6 +12544,20 @@
           e.stopPropagation();
           triggerChoiceByIndex(matchIdx);
         }
+      }
+    }, true);
+
+    window.addEventListener('keyup', (e) => {
+      if (!isOpen()) return;
+      if (isInputFocused() || e.isComposing || e.keyCode === 229) {
+        e.stopPropagation();
+      }
+    }, true);
+
+    window.addEventListener('keypress', (e) => {
+      if (!isOpen()) return;
+      if (isInputFocused() || e.isComposing) {
+        e.stopPropagation();
       }
     }, true);
 

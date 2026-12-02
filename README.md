@@ -1,9 +1,9 @@
-# 🌿 绿洲工区 · 世界树 (Oasis Studio · World Tree) — `v32.6-baseline` Public Desensitized Edition
+# 🌿 绿洲工区 · 世界树 (Oasis Studio · World Tree) — `v33.0-latest` Public Desensitized Edition
 
 > **100% Standalone Warm-Storybook 2.5D Virtual Workspace & Organization Climate Showcase (`Zero PII` · `CN / EN / JA` Trilingual)**
 
-[![Version](https://img.shields.io/badge/version-v32.6--baseline-10b981)](https://github.com/892069773-stack/oasis-worldtree-public)
-[![Live Demo](https://img.shields.io/badge/Surge_Live_Demo-Online-f59e0b)](https://oasis-worldtree-v32.surge.sh)
+[![Version](https://img.shields.io/badge/version-v33.0--latest-10b981)](https://github.com/892069773-stack/oasis-worldtree-public)
+[![Live Demo](https://img.shields.io/badge/Surge_Live_Demo-Online-f59e0b)](https://oasis-worldtree.surge.sh)
 [![Privacy](https://img.shields.io/badge/Data_Desensitization-100%25_Verified_Zero_PII-3b82f6)](#privacy--desensitization-architecture)
 
 ---
@@ -12,15 +12,19 @@
 
 | Edition | Live Static Showcase (Surge CDN) | GitHub Source Snapshot |
 | :--- | :--- | :--- |
+| **`v33.0` Latest** | [https://oasis-worldtree.surge.sh](https://oasis-worldtree.surge.sh) · [https://oasis-worldtree-v33.surge.sh](https://oasis-worldtree-v33.surge.sh) | [`tree/main`](https://github.com/892069773-stack/oasis-worldtree-public) · [`tag/v33.0`](https://github.com/892069773-stack/oasis-worldtree-public/releases/tag/v33.0) |
 | **`v32.6` Baseline** | [https://oasis-worldtree-v32.surge.sh](https://oasis-worldtree-v32.surge.sh) | [`tree/v32.6-baseline`](https://github.com/892069773-stack/oasis-worldtree-public/tree/v32.6-baseline) · [`tag/v32.6-baseline`](https://github.com/892069773-stack/oasis-worldtree-public/releases/tag/v32.6-baseline) |
-| **`v33.0` Latest** *(Updated when published)* | [https://oasis-worldtree.surge.sh](https://oasis-worldtree.surge.sh) | [`tree/main`](https://github.com/892069773-stack/oasis-worldtree-public) |
 
 ---
 
-## ✨ Core Highlights
+## ✨ Core Highlights (`v33.0` Latest + `v32.6` Foundation)
 
+- **🎰 Walkable Starlight Gacha Hall (`gacha_hall`) & AAA Summon Cinema**:
+  - Dedicated hand-painted Starlight Gacha Hall reachable directly from the studio's East Portal, featuring 5★ SSR winged/spirit-sword outfits, meteor summon cinema, and **Legendary Pet DIY Ticket Source-Code Forge** (`SR` / `SSR` custom 16×16 pixel pets) + **RPG Pet Guardian Duels**.
 - **🏡 Classic + 4 Panoramic Country Courtyards (`CN` / `JP` / `SG` / `US`)**:
-  - 2.5x+ scrolling hand-painted warm-storybook diorama courtyards, country-themed office wings, interactive vinyl jukebox, seasonal moments bulletin board (with self-delete & sensitive-content guardrails), and 16 awakened cultural cameo Easter-egg transformations.
+  - 2.5x+ scrolling warm-storybook courtyards, **52 iconic cultural cameo characters** (`16 JP` + `16 CN` + `16 US` + `4 SG`) with awakened Ultimate transformations, **Multiplayer Courtyard Jukebox** (with opt-out toggle), and **Top-Liked Polaroid Bulletin Board** (`拍立得白边 + 📌图钉 + ❤️点赞数`).
+- **💬 Live AI Persona Chat & Guided Onboarding**:
+  - Free-form multilingual AI persona dialogue across studio NPCs, Wise Hooded Elder BP guardian, and Golden-Light Guide beam (`跳过并关闭金光指引` supported anytime).
 - **🌐 Full-Chain Trilingual UI (`中文` / `English` / `日本語`)**:
   - Instant language switching across HUD, landmarks, role onboarding, World Tree anonymous voices, and Top Skill showcase pedestals without text clipping.
 - **🌳 Anonymous World Tree & Private Echo Box**:

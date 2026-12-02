@@ -83,7 +83,7 @@ function createcloud_syncHarness({ userName, permissions = ['member'], initialDb
     Response,
     TextEncoder,
     crypto: globalThis.crypto,
-    location: { origin: 'https://oasis-worldtree-v32.surge.sh', protocol: 'https:', hostname: 'oasis-worldtree-v32.surge.sh', search: '' },
+    location: { origin: 'https://oasis-worldtree.surge.sh', protocol: 'https:', hostname: 'oasis-worldtree.surge.sh', search: '' },
     localStorage: {
       getItem: k => (lsMap.has(k) ? lsMap.get(k) : null),
       setItem: (k, v) => lsMap.set(k, String(v)),
