@@ -23,12 +23,14 @@
   const BACKPACK_BADGE_ID = 'oasis-backpack-badge';
   const BACKPACK_OVERLAY_ID = 'oasis-backpack-overlay';
   const PET_FAB_ID = 'oasis-pet-hub-fab';
+  const PET_UNREAD_BADGE_ID = 'oasis-pet-hub-unread-badge';
   const PET_OVERLAY_ID = 'oasis-pet-hub-overlay';
   const TOAST_ID = 'oasis-bp-royal-toast';
 
   const DROPS_LS_KEY = 'oasis_recent_reward_drops_v1';
   const MAX_RECENT_DROPS = 40;
   const UNREAD_LS_KEY = 'oasis_backpack_unread_cnt_v1';
+  const UNSEEN_PETS_LS_KEY = 'oasis_unseen_pet_ids_v1';
   const EARNED_OUTFITS_LS_KEY = 'oasis_earned_outfits_v1';
   const PET_ROSTER_LS_KEY = 'oasis_pet_roster_v1';
   const FORGED_CODE_PETS_LS_KEY = 'oasis_forged_code_pets_v1';
@@ -442,6 +444,50 @@
     return clean;
   }
 
+  let memoryUnseenPetIds = null;
+  let sessionHighlightedPetIds = new Set();
+
+  function getUnseenPetIds() {
+    if (Array.isArray(memoryUnseenPetIds)) return memoryUnseenPetIds.slice();
+    const raw = safeLsGet(UNSEEN_PETS_LS_KEY);
+    if (!raw) {
+      memoryUnseenPetIds = [];
+      return [];
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      memoryUnseenPetIds = Array.isArray(parsed) ? parsed.filter(Boolean).map(String) : [];
+    } catch (_) {
+      memoryUnseenPetIds = [];
+    }
+    return memoryUnseenPetIds.slice();
+  }
+
+  function hasUnseenPets() {
+    return getUnseenPetIds().length > 0;
+  }
+
+  function markNewPetUnseen(petIdOrName) {
+    const key = String(petIdOrName || '').trim();
+    if (!key) return false;
+    const list = getUnseenPetIds();
+    if (!list.includes(key)) {
+      list.push(key);
+      memoryUnseenPetIds = list.slice(-30);
+      safeLsSet(UNSEEN_PETS_LS_KEY, JSON.stringify(memoryUnseenPetIds));
+    }
+    sessionHighlightedPetIds.add(key);
+    syncFloatingButtons();
+    return true;
+  }
+
+  function clearUnseenPets() {
+    memoryUnseenPetIds = [];
+    safeLsSet(UNSEEN_PETS_LS_KEY, '[]');
+    syncFloatingButtons();
+    return true;
+  }
+
   function clearUnreadCount() {
     const drops = loadRecentDrops();
     let changed = false;
@@ -511,6 +557,11 @@
     list.unshift(entry);
     saveRecentDrops(list);
 
+    const dropKind = String(dropInput.kind || '').toLowerCase();
+    if ((dropKind === 'pet' || dropKind === 'forged_pet') && !state.petHubOpen) {
+      markNewPetUnseen(entry.id || entry.name);
+    }
+
     if (!state.backpackOpen && opts.silentBadge !== true) {
       setUnreadCount(getUnreadCount() + 1);
       pulseBackpackFab();
@@ -572,6 +623,9 @@
         code: it.voucherCode || it.code || '',
         tsMs: baseTs + idx,
       }, { silentBadge: true });
+      if (it.kind === 'pet' || it.petSpecies || it.petStar) {
+        markNewPetUnseen(rawId || name);
+      }
       if (rec) added++;
     });
     if (added > 0 && !state.backpackOpen) {
@@ -956,15 +1010,15 @@
         display: none !important;
       }
 
-      /* Top-Right Compact Fox-Head Icon Button (38x38 — never covers Courtyard switcher or popups!) */
+      /* Top-Right Compact Fox + "宠物" Button with Top-Left Unread "!" Badge */
       #${PET_FAB_ID} {
         position: fixed;
-        top: 60px;
+        top: 62px;
         right: 14px;
         z-index: 42;
-        width: 38px;
-        height: 38px;
-        padding: 0;
+        height: 36px;
+        padding: 0 11px 0 8px;
+        gap: 5px;
         border-radius: 12px;
         border: 2.2px solid #1E1B18;
         background: linear-gradient(180deg, #FFFBEB 0%, #FDE68A 100%);
@@ -975,16 +1029,48 @@
         justify-content: center;
         cursor: pointer;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        font-size: 13px;
+        font-weight: 900;
         overflow: visible;
         transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.18s ease;
         user-select: none;
       }
       #${PET_FAB_ID}:hover {
-        transform: translateY(-2px) scale(1.05);
+        transform: translateY(-2px) scale(1.04);
         background: linear-gradient(180deg, #FEF9C3 0%, #FCD34D 100%);
         box-shadow: inset 0 1px 0 #FFFFFF, 0 5px 0 #1E1B18, 0 10px 20px rgba(234, 88, 12, 0.34);
       }
       #${PET_FAB_ID} .obp-pet-fab-title {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 900;
+        line-height: 1;
+        color: #1E1B18;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+      }
+      #${PET_UNREAD_BADGE_ID} {
+        position: absolute;
+        top: -7px;
+        left: -7px;
+        width: 19px;
+        height: 19px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 65%, #B91C1C 100%);
+        color: #FEF08A;
+        border: 2px solid #1E1B18;
+        box-shadow: 0 2px 6px rgba(220, 38, 38, 0.6);
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 3;
+        pointer-events: none;
+        animation: obpSoftPulse 1.35s infinite ease-in-out;
+      }
+      #${PET_UNREAD_BADGE_ID}[hidden] {
         display: none !important;
       }
       .obp-pet-fab-sub {
@@ -1233,11 +1319,11 @@
           font-size: 12px;
         }
         #${PET_FAB_ID} {
-          top: 54px;
+          top: 56px;
           right: 10px;
-          width: 36px;
-          height: 36px;
-          padding: 0;
+          height: 32px;
+          padding: 0 9px 0 7px;
+          font-size: 12px;
         }
         .obp-pet-fab-sub {
           max-width: 78px;
@@ -1279,10 +1365,11 @@
       petFab.type = 'button';
       petFab.id = PET_FAB_ID;
       petFab.setAttribute('data-action', 'open-pet-hub');
-      petFab.title = '打开【🦊 灵宠与 AI 角色定制中心】：查看随行灵宠看板、上传 .zip 源码造宠与 1 小时 AI 角色定制';
+      petFab.title = '打开【🦊 宠物中心】：查看已抽到/锻造的宠物、上传 .zip 源码造宠与 1 小时 AI 角色定制';
       petFab.innerHTML = `
-        ${renderFoxHeadSvg(24)}
-        <span class="obp-pet-fab-title">${escHtml(tr('灵宠', 'Pet Hub', '霊寵'))}</span>
+        <span id="${PET_UNREAD_BADGE_ID}" hidden title="有新获得的宠物待查看！">!</span>
+        ${renderFoxHeadSvg(22)}
+        <span class="obp-pet-fab-title">${escHtml(tr('宠物', 'Pets', 'ペット'))}</span>
         <span class="obp-pet-fab-sub" id="oasis-pet-hub-sub" hidden></span>
       `;
       petFab.addEventListener('click', ev => {
@@ -1363,14 +1450,18 @@
     if (petFab) {
       petFab.classList.toggle('obp-hidden-cutscene', anyPopupOpen);
       const titleEl = petFab.querySelector('.obp-pet-fab-title');
-      if (titleEl) titleEl.textContent = tr('灵宠', 'Pet Hub', '霊寵');
+      if (titleEl) titleEl.textContent = tr('宠物', 'Pets', 'ペット');
+      const petUnreadBadge = document.getElementById(PET_UNREAD_BADGE_ID);
+      if (petUnreadBadge) {
+        petUnreadBadge.hidden = !hasUnseenPets();
+      }
       const petStatusTxt = active
         ? `当前随行：${active.emoji || '🦊'} ${active.name} (${active.rarity || 'SR'} Lv.${active.level || 1})`
         : '当前暂未派驻随行灵宠';
       const ordStatusTxt = readyOrd
         ? ` · 🎉 1h定制【${readyOrd.targetName}】已出炉可领`
         : (craftingOrd ? ` · ⏳ 1h定制【${craftingOrd.targetName}】精雕中` : '');
-      petFab.title = `🦊 灵宠与 AI 角色定制中心（${petStatusTxt}${ordStatusTxt}）`;
+      petFab.title = `🦊 宠物与 AI 角色定制中心（${petStatusTxt}${ordStatusTxt}）`;
     }
 
     if (badgeEl) {
@@ -1849,11 +1940,17 @@
     const grd = Math.min(100, Math.max(20, Number(active.combatStats?.guardStat || active.guardStat) || 80));
     const lot = Math.min(100, Math.max(20, Number(active.combatStats?.lootStat || active.lootStat) || 78));
 
-    const switcherHtml = pets.map(p => `
+    const switcherHtml = pets.map(p => {
+      const isNewPet = sessionHighlightedPetIds.has(p.id) || sessionHighlightedPetIds.has(p.name);
+      const newPill = isNewPet
+        ? '<span style="display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:#EF4444;color:#FEF08A;font-size:10px;font-weight:900;border:1px solid #1E1B18">! 新</span>'
+        : '';
+      return `
       <button type="button" class="obp-act-btn ${p.id === active.id ? '' : 'ghost'}" style="padding:5px 10px;font-size:12px" data-ph-select-pet="${escHtml(p.id)}">
-        ${escHtml(p.emoji || '🐾')} ${escHtml(p.name)} (${escHtml(p.rarity)})
+        ${escHtml(p.emoji || '🐾')} ${escHtml(p.name)} (${escHtml(p.rarity)})${newPill}
       </button>
-    `).join('');
+    `;
+    }).join('');
 
     let activePortraitHtml = '';
     if (active.artSrc) {
@@ -2430,6 +2527,10 @@
     if (tabBtn) {
       playUiSfx('click');
       state.petHubTab = normalizePetHubTab(tabBtn.getAttribute('data-ph-tab'));
+      if (state.petHubTab === 'dashboard') {
+        getUnseenPetIds().forEach(k => sessionHighlightedPetIds.add(k));
+        clearUnseenPets();
+      }
       renderPetHubModal();
       return;
     }
@@ -2594,6 +2695,10 @@
     }
     if (focusOrderId) state.focusOrderId = String(focusOrderId);
     state.petHubOpen = true;
+    if (state.petHubTab === 'dashboard') {
+      getUnseenPetIds().forEach(k => sessionHighlightedPetIds.add(k));
+      clearUnseenPets();
+    }
     const overlay = document.getElementById(PET_OVERLAY_ID);
     if (overlay) {
       overlay.hidden = false;
@@ -2606,6 +2711,7 @@
 
   function closePetHub() {
     state.petHubOpen = false;
+    sessionHighlightedPetIds.clear();
     if (typeof document !== 'undefined') {
       const overlay = document.getElementById(PET_OVERLAY_ID);
       if (overlay) overlay.hidden = true;
@@ -2651,6 +2757,10 @@
       global.addEventListener('oasis:gacha-rewards-claimed', ev => {
         const items = ev && ev.detail && ev.detail.items;
         if (Array.isArray(items)) recordGachaBatch(items);
+      });
+      global.addEventListener('oasis:new-pet-obtained', ev => {
+        const d = (ev && ev.detail) || {};
+        markNewPetUnseen(d.id || d.name || 'new_pet');
       });
       global.addEventListener('oasis:reward-dropped', ev => {
         const d = (ev && ev.detail) || {};
@@ -2801,6 +2911,7 @@
     BACKPACK_BADGE_ID,
     BACKPACK_OVERLAY_ID,
     PET_FAB_ID,
+    PET_UNREAD_BADGE_ID,
     PET_OVERLAY_ID,
     LEGENDARY_SSR_OUTFIT_CATALOG,
     init,
@@ -2817,6 +2928,10 @@
     getRecentDrops: () => loadRecentDrops().slice(),
     getUnreadCount,
     clearUnreadCount,
+    getUnseenPetIds,
+    hasUnseenPets,
+    markNewPetUnseen,
+    clearUnseenPets,
     getAggregatedPets,
     getAggregatedVouchers,
     cleanCharacterOrPetNameLocal,

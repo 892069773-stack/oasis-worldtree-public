@@ -4,10 +4,41 @@
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>绿洲工区 · 世界树 — v33.2 MVP 暖色绘本版</title>
+  <title>绿洲工区 · 世界树 — v33.3 MVP 暖色绘本版</title>
   <script>window.OASIS_MVP_MODE = true;</script>
   <link rel="stylesheet" href="styles.css?v=33.2">
   <style>
+    @keyframes oasisCurtainAutoFade {
+      0%, 82% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+    @keyframes oasisLeafFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.06); }
+    }
+    #oasis-fast-boot-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      background: radial-gradient(circle at 50% 38%, #FFFBEB 0%, #F5EBD6 68%, #EADAC0 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", sans-serif;
+      color: #1E1B18;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+      animation: oasisCurtainAutoFade 3.2s ease forwards;
+    }
+    #oasis-fast-boot-curtain.dismissed {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .live-whisper {
+      right: 106px !important;
+    }
     .hud-edit-nick-ico {
       display: inline-flex;
       align-items: center;
@@ -26,6 +57,17 @@
   </style>
 </head>
 <body class="oasis-mvp-mode">
+  <div id="oasis-fast-boot-curtain" aria-hidden="true">
+    <div style="font-size:38px;animation:oasisLeafFloat 1.4s ease-in-out infinite;">🌿</div>
+    <div style="font-size:16px;font-weight:900;letter-spacing:0.5px;">正在推开绿洲工区木门…</div>
+    <div style="font-size:12px;color:#57534E;font-weight:700;">暖调绘本工区加载中 · 首次进入正在缓存插画资源</div>
+  </div>
+  <script>
+    setTimeout(function () {
+      var c = document.getElementById('oasis-fast-boot-curtain');
+      if (c) c.classList.add('dismissed');
+    }, 2600);
+  </script>
 
   <!-- Airy, Uncluttered Smooth Cozy Warm Storybook Top HUD Capsule (Progressive Unlock + Country Hub + Trilingual v32.1) -->
   <header class="hud-capsule" id="hud-capsule" role="banner">
@@ -446,9 +488,9 @@
   </div>
 
   <!-- Shared Trilingual Dictionary (`window.OasisI18n`) Loaded Before `core_state.js` -->
-  <script src="modules/cloud_runtime_bridge.js?v=33.2"></script>
+  <script src="modules/cloud_runtime_bridge.js?v=33.3"></script>
   <script src="modules/i18n.js?v=33.2"></script>
-  <!-- Core Modules (v33.1 MVP — cameo_ult_vfx_52, courtyard_moments, courtyard_cameos & oasis_bgm_engine loaded before scene_engine.js) -->
+  <!-- Core First-Paint Modules (Secondary heavy modules deferred off critical path via OasisLazyLoader!) -->
   <script src="core_state.js?v=33.2"></script>
   <script>
     (function () {
@@ -461,8 +503,8 @@
       var loc = window.location;
       var h = (loc && loc.hostname) || '';
       var p = (loc && loc.protocol) || '';
-      var isStaticHost = !loc || p === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
-      if (isStaticHost || typeof window.fetch !== 'function') return;
+      var isStaticOrCloudHost = !loc || p === 'file:' || /\.(cloud_sync\.oasis-intranet\.com|cloud_sync\.oasis\.com|surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
+      if (isStaticOrCloudHost || typeof window.fetch !== 'function') return;
       window.fetch('local_env.js?v=33.2', { method: 'GET', cache: 'no-store' })
         .then(function (res) {
           var ct = (res && res.headers && res.headers.get('content-type')) || '';
@@ -485,33 +527,72 @@
   <script src="ai_gateway.js?v=33.2"></script>
   <script src="particle_vfx.js?v=33.2"></script>
   <script src="economy_bazaar.js?v=33.2"></script>
-  <script src="modules/gacha_cinema.js?v=33.2"></script>
-  <script src="modules/office_jukebox.js?v=33.2"></script>
-  <script src="modules/pizza_kitchen.js?v=33.2"></script>
-  <script src="modules/gallery_museum.js?v=33.2"></script>
-  <script src="modules/creative_forge_social.js?v=33.2"></script>
   <script src="biz_workbench.js?v=33.2"></script>
-  <script src="hrbp_lighthouse.js?v=33.2"></script>
   <script src="wardrobe_system.js?v=33.2"></script>
-  <script src="modules/oasis_ai_char_studio.js?v=33.2"></script>
-  <script src="modules/oasis_backpack_and_pets_ui.js?v=33.2"></script>
+  <script src="modules/oasis_backpack_and_pets_ui.js?v=33.3"></script>
   <script src="rpg_dialogue.js?v=33.2"></script>
   <script src="modules/daily_checkin_mvp.js?v=33.2"></script>
-  <script src="modules/visual_guide_carousel.js?v=33.2"></script>
   <script src="modules/courtyard_moments.js?v=33.2"></script>
   <script src="modules/cameo_ult_vfx_52.js?v=33.2"></script>
   <script src="modules/courtyard_cameos.js?v=33.2"></script>
-  <script src="modules/oasis_bgm_engine.js?v=33.2"></script>
-  <script src="scene_engine.js?v=33.2"></script>
-  <!-- v33.1 Clean Modular Feature Layer (`window.OasisModules.*`) -->
+  <script src="modules/oasis_bgm_engine.js?v=33.3"></script>
+  <script src="scene_engine.js?v=33.3"></script>
   <script src="modules/world_pathfinder.js?v=33.2"></script>
   <script src="modules/storybook_renderer.js?v=33.2"></script>
-  <script src="modules/garden_loot_trophies.js?v=33.2"></script>
   <script src="modules/pet_garden_ai.js?v=33.2"></script>
   <script src="modules/cozy_onboarding.js?v=33.2"></script>
   <script src="modules/office_zones.js?v=33.2"></script>
   <script src="modules/live_coop_sync.js?v=33.2"></script>
   <script src="modules/module_registry.js?v=33.2"></script>
+  <script>
+    (function () {
+      var LAZY_MANIFEST = {
+        gacha: { src: 'modules/gacha_cinema.js?v=33.3', init: function () { if (window.OasisModules && window.OasisModules.GachaCinema && window.OasisModules.GachaCinema.init) window.OasisModules.GachaCinema.init(); } },
+        charStudio: { src: 'modules/oasis_ai_char_studio.js?v=33.2' },
+        visualGuide: { src: 'modules/visual_guide_carousel.js?v=33.2' },
+        gallery: { src: 'modules/gallery_museum.js?v=33.2', init: function () { if (window.OasisModules && window.OasisModules.GalleryMuseum && window.OasisModules.GalleryMuseum.init) window.OasisModules.GalleryMuseum.init(); } },
+        creativeForge: { src: 'modules/creative_forge_social.js?v=33.2', init: function () { if (window.OasisModules && window.OasisModules.CreativeForgeSocial && window.OasisModules.CreativeForgeSocial.init) window.OasisModules.CreativeForgeSocial.init(); } },
+        lighthouse: { src: 'hrbp_lighthouse.js?v=33.2' },
+        lootTrophies: { src: 'modules/garden_loot_trophies.js?v=33.2' },
+        officeJukebox: { src: 'modules/office_jukebox.js?v=33.2', mvpSkip: true },
+        pizzaKitchen: { src: 'modules/pizza_kitchen.js?v=33.2', mvpSkip: true }
+      };
+      var inflight = {};
+      function loadModule(key) {
+        var spec = LAZY_MANIFEST[key];
+        if (!spec) return Promise.resolve(false);
+        if (inflight[key]) return inflight[key];
+        inflight[key] = new Promise(function (resolve) {
+          var s = document.createElement('script');
+          s.src = spec.src;
+          s.async = true;
+          s.onload = function () {
+            try { if (spec.init) spec.init(); } catch (_) {}
+            resolve(true);
+          };
+          s.onerror = function () { resolve(false); };
+          document.body.appendChild(s);
+        });
+        return inflight[key];
+      }
+      window.OasisLazyLoader = {
+        ensure: loadModule,
+        warmIdleQueue: function () {
+          var queue = ['gacha', 'charStudio', 'visualGuide', 'gallery', 'creativeForge', 'lighthouse', 'lootTrophies'];
+          if (!window.OASIS_MVP_MODE) queue.push('officeJukebox', 'pizzaKitchen');
+          var idx = 0;
+          function nextSlice() {
+            if (idx >= queue.length) return;
+            var k = queue[idx++];
+            loadModule(k).finally(function () {
+              setTimeout(nextSlice, 95);
+            });
+          }
+          setTimeout(nextSlice, 140);
+        }
+      };
+    })();
+  </script>
 
   <!-- v25.0 6-Map Star-Hub Shell, Opening 3-Role Onboarding, Live Friends & Instant Wardrobe Controller -->
   <script>
@@ -3537,6 +3618,14 @@
             syncHud();
             return true;
           }
+          if (window.OasisLazyLoader && typeof window.OasisLazyLoader.ensure === 'function') {
+            window.OasisLazyLoader.ensure('gacha').then(() => {
+              const loadedGc = (window.OasisModules && window.OasisModules.GachaCinema) || window.OasisGachaCinema;
+              if (loadedGc && typeof loadedGc.openModal === 'function') loadedGc.openModal();
+              syncHud();
+            });
+            return true;
+          }
           if (window.DioramaEconomy && typeof window.DioramaEconomy.openGachaHall === 'function') {
             window.DioramaEconomy.openGachaHall();
             syncHud();
@@ -5091,7 +5180,13 @@
             }
             syncHud();
           }
-        }, 180);
+        }, 420);
+
+        const bootCurtain = document.getElementById('oasis-fast-boot-curtain');
+        if (bootCurtain) bootCurtain.classList.add('dismissed');
+        if (window.OasisLazyLoader && typeof window.OasisLazyLoader.warmIdleQueue === 'function') {
+          window.OasisLazyLoader.warmIdleQueue();
+        }
       }
 
       if (document.readyState === 'loading') {

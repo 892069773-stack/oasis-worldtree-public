@@ -634,6 +634,8 @@
   let duckRampTimer = null;
   let activePrioritySfxEl = null;
   let unlocked = false;
+  let everUnlocked = false;
+  let hiddenResumeArmed = false;
   let popoverOpen = false;
   let jukeboxModalOpen = false;
   let jukeboxWingContext = 'cn';
@@ -770,7 +772,7 @@
   function createAudioElement(idx) {
     if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
       const el = document.createElement('audio');
-      el.preload = 'auto';
+      el.preload = 'none';
       el.loop = true;
       el.playsInline = true;
       el.volume = 0;
@@ -783,7 +785,7 @@
     }
     if (typeof global.Audio === 'function') {
       const el = new global.Audio();
-      el.preload = 'auto';
+      el.preload = 'none';
       el.loop = true;
       el.volume = 0;
       return el;
@@ -795,6 +797,7 @@
     if (!deck || !deck.el || deck._seekBound || typeof deck.el.addEventListener !== 'function') return;
     deck._seekBound = true;
     deck.el.addEventListener('loadedmetadata', () => {
+      deck.errorRetries = 0;
       if (Number.isFinite(deck.pendingSeekOffsetSec) && deck.pendingSeekOffsetSec > 0) {
         const dur = Number(deck.el.duration);
         if (Number.isFinite(dur) && dur > 1.5) {
@@ -803,6 +806,25 @@
           } catch (_) {}
         }
         deck.pendingSeekOffsetSec = 0;
+      }
+    });
+    deck.el.addEventListener('error', () => {
+      deck.playPending = false;
+      if (!deck.src || !decks || decks[activeIdx] !== deck || !shouldPlayNow()) return;
+      const retries = Number(deck.errorRetries || 0);
+      if (retries >= 3) return;
+      deck.errorRetries = retries + 1;
+      const retrySrc = deck.src;
+      const delayMs = 350 * deck.errorRetries;
+      if (typeof global.setTimeout === 'function') {
+        global.setTimeout(() => {
+          if (!decks || decks[activeIdx] !== deck || deck.src !== retrySrc || !shouldPlayNow()) return;
+          try {
+            deck.el.src = retrySrc;
+            if (typeof deck.el.load === 'function') deck.el.load();
+          } catch (_) {}
+          safePlayDeck(deck);
+        }, delayMs);
       }
     });
   }
@@ -822,8 +844,8 @@
     const el1 = createAudioElement(1);
     if (!el0 || !el1) return false;
     decks = [
-      { el: el0, src: '', fade: 0, playPending: false, pendingSeekOffsetSec: 0 },
-      { el: el1, src: '', fade: 0, playPending: false, pendingSeekOffsetSec: 0 },
+      { el: el0, src: '', fade: 0, playPending: false, playSeq: 0, errorRetries: 0, pendingSeekOffsetSec: 0 },
+      { el: el1, src: '', fade: 0, playPending: false, playSeq: 0, errorRetries: 0, pendingSeekOffsetSec: 0 },
     ];
     decks.forEach(attachDeckSeekListener);
     if (typeof global.setInterval === 'function' && !envelopeTimer) {
@@ -833,6 +855,7 @@
   }
 
   function isExternalOfficeJukeboxPlaying() {
+    if (global.OASIS_MVP_MODE) return false;
     try {
       if (global.OasisJukebox && typeof global.OasisJukebox.isPlaying === 'function' && global.OasisJukebox.isPlaying()) {
         return true;
@@ -950,29 +973,42 @@
   function safePlayDeck(deck) {
     if (!deck || !deck.el || !deck.src) return;
     if (!deck.el.paused || deck.playPending) return;
+    if (deck.el.error && Number(deck.errorRetries || 0) >= 3) return;
+    const seq = (deck.playSeq = Number(deck.playSeq || 0) + 1);
     try {
+      if (deck.el.preload === 'none') deck.el.preload = 'auto';
       deck.playPending = true;
       const p = deck.el.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          deck.playPending = false;
+          if (deck.playSeq === seq) {
+            deck.playPending = false;
+            deck.errorRetries = 0;
+            everUnlocked = true;
+          }
         }).catch(err => {
-          deck.playPending = false;
-          if (err && (err.name === 'NotAllowedError' || String(err).includes('NotAllowedError'))) {
+          if (deck.playSeq === seq) {
+            deck.playPending = false;
+          }
+          const errStr = String((err && (err.name || err.message)) || err || '');
+          if (/NotAllowedError/i.test(errStr)) {
             unlocked = false;
             armUnlockListeners();
           }
         });
       } else {
         deck.playPending = false;
+        everUnlocked = true;
       }
     } catch (_) {
-      deck.playPending = false;
+      if (deck.playSeq === seq) deck.playPending = false;
     }
   }
 
   function safePauseDeck(deck) {
     if (!deck || !deck.el) return;
+    deck.playSeq = Number(deck.playSeq || 0) + 1;
+    deck.playPending = false;
     try {
       if (!deck.el.paused) deck.el.pause();
     } catch (_) {}
@@ -1106,11 +1142,15 @@
     activeIdx = nextIdx;
     const inDeck = decks[activeIdx];
     inDeck.pendingSeekOffsetSec = seekSec;
+    inDeck.playSeq = Number(inDeck.playSeq || 0) + 1;
+    inDeck.playPending = false;
+    inDeck.errorRetries = 0;
 
     if (inDeck.src !== nextSrc) {
       safePauseDeck(inDeck);
       inDeck.src = nextSrc;
       try {
+        inDeck.el.preload = 'auto';
         inDeck.el.src = nextSrc;
         if (typeof inDeck.el.load === 'function') inDeck.el.load();
       } catch (_) {}
@@ -1122,7 +1162,7 @@
       } catch (_) {}
     }
 
-    inDeck.fade = 0;
+    inDeck.fade = Math.max(0.08, inDeck.fade || 0);
     try { inDeck.el.volume = 0; } catch (_) {}
 
     if (shouldPlayNow()) {
@@ -1217,27 +1257,114 @@
     return true;
   }
 
-  function stopGachaSummonBgm() {
-    hardTeardownBgmDecks({ suspendUntilGesture: true });
+  function resumeCurrentMapTrackSmoothly() {
     const st = global.DioramaState && global.DioramaState.state;
-    const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
-    const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
-    lastAutoMapId = String(mapNow || 'studio').trim().toLowerCase();
-    lastAutoWingId = normalizeWing(wingNow || 'cn');
-    currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+    const mapNow = String((st && st.currentMap) || lastAutoMapId || 'studio').trim().toLowerCase();
+    const wingNow = normalizeWing((st && st.countryWing) || lastAutoWingId || 'cn');
+    lastAutoMapId = mapNow;
+    lastAutoWingId = wingNow;
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
+
+    if (customLocalPreview && customLocalPreview.audioUrl) {
+      if (unlocked && !isGlobalBgmMuted()) {
+        cueTrackSrc(customLocalPreview.audioUrl, true, 0);
+      }
+      return;
+    }
+    if (manualTrackKey && TRACKS[manualTrackKey]) {
+      currentTrackKey = manualTrackKey;
+      if (unlocked && !isGlobalBgmMuted()) {
+        cueTrackSrc(TRACKS[manualTrackKey].src, true, 0);
+      }
+      return;
+    }
+    if (mapNow === 'gacha_hall') {
+      playGachaHallBgm();
+      return;
+    }
+    if (hasActiveSharedBroadcastForCurrentCourtyard()) {
+      const sharedSrc = resolveBroadcastPlayableSrc(activeSharedBroadcast);
+      if (sharedSrc) {
+        const offsetSec = activeSharedBroadcast.startedAtMs > 0
+          ? Math.max(0, (Date.now() - activeSharedBroadcast.startedAtMs) / 1000)
+          : 0;
+        if (unlocked && !isGlobalBgmMuted()) {
+          cueTrackSrc(sharedSrc, true, offsetSec);
+        }
+        return;
+      }
+    }
+    const nextKey = resolveTrackKey(mapNow, wingNow);
+    currentTrackKey = nextKey;
+    const nextTrack = TRACKS[nextKey] || TRACKS['studio:cn'];
+    if (unlocked && !isGlobalBgmMuted()) {
+      cueTrackSrc(nextTrack.src, Boolean(decks), 0);
+      if (decks && decks[activeIdx]) {
+        decks[activeIdx].fade = Math.max(decks[activeIdx].fade, 0.28);
+        stepEnvelope();
+        safePlayDeck(decks[activeIdx]);
+      }
+    }
+  }
+
+  function pauseMatchingGachaDecksImmediate(pattern) {
+    if (!decks) return;
+    for (let i = 0; i < decks.length; i++) {
+      const d = decks[i];
+      if (!d || !d.el) continue;
+      const curS = String(d.src || d.el.src || '');
+      if (pattern.test(curS)) {
+        d.fade = 0;
+        d.src = '';
+        safePauseDeck(d);
+        try {
+          d.el.volume = 0;
+          if (typeof d.el.removeAttribute === 'function') d.el.removeAttribute('src');
+          else d.el.src = '';
+          if (typeof d.el.load === 'function') d.el.load();
+        } catch (_) {}
+      }
+    }
+  }
+
+  function stopGachaSummonBgm() {
+    removeLegacyGachaAudioNodes();
+    pauseMatchingGachaDecksImmediate(/bgm_gacha_summon|bgm_gacha_jjk/i);
+    gachaBgmOverrideActive = false;
+    gachaBgmOverrideUntilMs = 0;
+    if (gachaActiveMode === 'summon') gachaActiveMode = '';
+    if (isDocumentHidden()) {
+      hardTeardownBgmDecks({ suspendUntilGesture: true });
+      const st = global.DioramaState && global.DioramaState.state;
+      lastAutoMapId = String((st && st.currentMap) || lastAutoMapId || 'studio').trim().toLowerCase();
+      lastAutoWingId = normalizeWing((st && st.countryWing) || lastAutoWingId || 'cn');
+      currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+      renderPill();
+      return true;
+    }
+    resumeCurrentMapTrackSmoothly();
     renderPill();
     if (jukeboxModalOpen) updateJukeboxDynamicRegions();
     return true;
   }
 
   function stopGachaHallBgm() {
-    hardTeardownBgmDecks({ suspendUntilGesture: true });
-    const st = global.DioramaState && global.DioramaState.state;
-    const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
-    const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
-    lastAutoMapId = String(mapNow || 'studio').trim().toLowerCase();
-    lastAutoWingId = normalizeWing(wingNow || 'cn');
-    currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+    removeLegacyGachaAudioNodes();
+    pauseMatchingGachaDecksImmediate(/bgm_gacha_hall|bgm_gacha_summon|bgm_gacha_jjk/i);
+    gachaBgmOverrideActive = false;
+    gachaBgmOverrideUntilMs = 0;
+    gachaActiveMode = '';
+    if (isDocumentHidden()) {
+      hardTeardownBgmDecks({ suspendUntilGesture: true });
+      const st = global.DioramaState && global.DioramaState.state;
+      lastAutoMapId = String((st && st.currentMap) || lastAutoMapId || 'studio').trim().toLowerCase();
+      lastAutoWingId = normalizeWing((st && st.countryWing) || lastAutoWingId || 'cn');
+      currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+      renderPill();
+      return true;
+    }
+    resumeCurrentMapTrackSmoothly();
     renderPill();
     if (jukeboxModalOpen) updateJukeboxDynamicRegions();
     return true;
@@ -1258,46 +1385,11 @@
     lastAutoWingId = normalizeWing(wingId || 'cn');
 
     if (isDocumentHidden()) {
+      hiddenResumeArmed = Boolean((unlocked || everUnlocked) && !isGlobalBgmMuted());
       hardTeardownBgmDecks({ suspendUntilGesture: true });
       currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
       renderPill();
       return;
-    }
-
-    // Leaving `gacha_hall` or closing Gacha when switching maps -> immediate zero-leak hard teardown!
-    const wasPlayingGachaBgm = (
-      prevMap === 'gacha_hall' ||
-      gachaActiveMode === 'hall' ||
-      gachaActiveMode === 'summon' ||
-      currentTrackKey === 'gacha_hall' ||
-      currentTrackKey === 'gacha_summon'
-    );
-    if (lastAutoMapId !== 'gacha_hall' && wasPlayingGachaBgm) {
-      if (isGachaOverlayVisible()) {
-        return;
-      }
-      hardTeardownBgmDecks({ suspendUntilGesture: true });
-      currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
-      renderPill();
-      if (jukeboxModalOpen) updateJukeboxDynamicRegions();
-      return;
-    }
-
-    // Entering `gacha_hall` freshly when no summon modal is covering it -> play Gacha Hall Jazzy Piano & Flute BGM
-    if (lastAutoMapId === 'gacha_hall') {
-      gachaBgmOverrideActive = false;
-      if (isGachaOverlayVisible() && currentTrackKey === 'gacha_summon') {
-        return;
-      }
-      if (prevMap !== 'gacha_hall') {
-        playGachaHallBgm();
-        return;
-      }
-    } else if (gachaBgmOverrideActive) {
-      if (Date.now() < gachaBgmOverrideUntilMs || isGachaOverlayVisible()) {
-        return;
-      }
-      gachaBgmOverrideActive = false;
     }
 
     // If user entered a courtyard or switched courtyard wing, trigger immediate Jukebox sync check
@@ -1308,23 +1400,76 @@
       pollCourtyardJukeboxOnce(lastAutoWingId);
     }
 
-    // Respect local preview or manual Gramophone lock
+    // Respect local preview or manual Gramophone lock FIRST (never let map/gacha sync kill a user's chosen vinyl!)
     if (customLocalPreview && customLocalPreview.audioUrl) {
+      if (unlocked && !isGlobalBgmMuted()) {
+        const curSrc = decks && decks[activeIdx] ? decks[activeIdx].src : '';
+        if (curSrc !== customLocalPreview.audioUrl) {
+          cueTrackSrc(customLocalPreview.audioUrl, false, 0);
+        }
+      }
       return;
     }
     if (manualTrackKey && TRACKS[manualTrackKey]) {
+      currentTrackKey = manualTrackKey;
+      if (unlocked && !isGlobalBgmMuted()) {
+        const curSrc = decks && decks[activeIdx] ? decks[activeIdx].src : '';
+        if (curSrc !== TRACKS[manualTrackKey].src) {
+          cueTrackSrc(TRACKS[manualTrackKey].src, false, 0);
+        }
+      }
       return;
     }
 
-    // While suspended right after closing Gacha / leaving Gacha Hall, update pill metadata ONLY without spawning DOM <audio>!
-    if (bgmSuspendedUntilGesture) {
-      const nextSuspendedKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
-      if (currentTrackKey !== nextSuspendedKey) {
-        currentTrackKey = nextSuspendedKey;
-        renderPill();
-        if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    // Leaving `gacha_hall` or closing Gacha when switching maps -> smoothly transition to new map's BGM!
+    const wasPlayingGachaBgm = (
+      prevMap === 'gacha_hall' ||
+      gachaActiveMode === 'hall' ||
+      gachaActiveMode === 'summon'
+    );
+    if (lastAutoMapId !== 'gacha_hall' && wasPlayingGachaBgm) {
+      if (isGachaOverlayVisible()) {
+        return;
       }
-      return;
+      removeLegacyGachaAudioNodes();
+      gachaActiveMode = '';
+      gachaBgmOverrideActive = false;
+      gachaBgmOverrideUntilMs = 0;
+      bgmSuspendedUntilGesture = false;
+    }
+
+    // Entering `gacha_hall` freshly when no summon modal is covering it -> play Gacha Hall Jazzy Piano & Flute BGM
+    if (lastAutoMapId === 'gacha_hall') {
+      gachaBgmOverrideActive = false;
+      if (isGachaOverlayVisible() && currentTrackKey === 'gacha_summon') {
+        return;
+      }
+      if (prevMap !== 'gacha_hall' || currentTrackKey !== 'gacha_hall') {
+        playGachaHallBgm();
+        return;
+      }
+    } else if (gachaBgmOverrideActive) {
+      if (Date.now() < gachaBgmOverrideUntilMs && isGachaOverlayVisible()) {
+        return;
+      }
+      gachaBgmOverrideActive = false;
+      gachaBgmOverrideUntilMs = 0;
+      gachaActiveMode = '';
+    }
+
+    if (bgmSuspendedUntilGesture) {
+      if (everUnlocked && !isGlobalBgmMuted()) {
+        bgmSuspendedUntilGesture = false;
+        unlocked = true;
+      } else {
+        const nextSuspendedKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+        if (currentTrackKey !== nextSuspendedKey) {
+          currentTrackKey = nextSuspendedKey;
+          renderPill();
+          if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+        }
+        return;
+      }
     }
 
     // Respect active multiplayer Courtyard DJ broadcast while inside that courtyard (unless opted out!)
@@ -1357,6 +1502,18 @@
     if (jukeboxModalOpen) updateJukeboxDynamicRegions();
   }
 
+  function ensureHostAudioUnmutedOnExplicitPlay() {
+    try {
+      if (global.DioramaState && typeof global.DioramaState.isAudioMuted === 'function' && global.DioramaState.isAudioMuted()) {
+        if (typeof global.DioramaState.setAudioMuted === 'function') {
+          global.DioramaState.setAudioMuted(false, { silent: true });
+        } else if (typeof global.DioramaState.toggleAudioMuted === 'function') {
+          global.DioramaState.toggleAudioMuted(false, { silent: true });
+        }
+      }
+    } catch (_) {}
+  }
+
   function selectManualTrack(jukeboxIdOrTrackKey) {
     const raw = String(jukeboxIdOrTrackKey || '').trim();
     if (!raw) return false;
@@ -1375,12 +1532,14 @@
     bgmSuspendedUntilGesture = false;
     clearResumeArmTimer();
     unlocked = true;
+    everUnlocked = true;
     disarmUnlockListeners();
     customLocalPreview = null;
     if (!enabled) {
       enabled = true;
       savePrefs();
     }
+    ensureHostAudioUnmutedOnExplicitPlay();
     const hadPrevious = Boolean(currentTrackKey && decks);
     manualTrackKey = nextKey;
     currentTrackKey = nextKey;
@@ -1667,11 +1826,13 @@
     bgmSuspendedUntilGesture = false;
     clearResumeArmTimer();
     unlocked = true;
+    everUnlocked = true;
     disarmUnlockListeners();
     if (!enabled) {
       enabled = true;
       savePrefs();
     }
+    ensureHostAudioUnmutedOnExplicitPlay();
     djSelectedCandidate = cand;
     const src = cand.localBlobUrl || cand.audioUrl || (cand.presetKey && TRACKS[cand.presetKey] ? TRACKS[cand.presetKey].src : '');
     if (!src) return false;
@@ -1860,7 +2021,13 @@
     bgmSuspendedUntilGesture = false;
     clearResumeArmTimer();
     unlocked = true;
+    everUnlocked = true;
     disarmUnlockListeners();
+    if (!enabled) {
+      enabled = true;
+      savePrefs();
+    }
+    ensureHostAudioUnmutedOnExplicitPlay();
     if (!listenToSharedJukebox) {
       listenToSharedJukebox = true;
       saveOptOutPref();
@@ -2037,12 +2204,15 @@
       bgmSuspendedUntilGesture = false;
       clearResumeArmTimer();
       unlocked = true;
+      everUnlocked = true;
       disarmUnlockListeners();
+      ensureHostAudioUnmutedOnExplicitPlay();
       const sharedSrc = hasActiveSharedBroadcastForCurrentCourtyard()
         ? resolveBroadcastPlayableSrc(activeSharedBroadcast)
         : '';
       const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-      cueTrackSrc(sharedSrc || track.src, false, 0);
+      const targetSrc = (customLocalPreview && customLocalPreview.audioUrl) || sharedSrc || track.src;
+      cueTrackSrc(targetSrc, false, 0);
       if (decks && decks[activeIdx] && !isGlobalBgmMuted()) {
         decks[activeIdx].fade = Math.max(decks[activeIdx].fade, 0.35);
         stepEnvelope();
@@ -2985,7 +3155,7 @@
         const act = e.target.closest && e.target.closest('[data-bgm-act]');
         if (!act) return;
         const cmd = act.getAttribute('data-bgm-act');
-        if (cmd === 'toggle') setEnabled(!enabled);
+        if (cmd === 'toggle') setEnabled(isGlobalBgmMuted());
         else if (cmd === 'popover') {
           popoverOpen = !popoverOpen;
           renderPill();
@@ -3013,7 +3183,8 @@
         )
       : getTrackRefTag(track, lang);
     const isManual = Boolean(manualTrackKey && TRACKS[manualTrackKey]);
-    const icon = enabled ? (isSyncedLive ? '🎧' : (isManual ? '💿' : '🎵')) : '🔇';
+    const effectivelyPlaying = !isGlobalBgmMuted();
+    const icon = effectivelyPlaying ? (isSyncedLive ? '🎧' : (isManual ? '💿' : '🎵')) : '🔇';
     const pct = Math.round(volume * 100);
     const optIcon = listenToSharedJukebox ? '📻' : '🛡️';
     const optTip = listenToSharedJukebox
@@ -3068,9 +3239,44 @@
 
   function handleVisibilityChange() {
     if (isDocumentHidden()) {
+      hiddenResumeArmed = Boolean((unlocked || everUnlocked) && !isGlobalBgmMuted());
       hardTeardownBgmDecks({ suspendUntilGesture: true });
       renderPill();
+    } else {
+      if (hiddenResumeArmed && !isGlobalBgmMuted()) {
+        hiddenResumeArmed = false;
+        bgmSuspendedUntilGesture = false;
+        unlocked = true;
+        resumeCurrentMapTrackSmoothly();
+      }
+      armUnlockListeners();
+      renderPill();
     }
+  }
+
+  function handleHostMuteSync() {
+    const hostMuted = Boolean(
+      global.DioramaState && typeof global.DioramaState.isAudioMuted === 'function' && global.DioramaState.isAudioMuted()
+    );
+    if (hostMuted) {
+      if (decks) {
+        for (let i = 0; i < decks.length; i++) {
+          if (decks[i]) {
+            decks[i].fade = 0;
+            try { decks[i].el.volume = 0; } catch (_) {}
+            safePauseDeck(decks[i]);
+          }
+        }
+      }
+    } else if (enabled) {
+      bgmSuspendedUntilGesture = false;
+      unlocked = true;
+      everUnlocked = true;
+      disarmUnlockListeners();
+      resumeCurrentMapTrackSmoothly();
+    }
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
   }
 
   if (typeof global.addEventListener === 'function') {
@@ -3122,6 +3328,9 @@
         const s = global.DioramaState.state;
         setScene(s?.currentMap || 'studio', s?.countryWing || 'cn');
       });
+      global.DioramaState.on('audio:muteToggled', handleHostMuteSync);
+      global.DioramaState.on('audio:muteChanged', handleHostMuteSync);
+      global.DioramaState.on('audio:mutedChanged', handleHostMuteSync);
       global.DioramaState.on('lang:changed', handleLangSwitch);
     }
     if (typeof global.setInterval === 'function') {
@@ -3155,6 +3364,7 @@
     getTrackRefTag,
     getLiveDisplayLabel,
     isGachaOverlayVisible,
+    isPlayingGachaBgm: () => Boolean(gachaActiveMode === 'hall' || gachaActiveMode === 'summon'),
     setScene,
     syncToCurrentMap,
     playForMap: mapId => setScene(mapId, getCurrentWingNow()),

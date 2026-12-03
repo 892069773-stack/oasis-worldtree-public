@@ -16648,13 +16648,13 @@
         ? triScene('🔒 匿名与 BP 对话 · 展开 ▾', '🔒 Anon BP Sanctuary ▾', '🔒 匿名 BP 神殿 ▾', curLang)
         : triScene('🌳 世界树与匿名 BP · 展开 ▾', '🌳 World Tree & BP ▾', '🌳 世界樹 & 匿名BP ▾', curLang);
       const isBp = sanctuaryMode === 'bp_healing';
-      bar.style.cssText = `position:fixed;top:62px;right:62px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;background:${isBp ? '#161D2F' : '#FFF8EA'};border:2px solid ${isBp ? '#C8D7F4' : '#1E1B18'};border-radius:999px;box-shadow:0 3px 0 ${isBp ? '#090D1A' : '#1E1B18'},0 8px 18px rgba(15,18,30,0.22);padding:0 12px;color:${isBp ? '#F3F6FF' : '#1E1B18'};font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;`;
+      bar.style.cssText = `position:fixed;top:62px;right:104px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;background:${isBp ? '#161D2F' : '#FFF8EA'};border:2px solid ${isBp ? '#C8D7F4' : '#1E1B18'};border-radius:999px;box-shadow:0 3px 0 ${isBp ? '#090D1A' : '#1E1B18'},0 8px 18px rgba(15,18,30,0.22);padding:0 12px;color:${isBp ? '#F3F6FF' : '#1E1B18'};font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;`;
       bar.innerHTML = `<button type="button" data-sanc-act="expand" style="appearance:none;background:transparent;border:none;padding:0;margin:0;height:28px;line-height:28px;font-size:11.5px;font-weight:900;color:inherit;cursor:pointer;white-space:nowrap;">${pillLabel}</button>`;
       return;
     }
 
     if (sanctuaryMode === 'bp_healing') {
-      bar.style.cssText = 'position:fixed;top:62px;right:62px;z-index:46;background:#161D2F;border:2.5px solid #C8D7F4;border-radius:16px;box-shadow:0 5px 0 #090D1A,0 12px 26px rgba(4,7,18,0.45);padding:9px 11px;color:#F3F6FF;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;max-width:320px;user-select:none;';
+      bar.style.cssText = 'position:fixed;top:62px;right:104px;z-index:46;background:#161D2F;border:2.5px solid #C8D7F4;border-radius:16px;box-shadow:0 5px 0 #090D1A,0 12px 26px rgba(4,7,18,0.45);padding:9px 11px;color:#F3F6FF;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;max-width:320px;user-select:none;';
       bar.innerHTML = [
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:900;color:#DBEAFE;">',
         `  <span>${triScene('🔒 匿名与 BP 对话（BP 不知道你是谁）', '🔒 Anonymous BP (BP never knows who you are)', '🔒 匿名で BP に相談（誰かは分かりません）', curLang)}</span>`,
@@ -16676,7 +16676,7 @@
         const isAct = treeVis === val;
         return `<button type="button" data-sanc-act="tree-state" data-val="${val}" style="appearance:none;background:${isAct ? activeBg : '#FFFDF7'};border:${isAct ? '2px solid #1E1B18' : '1.5px solid #78716C'};box-shadow:${isAct ? '0 2px 0 #1E1B18' : 'none'};border-radius:9px;padding:4px 8px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;">${lbl}</button>`;
       };
-      bar.style.cssText = 'position:fixed;top:62px;right:62px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:9px 11px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;max-width:325px;user-select:none;';
+      bar.style.cssText = 'position:fixed;top:62px;right:104px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:9px 11px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;max-width:325px;user-select:none;';
       bar.innerHTML = [
         `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;padding:4px 8px;border-radius:8px;border:1.5px solid #1E1B18;background:${stateBanner.bg};color:${stateBanner.col};"><span>${stateBanner.text}</span><button type="button" data-sanc-act="collapse" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 7px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${collapseTxt}</button></div>`,
         '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">',
@@ -16767,7 +16767,7 @@
         : (curLang === 'ja'
           ? `${ct.pillShortJa || '🌸 桜の庭園'} ▾`
           : `${ct.pillShortZh || '🌸 樱花庭院'} · 展开 ▾`);
-      bar.style.cssText = 'position:fixed;top:62px;right:62px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;background:#FFF8EA;border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18,0 8px 18px rgba(30,27,24,0.20);padding:0 12px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;';
+      bar.style.cssText = 'position:fixed;top:62px;right:104px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;background:#FFF8EA;border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18,0 8px 18px rgba(30,27,24,0.20);padding:0 12px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;';
       bar.innerHTML = `<button type="button" data-ct-act="expand" style="appearance:none;background:transparent;border:none;padding:0;margin:0;height:28px;line-height:28px;font-size:11.5px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${collapsedPillTxt}</button>`;
       return;
     }
@@ -16800,7 +16800,7 @@
       return `<button type="button" data-ct-act="switch-wing" data-wing="${id}" style="appearance:none;background:${isAct ? activeBg : '#FFFDF7'};border:${isAct ? '2px solid #1E1B18' : '1.5px solid #78716C'};box-shadow:${isAct ? '0 2px 0 #1E1B18' : 'none'};border-radius:9px;padding:4px 8px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;">${lbl}</button>`;
     };
 
-    bar.style.cssText = 'position:fixed;top:62px;right:62px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:9px 11px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;max-width:336px;user-select:none;';
+    bar.style.cssText = 'position:fixed;top:62px;right:104px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:9px 11px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;max-width:336px;user-select:none;';
     bar.innerHTML = [
       `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:900;padding:4px 8px;border-radius:8px;border:1.5px solid #1E1B18;background:#FEF3C7;color:#78350F;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${titleTxt}</span><span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;"><button type="button" data-ct-act="back-studio" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;">${backLbl}</button><button type="button" data-ct-act="collapse" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;">${collapseLbl}</button></span></div>`,
       '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">',

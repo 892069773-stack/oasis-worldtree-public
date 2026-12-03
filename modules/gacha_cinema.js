@@ -194,8 +194,9 @@
   // - 5★ Legendary Pet DIY Source-Code Ticket (`ssr_legendary_pet_diy_ticket` -> guaranteed SR/SSR custom code pet!)
   // - Super-rare 0.6% 5★ Physical Mini-Swag Lucky Ticket (`OASIS-GIFT-XXXX`, hard pity at 70 pulls = 4,200✨!)
   // - 4★ / 5★ Rare Pets (`+10%~+30%` Starlight raid bonus in neighbor Skill bases, coexisting with DIY pets!)
-  const GACHA_ART_VER = '33.2';
+  const GACHA_ART_VER = '33.3';
   const FORGED_CODE_PETS_LS_KEY = 'oasis_forged_code_pets_v1';
+  const recentPulledItemIds = [];
   const GACHA_CUTSCENE_ASSETS = Object.freeze({
     gate: `sprites/gacha/anim_starlight_gate.webp?v=${GACHA_ART_VER}`,
     supernova: `sprites/gacha/anim_ssr_supernova.webp?v=${GACHA_ART_VER}`,
@@ -208,6 +209,7 @@
   });
 
   const gachaArtImageCache = new Map();
+  let gachaArtPreloadedForBanner = new Set();
   function getGachaArtImage(src) {
     if (!src || typeof src !== 'string' || typeof Image === 'undefined') return null;
     let img = gachaArtImageCache.get(src);
@@ -219,18 +221,19 @@
     }
     return (img && img.complete && img.naturalWidth > 0) ? img : null;
   }
-  function preloadAllGachaArtworks() {
+  function preloadAllGachaArtworks(poolKeyOpt) {
     if (typeof Image === 'undefined') return;
+    const pk = poolKeyOpt && BANNER_POOLS_BY_KEY[poolKeyOpt] ? poolKeyOpt : activeHallPoolKey || 'outfits';
+    if (gachaArtPreloadedForBanner.has(pk)) return;
+    gachaArtPreloadedForBanner.add(pk);
     Object.values(GACHA_CUTSCENE_ASSETS).forEach(getGachaArtImage);
-    Object.values(GACHA_BANNER_KV_ASSETS).forEach(getGachaArtImage);
-    ['SSR', 'SR', 'R'].forEach(tier => {
-      (SHOWCASE_POOL[tier] || []).forEach(it => { if (it && it.artSrc) getGachaArtImage(it.artSrc); });
-    });
-    Object.values(BANNER_POOLS_BY_KEY).forEach(p => {
-      ['SSR', 'SR', 'R'].forEach(tier => {
+    if (GACHA_BANNER_KV_ASSETS[pk]) getGachaArtImage(GACHA_BANNER_KV_ASSETS[pk]);
+    const p = BANNER_POOLS_BY_KEY[pk];
+    if (p) {
+      ['SSR', 'SR'].forEach(tier => {
         (p[tier] || []).forEach(it => { if (it && it.artSrc) getGachaArtImage(it.artSrc); });
       });
-    });
+    }
   }
 
   // v33.2 All-Inclusive Non-Chuunibyou Item & 4-Banner Catalog with Bespoke WebP Illustrations
@@ -335,6 +338,26 @@
       rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +29%✨）',
       desc: '鹿角点缀星辰露珠的治愈系 5★ 小灵鹿，与自制灵宠自由切换，串门采风享 +29% 星光加成！',
     },
+    ssr_pet_jade_dragon: {
+      id: 'ssr_pet_jade_dragon', kind: 'pet', petStar: 5, raidBonusPct: 33, petSpecies: 'dragon', petEmoji: '🐉', auraHex: '#2dd4bf',
+      artSrc: `sprites/gacha/item_ssr_jade_dragon.webp?v=${GACHA_ART_VER}`,
+      name: '🐉 5★ 传说灵宠 · 苍穹云海小青龙',
+      nameEn: '🐉 5★ Legendary Pet · Azure Cloud-Sea Dragonling',
+      nameJa: '🐉 5★ 伝説ペット・蒼穹雲海のちび青龍',
+      icon: '🐉', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 SSR 灵宠（战力 228 · 串门采风 +33%✨）',
+      desc: '怀抱璀璨龙珠踏云而来的 5★ 祥瑞小青龙！全工区高人气神兽，隔壁基地采风享 +33% 星光加成！',
+    },
+    ssr_pet_moon_bunny: {
+      id: 'ssr_pet_moon_bunny', kind: 'pet', petStar: 5, raidBonusPct: 31, petSpecies: 'bunny', petEmoji: '🐰', auraHex: '#fde047',
+      artSrc: `sprites/gacha/item_ssr_moon_bunny.webp?v=${GACHA_ART_VER}`,
+      name: '🐰 5★ 传说灵宠 · 广寒桂影玉兔仙',
+      nameEn: '🐰 5★ Legendary Pet · Moonlit Osmanthus Jade Bunny',
+      nameJa: '🐰 5★ 伝説ペット・月影金木犀の玉兎',
+      icon: '🐰', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +31%✨）',
+      desc: '头戴桂花金冠手提星灯的 5★ 月宫玉兔！乖巧治愈，跨部门串门采风享 +31% 星光加成！',
+    },
     ssr_gift_headphones: {
       id: 'ssr_lucky_swag_ticket', isPhysicalTicket: true, kind: 'lucky_ticket',
       artSrc: `sprites/gacha/item_ssr_gift_headphones.webp?v=${GACHA_ART_VER}`,
@@ -354,6 +377,16 @@
       icon: '⌨️', rarity: 'SSR', stars: 5,
       rewardText: '🎁 匿名实物礼券码 OASIS-GIFT-XXXX',
       desc: '心意好礼池限定 5★ 实物礼券！自动生成唯一匿名码 OASIS-GIFT-XXXX 存入背包，支持线下兑奖！',
+    },
+    ssr_gift_pillow: {
+      id: 'ssr_gift_ergonomic_pillow_ticket', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_ssr_ergonomic_pillow.webp?v=${GACHA_ART_VER}`,
+      name: '🛋️ 5★ 实物大奖礼券 · 云感人体工学护腰套装礼盒',
+      nameEn: '🛋️ 5★ Physical Gift Voucher · Cloud Ergonomic Cushion Set',
+      nameJa: '🛋️ 5★ 実物ギフト券・人間工学ランバークッション礼盒',
+      icon: '🛋️', rarity: 'SSR', stars: 5,
+      rewardText: '🎁 匿名实物礼券码 OASIS-GIFT-XXXX',
+      desc: '工位久坐救星 5★ 护腰记忆棉靠垫与颈枕套装礼券！凭唯一匿名码线下兑换！',
     },
     sr_outfit_velvet: {
       id: 'gacha_sr_outfit_021', kind: 'outfit', outfitId: 'outfit_021', isExclusiveOutfit: true,
@@ -380,22 +413,93 @@
       mats: { amber: 1, leaf: 2 },
       desc: '黑金丝绒剪裁配金色领结的 4★ 音乐会礼服，附赠紫水晶建材！',
     },
+    sr_outfit_celadon: {
+      id: 'gacha_sr_outfit_033', kind: 'outfit', outfitId: 'outfit_033', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_sr_celadon_robe.webp?v=${GACHA_ART_VER}`,
+      name: '🍵 4★ 雅韵穿搭 · 江南天青汝窑刺绣茶服',
+      icon: '🍵', rarity: 'SR', stars: 4, mats: { dew: 2, leaf: 2 },
+      rewardText: '🍵 4★ 天青刺绣茶服直入衣橱 + 💧露水×2',
+      desc: '温润天青色亚麻丝绸配白梅暗纹刺绣的 4★ 东方茶服，附赠清晨露水与绿叶！',
+    },
+    sr_outfit_pilot: {
+      id: 'gacha_sr_outfit_037', kind: 'outfit', outfitId: 'outfit_037', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_sr_pilot_jacket.webp?v=${GACHA_ART_VER}`,
+      name: '🧥 4★ 潮酷穿搭 · 加州落日羊羔绒飞行夹克',
+      icon: '🧥', rarity: 'SR', stars: 4, mats: { wood: 2, amber: 1 },
+      rewardText: '🧥 4★ 落日飞行夹克直入衣橱 + 💎紫水晶×1',
+      desc: '焦糖暖棕翻毛领配星辉胸针的 4★ 复古飞行员夹克，利落帅气！',
+    },
+    sr_outfit_academy: {
+      id: 'gacha_sr_outfit_041', kind: 'outfit', outfitId: 'outfit_041', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_sr_sakura_coat.webp?v=${GACHA_ART_VER}`,
+      name: '🎓 4★ 学院穿搭 · 星辉金章格纹西装外套',
+      icon: '🎓', rarity: 'SR', stars: 4, mats: { wood: 2, leaf: 2 },
+      rewardText: '🎓 4★ 星辉学院西装直入衣橱！',
+      desc: '英伦学院风金章格纹外套，工区开会与后花园漫步皆宜！',
+    },
     sr_pet_shiba: {
       id: 'sr_pet_sunny_shiba', kind: 'pet', petStar: 4, raidBonusPct: 20, petSpecies: 'shiba', petEmoji: '🐕', auraHex: '#fb923c',
       artSrc: `sprites/gacha/item_sr_shiba_pet.webp?v=${GACHA_ART_VER}`,
       name: '🐕 4★ 稀有灵宠 · 暖阳围巾小柴犬',
       icon: '🐕', rarity: 'SR', stars: 4,
       rewardText: '🐾 4★ 灵宠（串门采风星光 +20%）',
-      desc: '系着红格纹小围巾的元气柴犬伙伴，去隔壁部门 Skill 基地串门享 +20% 星光加成！',
+      desc: '系着森系领巾提着果篮的元气小柴犬，去隔壁部门 Skill 基地串门享 +20% 星光加成！',
     },
     sr_pet_panda: {
-      id: 'sr_pet_bamboo_panda', kind: 'pet', petStar: 4, raidBonusPct: 18, petSpecies: 'red_panda', petEmoji: '🐼', auraHex: '#34d399',
-      artSrc: `sprites/gacha/item_sr_shiba_pet.webp?v=${GACHA_ART_VER}`,
+      id: 'sr_pet_bamboo_panda', kind: 'pet', petStar: 4, raidBonusPct: 19, petSpecies: 'red_panda', petEmoji: '🐼', auraHex: '#34d399',
+      artSrc: `sprites/gacha/item_sr_redpanda_pet.webp?v=${GACHA_ART_VER}`,
       name: '🐼 4★ 稀有灵宠 · 暖竹背篓小熊猫',
-      icon: '🐼', rarity: 'SR', stars: 4,
-      rewardText: '🐾 4★ 灵宠（串门采风星光 +18%）+ 💧露水×2',
-      mats: { dew: 2 },
-      desc: '背着精致小竹篓的暖萌小熊猫，跨部门基地串门采风享 +18% 星光加成！',
+      icon: '🐼', rarity: 'SR', stars: 4, mats: { dew: 2 },
+      rewardText: '🐾 4★ 灵宠（串门采风星光 +19%）+ 💧露水×2',
+      desc: '背着精致青竹篓采灵叶的蓬松小熊猫，跨部门基地串门采风享 +19% 星光加成！',
+    },
+    sr_pet_snow_owl: {
+      id: 'sr_pet_snow_owl', kind: 'pet', petStar: 4, raidBonusPct: 21, petSpecies: 'owl', petEmoji: '🦉', auraHex: '#60a5fa',
+      artSrc: `sprites/gacha/item_sr_snow_owl.webp?v=${GACHA_ART_VER}`,
+      name: '🦉 4★ 稀有灵宠 · 星占信使小雪鸮',
+      icon: '🦉', rarity: 'SR', stars: 4, mats: { amber: 1 },
+      rewardText: '🐾 4★ 雪鸮灵宠（采风星光 +21%）+ 💎紫水晶×1',
+      desc: '戴着黄铜占星单片镜与蓝围巾的圆滚滚雪鸮信使，串门采风享 +21% 星光加成！',
+    },
+    sr_pet_calico_cat: {
+      id: 'sr_pet_calico_cat', kind: 'pet', petStar: 4, raidBonusPct: 19, petSpecies: 'cat', petEmoji: '🐱', auraHex: '#f472b6',
+      artSrc: `sprites/gacha/item_sr_calico_cat.webp?v=${GACHA_ART_VER}`,
+      name: '🐱 4★ 稀有灵宠 · 抹茶奶盖三花猫',
+      icon: '🐱', rarity: 'SR', stars: 4, mats: { leaf: 3 },
+      rewardText: '🐾 4★ 三花猫灵宠（采风星光 +19%）+ 🍃绿叶×3',
+      desc: '系着抹茶奶油丝带守在暖茶杯旁的三花胖喵，串门采风享 +19% 星光加成！',
+    },
+    sr_pet_sea_otter: {
+      id: 'sr_pet_sea_otter', kind: 'pet', petStar: 4, raidBonusPct: 20, petSpecies: 'otter', petEmoji: '🦦', auraHex: '#2dd4bf',
+      artSrc: `sprites/gacha/item_sr_sea_otter.webp?v=${GACHA_ART_VER}`,
+      name: '🦦 4★ 稀有灵宠 · 幻彩珍珠小海獭',
+      icon: '🦦', rarity: 'SR', stars: 4, mats: { dew: 3 },
+      rewardText: '🐾 4★ 小海獭灵宠（采风星光 +20%）+ 💧露水×3',
+      desc: '仰泳在水波上双手捧着虹彩珍珠贝的微笑小海獭，串门采风享 +20% 星光加成！',
+    },
+    sr_pet_corgi: {
+      id: 'sr_pet_starlight_corgi', kind: 'pet', petStar: 4, raidBonusPct: 21, petSpecies: 'corgi', petEmoji: '🐶', auraHex: '#fbbf24',
+      artSrc: `sprites/gacha/item_sr_corgi_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🐶 4★ 稀有灵宠 · 星际护目镜小柯基',
+      icon: '🐶', rarity: 'SR', stars: 4, mats: { wood: 2, leaf: 1 },
+      rewardText: '🐾 4★ 小柯基灵宠（采风星光 +21%）',
+      desc: '戴着复古飞行护目镜与星图领巾的快乐短腿柯基，串门采风享 +21% 星光加成！',
+    },
+    sr_pet_white_tiger: {
+      id: 'sr_pet_white_tiger', kind: 'pet', petStar: 4, raidBonusPct: 22, petSpecies: 'tiger', petEmoji: '🐯', auraHex: '#38bdf8',
+      artSrc: `sprites/gacha/item_sr_white_tiger.webp?v=${GACHA_ART_VER}`,
+      name: '🐯 4★ 稀有灵宠 · 金铃绒雪小白虎',
+      icon: '🐯', rarity: 'SR', stars: 4, mats: { amber: 1, wood: 2 },
+      rewardText: '🐾 4★ 小白虎灵宠（采风星光 +22%）+ 💎紫水晶×1',
+      desc: '脖系金铃铛在雪花里扑蝶的奶凶小白虎幼崽，守护果园与串门采风享 +22% 加成！',
+    },
+    sr_pet_alpaca: {
+      id: 'sr_pet_rainbow_alpaca', kind: 'pet', petStar: 4, raidBonusPct: 18, petSpecies: 'goat', petEmoji: '🦙', auraHex: '#e879f9',
+      artSrc: `sprites/gacha/item_sr_alpaca_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🦙 4★ 稀有灵宠 · 彩虹围巾云朵羊驼',
+      icon: '🦙', rarity: 'SR', stars: 4, mats: { leaf: 2, dew: 2 },
+      rewardText: '🐾 4★ 云朵羊驼灵宠（采风星光 +18%）',
+      desc: '蓬松得像棉花糖一样围着马卡龙彩虹围巾的小羊驼，串门采风享 +18% 星光加成！',
     },
     sr_gift_coffee: {
       id: 'sr_gift_coffee_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
@@ -408,23 +512,39 @@
     sr_gift_totebag: {
       id: 'sr_gift_totebag_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
       artSrc: `sprites/gacha/item_sr_totebag_gift.webp?v=${GACHA_ART_VER}`,
-      name: '👜 4★ 文创礼券 · 绿洲世界树限定帆布托特包',
+      name: '👜 4★ 文创礼券 · 绿洲世界树刺绣帆布托特包',
       icon: '👜', rarity: 'SR', stars: 4,
       rewardText: '👜 匿名文创礼券码 OASIS-GIFT-XXXX',
       desc: '心意好礼池专属 4★ 刺绣帆布包兑换礼券！自动签发匿名码存入背包！',
     },
+    sr_gift_tumbler: {
+      id: 'sr_gift_tumbler_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_sr_tumbler_gift.webp?v=${GACHA_ART_VER}`,
+      name: '🥤 4★ 实用礼券 · 森系鎏金随行保温杯礼盒',
+      icon: '🥤', rarity: 'SR', stars: 4,
+      rewardText: '🥤 匿名保温杯礼券码 OASIS-GIFT-XXXX',
+      desc: '森林绿配拉丝金环的不锈钢随行咖啡保温杯礼券，凭匿名兑换码线下领取！',
+    },
+    sr_gift_deskmat: {
+      id: 'sr_gift_deskmat_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_sr_totebag_gift.webp?v=${GACHA_ART_VER}`,
+      name: '🖱️ 4★ 桌搭礼券 · 世界树绘本加厚超大桌垫',
+      icon: '🖱️', rarity: 'SR', stars: 4,
+      rewardText: '🖱️ 匿名桌垫礼券码 OASIS-GIFT-XXXX',
+      desc: '暖色绘本风全尺寸防泼水办公桌垫兑换礼券，自动签发唯一匿名核销码！',
+    },
     r_tailor_beret: {
       id: 'r_acc_beret', kind: 'accessory', outfitId: 'outfit_005',
       artSrc: `sprites/gacha/item_r_tailor_gem.webp?v=${GACHA_ART_VER}`,
-      name: '🎨 3★ 穿搭礼盒 · 暖杏色画家贝雷帽 & 织星晶石',
+      name: '🎨 3★ 穿搭礼盒 · 暖杏画家贝雷帽 & 织星石',
       icon: '🎨', rarity: 'R', stars: 3, mats: { leaf: 3, dew: 1, amber: 1 },
-      rewardText: '🎨 贝雷帽穿搭 + 💎紫水晶×1 · 🍃绿叶×3 · 💧露水×1',
+      rewardText: '🎨 贝雷帽穿搭 + 💎紫水晶×1 · 🍃绿叶×3',
       desc: '绘本风画家贝雷帽穿搭单品，同时附赠紫水晶、绿叶与晨露建材直入背包！',
     },
     r_tailor_scarf: {
       id: 'r_acc_scarf', kind: 'accessory', outfitId: 'outfit_006',
       artSrc: `sprites/gacha/item_r_tailor_gem.webp?v=${GACHA_ART_VER}`,
-      name: '🧣 3★ 穿搭礼盒 · 晴空针织围巾 & 裁缝线轴',
+      name: '🧣 3★ 穿搭礼盒 · 晴空针织围巾 & 线轴',
       icon: '🧣', rarity: 'R', stars: 3, mats: { wood: 2, dew: 2 },
       rewardText: '🧣 针织围巾穿搭 + 🪵木头×2 · 💧露水×2',
       desc: '舒适百搭的晴空蓝针织小围巾，附赠木头与清晨露水建材！',
@@ -437,25 +557,97 @@
       rewardText: '🕶️ 度假小墨镜 + 🪵木头×2 · 🍃绿叶×2',
       desc: '松弛感拉满的度假风小墨镜，附赠盖房升级必备的木头与绿叶建材！',
     },
+    r_tailor_hoodie: {
+      id: 'r_acc_mint_hoodie', kind: 'accessory', outfitId: 'outfit_008',
+      artSrc: `sprites/gacha/item_r_tailor_gem.webp?v=${GACHA_ART_VER}`,
+      name: '🧢 3★ 通勤穿搭 · 薄荷海盐连帽卫衣',
+      icon: '🧢', rarity: 'R', stars: 3, mats: { leaf: 3, wood: 1 },
+      rewardText: '🧢 薄荷卫衣穿搭 + 🍃绿叶×3 · 🪵木头×1',
+      desc: '清爽薄荷绿宽松连帽卫衣，敲代码与逛花园都超自在！',
+    },
+    r_tailor_cardigan: {
+      id: 'r_acc_waffle_cardigan', kind: 'accessory', outfitId: 'outfit_009',
+      artSrc: `sprites/gacha/item_sr_pilot_jacket.webp?v=${GACHA_ART_VER}`,
+      name: '🧶 3★ 暖系穿搭 · 焦糖华夫格针织开衫',
+      icon: '🧶', rarity: 'R', stars: 3, mats: { wood: 3, dew: 1 },
+      rewardText: '🧶 焦糖开衫穿搭 + 🪵木头×3 · 💧露水×1',
+      desc: '空调房必备的温暖焦糖色针织开衫，附赠木头与晨露建材！',
+    },
+    r_tailor_raincoat: {
+      id: 'r_acc_sunny_coat', kind: 'accessory', outfitId: 'outfit_010',
+      artSrc: `sprites/gacha/item_sr_celadon_robe.webp?v=${GACHA_ART_VER}`,
+      name: '🍃 3★ 森系穿搭 · 青柠微风亚麻衬衫',
+      icon: '🍃', rarity: 'R', stars: 3, mats: { leaf: 2, dew: 2 },
+      rewardText: '🍃 森系亚麻衬衫 + 🍃绿叶×2 · 💧露水×2',
+      desc: '透气轻盈的森系青柠亚麻衬衫，附赠世界树新鲜绿叶与露水！',
+    },
     r_pet_duckling: {
-      id: 'r_pet_dew_duck', kind: 'pet', petStar: 3, raidBonusPct: 10, petSpecies: 'otter', petEmoji: '🐤', auraHex: '#38bdf8',
-      artSrc: `sprites/gacha/item_r_garden_bundle.webp?v=${GACHA_ART_VER}`,
+      id: 'r_pet_dew_duck', kind: 'pet', petStar: 3, raidBonusPct: 11, petSpecies: 'otter', petEmoji: '🐤', auraHex: '#38bdf8',
+      artSrc: `sprites/gacha/item_r_duckling_pet.webp?v=${GACHA_ART_VER}`,
       name: '🐤 3★ 萌宠伙伴 · 荷叶晨露小黄鸭',
-      icon: '🐤', rarity: 'R', stars: 3, mats: { dew: 3, leaf: 2 },
-      rewardText: '🐾 3★ 小黄鸭伙伴（采风 +10%）+ 💧露水×3',
-      desc: '顶着翠绿荷叶的元气小黄鸭，陪你去隔壁基地串门享 +10% 星光加成，并附赠晨露灵粮！',
+      icon: '🐤', rarity: 'R', stars: 3, mats: { dew: 3, leaf: 1 },
+      rewardText: '🐾 3★ 小黄鸭伙伴（采风 +11%）+ 💧露水×3',
+      desc: '顶着翠绿荷叶帽的圆润小黄鸭，陪你去隔壁基地串门享 +11% 星光加成！',
+    },
+    r_pet_hamster: {
+      id: 'r_pet_acorn_hamster', kind: 'pet', petStar: 3, raidBonusPct: 12, petSpecies: 'rat', petEmoji: '🐹', auraHex: '#f59e0b',
+      artSrc: `sprites/gacha/item_r_hamster_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🐹 3★ 萌宠伙伴 · 松果鼓腮金丝熊仓鼠',
+      icon: '🐹', rarity: 'R', stars: 3, mats: { wood: 3, leaf: 1 },
+      rewardText: '🐾 3★ 金丝熊仓鼠（采风 +12%）+ 🪵木头×3',
+      desc: '腮帮塞满橡果坐在树桩上的圆滚滚金丝熊，串门采风享 +12% 星光加成！',
+    },
+    r_pet_hedgehog: {
+      id: 'r_pet_berry_hedgehog', kind: 'pet', petStar: 3, raidBonusPct: 11, petSpecies: 'capybara', petEmoji: '🦔', auraHex: '#fb7185',
+      artSrc: `sprites/gacha/item_r_hedgehog_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🦔 3★ 萌宠伙伴 · 红果三叶草小刺猬',
+      icon: '🦔', rarity: 'R', stars: 3, mats: { leaf: 3, dew: 1 },
+      rewardText: '🐾 3★ 小刺猬伙伴（采风 +11%）+ 🍃绿叶×3',
+      desc: '背着红浆果与幸运三叶草的森林小刺猬，串门采风享 +11% 星光加成！',
+    },
+    r_pet_frog: {
+      id: 'r_pet_leaf_frog', kind: 'pet', petStar: 3, raidBonusPct: 12, petSpecies: 'otter', petEmoji: '🐸', auraHex: '#4ade80',
+      artSrc: `sprites/gacha/item_r_frog_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🐸 3★ 萌宠伙伴 · 萤火叶伞旅行小蛙',
+      icon: '🐸', rarity: 'R', stars: 3, mats: { dew: 3, wood: 1 },
+      rewardText: '🐾 3★ 旅行小蛙（采风 +12%）+ 💧露水×3',
+      desc: '举着露珠嫩叶小伞爱寄明信片的旅行青蛙，串门采风享 +12% 星光加成！',
+    },
+    r_pet_penguin: {
+      id: 'r_pet_scarf_penguin', kind: 'pet', petStar: 3, raidBonusPct: 13, petSpecies: 'otter', petEmoji: '🐧', auraHex: '#38bdf8',
+      artSrc: `sprites/gacha/item_r_penguin_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🐧 3★ 萌宠伙伴 · 晴空围巾滑雪小企鹅',
+      icon: '🐧', rarity: 'R', stars: 3, mats: { dew: 2, amber: 1 },
+      rewardText: '🐾 3★ 小企鹅伙伴（采风 +13%）+ 💎紫水晶×1',
+      desc: '围着天蓝毛线围巾在冰晶上滑行的小企鹅，串门采风享 +13% 星光加成！',
     },
     r_garden_bundle: {
       id: 'r_acc_clover_pin', kind: 'accessory', outfitId: 'outfit_002',
       artSrc: `sprites/gacha/item_r_garden_bundle.webp?v=${GACHA_ART_VER}`,
       name: '🌱 3★ 园艺补给 · 世界树丰饶建材福袋',
       icon: '🌱', rarity: 'R', stars: 3, mats: { wood: 4, leaf: 4, dew: 3, blueprint: 1 },
-      rewardText: '🌱 🪵木头×4 · 🍃绿叶×4 · 💧露水×3 · 📜鲁班图纸×1',
+      rewardText: '🌱 🪵木头×4 · 🍃绿叶×4 · 💧露水×3 · 📜图纸×1',
       desc: '装满世界树结实木头、新鲜绿叶、清晨露水与鲁班图纸的丰饶补给包，直入背包建材库！',
+    },
+    r_blueprint_pack: {
+      id: 'r_mat_luban_scroll', kind: 'mat_bundle',
+      artSrc: `sprites/gacha/item_ssr_pet_scroll.webp?v=${GACHA_ART_VER}`,
+      name: '📐 3★ 工坊补给 · 鲁班精工图纸与紫晶匣',
+      icon: '📐', rarity: 'R', stars: 3, mats: { blueprint: 2, amber: 1, wood: 3 },
+      rewardText: '📐 📜鲁班图纸×2 · 💎紫水晶×1 · 🪵木头×3',
+      desc: '升级 3 级部门 Skill 基地奇观急需的鲁班图纸与紫水晶补给匣！',
+    },
+    r_tea_gift_pack: {
+      id: 'r_mat_spring_tea', kind: 'mat_bundle',
+      artSrc: `sprites/gacha/item_sr_tumbler_gift.webp?v=${GACHA_ART_VER}`,
+      name: '🍵 3★ 茶歇补给 · 四季春灵叶甘露礼盒',
+      icon: '🍵', rarity: 'R', stars: 3, mats: { leaf: 5, dew: 4 },
+      rewardText: '🍵 🍃新鲜绿叶×5 · 💧清晨露水×4',
+      desc: '温养灵宠升级与浇灌世界树必备的高纯度绿叶与清晨甘露礼盒！',
     },
   });
 
-  // 4 Genuinely Distinct Banner Drop Tables (`outfits` / `forge_pets` / `merch_voucher` / `standard_all`)
+  // 4 Massively Expanded & Distinct Banner Drop Tables (`outfits` / `forge_pets` / `merch_voucher` / `standard_all`)
   const BANNER_POOLS_BY_KEY = Object.freeze({
     outfits: Object.freeze({
       SSR: Object.freeze([
@@ -463,31 +655,52 @@
         GACHA_ITEMS.ssr_outfit_096,
         GACHA_ITEMS.ssr_outfit_101,
         GACHA_ITEMS.ssr_outfit_107,
+        GACHA_ITEMS.ssr_outfit_108,
       ]),
       SR: Object.freeze([
         GACHA_ITEMS.sr_outfit_velvet,
         GACHA_ITEMS.sr_outfit_sakura,
         GACHA_ITEMS.sr_outfit_tuxedo,
+        GACHA_ITEMS.sr_outfit_celadon,
+        GACHA_ITEMS.sr_outfit_pilot,
+        GACHA_ITEMS.sr_outfit_academy,
       ]),
       R: Object.freeze([
         GACHA_ITEMS.r_tailor_beret,
         GACHA_ITEMS.r_tailor_scarf,
         GACHA_ITEMS.r_tailor_shades,
+        GACHA_ITEMS.r_tailor_hoodie,
+        GACHA_ITEMS.r_tailor_cardigan,
+        GACHA_ITEMS.r_tailor_raincoat,
+        GACHA_ITEMS.r_garden_bundle,
       ]),
     }),
     forge_pets: Object.freeze({
       SSR: Object.freeze([
         GACHA_ITEMS.ssr_pet_ticket,
         GACHA_ITEMS.ssr_pet_star_fox,
+        GACHA_ITEMS.ssr_pet_jade_dragon,
+        GACHA_ITEMS.ssr_pet_moon_bunny,
         GACHA_ITEMS.ssr_pet_capybara,
         GACHA_ITEMS.ssr_pet_cloud_deer,
       ]),
       SR: Object.freeze([
         GACHA_ITEMS.sr_pet_shiba,
         GACHA_ITEMS.sr_pet_panda,
+        GACHA_ITEMS.sr_pet_snow_owl,
+        GACHA_ITEMS.sr_pet_calico_cat,
+        GACHA_ITEMS.sr_pet_sea_otter,
+        GACHA_ITEMS.sr_pet_corgi,
+        GACHA_ITEMS.sr_pet_white_tiger,
+        GACHA_ITEMS.sr_pet_alpaca,
       ]),
       R: Object.freeze([
         GACHA_ITEMS.r_pet_duckling,
+        GACHA_ITEMS.r_pet_hamster,
+        GACHA_ITEMS.r_pet_hedgehog,
+        GACHA_ITEMS.r_pet_frog,
+        GACHA_ITEMS.r_pet_penguin,
+        GACHA_ITEMS.r_tea_gift_pack,
         GACHA_ITEMS.r_garden_bundle,
       ]),
     }),
@@ -495,14 +708,20 @@
       SSR: Object.freeze([
         GACHA_ITEMS.ssr_gift_headphones,
         GACHA_ITEMS.ssr_gift_keyboard,
+        GACHA_ITEMS.ssr_gift_pillow,
       ]),
       SR: Object.freeze([
         GACHA_ITEMS.sr_gift_coffee,
         GACHA_ITEMS.sr_gift_totebag,
+        GACHA_ITEMS.sr_gift_tumbler,
+        GACHA_ITEMS.sr_gift_deskmat,
       ]),
       R: Object.freeze([
         GACHA_ITEMS.r_garden_bundle,
+        GACHA_ITEMS.r_blueprint_pack,
+        GACHA_ITEMS.r_tea_gift_pack,
         GACHA_ITEMS.r_tailor_beret,
+        GACHA_ITEMS.r_tailor_scarf,
       ]),
     }),
     standard_all: Object.freeze({
@@ -510,18 +729,30 @@
         GACHA_ITEMS.ssr_outfit_108,
         GACHA_ITEMS.ssr_outfit_091,
         GACHA_ITEMS.ssr_pet_ticket,
+        GACHA_ITEMS.ssr_pet_jade_dragon,
+        GACHA_ITEMS.ssr_pet_star_fox,
         GACHA_ITEMS.ssr_gift_headphones,
         GACHA_ITEMS.ssr_pet_capybara,
       ]),
       SR: Object.freeze([
         GACHA_ITEMS.sr_outfit_sakura,
+        GACHA_ITEMS.sr_outfit_celadon,
+        GACHA_ITEMS.sr_pet_snow_owl,
+        GACHA_ITEMS.sr_pet_calico_cat,
         GACHA_ITEMS.sr_pet_shiba,
+        GACHA_ITEMS.sr_pet_panda,
         GACHA_ITEMS.sr_gift_coffee,
+        GACHA_ITEMS.sr_gift_tumbler,
       ]),
       R: Object.freeze([
         GACHA_ITEMS.r_garden_bundle,
+        GACHA_ITEMS.r_blueprint_pack,
         GACHA_ITEMS.r_tailor_scarf,
+        GACHA_ITEMS.r_tailor_hoodie,
         GACHA_ITEMS.r_pet_duckling,
+        GACHA_ITEMS.r_pet_hamster,
+        GACHA_ITEMS.r_pet_frog,
+        GACHA_ITEMS.r_pet_penguin,
       ]),
     }),
   });
@@ -536,25 +767,48 @@
       GACHA_ITEMS.ssr_outfit_107,
       GACHA_ITEMS.ssr_outfit_108,
       GACHA_ITEMS.ssr_pet_star_fox,
+      GACHA_ITEMS.ssr_pet_jade_dragon,
+      GACHA_ITEMS.ssr_pet_moon_bunny,
       GACHA_ITEMS.ssr_pet_capybara,
       GACHA_ITEMS.ssr_pet_cloud_deer,
       GACHA_ITEMS.ssr_gift_keyboard,
+      GACHA_ITEMS.ssr_gift_pillow,
     ],
     SR: [
       GACHA_ITEMS.sr_pet_shiba,
       GACHA_ITEMS.sr_pet_panda,
+      GACHA_ITEMS.sr_pet_snow_owl,
+      GACHA_ITEMS.sr_pet_calico_cat,
+      GACHA_ITEMS.sr_pet_sea_otter,
+      GACHA_ITEMS.sr_pet_corgi,
+      GACHA_ITEMS.sr_pet_white_tiger,
+      GACHA_ITEMS.sr_pet_alpaca,
       GACHA_ITEMS.sr_outfit_velvet,
       GACHA_ITEMS.sr_outfit_sakura,
       GACHA_ITEMS.sr_outfit_tuxedo,
+      GACHA_ITEMS.sr_outfit_celadon,
+      GACHA_ITEMS.sr_outfit_pilot,
+      GACHA_ITEMS.sr_outfit_academy,
       GACHA_ITEMS.sr_gift_coffee,
       GACHA_ITEMS.sr_gift_totebag,
+      GACHA_ITEMS.sr_gift_tumbler,
+      GACHA_ITEMS.sr_gift_deskmat,
     ],
     R: [
       GACHA_ITEMS.r_pet_duckling,
+      GACHA_ITEMS.r_pet_hamster,
+      GACHA_ITEMS.r_pet_hedgehog,
+      GACHA_ITEMS.r_pet_frog,
+      GACHA_ITEMS.r_pet_penguin,
       GACHA_ITEMS.r_tailor_shades,
       GACHA_ITEMS.r_tailor_beret,
       GACHA_ITEMS.r_tailor_scarf,
+      GACHA_ITEMS.r_tailor_hoodie,
+      GACHA_ITEMS.r_tailor_cardigan,
+      GACHA_ITEMS.r_tailor_raincoat,
       GACHA_ITEMS.r_garden_bundle,
+      GACHA_ITEMS.r_blueprint_pack,
+      GACHA_ITEMS.r_tea_gift_pack,
     ],
   });
 
@@ -1018,6 +1272,11 @@
             ds.saveCustomAiPet(gachaPetObj, { silent: true, fromGacha: true });
           }
         }
+      }
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.markNewPetUnseen === 'function') {
+        global.OasisBackpackUI.markNewPetUnseen(gachaPetObj.id);
+      } else if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+        global.dispatchEvent(new global.CustomEvent('oasis:new-pet-obtained', { detail: { id: gachaPetObj.id, name: gachaPetObj.name } }));
       }
     } catch (_) {}
     return bonusPct;
@@ -4914,10 +5173,12 @@
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
 }
 .ogc-card-name {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 900;
   color: #FFFFFF;
-  line-height: 1.24;
+  line-height: 1.22;
+  padding: 0 3px;
+  margin-bottom: 18px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -4925,17 +5186,18 @@
 }
 .ogc-card-qty-bar {
   position: absolute;
-  right: 4px;
+  right: 5px;
   bottom: 4px;
-  left: 24px;
-  padding: 1px 7px;
-  background: rgba(5, 8, 15, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  left: auto;
+  min-width: 30px;
+  padding: 1px 6px;
+  background: rgba(5, 8, 15, 0.90);
+  border: 1px solid rgba(148, 163, 184, 0.42);
   color: #F8FAFC;
   font-size: 10px;
   font-weight: 900;
-  text-align: right;
-  border-radius: 2px;
+  text-align: center;
+  border-radius: 5px;
 }
 .ogc-light-pillar {
   position: absolute;
@@ -5475,6 +5737,39 @@
     const luckyTicketTemplate = physicalInBanner[0] || GACHA_ITEMS.ssr_gift_headphones || SHOWCASE_POOL.SSR[0];
     const virtualSsrPool = virtualInBanner.length > 0 ? virtualInBanner : ssrPoolForBanner;
 
+    // Smart Anti-Repeat Deck-Bag Shuffle: guarantees zero consecutive clones inside a 10-pull
+    // and strongly prefers items not pulled in the previous session batch!
+    function buildShuffledBag(poolArr) {
+      const fresh = [];
+      const recent = [];
+      const recentSet = new Set(recentPulledItemIds.slice(-14));
+      for (let k = 0; k < poolArr.length; k++) {
+        const cand = poolArr[k];
+        if (!cand) continue;
+        if (recentSet.has(cand.id)) recent.push(cand);
+        else fresh.push(cand);
+      }
+      const shuffleInPlace = arr => {
+        for (let a = arr.length - 1; a > 0; a--) {
+          const b = Math.floor(Math.random() * (a + 1));
+          const tmp = arr[a];
+          arr[a] = arr[b];
+          arr[b] = tmp;
+        }
+        return arr;
+      };
+      return shuffleInPlace(fresh).concat(shuffleInPlace(recent));
+    }
+    let srBag = buildShuffledBag(srPoolForBanner);
+    let rBag = buildShuffledBag(rPoolForBanner);
+    const drawFromBag = (bagRef, sourcePool) => {
+      if (bagRef.length === 0) {
+        const refilled = buildShuffledBag(sourcePool);
+        bagRef.push(...refilled);
+      }
+      return bagRef.shift() || sourcePool[Math.floor(Math.random() * sourcePool.length)];
+    };
+
     for (let i = 0; i < count; i++) {
       pity += 1;
       let rarity = 'R';
@@ -5485,7 +5780,7 @@
         ? 100
         : (isMerchBanner ? (pity > 55 ? Math.min(50, 2.0 + (pity - 55) * 3.0) : 2.0) : (pity > 58 ? Math.min(45, 0.4 + (pity - 58) * 2.5) : 0.4));
       const virtualSsrRatePct = isMerchBanner ? 0.0 : 1.8;
-      const srRatePct = 15.0;
+      const srRatePct = 18.0;
       const roll = Math.random() * 100;
 
       if (pity >= pityMax || (physicalInBanner.length > 0 && roll < ticketRatePct)) {
@@ -5505,10 +5800,15 @@
       } else if (roll < ticketRatePct + virtualSsrRatePct + srRatePct || (count === 10 && i === 9 && !hasSrOrAbove)) {
         rarity = 'SR';
         hasSrOrAbove = true;
-        pick = srPoolForBanner[Math.floor(Math.random() * srPoolForBanner.length)];
+        pick = drawFromBag(srBag, srPoolForBanner);
       } else {
         rarity = 'R';
-        pick = rPoolForBanner[Math.floor(Math.random() * rPoolForBanner.length)];
+        pick = drawFromBag(rBag, rPoolForBanner);
+      }
+
+      if (pick && pick.id) {
+        recentPulledItemIds.push(pick.id);
+        if (recentPulledItemIds.length > 24) recentPulledItemIds.shift();
       }
 
       if (rarity === 'SSR' && pick && pick.id) {
@@ -6725,7 +7025,7 @@
           : '';
         const instantFlipCls = fastWave ? ' flipped' : '';
         const frontArtHtml = item.artSrc
-          ? `<div style="width:68px;height:68px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.45);margin:2px auto 4px;box-shadow:0 3px 10px rgba(0,0,0,0.35);flex-shrink:0;"><img src="${esc(item.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
+          ? `<div style="width:60px;height:60px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.45);margin:2px auto 3px;box-shadow:0 3px 10px rgba(0,0,0,0.35);flex-shrink:0;"><img src="${esc(item.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
           : `<div class="ogc-card-ico">${esc(item.icon)}</div>`;
         return `
           <button type="button" class="ogc-card-slot rarity-${esc(item.rarity)}${idx === selectedIdx ? ' selected' : ''}${instantFlipCls}" data-card-idx="${idx}">
@@ -7404,6 +7704,7 @@
     closeHallModal();
     ensureJjkGachaBgmPlaying();
     activeHallOpts = opts;
+    preloadAllGachaArtworks((opts && opts.poolKey) || activeHallPoolKey);
 
     const lang = getLang();
     const ctx = getPlayerContext();
@@ -8403,6 +8704,11 @@
           prev.unshift({ ...petObj, forgedAt: Date.now() });
           global.localStorage.setItem(FORGED_CODE_PETS_LS_KEY, JSON.stringify(prev.slice(0, 20)));
         }
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.markNewPetUnseen === 'function') {
+          global.OasisBackpackUI.markNewPetUnseen(petObj.id || petObj.name);
+        } else if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+          global.dispatchEvent(new global.CustomEvent('oasis:new-pet-obtained', { detail: { id: petObj.id, name: petObj.name } }));
+        }
       } catch (_) {}
     };
 
@@ -8728,7 +9034,6 @@
     if (initialized) return GachaCinema;
     initialized = true;
     injectStyles();
-    preloadAllGachaArtworks();
 
     if (typeof document !== 'undefined' && !hallEscListenerBound) {
       hallEscListenerBound = true;
@@ -8765,10 +9070,19 @@
           const ds = global.DioramaState;
           const nextMap = String((ds && ds.state && ds.state.currentMap) || 'studio').trim().toLowerCase();
           if (nextMap !== 'gacha_hall') {
+            const hadAnyGachaOpen = Boolean(
+              activeSession ||
+              document.getElementById(LEGENDARY_FORGE_OVERLAY_ID) ||
+              document.getElementById(HALL_OVERLAY_ID)
+            );
+            const bgmEng = getBgmEngine();
+            const wasPlayingGacha = Boolean(bgmEng && typeof bgmEng.isPlayingGachaBgm === 'function' && bgmEng.isPlayingGachaBgm());
             if (activeSession) closeCinema(false);
             if (document.getElementById(LEGENDARY_FORGE_OVERLAY_ID)) closeLegendaryPetForgeModal();
             if (document.getElementById(HALL_OVERLAY_ID)) closeHallModal();
-            stopGachaSummonBgmCleanly();
+            if (hadAnyGachaOpen || wasPlayingGacha) {
+              stopGachaSummonBgmCleanly();
+            }
           }
         });
         global.DioramaState.on('economy:points', () => {
