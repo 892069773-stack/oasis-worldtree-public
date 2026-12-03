@@ -189,12 +189,24 @@
     SSR: 3.35,
   });
 
-  // Upgraded v33.0 Flagship Pool:
-  // - 4 Ostentatious 5★ Legendary Outfits (`outfit_091`, `outfit_096`, `outfit_101`, `outfit_107`) with wings/auras/flying swords/drones
-  // - 5★ Legendary Pet DIY Source-Code Ticket (`ssr_legendary_pet_diy_ticket` -> guaranteed SR/SSR custom code pet!)
+  // Upgraded v33.4 Flagship Pool (100% Pure Pulls — Zero Confusing DIY Ticket Drops in Gacha):
+  // - 5 Ostentatious 5★ Legendary Outfits (`outfit_091`, `outfit_096`, `outfit_101`, `outfit_107`, `outfit_108`)
+  // - Multi-category 5★ SSR / 4★ SR / 3★ R Spirit Pets (`东方瑞兽` / `治愈萌兽` / `星灵奇幻` / `赛博机甲`)
   // - Super-rare 0.6% 5★ Physical Mini-Swag Lucky Ticket (`OASIS-GIFT-XXXX`, hard pity at 70 pulls = 4,200✨!)
-  // - 4★ / 5★ Rare Pets (`+10%~+30%` Starlight raid bonus in neighbor Skill bases, coexisting with DIY pets!)
-  const GACHA_ART_VER = '33.3';
+  const GACHA_ART_VER = '33.4';
+  const PET_CATEGORY_META = Object.freeze({
+    '东方瑞兽': Object.freeze({ icon: '🐉', bg: 'linear-gradient(135deg,#FEF08A 0%,#F59E0B 100%)', fg: '#451A03', border: '#D97706' }),
+    '治愈萌兽': Object.freeze({ icon: '🐾', bg: 'linear-gradient(135deg,#FED7AA 0%,#FB923C 100%)', fg: '#431407', border: '#EA580C' }),
+    '星灵奇幻': Object.freeze({ icon: '✨', bg: 'linear-gradient(135deg,#E9D5FF 0%,#A855F7 100%)', fg: '#2E1065', border: '#9333EA' }),
+    '赛博机甲': Object.freeze({ icon: '🤖', bg: 'linear-gradient(135deg,#BAE6FD 0%,#38BDF8 100%)', fg: '#082F49', border: '#0284C7' }),
+  });
+  function renderPetCategoryPillHtml(category, compact = false) {
+    const key = String(category || '').trim();
+    const meta = PET_CATEGORY_META[key];
+    if (!meta) return '';
+    const cls = compact ? 'ogc-pet-cat-pill compact' : 'ogc-pet-cat-pill';
+    return `<span class="${cls}" style="background:${meta.bg};color:${meta.fg};border-color:${meta.border}">${meta.icon} ${esc(key)}</span>`;
+  }
   const FORGED_CODE_PETS_LS_KEY = 'oasis_forged_code_pets_v1';
   const recentPulledItemIds = [];
   const GACHA_CUTSCENE_ASSETS = Object.freeze({
@@ -298,65 +310,115 @@
       rewardTextJa: '🌿 5★ 世界樹の蝶翼ドレスを解放！',
       desc: '常驻池镇馆 5★ 典藏！舒展翡翠金脉精灵蝶翼轻盈飞行，周身环绕世界树金叶祝福！',
     },
-    ssr_pet_ticket: {
-      id: 'ssr_legendary_pet_diy_ticket', kind: 'legendary_pet_ticket',
-      artSrc: `sprites/gacha/item_ssr_pet_scroll.webp?v=${GACHA_ART_VER}`,
-      name: '📜 5★ 传说级宠物自制券 · 源码绘灵卷轴',
-      nameEn: '📜 5★ Legendary Pet DIY Code-Forge Scroll',
-      nameJa: '📜 5★ 伝説ペット自作巻物・コード創霊契約',
-      icon: '📜', rarity: 'SSR', stars: 5,
-      rewardText: '📜 传说级宠物自制券 ×1（保底锻造 SR/SSR 灵宠！）',
-      desc: '可在「传说宠物源码锻造台」上传任意代码或 .zip 包并输入角色设定，100% 锻造出 SR 或 SSR 专属灵宠并永久保存！',
+    ssr_pet_qilin: {
+      id: 'ssr_pet_qilin', kind: 'pet', petStar: 5, petCategory: '东方瑞兽', raidBonusPct: 34, petSpecies: 'dragon', petEmoji: '🐉', auraHex: '#f59e0b',
+      artSrc: `sprites/gacha/item_ssr_qilin_pet.webp?v=${GACHA_ART_VER}`,
+      name: '5★ 东方瑞兽 · 踏云小麒麟',
+      nameEn: '5★ Oriental Mythic · Cloud-Strider Qilin',
+      nameJa: '5★ 東洋瑞獣・踏雲ちび麒麟',
+      icon: '🐉', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 东方瑞兽 5★ SSR（战力 235 · 串门采风 +34%✨）',
+      desc: '【东方瑞兽】脚踏金纹祥云的 5★ 踏云小麒麟！祥瑞加身，派去隔壁部门 Skill 基地串门享 +34% 星光加成！',
+    },
+    ssr_pet_koi: {
+      id: 'ssr_pet_koi_spirit', kind: 'pet', petStar: 5, petCategory: '东方瑞兽', raidBonusPct: 33, petSpecies: 'puffer', petEmoji: '🎏', auraHex: '#fb7185',
+      artSrc: `sprites/gacha/item_ssr_koi_spirit.webp?v=${GACHA_ART_VER}`,
+      name: '5★ 东方瑞兽 · 锦鲤福神兽',
+      nameEn: '5★ Oriental Mythic · Fortune Koi Spirit',
+      nameJa: '5★ 東洋瑞獣・福神錦鯉',
+      icon: '🎏', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 东方瑞兽 5★ SSR（战力 232 · 串门采风 +33%✨）',
+      desc: '【东方瑞兽】流光红金鳞羽的 5★ 锦鲤福神兽！工区许愿头号好运神兽，串门采风享 +33% 星光加成！',
+    },
+    ssr_pet_unicorn: {
+      id: 'ssr_pet_unicorn', kind: 'pet', petStar: 5, petCategory: '星灵奇幻', raidBonusPct: 33, petSpecies: 'deer', petEmoji: '🦄', auraHex: '#c084fc',
+      artSrc: `sprites/gacha/item_ssr_unicorn_pet.webp?v=${GACHA_ART_VER}`,
+      name: '5★ 星灵奇幻 · 星穹独角兽',
+      nameEn: '5★ Astral Fantasy · Astral Unicorn',
+      nameJa: '5★ 星霊幻想・星穹ユニコーン',
+      icon: '🦄', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 星灵奇幻 5★ SSR（战力 234 · 串门采风 +33%✨）',
+      desc: '【星灵奇幻】独角流转璀璨星云极光的 5★ 星穹独角兽！优雅灵动，跨部门串门采风享 +33% 星光加成！',
+    },
+    ssr_pet_phoenix_chick: {
+      id: 'ssr_pet_phoenix_chick', kind: 'pet', petStar: 5, petCategory: '星灵奇幻', raidBonusPct: 34, petSpecies: 'owl', petEmoji: '🔥', auraHex: '#f97316',
+      artSrc: `sprites/gacha/item_ssr_phoenix_chick.webp?v=${GACHA_ART_VER}`,
+      name: '5★ 星灵奇幻 · 晨曦凤凰雏',
+      nameEn: '5★ Astral Fantasy · Dawn Phoenix Chick',
+      nameJa: '5★ 星霊幻想・朝焼けフェニックス雛',
+      icon: '🔥', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 星灵奇幻 5★ SSR（战力 235 · 串门采风 +34%✨）',
+      desc: '【星灵奇幻】双翼燃起温暖晨曦金焰的 5★ 晨曦凤凰雏！元气守护果园，跨部门采风享 +34% 星光加成！',
+    },
+    ssr_pet_cyber_shiba: {
+      id: 'ssr_pet_cyber_shiba', kind: 'pet', petStar: 5, petCategory: '赛博机甲', raidBonusPct: 34, petSpecies: 'shiba', petEmoji: '🤖', auraHex: '#38bdf8',
+      artSrc: `sprites/gacha/item_ssr_cyber_shiba.webp?v=${GACHA_ART_VER}`,
+      name: '5★ 赛博机甲 · 星核机械小柴',
+      nameEn: '5★ Cyber Mecha · Starcore Mecha Shiba',
+      nameJa: '5★ サイバーメカ・星核メカ柴犬',
+      icon: '🤖', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 赛博机甲 5★ SSR（战力 235 · 串门采风 +34%✨）',
+      desc: '【赛博机甲】搭载量子星核动力与全息护目镜的 5★ 星核机械小柴！极客神宠，串门采风享 +34% 星光加成！',
+    },
+    ssr_pet_golden_retriever: {
+      id: 'ssr_pet_golden_retriever', kind: 'pet', petStar: 5, petCategory: '治愈萌兽', raidBonusPct: 32, petSpecies: 'corgi', petEmoji: '🐕', auraHex: '#fbbf24',
+      artSrc: `sprites/gacha/item_ssr_golden_retriever.webp?v=${GACHA_ART_VER}`,
+      name: '5★ 治愈萌兽 · 流光金毛大圣犬',
+      nameEn: '5★ Cozy Companion · Sunbeam Golden Retriever',
+      nameJa: '5★ 癒やし萌獣・流光ゴールデンレトリバー',
+      icon: '🐕', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 治愈萌兽 5★ SSR（战力 230 · 串门采风 +32%✨）',
+      desc: '【治愈萌兽】披着暖阳流光的 5★ 流光金毛大圣犬！全工区头号治愈系大暖汪，串门采风享 +32% 星光加成！',
     },
     ssr_pet_star_fox: {
-      id: 'ssr_pet_star_fox', kind: 'pet', petStar: 5, raidBonusPct: 32, petSpecies: 'red_panda', petEmoji: '🦊', auraHex: '#f59e0b',
+      id: 'ssr_pet_star_fox', kind: 'pet', petStar: 5, petCategory: '东方瑞兽', raidBonusPct: 32, petSpecies: 'red_panda', petEmoji: '🦊', auraHex: '#f59e0b',
       artSrc: `sprites/gacha/item_ssr_star_fox.webp?v=${GACHA_ART_VER}`,
-      name: '🦊 5★ 传说灵宠 · 青丘星辉小灵狐',
-      nameEn: '🦊 5★ Legendary Pet · Starlight Nine-Tail Fox',
-      nameJa: '🦊 5★ 伝説ペット・星輝の九尾キツネ',
+      name: '🦊 5★ 东方瑞兽 · 青丘星辉小灵狐',
+      nameEn: '🦊 5★ Oriental Mythic · Starlight Nine-Tail Fox',
+      nameJa: '🦊 5★ 東洋瑞獣・星輝の九尾キツネ',
       icon: '🦊', rarity: 'SSR', stars: 5,
-      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +32%✨）',
-      desc: '灵宠池限定 5★ 星辉灵狐！蓬松星光狐尾相伴，派去隔壁部门 Skill 基地串门享 +32% 星光加成！',
+      rewardText: '🐾 东方瑞兽 SSR（战力 225 · 串门采风 +32%✨）',
+      desc: '【东方瑞兽】灵宠池限定 5★ 星辉灵狐！蓬松星光狐尾相伴，派去隔壁部门 Skill 基地串门享 +32% 星光加成！',
     },
     ssr_pet_capybara: {
-      id: 'ssr_pet_zen_capybara', kind: 'pet', petStar: 5, raidBonusPct: 30, petSpecies: 'capybara', petEmoji: '🍊', auraHex: '#f59e0b',
+      id: 'ssr_pet_zen_capybara', kind: 'pet', petStar: 5, petCategory: '治愈萌兽', raidBonusPct: 30, petSpecies: 'capybara', petEmoji: '🍊', auraHex: '#f59e0b',
       artSrc: `sprites/gacha/item_ssr_capybara.webp?v=${GACHA_ART_VER}`,
-      name: '🍊 5★ 传说灵宠 · 墨镜金柑水豚仙',
-      nameEn: '🍊 5★ Legendary Pet · Golden Yuzu Capybara',
-      nameJa: '🍊 5★ 伝説ペット・金柑サングラスカピバラ',
+      name: '🍊 5★ 治愈萌兽 · 墨镜金柑水豚仙',
+      nameEn: '🍊 5★ Cozy Companion · Golden Yuzu Capybara',
+      nameJa: '🍊 5★ 癒やし萌獣・金柑サングラスカピバラ',
       icon: '🍊', rarity: 'SSR', stars: 5,
-      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +30%✨）',
-      desc: '泡着柚子温泉头顶金柑的 5★ 水豚大师！情绪超稳定，跨部门串门采风享 +30% 星光加成！',
+      rewardText: '🐾 治愈萌兽 SSR（战力 225 · 串门采风 +30%✨）',
+      desc: '【治愈萌兽】泡着柚子温泉头顶金柑的 5★ 水豚大师！情绪超稳定，跨部门串门采风享 +30% 星光加成！',
     },
     ssr_pet_cloud_deer: {
-      id: 'ssr_pet_cloud_deer', kind: 'pet', petStar: 5, raidBonusPct: 29, petSpecies: 'otter', petEmoji: '🦌', auraHex: '#38bdf8',
+      id: 'ssr_pet_cloud_deer', kind: 'pet', petStar: 5, petCategory: '星灵奇幻', raidBonusPct: 29, petSpecies: 'otter', petEmoji: '🦌', auraHex: '#38bdf8',
       artSrc: `sprites/gacha/item_ssr_cloud_deer.webp?v=${GACHA_ART_VER}`,
-      name: '🦌 5★ 传说灵宠 · 云梦星角小灵鹿',
-      nameEn: '🦌 5★ Legendary Pet · Cloud-Antler Spirit Fawn',
-      nameJa: '🦌 5★ 伝説ペット・雲夢の星角バンビ',
+      name: '🦌 5★ 星灵奇幻 · 云梦星角小灵鹿',
+      nameEn: '🦌 5★ Astral Fantasy · Cloud-Antler Spirit Fawn',
+      nameJa: '🦌 5★ 星霊幻想・雲夢の星角バンビ',
       icon: '🦌', rarity: 'SSR', stars: 5,
-      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +29%✨）',
-      desc: '鹿角点缀星辰露珠的治愈系 5★ 小灵鹿，与自制灵宠自由切换，串门采风享 +29% 星光加成！',
+      rewardText: '🐾 星灵奇幻 SSR（战力 225 · 串门采风 +29%✨）',
+      desc: '【星灵奇幻】鹿角点缀星辰露珠的治愈系 5★ 小灵鹿，与自制灵宠自由切换，串门采风享 +29% 星光加成！',
     },
     ssr_pet_jade_dragon: {
-      id: 'ssr_pet_jade_dragon', kind: 'pet', petStar: 5, raidBonusPct: 33, petSpecies: 'dragon', petEmoji: '🐉', auraHex: '#2dd4bf',
+      id: 'ssr_pet_jade_dragon', kind: 'pet', petStar: 5, petCategory: '东方瑞兽', raidBonusPct: 33, petSpecies: 'dragon', petEmoji: '🐉', auraHex: '#2dd4bf',
       artSrc: `sprites/gacha/item_ssr_jade_dragon.webp?v=${GACHA_ART_VER}`,
-      name: '🐉 5★ 传说灵宠 · 苍穹云海小青龙',
-      nameEn: '🐉 5★ Legendary Pet · Azure Cloud-Sea Dragonling',
-      nameJa: '🐉 5★ 伝説ペット・蒼穹雲海のちび青龍',
+      name: '🐉 5★ 东方瑞兽 · 苍穹云海小青龙',
+      nameEn: '🐉 5★ Oriental Mythic · Azure Cloud-Sea Dragonling',
+      nameJa: '🐉 5★ 東洋瑞獣・蒼穹雲海のちび青龍',
       icon: '🐉', rarity: 'SSR', stars: 5,
-      rewardText: '🐾 SSR 灵宠（战力 228 · 串门采风 +33%✨）',
-      desc: '怀抱璀璨龙珠踏云而来的 5★ 祥瑞小青龙！全工区高人气神兽，隔壁基地采风享 +33% 星光加成！',
+      rewardText: '🐾 东方瑞兽 SSR（战力 228 · 串门采风 +33%✨）',
+      desc: '【东方瑞兽】怀抱璀璨龙珠踏云而来的 5★ 祥瑞小青龙！全工区高人气神兽，隔壁基地采风享 +33% 星光加成！',
     },
     ssr_pet_moon_bunny: {
-      id: 'ssr_pet_moon_bunny', kind: 'pet', petStar: 5, raidBonusPct: 31, petSpecies: 'bunny', petEmoji: '🐰', auraHex: '#fde047',
+      id: 'ssr_pet_moon_bunny', kind: 'pet', petStar: 5, petCategory: '东方瑞兽', raidBonusPct: 31, petSpecies: 'bunny', petEmoji: '🐰', auraHex: '#fde047',
       artSrc: `sprites/gacha/item_ssr_moon_bunny.webp?v=${GACHA_ART_VER}`,
-      name: '🐰 5★ 传说灵宠 · 广寒桂影玉兔仙',
-      nameEn: '🐰 5★ Legendary Pet · Moonlit Osmanthus Jade Bunny',
-      nameJa: '🐰 5★ 伝説ペット・月影金木犀の玉兎',
+      name: '🐰 5★ 东方瑞兽 · 广寒桂影玉兔仙',
+      nameEn: '🐰 5★ Oriental Mythic · Moonlit Osmanthus Jade Bunny',
+      nameJa: '🐰 5★ 東洋瑞獣・月影金木犀の玉兎',
       icon: '🐰', rarity: 'SSR', stars: 5,
-      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +31%✨）',
-      desc: '头戴桂花金冠手提星灯的 5★ 月宫玉兔！乖巧治愈，跨部门串门采风享 +31% 星光加成！',
+      rewardText: '🐾 东方瑞兽 SSR（战力 225 · 串门采风 +31%✨）',
+      desc: '【东方瑞兽】头戴桂花金冠手提星灯的 5★ 月宫玉兔！乖巧治愈，跨部门串门采风享 +31% 星光加成！',
     },
     ssr_gift_headphones: {
       id: 'ssr_lucky_swag_ticket', isPhysicalTicket: true, kind: 'lucky_ticket',
@@ -438,68 +500,68 @@
       desc: '英伦学院风金章格纹外套，工区开会与后花园漫步皆宜！',
     },
     sr_pet_shiba: {
-      id: 'sr_pet_sunny_shiba', kind: 'pet', petStar: 4, raidBonusPct: 20, petSpecies: 'shiba', petEmoji: '🐕', auraHex: '#fb923c',
+      id: 'sr_pet_sunny_shiba', kind: 'pet', petStar: 4, petCategory: '治愈萌兽', raidBonusPct: 20, petSpecies: 'shiba', petEmoji: '🐕', auraHex: '#fb923c',
       artSrc: `sprites/gacha/item_sr_shiba_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐕 4★ 稀有灵宠 · 暖阳围巾小柴犬',
+      name: '🐕 4★ 治愈萌兽 · 暖阳围巾小柴犬',
       icon: '🐕', rarity: 'SR', stars: 4,
-      rewardText: '🐾 4★ 灵宠（串门采风星光 +20%）',
-      desc: '系着森系领巾提着果篮的元气小柴犬，去隔壁部门 Skill 基地串门享 +20% 星光加成！',
+      rewardText: '🐾 4★ 治愈萌兽（串门采风星光 +20%）',
+      desc: '【治愈萌兽】系着森系领巾提着果篮的元气小柴犬，去隔壁部门 Skill 基地串门享 +20% 星光加成！',
     },
     sr_pet_panda: {
-      id: 'sr_pet_bamboo_panda', kind: 'pet', petStar: 4, raidBonusPct: 19, petSpecies: 'red_panda', petEmoji: '🐼', auraHex: '#34d399',
+      id: 'sr_pet_bamboo_panda', kind: 'pet', petStar: 4, petCategory: '治愈萌兽', raidBonusPct: 19, petSpecies: 'red_panda', petEmoji: '🐼', auraHex: '#34d399',
       artSrc: `sprites/gacha/item_sr_redpanda_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐼 4★ 稀有灵宠 · 暖竹背篓小熊猫',
+      name: '🐼 4★ 治愈萌兽 · 暖竹背篓小熊猫',
       icon: '🐼', rarity: 'SR', stars: 4, mats: { dew: 2 },
-      rewardText: '🐾 4★ 灵宠（串门采风星光 +19%）+ 💧露水×2',
-      desc: '背着精致青竹篓采灵叶的蓬松小熊猫，跨部门基地串门采风享 +19% 星光加成！',
+      rewardText: '🐾 4★ 治愈萌兽（串门采风星光 +19%）+ 💧露水×2',
+      desc: '【治愈萌兽】背着精致青竹篓采灵叶的蓬松小熊猫，跨部门基地串门采风享 +19% 星光加成！',
     },
     sr_pet_snow_owl: {
-      id: 'sr_pet_snow_owl', kind: 'pet', petStar: 4, raidBonusPct: 21, petSpecies: 'owl', petEmoji: '🦉', auraHex: '#60a5fa',
+      id: 'sr_pet_snow_owl', kind: 'pet', petStar: 4, petCategory: '星灵奇幻', raidBonusPct: 21, petSpecies: 'owl', petEmoji: '🦉', auraHex: '#60a5fa',
       artSrc: `sprites/gacha/item_sr_snow_owl.webp?v=${GACHA_ART_VER}`,
-      name: '🦉 4★ 稀有灵宠 · 星占信使小雪鸮',
+      name: '🦉 4★ 星灵奇幻 · 星占信使小雪鸮',
       icon: '🦉', rarity: 'SR', stars: 4, mats: { amber: 1 },
-      rewardText: '🐾 4★ 雪鸮灵宠（采风星光 +21%）+ 💎紫水晶×1',
-      desc: '戴着黄铜占星单片镜与蓝围巾的圆滚滚雪鸮信使，串门采风享 +21% 星光加成！',
+      rewardText: '🐾 4★ 星灵奇幻（采风星光 +21%）+ 💎紫水晶×1',
+      desc: '【星灵奇幻】戴着黄铜占星单片镜与蓝围巾的圆滚滚雪鸮信使，串门采风享 +21% 星光加成！',
     },
     sr_pet_calico_cat: {
-      id: 'sr_pet_calico_cat', kind: 'pet', petStar: 4, raidBonusPct: 19, petSpecies: 'cat', petEmoji: '🐱', auraHex: '#f472b6',
+      id: 'sr_pet_calico_cat', kind: 'pet', petStar: 4, petCategory: '治愈萌兽', raidBonusPct: 19, petSpecies: 'cat', petEmoji: '🐱', auraHex: '#f472b6',
       artSrc: `sprites/gacha/item_sr_calico_cat.webp?v=${GACHA_ART_VER}`,
-      name: '🐱 4★ 稀有灵宠 · 抹茶奶盖三花猫',
+      name: '🐱 4★ 治愈萌兽 · 抹茶奶盖三花猫',
       icon: '🐱', rarity: 'SR', stars: 4, mats: { leaf: 3 },
-      rewardText: '🐾 4★ 三花猫灵宠（采风星光 +19%）+ 🍃绿叶×3',
-      desc: '系着抹茶奶油丝带守在暖茶杯旁的三花胖喵，串门采风享 +19% 星光加成！',
+      rewardText: '🐾 4★ 治愈萌兽（采风星光 +19%）+ 🍃绿叶×3',
+      desc: '【治愈萌兽】系着抹茶奶油丝带守在暖茶杯旁的三花胖喵，串门采风享 +19% 星光加成！',
     },
     sr_pet_sea_otter: {
-      id: 'sr_pet_sea_otter', kind: 'pet', petStar: 4, raidBonusPct: 20, petSpecies: 'otter', petEmoji: '🦦', auraHex: '#2dd4bf',
+      id: 'sr_pet_sea_otter', kind: 'pet', petStar: 4, petCategory: '治愈萌兽', raidBonusPct: 20, petSpecies: 'otter', petEmoji: '🦦', auraHex: '#2dd4bf',
       artSrc: `sprites/gacha/item_sr_sea_otter.webp?v=${GACHA_ART_VER}`,
-      name: '🦦 4★ 稀有灵宠 · 幻彩珍珠小海獭',
+      name: '🦦 4★ 治愈萌兽 · 幻彩珍珠小海獭',
       icon: '🦦', rarity: 'SR', stars: 4, mats: { dew: 3 },
-      rewardText: '🐾 4★ 小海獭灵宠（采风星光 +20%）+ 💧露水×3',
-      desc: '仰泳在水波上双手捧着虹彩珍珠贝的微笑小海獭，串门采风享 +20% 星光加成！',
+      rewardText: '🐾 4★ 治愈萌兽（采风星光 +20%）+ 💧露水×3',
+      desc: '【治愈萌兽】仰泳在水波上双手捧着虹彩珍珠贝的微笑小海獭，串门采风享 +20% 星光加成！',
     },
     sr_pet_corgi: {
-      id: 'sr_pet_starlight_corgi', kind: 'pet', petStar: 4, raidBonusPct: 21, petSpecies: 'corgi', petEmoji: '🐶', auraHex: '#fbbf24',
+      id: 'sr_pet_starlight_corgi', kind: 'pet', petStar: 4, petCategory: '赛博机甲', raidBonusPct: 21, petSpecies: 'corgi', petEmoji: '🐶', auraHex: '#fbbf24',
       artSrc: `sprites/gacha/item_sr_corgi_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐶 4★ 稀有灵宠 · 星际护目镜小柯基',
+      name: '🐶 4★ 赛博机甲 · 星际护目镜小柯基',
       icon: '🐶', rarity: 'SR', stars: 4, mats: { wood: 2, leaf: 1 },
-      rewardText: '🐾 4★ 小柯基灵宠（采风星光 +21%）',
-      desc: '戴着复古飞行护目镜与星图领巾的快乐短腿柯基，串门采风享 +21% 星光加成！',
+      rewardText: '🐾 4★ 赛博机甲（采风星光 +21%）',
+      desc: '【赛博机甲】戴着复古飞行护目镜与星图领巾的快乐短腿柯基，串门采风享 +21% 星光加成！',
     },
     sr_pet_white_tiger: {
-      id: 'sr_pet_white_tiger', kind: 'pet', petStar: 4, raidBonusPct: 22, petSpecies: 'tiger', petEmoji: '🐯', auraHex: '#38bdf8',
+      id: 'sr_pet_white_tiger', kind: 'pet', petStar: 4, petCategory: '东方瑞兽', raidBonusPct: 22, petSpecies: 'tiger', petEmoji: '🐯', auraHex: '#38bdf8',
       artSrc: `sprites/gacha/item_sr_white_tiger.webp?v=${GACHA_ART_VER}`,
-      name: '🐯 4★ 稀有灵宠 · 金铃绒雪小白虎',
+      name: '🐯 4★ 东方瑞兽 · 金铃绒雪小白虎',
       icon: '🐯', rarity: 'SR', stars: 4, mats: { amber: 1, wood: 2 },
-      rewardText: '🐾 4★ 小白虎灵宠（采风星光 +22%）+ 💎紫水晶×1',
-      desc: '脖系金铃铛在雪花里扑蝶的奶凶小白虎幼崽，守护果园与串门采风享 +22% 加成！',
+      rewardText: '🐾 4★ 东方瑞兽（采风星光 +22%）+ 💎紫水晶×1',
+      desc: '【东方瑞兽】脖系金铃铛在雪花里扑蝶的奶凶小白虎幼崽，守护果园与串门采风享 +22% 加成！',
     },
     sr_pet_alpaca: {
-      id: 'sr_pet_rainbow_alpaca', kind: 'pet', petStar: 4, raidBonusPct: 18, petSpecies: 'goat', petEmoji: '🦙', auraHex: '#e879f9',
+      id: 'sr_pet_rainbow_alpaca', kind: 'pet', petStar: 4, petCategory: '治愈萌兽', raidBonusPct: 18, petSpecies: 'goat', petEmoji: '🦙', auraHex: '#e879f9',
       artSrc: `sprites/gacha/item_sr_alpaca_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🦙 4★ 稀有灵宠 · 彩虹围巾云朵羊驼',
+      name: '🦙 4★ 治愈萌兽 · 彩虹围巾云朵羊驼',
       icon: '🦙', rarity: 'SR', stars: 4, mats: { leaf: 2, dew: 2 },
-      rewardText: '🐾 4★ 云朵羊驼灵宠（采风星光 +18%）',
-      desc: '蓬松得像棉花糖一样围着马卡龙彩虹围巾的小羊驼，串门采风享 +18% 星光加成！',
+      rewardText: '🐾 4★ 治愈萌兽（采风星光 +18%）',
+      desc: '【治愈萌兽】蓬松得像棉花糖一样围着马卡龙彩虹围巾的小羊驼，串门采风享 +18% 星光加成！',
     },
     sr_gift_coffee: {
       id: 'sr_gift_coffee_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
@@ -582,44 +644,44 @@
       desc: '透气轻盈的森系青柠亚麻衬衫，附赠世界树新鲜绿叶与露水！',
     },
     r_pet_duckling: {
-      id: 'r_pet_dew_duck', kind: 'pet', petStar: 3, raidBonusPct: 11, petSpecies: 'otter', petEmoji: '🐤', auraHex: '#38bdf8',
+      id: 'r_pet_dew_duck', kind: 'pet', petStar: 3, petCategory: '治愈萌兽', raidBonusPct: 11, petSpecies: 'otter', petEmoji: '🐤', auraHex: '#38bdf8',
       artSrc: `sprites/gacha/item_r_duckling_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐤 3★ 萌宠伙伴 · 荷叶晨露小黄鸭',
+      name: '🐤 3★ 治愈萌兽 · 荷叶晨露小黄鸭',
       icon: '🐤', rarity: 'R', stars: 3, mats: { dew: 3, leaf: 1 },
-      rewardText: '🐾 3★ 小黄鸭伙伴（采风 +11%）+ 💧露水×3',
-      desc: '顶着翠绿荷叶帽的圆润小黄鸭，陪你去隔壁基地串门享 +11% 星光加成！',
+      rewardText: '🐾 3★ 治愈萌兽（采风 +11%）+ 💧露水×3',
+      desc: '【治愈萌兽】顶着翠绿荷叶帽的圆润小黄鸭，陪你去隔壁基地串门享 +11% 星光加成！',
     },
     r_pet_hamster: {
-      id: 'r_pet_acorn_hamster', kind: 'pet', petStar: 3, raidBonusPct: 12, petSpecies: 'rat', petEmoji: '🐹', auraHex: '#f59e0b',
+      id: 'r_pet_acorn_hamster', kind: 'pet', petStar: 3, petCategory: '治愈萌兽', raidBonusPct: 12, petSpecies: 'rat', petEmoji: '🐹', auraHex: '#f59e0b',
       artSrc: `sprites/gacha/item_r_hamster_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐹 3★ 萌宠伙伴 · 松果鼓腮金丝熊仓鼠',
+      name: '🐹 3★ 治愈萌兽 · 松果鼓腮金丝熊仓鼠',
       icon: '🐹', rarity: 'R', stars: 3, mats: { wood: 3, leaf: 1 },
-      rewardText: '🐾 3★ 金丝熊仓鼠（采风 +12%）+ 🪵木头×3',
-      desc: '腮帮塞满橡果坐在树桩上的圆滚滚金丝熊，串门采风享 +12% 星光加成！',
+      rewardText: '🐾 3★ 治愈萌兽（采风 +12%）+ 🪵木头×3',
+      desc: '【治愈萌兽】腮帮塞满橡果坐在树桩上的圆滚滚金丝熊，串门采风享 +12% 星光加成！',
     },
     r_pet_hedgehog: {
-      id: 'r_pet_berry_hedgehog', kind: 'pet', petStar: 3, raidBonusPct: 11, petSpecies: 'capybara', petEmoji: '🦔', auraHex: '#fb7185',
+      id: 'r_pet_berry_hedgehog', kind: 'pet', petStar: 3, petCategory: '治愈萌兽', raidBonusPct: 11, petSpecies: 'capybara', petEmoji: '🦔', auraHex: '#fb7185',
       artSrc: `sprites/gacha/item_r_hedgehog_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🦔 3★ 萌宠伙伴 · 红果三叶草小刺猬',
+      name: '🦔 3★ 治愈萌兽 · 红果三叶草小刺猬',
       icon: '🦔', rarity: 'R', stars: 3, mats: { leaf: 3, dew: 1 },
-      rewardText: '🐾 3★ 小刺猬伙伴（采风 +11%）+ 🍃绿叶×3',
-      desc: '背着红浆果与幸运三叶草的森林小刺猬，串门采风享 +11% 星光加成！',
+      rewardText: '🐾 3★ 治愈萌兽（采风 +11%）+ 🍃绿叶×3',
+      desc: '【治愈萌兽】背着红浆果与幸运三叶草的森林小刺猬，串门采风享 +11% 星光加成！',
     },
     r_pet_frog: {
-      id: 'r_pet_leaf_frog', kind: 'pet', petStar: 3, raidBonusPct: 12, petSpecies: 'otter', petEmoji: '🐸', auraHex: '#4ade80',
+      id: 'r_pet_leaf_frog', kind: 'pet', petStar: 3, petCategory: '星灵奇幻', raidBonusPct: 12, petSpecies: 'otter', petEmoji: '🐸', auraHex: '#4ade80',
       artSrc: `sprites/gacha/item_r_frog_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐸 3★ 萌宠伙伴 · 萤火叶伞旅行小蛙',
+      name: '🐸 3★ 星灵奇幻 · 萤火叶伞旅行小蛙',
       icon: '🐸', rarity: 'R', stars: 3, mats: { dew: 3, wood: 1 },
-      rewardText: '🐾 3★ 旅行小蛙（采风 +12%）+ 💧露水×3',
-      desc: '举着露珠嫩叶小伞爱寄明信片的旅行青蛙，串门采风享 +12% 星光加成！',
+      rewardText: '🐾 3★ 星灵奇幻（采风 +12%）+ 💧露水×3',
+      desc: '【星灵奇幻】举着露珠嫩叶小伞爱寄明信片的旅行青蛙，串门采风享 +12% 星光加成！',
     },
     r_pet_penguin: {
-      id: 'r_pet_scarf_penguin', kind: 'pet', petStar: 3, raidBonusPct: 13, petSpecies: 'otter', petEmoji: '🐧', auraHex: '#38bdf8',
+      id: 'r_pet_scarf_penguin', kind: 'pet', petStar: 3, petCategory: '治愈萌兽', raidBonusPct: 13, petSpecies: 'otter', petEmoji: '🐧', auraHex: '#38bdf8',
       artSrc: `sprites/gacha/item_r_penguin_pet.webp?v=${GACHA_ART_VER}`,
-      name: '🐧 3★ 萌宠伙伴 · 晴空围巾滑雪小企鹅',
+      name: '🐧 3★ 治愈萌兽 · 晴空围巾滑雪小企鹅',
       icon: '🐧', rarity: 'R', stars: 3, mats: { dew: 2, amber: 1 },
-      rewardText: '🐾 3★ 小企鹅伙伴（采风 +13%）+ 💎紫水晶×1',
-      desc: '围着天蓝毛线围巾在冰晶上滑行的小企鹅，串门采风享 +13% 星光加成！',
+      rewardText: '🐾 3★ 治愈萌兽（采风 +13%）+ 💎紫水晶×1',
+      desc: '【治愈萌兽】围着天蓝毛线围巾在冰晶上滑行的小企鹅，串门采风享 +13% 星光加成！',
     },
     r_garden_bundle: {
       id: 'r_acc_clover_pin', kind: 'accessory', outfitId: 'outfit_002',
@@ -677,7 +739,12 @@
     }),
     forge_pets: Object.freeze({
       SSR: Object.freeze([
-        GACHA_ITEMS.ssr_pet_ticket,
+        GACHA_ITEMS.ssr_pet_qilin,
+        GACHA_ITEMS.ssr_pet_koi,
+        GACHA_ITEMS.ssr_pet_unicorn,
+        GACHA_ITEMS.ssr_pet_phoenix_chick,
+        GACHA_ITEMS.ssr_pet_cyber_shiba,
+        GACHA_ITEMS.ssr_pet_golden_retriever,
         GACHA_ITEMS.ssr_pet_star_fox,
         GACHA_ITEMS.ssr_pet_jade_dragon,
         GACHA_ITEMS.ssr_pet_moon_bunny,
@@ -728,7 +795,12 @@
       SSR: Object.freeze([
         GACHA_ITEMS.ssr_outfit_108,
         GACHA_ITEMS.ssr_outfit_091,
-        GACHA_ITEMS.ssr_pet_ticket,
+        GACHA_ITEMS.ssr_pet_qilin,
+        GACHA_ITEMS.ssr_pet_koi,
+        GACHA_ITEMS.ssr_pet_unicorn,
+        GACHA_ITEMS.ssr_pet_phoenix_chick,
+        GACHA_ITEMS.ssr_pet_cyber_shiba,
+        GACHA_ITEMS.ssr_pet_golden_retriever,
         GACHA_ITEMS.ssr_pet_jade_dragon,
         GACHA_ITEMS.ssr_pet_star_fox,
         GACHA_ITEMS.ssr_gift_headphones,
@@ -759,7 +831,12 @@
 
   const SHOWCASE_POOL = Object.freeze({
     SSR: [
-      GACHA_ITEMS.ssr_pet_ticket,
+      GACHA_ITEMS.ssr_pet_qilin,
+      GACHA_ITEMS.ssr_pet_koi,
+      GACHA_ITEMS.ssr_pet_unicorn,
+      GACHA_ITEMS.ssr_pet_phoenix_chick,
+      GACHA_ITEMS.ssr_pet_cyber_shiba,
+      GACHA_ITEMS.ssr_pet_golden_retriever,
       GACHA_ITEMS.ssr_gift_headphones,
       GACHA_ITEMS.ssr_outfit_091,
       GACHA_ITEMS.ssr_outfit_096,
@@ -1207,8 +1284,9 @@
   }
 
   function grantGachaPetReward(pick) {
-    const bonusPct = Math.max(10, Math.min(32, Math.round(Number(pick.raidBonusPct) || 15)));
+    const bonusPct = Math.max(10, Math.min(35, Math.round(Number(pick.raidBonusPct) || 15)));
     const petRarity = pick.rarity === 'SSR' ? 'SSR' : (pick.rarity === 'SR' ? 'SR' : 'B');
+    const petCategory = String(pick.petCategory || '').trim();
     try {
       if (global.localStorage) {
         const prev = JSON.parse(global.localStorage.getItem(GACHA_PETS_LS_KEY) || '[]');
@@ -1218,6 +1296,8 @@
           id: pick.id,
           name: pick.name,
           rarity: petRarity,
+          petCategory,
+          element: petCategory,
           level: 1,
           icon: pick.petEmoji || pick.icon || '🐾',
           artSrc: pick.artSrc || '',
@@ -1227,7 +1307,7 @@
           auraHex: pick.auraHex || '#f59e0b',
           unlockedAt: Date.now(),
         });
-        global.localStorage.setItem(GACHA_PETS_LS_KEY, JSON.stringify(filtered.slice(0, 20)));
+        global.localStorage.setItem(GACHA_PETS_LS_KEY, JSON.stringify(filtered.slice(0, 24)));
       }
     } catch (_) {}
 
@@ -1245,6 +1325,8 @@
         emoji: pick.petEmoji || pick.icon || '🐾',
         artSrc: pick.artSrc || '',
         rarity: petRarity,
+        petCategory,
+        element: petCategory,
         level: 1,
         exp: 0,
         auraHex: pick.auraHex || '#f59e0b',
@@ -5167,6 +5249,24 @@
   background: #475569;
   color: #F8FAFC;
 }
+.ogc-pet-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  border: 1.5px solid #D97706;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+.ogc-pet-cat-pill.compact {
+  padding: 1px 6px;
+  font-size: 9px;
+}
 .ogc-card-ico {
   font-size: 30px;
   line-height: 1.05;
@@ -6785,9 +6885,11 @@
         }
 
         const starsStr = '★'.repeat(cur.stars || (rar === 'SSR' ? 5 : rar === 'SR' ? 4 : 3));
+        const spotCatPill = cur.petCategory ? renderPetCategoryPillHtml(cur.petCategory, false) : '';
         if (cardTopEl) {
           cardTopEl.innerHTML = `
             <span class="ogc-spot-rarity-pill tier-${esc(rar)}">${esc(starsStr)} ${esc(rar)}</span>
+            ${spotCatPill}
             ${rar === 'SSR' ? '<span class="ogc-spot-new-tag">NEW!</span>' : `<span style="font-size:11px;font-weight:800;color:#CBD5E1">#${spotlightIdx + 1}</span>`}
           `;
         }
@@ -7027,6 +7129,7 @@
         const frontArtHtml = item.artSrc
           ? `<div style="width:60px;height:60px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.45);margin:2px auto 3px;box-shadow:0 3px 10px rgba(0,0,0,0.35);flex-shrink:0;"><img src="${esc(item.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
           : `<div class="ogc-card-ico">${esc(item.icon)}</div>`;
+        const cardCatPill = item.petCategory ? renderPetCategoryPillHtml(item.petCategory, true) : '';
         return `
           <button type="button" class="ogc-card-slot rarity-${esc(item.rarity)}${idx === selectedIdx ? ' selected' : ''}${instantFlipCls}" data-card-idx="${idx}">
             ${pillarHtml}
@@ -7039,6 +7142,7 @@
               </div>
               <div class="ogc-card-face ogc-card-front">
                 <span class="ogc-card-rarity">${esc(item.rarity)} · ${item.stars}★</span>
+                ${cardCatPill}
                 ${frontArtHtml}
                 <div class="ogc-card-name">${esc(item.dispName || item.name)}</div>
                 <span class="ogc-card-qty-bar">×1</span>
@@ -7077,7 +7181,7 @@
               ${demoPill}
               <span class="ogc-meta-chip">${esc(headline)}</span>
             </div>
-            <h2 class="ogc-pp-result-banner">${esc(pickTrilingual('召唤结果', 'SUMMON RESULTS', 'ガチャ結果', lang))}</h2>
+            <h2 class="ogc-pp-result-banner">${esc(pickTrilingual('抽卡结果', 'PULL RESULTS', 'ガチャ結果', lang))}</h2>
             <div class="ogc-reveal-meta">
               ${!isSingle ? `<button type="button" class="ogc-flip-all-btn" id="ogc-btn-flip-all"${fastWave ? ' style="display:none"' : ''}>${esc(pickTrilingual('⚡ 一键全翻开', '⚡ Flip All', '⚡ すべて開示', lang))}</button>` : ''}
               <span class="ogc-meta-chip">✦ ${esc(pickTrilingual(`星光：${dispPoints}`, `Starlight: ${dispPoints}`, `所持星光：${dispPoints}`, lang))}</span>
@@ -7088,7 +7192,7 @@
             ${cardsHtml}
           </div>
           <div class="ogc-pp-result-ptbar">
-            <span class="ogc-pp-result-ptlbl">${esc(pickTrilingual('心愿保底进度', 'Wish Pity Progress', 'ウィッシュ天井進捗', lang))}</span>
+            <span class="ogc-pp-result-ptlbl">${esc(pickTrilingual('抽卡保底进度', 'Gacha Pity Progress', 'ガチャ天井進捗', lang))}</span>
             <div class="ogc-pp-result-ptvals">
               <span>${prevPityApprox} ▸ <strong style="color:#FDE047">${pityCount}</strong> / ${pityMax}</span>
               <span style="color:#94A3B8;font-size:11px">${esc(pickTrilingual('70次必得5★大奖', '70 Hard Pity', '70連天井確定', lang))}</span>
@@ -7096,10 +7200,10 @@
           </div>
           <div class="ogc-detail-box" id="ogc-detail-box"></div>
           <div class="ogc-reveal-actions">
-            <button type="button" class="ogc-act-btn confirm" id="ogc-btn-done" data-gacha-close="1">${esc(opts.isDemo ? pickTrilingual('返回祈愿台', 'Back to Gacha', 'ガチャTOPへ', lang) : pickTrilingual('返回卡池', 'Back to Banner', 'ガチャTOPへ', lang))}</button>
+            <button type="button" class="ogc-act-btn confirm" id="ogc-btn-done" data-gacha-close="1">${esc(opts.isDemo ? pickTrilingual('返回抽卡馆', 'Back to Gacha', 'ガチャTOPへ', lang) : pickTrilingual('返回卡池', 'Back to Banner', 'ガチャTOPへ', lang))}</button>
             <button type="button" class="ogc-open-backpack-btn" id="ogc-open-backpack-btn" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看已获奖励', '🎒 Open Backpack', '🎒 バッグで報酬を確認', lang))}</button>
-            ${hasSingleAction ? `<button type="button" class="ogc-act-btn secondary" id="ogc-btn-again-single"${singleAgainDisabled ? ' disabled' : ''}>${esc(opts.isDemo ? pickTrilingual('🎬 再看一遍演出', '🎬 Replay Preview', '🎬 もう一度見る', lang) : pickTrilingual(`1回召唤 (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, `1× Summon (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, `1回もう一度引く (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, lang))}</button>` : ''}
-            ${hasTenAction && !opts.isDemo ? `<button type="button" class="ogc-act-btn primary" id="ogc-btn-again-ten"${tenAgainDisabled ? ' disabled' : ''}>${esc(pickTrilingual(`10回召唤 (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, `10× Summon (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, `10回もう一度引く (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, lang))}</button>` : ''}
+            ${hasSingleAction ? `<button type="button" class="ogc-act-btn secondary" id="ogc-btn-again-single"${singleAgainDisabled ? ' disabled' : ''}>${esc(opts.isDemo ? pickTrilingual('🎬 再看一遍演出', '🎬 Replay Preview', '🎬 もう一度見る', lang) : pickTrilingual(`抽卡 1 次 (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, `1x Pull (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, `1回ガチャ (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, lang))}</button>` : ''}
+            ${hasTenAction && !opts.isDemo ? `<button type="button" class="ogc-act-btn primary" id="ogc-btn-again-ten"${tenAgainDisabled ? ' disabled' : ''}>${esc(pickTrilingual(`抽卡 10 次 (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, `10x Pull (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, `10連ガチャ (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, lang))}</button>` : ''}
           </div>
         </div>
       `;
@@ -7173,13 +7277,14 @@
         const it = items[idx] || items[0];
         if (!it || !detailBox) return;
         const destStr = getRewardDestinationLabel(it, lang);
+        const catPill = it.petCategory ? ` ${renderPetCategoryPillHtml(it.petCategory, false)}` : '';
         const thumbHtml = it.artSrc
           ? `<div style="width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #FACC15;flex-shrink:0;"><img src="${esc(it.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
           : `<div class="ogc-detail-ico">${esc(it.icon)}</div>`;
         detailBox.innerHTML = `
           ${thumbHtml}
           <div class="ogc-detail-body">
-            <div class="ogc-detail-name">${esc(it.dispName || it.name)} <span style="font-size:12px;color:#38BDF8;font-weight:800">[${esc(it.rarity)} · ${'★'.repeat(it.stars)} · ${esc(it.dispReward || it.rewardText)}]</span></div>
+            <div class="ogc-detail-name">${esc(it.dispName || it.name)}${catPill} <span style="font-size:12px;color:#38BDF8;font-weight:800">[${esc(it.rarity)} · ${'★'.repeat(it.stars)} · ${esc(it.dispReward || it.rewardText)}]</span></div>
             <div style="margin-top:3px;font-size:12px;font-weight:900;color:#67E8F9;">${esc(destStr)}</div>
             <div class="ogc-detail-desc">${esc(it.dispDesc || it.desc)}</div>
           </div>`;
@@ -7550,7 +7655,7 @@
       // Elegant ribbon plaque above KV
       const ribbonTextByPool = {
         outfits: '✦ STARLIGHT COUTURE · 流光高定飞行霓裳 ✦',
-        forge_pets: '✦ SPIRIT COMPANIONS · 灵宠伙伴奇遇季 ✦',
+        forge_pets: '✦ MULTI-CATEGORY 5★ PETS · 多品类 5★ SSR 灵宠直抽 ✦',
         merch_voucher: '✦ OASIS LIFESTYLE · 星光心意实物好礼 ✦',
         standard_all: '✦ WORLD TREE · 世界树万象常驻臻选 ✦',
       };
@@ -7579,10 +7684,10 @@
           ['极光流影光翼', '✨', '#F472B6', GACHA_ITEMS.ssr_outfit_107.artSrc],
         ],
         forge_pets: [
-          ['传说绘灵卷轴', '📜', '#FACC15', GACHA_ITEMS.ssr_pet_ticket.artSrc],
-          ['青丘星辉灵狐', '🦊', '#FB923C', GACHA_ITEMS.ssr_pet_star_fox.artSrc],
-          ['金柑温泉水豚', '🍊', '#34D399', GACHA_ITEMS.ssr_pet_capybara.artSrc],
-          ['云梦星角灵鹿', '🦌', '#38BDF8', GACHA_ITEMS.ssr_pet_cloud_deer.artSrc],
+          ['踏云小麒麟', '🐉', '#FACC15', GACHA_ITEMS.ssr_pet_qilin.artSrc],
+          ['星穹独角兽', '🦄', '#C084FC', GACHA_ITEMS.ssr_pet_unicorn.artSrc],
+          ['星核机械小柴', '🤖', '#38BDF8', GACHA_ITEMS.ssr_pet_cyber_shiba.artSrc],
+          ['流光金毛大圣犬', '🐕', '#FB923C', GACHA_ITEMS.ssr_pet_golden_retriever.artSrc],
         ],
         merch_voucher: [
           ['降噪耳机礼券', '🎧', '#F472B6', GACHA_ITEMS.ssr_gift_headphones.artSrc],
@@ -7592,8 +7697,8 @@
         ],
         standard_all: [
           ['世界树星冕服', '🌿', '#34D399', GACHA_ITEMS.ssr_outfit_108.artSrc],
-          ['天鹅流光羽翼', '🪽', '#FDE047', GACHA_ITEMS.ssr_outfit_091.artSrc],
-          ['传说绘灵卷轴', '📜', '#C084FC', GACHA_ITEMS.ssr_pet_ticket.artSrc],
+          ['踏云小麒麟', '🐉', '#FACC15', GACHA_ITEMS.ssr_pet_qilin.artSrc],
+          ['星核机械小柴', '🤖', '#38BDF8', GACHA_ITEMS.ssr_pet_cyber_shiba.artSrc],
           ['降噪耳机礼券', '🎧', '#F472B6', GACHA_ITEMS.ssr_gift_headphones.artSrc],
         ],
       };
@@ -7744,24 +7849,24 @@
       forge_pets: {
         key: 'forge_pets',
         ico: '🦊',
-        kicker: pickTrilingual('★ 萌宠伙伴专题', '★ SPIRIT COMPANIONS', '★ 霊獣パートナー特集', lang),
-        tabName: pickTrilingual('灵宠伙伴 · 奇遇召唤', 'Spirit Companion Wish', '霊獣相棒・ワンダー召喚', lang),
-        tabFoot: pickTrilingual('传说自制券 & 5★灵狐/水豚', 'DIY Scroll & 5★ Pets', '自作巻物＆5★キツネ/カピバラ', lang),
-        logoKicker: pickTrilingual('★ 绿洲萌宠屋 · 奇遇伙伴季 ★', '★ OASIS COMPANION SANCTUARY ★', '★ オアシス相棒コレクション ★', lang),
-        logoMain: pickTrilingual('青丘灵狐 · 绘灵契约', 'STARLIGHT FOX & CODE SCROLL', '星輝キツネ・創霊の巻物', lang),
-        logoSub: 'EXCLUSIVE 5★ PETS & DIY SCROLL',
+        kicker: pickTrilingual('★ 多品类灵宠直抽', '★ MULTI-CATEGORY PETS', '★ 多ジャンル霊獣ガチャ', lang),
+        tabName: pickTrilingual('灵宠伙伴 · 直抽卡池', '5★ Spirit Pet Pull', '5★霊獣・直引きガチャ', lang),
+        tabFoot: pickTrilingual('东方瑞兽/萌兽/星灵/机甲直抽', 'Mythic/Cozy/Astral/Mecha', '瑞獣・萌獣・星霊・メカ直出', lang),
+        logoKicker: pickTrilingual('★ 绿洲灵宠馆 · 多品类 5★ SSR 灵宠直抽 ★', '★ OASIS MULTI-CATEGORY 5★ PETS ★', '★ オアシス多ジャンル5★霊獣館 ★', lang),
+        logoMain: pickTrilingual('直抽多品类 5★ SSR 灵宠', 'DIRECT 5★ SPIRIT PET PULL', '5★ SSR 霊獣ダイレクトガチャ', lang),
+        logoSub: '东方瑞兽 · 治愈萌兽 · 星灵奇幻 · 赛博机甲',
         infoText: pickTrilingual(
-          '本池专属产出「📜 传说宠物自制券」与三大 5★ 萌宠（青丘灵狐 / 金柑水豚 / 云梦灵鹿），全部实时同步至背包与灵宠中心！',
-          'Exclusively drops the 📜 Legendary Pet DIY Scroll and 5★ Companions (Star Fox, Yuzu Capybara, Cloud Fawn)!',
-          '「📜伝説ペット自作巻物」と5★相棒ペット（星輝キツネ・金柑カピバラ・雲夢バンビ）専用ピックアップ！',
+          '直抽多品类 5★ SSR 灵宠（东方瑞兽 / 治愈萌兽 / 星灵奇幻 / 赛博机甲），无繁琐换券！踏云小麒麟、锦鲤福神兽、星穹独角兽、晨曦凤凰雏、星核机械小柴、流光金毛大圣犬一抽直入灵宠编队！',
+          'Direct-pull multi-category 5★ SSR pets (Oriental Mythic / Cozy Companion / Astral Fantasy / Cyber Mecha) — zero ticket hassle! Qilin, Koi, Unicorn, Phoenix, Mecha Shiba & Golden Retriever join your roster immediately!',
+          '多ジャンルの5★ SSR霊獣（東洋瑞獣・癒やし萌獣・星霊幻想・サイバーメカ）をチケット不要で直接ガチャ！麒麟・錦鯉・ユニコーン・フェニックス・メカ柴・ゴールデンが即仲間入り！',
           lang
         ),
-        items: BANNER_POOLS_BY_KEY.forge_pets.SSR.slice(),
+        items: BANNER_POOLS_BY_KEY.forge_pets.SSR.slice(0, 6),
       },
       merch_voucher: {
         key: 'merch_voucher',
         ico: '🎁',
-        kicker: pickTrilingual('★ 70次心愿保底', '★ 70-WISH GUARANTEE', '★ 70回天井確定', lang),
+        kicker: pickTrilingual('★ 70次抽卡保底', '★ 70-PULL GUARANTEE', '★ 70回天井確定', lang),
         tabName: pickTrilingual('星光心意 · 实物好礼', 'Oasis Lifestyle Gifts', '星光ギフト・実物引換券', lang),
         tabFoot: pickTrilingual('耳机/键盘/咖啡匿名兑换券', 'Headphones, Keyboard & Coffee', 'ヘッドホン・珈琲ギフト券', lang),
         logoKicker: pickTrilingual('★ 零工号匿名兑奖 · 70次必得大奖 ★', '★ ANONYMOUS REAL-WORLD GIFTS ★', '★ 完全匿名・実物ギフト特集 ★', lang),
@@ -7769,7 +7874,7 @@
         logoSub: 'HEADPHONES · KEYBOARD · COFFEE · TOTE',
         infoText: pickTrilingual(
           `本池专属产出「🎧 无线降噪耳机」「⌨️ 客制化机械键盘」「☕ 精品手冲咖啡」「👜 限定托特包」匿名实物礼券（还差 ${remainPity} 次必出 5★ 礼盒）！`,
-          `Exclusively drops anonymous physical gift vouchers for Wireless Headphones, Custom Keyboard, Specialty Coffee & Tote Bag (${remainPity} wishes to 5★ pity)!`,
+          `Exclusively drops anonymous physical gift vouchers for Wireless Headphones, Custom Keyboard, Specialty Coffee & Tote Bag (${remainPity} pulls to 5★ pity)!`,
           `ワイヤレスヘッドホン・カスタムキーボード・珈琲・トートバッグの匿名実物引換券専用ガチャ（天井まであと ${remainPity} 回）！`,
           lang
         ),
@@ -7783,26 +7888,26 @@
       standard_all: {
         key: 'standard_all',
         ico: '🌳',
-        kicker: pickTrilingual('常驻心愿池', 'STANDARD WISH', '常設ウィッシュ', lang),
+        kicker: pickTrilingual('常驻抽卡池', 'STANDARD BANNER', '常設ガチャ', lang),
         tabName: pickTrilingual('世界树 · 万象常驻', 'World-Tree Treasury', '世界樹・万象コレクション', lang),
-        tabFoot: pickTrilingual('星冕精灵华服 & 综合精选', 'Fairy Gown & All Highlights', '世界樹ドレス＆総合厳選', lang),
+        tabFoot: pickTrilingual('星冕精灵华服 & 多品类 5★ 灵宠', 'Fairy Gown & 5★ Pets', '世界樹ドレス＆5★霊獣', lang),
         logoKicker: pickTrilingual('★ 绿洲世界树 · 四季常驻馆 ★', '★ OASIS WORLD-TREE TREASURY ★', '★ オアシス世界樹・常設館 ★', lang),
-        logoMain: pickTrilingual('世界树 · 万象星辉心愿', 'WORLD-TREE STARLIGHT WISH', '世界樹・万象星光ウィッシュ', lang),
-        logoSub: 'MONARCH FAIRY GOWN · PETS · VOUCHERS',
+        logoMain: pickTrilingual('世界树 · 万象星辉抽卡', 'WORLD-TREE STARLIGHT GACHA', '世界樹・万象星光ガチャ', lang),
+        logoSub: 'MONARCH FAIRY GOWN · 5★ PETS · VOUCHERS',
         infoText: pickTrilingual(
-          '常驻收录镇馆「🌿 万象星冕精灵华服」及精选飞行高定、传说自制券、实物耳机礼券与金柑水豚伙伴，每次抽取材料实时入包！',
-          'Features the signature 🌿 World-Tree Monarch Fairy Gown alongside curated outfits, DIY scroll, headphone voucher & pets!',
-          '常設限定の「🌿世界樹フェアリー礼服」をはじめ、人気衣装・自作巻物・実物ギフト券をバランスよく収録！',
+          '常驻收录镇馆「🌿 万象星冕精灵华服」、多品类 5★ 灵宠（踏云小麒麟 / 星穹独角兽 / 星核机械小柴 / 流光金毛大圣犬等）、精选飞行高定与实物耳机礼券，每次抽卡即刻入包！',
+          'Features the signature 🌿 World-Tree Monarch Fairy Gown alongside multi-category 5★ pets (Qilin, Unicorn, Mecha Shiba, Golden Retriever), curated outfits & headphone vouchers!',
+          '常設限定の「🌿世界樹フェアリー礼服」をはじめ、多ジャンル5★霊獣・人気衣装・実物ギフト券をバランスよく収録！',
           lang
         ),
-        items: BANNER_POOLS_BY_KEY.standard_all.SSR.slice(0, 4),
+        items: BANNER_POOLS_BY_KEY.standard_all.SSR.slice(0, 6),
       },
     };
 
     if (!POOL_CONFIGS[activeHallPoolKey]) activeHallPoolKey = 'outfits';
     const currentPool = POOL_CONFIGS[activeHallPoolKey];
     const localizedPoolItems = currentPool.items.filter(Boolean).map(it => localizeItem(it, lang));
-    const firstHero = localizedPoolItems[0] || localizeItem(SHOWCASE_POOL.SSR[2], lang);
+    const firstHero = localizedPoolItems[0] || localizeItem(SHOWCASE_POOL.SSR[0], lang);
 
     const vCap = localizeVariantMeta(VARIANT_META.capybara, lang);
     const vCor = localizeVariantMeta(VARIANT_META.corgi_crit, lang);
@@ -7812,7 +7917,7 @@
     overlay.id = HALL_OVERLAY_ID;
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', pickTrilingual('星界祈愿召唤台', 'Astral Summon Banner', '星界祈願ガチャ', lang));
+    overlay.setAttribute('aria-label', pickTrilingual('星光抽卡大厅', 'Starlight Gacha Hall', '星光ガチャホール', lang));
 
     const tabsHtml = Object.values(POOL_CONFIGS).map(p => `
       <button type="button" class="ogc-pp-banner-tab${p.key === activeHallPoolKey ? ' active' : ''}" data-pool="${esc(p.key)}">
@@ -7832,6 +7937,7 @@
       <button type="button" class="ogc-pp-feat-chip${idx === 0 ? ' active' : ''}" data-feat-idx="${idx}">
         <span>${esc(it.icon)}</span>
         <span>${esc(it.dispName)}</span>
+        ${it.petCategory ? renderPetCategoryPillHtml(it.petCategory, true) : ''}
       </button>
     `).join('');
 
@@ -7842,12 +7948,11 @@
         <div class="ogc-pp-topbar">
           <div class="ogc-pp-title-plaque">
             <button type="button" class="ogc-pp-back-ico" id="ogc-hall-back-btn" data-gacha-close="1" aria-label="${esc(pickTrilingual('返回', 'Back', '戻る', lang))}">◁</button>
-            <h2 class="ogc-pp-header-txt">${esc(pickTrilingual('星光心愿馆', 'STARLIGHT WISH', '星光ウィッシュ', lang))}</h2>
+            <h2 class="ogc-pp-header-txt">${esc(pickTrilingual('星光抽卡馆', 'STARLIGHT GACHA', '星光ガチャ館', lang))}</h2>
           </div>
 
           <div class="ogc-pp-head-right">
             <button type="button" class="ogc-open-backpack-btn compact" id="${activeSession ? 'ogc-hall-open-backpack-btn' : 'ogc-open-backpack-btn'}" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看已获奖励', '🎒 Open Backpack', '🎒 バッグで報酬を確認', lang))}</button>
-            <span class="ogc-balance-pill tickets" id="ogc-hall-tickets" title="${esc(pickTrilingual('点击打开传说宠物源码锻造台', 'Open Legendary Pet Code Forge', '伝説ペットコード鍛造台を開く', lang))}">📜 <span id="ogc-hall-tickets-val">${esc(legendaryTickets)}</span> ${esc(pickTrilingual('自制券', 'DIY', '自作券', lang))}</span>
             <span class="ogc-balance-pill" id="ogc-hall-points">
               <span class="ogc-cube-gem" aria-hidden="true">✦</span>
               <span class="ogc-pts-val${unlimitedPts ? ' unlimited' : ''}" id="ogc-hall-points-val">${esc(dispPoints)}</span>
@@ -7858,7 +7963,7 @@
         </div>
 
         <div class="ogc-pp-body">
-          <div class="ogc-pp-left-rail" role="tablist" aria-label="${esc(pickTrilingual('祈愿卡池切换', 'Banner Pools', 'ガチャ一覧', lang))}">
+          <div class="ogc-pp-left-rail" role="tablist" aria-label="${esc(pickTrilingual('抽卡卡池切换', 'Banner Pools', 'ガチャ一覧', lang))}">
             ${tabsHtml}
           </div>
 
@@ -7883,10 +7988,6 @@
 
             <div class="ogc-pp-info-box">
               <div class="ogc-pp-info-text" id="ogc-pp-info-text">${esc(currentPool.infoText)}</div>
-              <button type="button" class="ogc-pp-forge-banner-btn" id="ogc-open-legendary-forge-btn">
-                <span>📜 ${esc(pickTrilingual(`传说源码锻宠台（持有 ${legendaryTickets} 张）`, `Legendary Pet Code Forge (${legendaryTickets})`, `伝説コード霊獣鍛造台（所持 ${legendaryTickets}枚）`, lang))}</span>
-                <span>▸</span>
-              </button>
               <div class="ogc-pp-preview-strip">
                 <button type="button" class="ogc-pp-preview-pill" data-preview-variant="capybara" title="${esc(vCap.dispSub)}">🎬 ${esc(vCap.dispShort)}</button>
                 <button type="button" class="ogc-pp-preview-pill" data-preview-variant="corgi_crit" title="${esc(vCor.dispSub)}">🎬 ${esc(vCor.dispShort)}</button>
@@ -7898,7 +7999,7 @@
               <div class="ogc-pp-pull-row">
                 <div class="ogc-pp-pull-col">
                   <button type="button" class="ogc-pp-pull-btn single" id="ogc-hall-pull-single"${singleDisabled ? ' disabled' : ''}>
-                    <span class="ogc-pp-pull-label">${esc(pickTrilingual('1回召唤', '1× Summon', '1回ガチャ', lang))}</span>
+                    <span class="ogc-pp-pull-label">${esc(pickTrilingual('抽卡 1 次', '1x Pull', '1回ガチャ', lang))}</span>
                     <span class="ogc-pp-pull-costbar">
                       <span class="ogc-cube-gem" aria-hidden="true">✦</span>
                       <span id="ogc-hall-single-cost-lbl">${esc(unlimitedPts ? `${singleCost} (∞)` : `${singleCost}✨`)}</span>
@@ -7909,7 +8010,7 @@
                 <div class="ogc-pp-pull-col">
                   <div class="ogc-pp-sr-ribbon">${esc(pickTrilingual('必出 4★SR 及以上！', '4★ SR+ Guaranteed!', '4★SR以上確定！', lang))}</div>
                   <button type="button" class="ogc-pp-pull-btn ten" id="ogc-hall-pull-ten"${tenDisabled ? ' disabled' : ''}>
-                    <span class="ogc-pp-pull-label">${esc(pickTrilingual('10回召唤', '10× Summon', '10回ガチャ', lang))}</span>
+                    <span class="ogc-pp-pull-label">${esc(pickTrilingual('抽卡 10 次', '10x Pull', '10連ガチャ', lang))}</span>
                     <span class="ogc-pp-pull-costbar">
                       <span class="ogc-cube-gem" aria-hidden="true">✦</span>
                       <span id="ogc-hall-ten-cost-lbl">${esc(unlimitedPts ? `${tenCost} (∞)` : `${tenCost}✨`)}</span>
@@ -7923,7 +8024,7 @@
               <div class="ogc-pp-pity-strip">
                 <div class="ogc-pp-pity-left">
                   <div class="ogc-pp-pity-text">
-                    <span>🎯 ${esc(pickTrilingual('心愿保底进度（70次必得5★大奖）', 'Wish Pity (70 Guarantee)', 'ウィッシュ天井（70回確定）', lang))}</span>
+                    <span>🎯 ${esc(pickTrilingual('抽卡保底进度（70次必得5★大奖）', 'Gacha Pity (70 Guarantee)', 'ガチャ天井（70回確定）', lang))}</span>
                     <span class="ogc-pp-pity-num" id="ogc-hall-pity-num">${pityCount} / ${pityMax}</span>
                   </div>
                   <div class="ogc-pity-track">
@@ -7939,15 +8040,15 @@
         <div class="ogc-pp-rates-drawer" id="ogc-pp-rates-drawer" role="region" aria-label="${esc(pickTrilingual('提供概率与完整奖池', 'Drop Rates & Prize Lineup', '提供割合＆ラインナップ', lang))}">
           <div class="ogc-pp-rates-body">
             <div style="font-size:16px;font-weight:900;color:#FEF08A;border-bottom:1px solid #475569;padding-bottom:6px;">
-              📜 ${esc(pickTrilingual('星界祈愿提供概率 & 完整奖池公示', 'Astral Summon Drop Rates & Full Lineup', '提供割合＆全ラインナップ詳細', lang))}
+              📜 ${esc(pickTrilingual('星光抽卡提供概率 & 完整奖池公示', 'Starlight Gacha Drop Rates & Full Lineup', '提供割合＆全ラインナップ詳細', lang))}
             </div>
             <div>
               <strong style="color:#67E8F9">■ 5★ SSR（合算 2.0% · 70抽硬保底必出实物礼券）：</strong><br/>
-              ${esc(pickTrilingual('5★ 实物小周边礼券 0.6%（58抽起概率递增，70抽硬保底必出匿名码 OASIS-GIFT-XXXX） · 5★ 传说特效礼装 / 传说自制券 / 5★ 灵宠 1.4%', '5★ Physical Merch Voucher 0.6% (70-pull hard pity) · 5★ Legendary Outfits / DIY Ticket / 5★ Pets 1.4%', '5★ 実物グッズ券 0.6%（70連天井確定）・5★ 伝説衣装 / 自作券 / 5★霊獣 1.4%', lang))}<br/>
+              ${esc(pickTrilingual('5★ 实物小周边礼券 0.6%（58抽起概率递增，70抽硬保底必出匿名码 OASIS-GIFT-XXXX） · 5★ 流光高定礼装 / 多品类 5★ 灵宠（东方瑞兽 / 治愈萌兽 / 星灵奇幻 / 赛博机甲）1.4%', '5★ Physical Merch Voucher 0.6% (70-pull hard pity) · 5★ Legendary Outfits / Multi-Category 5★ Pets 1.4%', '5★ 実物グッズ券 0.6%（70連天井確定）・5★ 伝説衣装 / 5★霊獣ペット 1.4%', lang))}<br/>
               <span style="color:#CBD5E1">${SHOWCASE_POOL.SSR.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</span>
             </div>
             <div>
-              <strong style="color:#FDE047">■ 4★ SR（15.0% · 10回召唤必出1件以上）：</strong><br/>
+              <strong style="color:#FDE047">■ 4★ SR（15.0% · 十连抽卡必出1件以上）：</strong><br/>
               <span style="color:#CBD5E1">${SHOWCASE_POOL.SR.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</span>
             </div>
             <div>
@@ -8071,6 +8172,7 @@
         const cfg = POOL_CONFIGS[nextKey];
         if (!cfg) return;
         activeHallPoolKey = nextKey;
+        preloadAllGachaArtworks(nextKey);
         overlay.querySelectorAll('.ogc-pp-banner-tab').forEach(b => {
           b.classList.toggle('active', b.getAttribute('data-pool') === nextKey);
         });
@@ -8089,21 +8191,13 @@
             <button type="button" class="ogc-pp-feat-chip${idx === 0 ? ' active' : ''}" data-feat-idx="${idx}">
               <span>${esc(it.icon)}</span>
               <span>${esc(it.dispName)}</span>
+              ${it.petCategory ? renderPetCategoryPillHtml(it.petCategory, true) : ''}
             </button>
           `).join('');
           bindFeaturedChipClicks(poolItems);
         }
       });
     });
-
-    const openForgeBtn = overlay.querySelector('#ogc-open-legendary-forge-btn');
-    const topTicketsPill = overlay.querySelector('#ogc-hall-tickets');
-    if (openForgeBtn) {
-      openForgeBtn.addEventListener('click', () => openLegendaryPetForgeModal());
-    }
-    if (topTicketsPill) {
-      topTicketsPill.addEventListener('click', () => openLegendaryPetForgeModal());
-    }
 
     overlay.querySelectorAll('[data-preview-variant]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -8924,7 +9018,7 @@
         if (curTickets < 1) {
           if (statusEl) {
             statusEl.style.color = '#B91C1C';
-            statusEl.textContent = '⚠️ 当前没有「传说级宠物自制券」！请先点击右上角「🎁 领新版本体验自制券 ×1」或在祈愿池抽取！';
+            statusEl.textContent = '⚠️ 当前没有「传说级宠物自制券」！请先点击右上角「🎁 领新版本体验自制券 ×1」或前往【👑 皇室星辉兑奖圣殿】使用星光兑换！';
           }
           return;
         }

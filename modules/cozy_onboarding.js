@@ -63,19 +63,19 @@
       moodDonePrefix: '今日状态：',
       handbookTitle: '🐶 绿洲全岛导览手册',
       progressLabel: '漫游进度',
-      tabMap: '🗺️ 全岛与 Skill 基地地图',
+      tabMap: '🗺️ 全岛与角色田园地图',
       tabQuests: '🧭 5站漫游路线',
       tabFaq: '❓ 实用问答',
       closeBtn: '✕ 关闭',
       doneBadge: '已完成 ✓',
-      hubHeading: '✨ 全球产品事业群绿洲核心区域（点一下直达）',
-      farmHeading: '🌱 11 个部门 Skill 基地（点一下去串门 / 带灵宠领工具）',
-      homeBadge: '本组',
+      hubHeading: '✨ 绿洲核心功能区域（点一下直达）',
+      farmHeading: '🌾 三大匿名角色 × 四国主题 Skill 田园（点一下直达）',
+      homeBadge: '推荐',
       teleportHint: '点击直达',
       btnPlaza: '🏛️ 中央广场',
       btnTree: '🌳 去世界树',
       btnBp: '🔒 匿名找 BP',
-      btnWorkshop: '🌱 本部门 Skill 基地',
+      btnWorkshop: '🌾 Skill 菜园广场',
       btnGallery: '🏆 GPD Top Skill',
       btnCourtyard: '🌸 四国后花园',
       btnGacha: '🎰 星光抽卡大厅',
@@ -96,19 +96,19 @@
       moodDonePrefix: 'Today’s status: ',
       handbookTitle: '🐶 GPD Oasis Guidebook',
       progressLabel: 'Progress',
-      tabMap: '🗺️ Island & Skill Bases',
+      tabMap: '🗺️ Island & Skill Gardens',
       tabQuests: '🧭 5-Stop Tour',
       tabFaq: '❓ Quick FAQ',
       closeBtn: '✕ Close',
       doneBadge: 'Done ✓',
-      hubHeading: '✨ Key GPD Oasis Spots (Click to Teleport)',
-      farmHeading: '🌱 11 Dept Skill Bases (Visit & Raid Handy Skills)',
-      homeBadge: 'Home',
+      hubHeading: '✨ Core Oasis Zones (Click to Teleport)',
+      farmHeading: '🌾 3 Role Zones × 4 Country Skill Gardens (Click to Visit)',
+      homeBadge: 'Role',
       teleportHint: 'Teleport',
       btnPlaza: '🏛️ Central Plaza',
       btnTree: '🌳 World Tree',
       btnBp: '🔒 Anon BP Chat',
-      btnWorkshop: '🌱 Dept Skill Base',
+      btnWorkshop: '🌾 Skill Garden Plaza',
       btnGallery: '🏆 GPD Top Skill',
       btnCourtyard: '🌸 Courtyards',
       btnGacha: '🎰 Gacha Hall',
@@ -129,19 +129,19 @@
       moodDonePrefix: '今日の状態：',
       handbookTitle: '🐶 国際事業部オアシス案内手帳',
       progressLabel: '進捗',
-      tabMap: '🗺️ 全体＆スキル基地マップ',
+      tabMap: '🗺️ 全体＆役割菜園マップ',
       tabQuests: '🧭 5スポット案内',
       tabFaq: '❓ よくある質問',
       closeBtn: '✕ 閉じる',
       doneBadge: '完了 ✓',
       hubHeading: '✨ コアエリア一覧（クリックで移動）',
-      farmHeading: '🌱 11部門スキル基地（クリックで訪問・スキル入手）',
-      homeBadge: '自部門',
+      farmHeading: '🌾 3大役割 × 4カ国テーマ Skill 菜園（クリックで訪問）',
+      homeBadge: 'おすすめ',
       teleportHint: 'クリックで移動',
       btnPlaza: '🏛️ 中央プラザ',
       btnTree: '🌳 世界樹へ',
       btnBp: '🔒 匿名BP相談',
-      btnWorkshop: '🌱 自部門スキル基地',
+      btnWorkshop: '🌾 Skill 菜園広場',
       btnGallery: '🏆 GPD Top Skill',
       btnCourtyard: '🌸 4つの庭園',
       btnGacha: '🎰 星光ガチャホール',
@@ -195,16 +195,16 @@
     }),
     Object.freeze({
       id: 'pub_workshop',
-      mapKey: 'workshop',
-      icon: '🌱',
-      name: '本部门 Skill 基地',
-      nameEn: 'My Dept Skill Base',
-      nameJa: '自部門スキル基地',
-      subTitle: '上传原创 Skill (+35✨) · 领养/DIY 灵宠去隔壁串门 (+5~10✨)',
-      subTitleEn: 'Upload original Skills (+35✨) · Pet visits (+5~10✨)',
-      subTitleJa: 'オリジナル投稿 (+35✨)・ペットと他部門訪問 (+5~10✨)',
-      lead: '基地掌柜向导',
-      desc: '分享自己写的顺手工具（每周最多奖励2次），或带灵宠去11个部门基地串门淘宝。',
+      mapKey: 'skill_plaza',
+      icon: '🌾',
+      name: 'Skill 菜园广场（3大角色 × 4国田园）',
+      nameEn: 'Skill Garden Plaza (3 Roles × 4 Maps)',
+      nameJa: 'Skill 菜園広場（3役割 × 4庭園）',
+      subTitle: '按 BizDriver / Architect / ProdBuilder 三大匿名角色逛四国主题田园分享 (+35✨)',
+      subTitleEn: 'Browse 3 anonymous role zones × 4 country gardens & share Skills (+35✨)',
+      subTitleJa: '3大匿名ロール×4カ国テーマ菜園でスキル共有＆探索 (+35✨)',
+      lead: '菜园广场向导',
+      desc: '先步入 Skill 菜园广场，从三大角色拱门任选入口，每个角色区内都有中/美/新/日 4 座主题田园可供匿名分享与串门淘宝！',
     }),
     Object.freeze({
       id: 'pub_gallery',
@@ -236,14 +236,14 @@
       id: 'pub_gacha_hall',
       mapKey: 'gacha_hall',
       icon: '🎰',
-      name: '星光抽卡大厅（星盘召唤 & 传说源码锻宠）',
-      nameEn: 'Starlight Gacha Hall (Astrolabe & Legendary Code Pet)',
-      nameJa: '星光ガチャホール（星盤召喚＆伝説コードペット）',
-      subTitle: '工区东侧直达 · 5★传说羽翼/飞剑神装 · 传说宠物自制券',
-      subTitleEn: 'East of Studio · 5★ SSR Outfits · Legendary Pet DIY Ticket',
-      subTitleJa: 'スタジオ東門・5★伝説衣装・伝説ペット自作券',
-      lead: '星盘司祭向导',
-      desc: '走入式星光抽卡圣殿，可试穿 5★ 传说服装、撕裂咒印祈愿，或用传说自制券上传源码生成 SR/SSR 神宠！',
+      name: '星光抽卡大厅（多品类 SSR 萌宠 & 华服）',
+      nameEn: 'Starlight Gacha Hall (Multi-Category SSR Pets & Outfits)',
+      nameJa: '星光ガチャホール（SSRペット＆限定衣装）',
+      subTitle: '工区东侧直达 · 直抽东方瑞兽/治愈萌兽/星灵奇幻/赛博机甲 5★ SSR 萌宠与华服',
+      subTitleEn: 'East of Studio · Direct 5★ SSR Pets across 4 themes & Legendary Outfits',
+      subTitleJa: 'スタジオ東門・多ジャンル5★SSRペット＆限定衣装を直接ガチャ',
+      lead: '星盘抽卡向导',
+      desc: '走入式星光抽卡圣殿，可试穿 5★ 华服或直接抽卡拿多品类萌宠与实物好礼（宠物自制券保留在星光商店直接兑换）！',
     }),
     Object.freeze({
       id: 'pub_palace',
@@ -304,21 +304,21 @@
     }),
     Object.freeze({
       step: 3,
-      title: '③ 本部门 Skill 基地：分享或串门',
-      titleEn: '③ Dept Skill Base: Share or Raid Skills',
-      titleJa: '③ 自部門スキル基地：共有＆お出かけ',
-      objective: '逛本部门 Skill 基地，了解原创上传（+35✨）与灵宠串门（+5~10✨）',
-      objectiveEn: 'Visit your Dept Skill Base for original uploads (+35✨) & pet visits (+5~10✨)',
-      objectiveJa: '自部門スキル基地でオリジナル投稿（+35✨）やペット訪問（+5~10✨）を確認',
-      doneText: '已到访本部门 Skill 基地！可随时去 11 个基地串门',
-      doneTextEn: 'Visited Dept Skill Base! Explore all 11 bases anytime',
-      doneTextJa: 'スキル基地を訪問しました！11部門の基地へいつでも行けます',
+      title: '③ Skill 菜园广场：按角色逛 4 国田园分享',
+      titleEn: '③ Skill Garden Plaza: 3 Roles × 4 Gardens',
+      titleJa: '③ Skill 菜園広場：3役割×4庭園を巡る',
+      objective: '先进入 Skill 菜园广场，选 BizDriver / Architect / ProdBuilder 任一角色逛四国田园分享（+35✨）',
+      objectiveEn: 'Enter Skill Garden Plaza & pick BizDriver / Architect / ProdBuilder to explore 4 country gardens (+35✨)',
+      objectiveJa: 'Skill 菜園広場から役割を選び、4カ国テーマ菜園でスキル共有・探索（+35✨）',
+      doneText: '已到访 Skill 菜园广场！可随时在 3 角色 × 4 国田园匿名分享串门',
+      doneTextEn: 'Visited Skill Garden Plaza! Explore all 3 roles × 4 country gardens anytime',
+      doneTextJa: 'Skill 菜園広場を訪問しました！全12区画の匿名菜園へいつでも行けます',
       rewardPts: STEP_REWARD_PTS,
-      targetMap: 'workshop',
-      targetKind: 'workshop',
-      fallbackPos: { x: 0.500, y: 0.355 },
-      standPos: { x: 0.500, y: 0.355 },
-      targetLabel: '本部门 Skill 基地',
+      targetMap: 'skill_plaza',
+      targetKind: 'skill_plaza',
+      fallbackPos: { x: 0.500, y: 0.420 },
+      standPos: { x: 0.500, y: 0.540 },
+      targetLabel: 'Skill 菜园广场',
     }),
     Object.freeze({
       step: 4,
@@ -1236,17 +1236,31 @@
           </button>
         `;
       }).join('');
-      const farmCards = DEPT_FARMS_11.map(f => {
-        const fName = lang === 'en' ? f.nameEn : lang === 'ja' ? f.nameJa : f.name;
-        return `
-          <button type="button" data-hb-farm="${f.idx}" style="text-align:left;padding:9px 11px;border-radius:12px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:${f.isHome ? '#DCFCE7' : '#FFFDF7'};color:#1E1B18;cursor:pointer;display:flex;flex-direction:column;gap:3px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span style="font-size:12.5px;font-weight:900;">${esc(f.icon)} ${esc(fName)}</span>
-              <span style="font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;border:1.5px solid #1E1B18;background:${f.isHome ? '#86EFAC' : '#FEF3C7'};">${esc(f.isHome ? ui.homeBadge : `#${f.idx + 1}`)}</span>
-            </div>
-            <div style="font-size:11px;color:#57534E;font-weight:700;">🏡 ${esc(f.farmName)} · ${esc(ui.teleportHint)}</div>
-          </button>
-        `;
+      const ROLE_ZONES_3 = [
+        { id: 'bizdriver', icon: '🚀', zh: 'BizDriver 业务增长', en: 'BizDriver Growth', ja: 'BizDriver 事業成長', bg: '#FEF3C7' },
+        { id: 'architect', icon: '🛠️', zh: 'Architect 技术架构', en: 'Architect Tech', ja: 'Architect 技術設計', bg: '#DCFCE7' },
+        { id: 'prodbuilder', icon: '🎨', zh: 'ProdBuilder 产品创变', en: 'ProdBuilder Product', ja: 'ProdBuilder プロダクト', bg: '#FCE7F3' },
+      ];
+      const COUNTRY_MAPS_4 = [
+        { id: 'cn', flag: '🇨🇳', zh: '中国·青绿梯田', en: 'CN Bamboo Terrace', ja: '中国・竹林菜園' },
+        { id: 'us', flag: '🇺🇸', zh: '美国·阳光果庄', en: 'US Sunset Orchard', ja: '米国・果樹園' },
+        { id: 'sg', flag: '🇸🇬', zh: '新加坡·热带花田', en: 'SG Tropical Garden', ja: 'シンガポール・熱帯花壇' },
+        { id: 'jp', flag: '🇯🇵', zh: '日本·樱木森田', en: 'JP Sakura Garden', ja: '日本・桜菜園' },
+      ];
+      const farmCards = ROLE_ZONES_3.flatMap(rz => {
+        const rName = lang === 'en' ? rz.en : lang === 'ja' ? rz.ja : rz.zh;
+        return COUNTRY_MAPS_4.map(cm => {
+          const mName = lang === 'en' ? cm.en : lang === 'ja' ? cm.ja : cm.zh;
+          return `
+            <button type="button" data-hb-role-garden="${esc(rz.id)}:${esc(cm.id)}" style="text-align:left;padding:9px 11px;border-radius:12px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:${rz.bg};color:#1E1B18;cursor:pointer;display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:12px;font-weight:900;">${esc(rz.icon)} ${esc(rName)}</span>
+                <span style="font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;border:1.5px solid #1E1B18;background:#FFFDF7;">${esc(cm.flag)}</span>
+              </div>
+              <div style="font-size:11px;color:#57534E;font-weight:700;">🌾 ${esc(mName)} · ${esc(ui.teleportHint)}</div>
+            </button>
+          `;
+        });
       }).join('');
       contentHtml = [
         `<div style="font-size:13px;font-weight:900;margin-bottom:8px;">${esc(ui.hubHeading)}</div>`,
@@ -1309,6 +1323,17 @@
         teleportToPublicAnchor(hubEl.getAttribute('data-hb-hub'));
         return;
       }
+      const rgEl = e.target.closest && e.target.closest('[data-hb-role-garden]');
+      if (rgEl) {
+        const pair = String(rgEl.getAttribute('data-hb-role-garden') || 'architect:cn').split(':');
+        closeHandbookModal();
+        if (global.DioramaScene && typeof global.DioramaScene.enterSkillGarden === 'function') {
+          global.DioramaScene.enterSkillGarden(pair[0], pair[1]);
+        } else {
+          teleportToPublicAnchor('skill_plaza');
+        }
+        return;
+      }
       const farmEl = e.target.closest && e.target.closest('[data-hb-farm]');
       if (farmEl) {
         teleportToDeptFarm(Number(farmEl.getAttribute('data-hb-farm') || 0));
@@ -1363,7 +1388,7 @@
     }
     if (curStep === 3) {
       if (mapId === 'studio') return { x: 0.500, y: 0.215, label: '🏛️ 去绿洲中央广场' };
-      if (mapId === 'plaza') return { x: 0.890, y: 0.450, label: '🌱 去本部门 Skill 基地' };
+      if (mapId === 'plaza') return { x: 0.890, y: 0.450, label: '🌾 去 Skill 菜园广场' };
     }
     if (curStep === 4) {
       if (mapId === 'studio') return { x: 0.500, y: 0.215, label: '🏛️ 去绿洲中央广场' };

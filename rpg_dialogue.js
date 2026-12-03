@@ -3986,7 +3986,7 @@
         key: 'xiaodu',
         npcId: 'xiaodu',
         npcName: trDock('小绿', 'Xiaodu', 'シャオドゥ'),
-        personaPrompt: '你是绿洲工区大厅向导柯基犬「小绿」，热情摇尾巴、俏皮贴心，熟悉四大国家工区、右侧星光祈愿抽卡大厅（SSR传说翅膀/剑仙时装与传说级宠物自制券）、四国后花园匿名朋友圈与唱片机、世界树匿名BP对话、11部门Skill基地与灵宠切磋玩法。',
+        personaPrompt: '你是绿洲工区大厅向导柯基犬「小绿」，热情摇尾巴、俏皮贴心，熟悉四大国家工区、星光抽卡大厅（直抽东方瑞兽/治愈萌兽/星灵奇幻/赛博机甲多品类SSR灵宠与限定华服）、星光商店（兑换实物好礼与宠物自制券）、四国后花园匿名朋友圈与唱片机、世界树匿名BP对话、以及按 BizDriver/Architect/ProdBuilder 三大角色×四国主题分区的匿名 Skill 菜园广场。',
         quickChips: [
           trDock('🌱 你能带我去我的菜园吗？', '🌱 Take me to my garden?', '🌱 マイ菜園へ連れて行って！'),
           trDock('🕶️ 我想做个终结者', '🕶️ Make me a Terminator', '🕶️ ターミネーターを作って'),
@@ -4001,7 +4001,7 @@
         key: 'merchant',
         npcId: 'merchant',
         npcName: trDock('掌柜老墨', 'Boss Mo', '店主モウ'),
-        personaPrompt: '你是跨部门游走商人「老墨」，牵着骆驼联通全司11部门Skill基地，豪爽幽默、精通AI实战工具鉴定、防呆兜底与跨组建材互换。',
+        personaPrompt: '你是游走商人「老墨」，牵着骆驼联通 BizDriver / Architect / ProdBuilder 三大匿名角色 × 四国主题 Skill 菜园，豪爽幽默、精通AI实战工具鉴定、防呆兜底与跨区建材互换。',
         quickChips: [
           trDock('📦 什么样的Skill最抢手？', '📦 Best Skill tips?', '📦 人気のスキルは？'),
           trDock('💎 怎么攒紫水晶最快？', '💎 Fast amethyst tips?', '💎 紫水晶の集め方は？'),
@@ -4871,10 +4871,10 @@
       entity,
       mood: 'amber',
       speaker: '🐶 大厅向导 · 小绿',
-      titleBadge: `新手见闻 ${doneCnt}/5 · 11部门导览`,
+      titleBadge: `新手见闻 ${doneCnt}/5 · 角色田园导览`,
       portrait: 'svg:pet',
       lines: [
-        '「汪！我是大厅向导小绿，哪儿不懂尽管问我！第一次来可以让我用地面金光一步步带你玩（5步拿满 ✦200 星光），也能直接翻开《11部门 Skill 基地导览图》挑个传送锚点秒飞过去串门～」',
+        '「汪！我是大厅向导小绿，哪儿不懂尽管问我！第一次来可以让我用地面金光一步步带你玩（5步拿满 ✦200 星光），也能直接前往《🌾 Skill 菜园广场》按 BizDriver / Architect / ProdBuilder 三大角色逛四国匿名田园～」',
       ],
       choices: [
         {
@@ -4901,11 +4901,13 @@
         },
         {
           key: '3',
-          label: '🗺️ 打开《11部门 Skill 基地导览图》（选个锚点直接飞过去）',
+          label: '🌾 前往《Skill 菜园广场》（BizDriver / Architect / ProdBuilder × 4国田园）',
           variant: 'magic',
           action: () => {
-            close('xiaodu_open_map');
-            if (guideMod && typeof guideMod.openHandbookModal === 'function') {
+            close('xiaodu_open_skill_plaza');
+            if (global.DioramaScene && typeof global.DioramaScene.switchScene === 'function') {
+              global.DioramaScene.switchScene('skill_plaza', null, { viaPortal: true, force: true });
+            } else if (guideMod && typeof guideMod.openHandbookModal === 'function') {
               guideMod.openHandbookModal('map');
             }
           },
@@ -7257,20 +7259,77 @@
     };
   }
 
-  function localPolishConstructiveText(rawText) {
+  const LOCAL_POSITIVE_SENTIMENT_RE = /(越来越好|肉眼可见.{0,4}(?:变好|提升|进步|变强)|在变好|变好了|越来越棒|氛围.{0,6}(?:好|棒|赞|浓|暖|舒服|不错|积极|给力)|很棒|真棒|太棒|超棒|点赞|夸夸|表扬|感谢|多亏|给力|超默契|很默契|越来越顺|很顺畅|超开心|很开心|好开心|很温暖|进步很大|提升明显|越来越强|看好|继续加油|冲冲冲|赞一个|不错呀|挺不错|好喜欢|超喜欢|nice|great|awesome|amazing|love|thank|getting better|going great|well done)/i;
+  const LOCAL_NEGATIVE_PAIN_RE = /(卡点|卡住|卡壳|太慢|好慢|偏慢|烦死|好烦|很烦|烦人|太烂|真烂|垃圾|太累|好累|加班|熬夜|压榨|剥削|坑爹|太坑|难用|难受|崩了|挂了|报错|不够用|排队|插单|瞎指挥|画大饼|吐槽|不满|抱怨|太长|太久|重复填|低效|推诿|扯皮|焦虑|内耗|困难|痛点|缺点|不足|太差|不好用|变差|没法干活|受够|受不了|太难|差评|糟糕|痛苦|混乱|耗时|审批|限流|返工|朝令夕改|扯淡|狗屁|摆烂|作秀|问题|bug|broken|slow|blocked|annoying|hate|bad|worse)/i;
+
+  function detectLocalVoiceSentiment(rawText) {
     const clean = String(rawText || '').trim();
+    if (!clean) return 'neutral';
+    const hasInappropriate = detectLocalInappropriateSpeech(clean).triggered;
+    if (hasInappropriate) return 'venting';
+    const hasNeg = LOCAL_NEGATIVE_PAIN_RE.test(clean);
+    const hasPos = LOCAL_POSITIVE_SENTIMENT_RE.test(clean);
+    if (hasPos && !hasNeg) return 'positive';
+    if (hasNeg) return 'venting';
+    return 'neutral';
+  }
+
+  function localPolishPositiveZh(cleanText) {
+    const trimmed = String(cleanText || '').trim().replace(/[。！!～~\s]+$/, '');
+    if (!trimmed) return '最近明显感受到团队的协作氛围越来越暖、推进也越来越顺，为一起努力的伙伴们点赞！';
+    if (/氛围|越来越好|变好|进步|提升|成长|ai\s*first/i.test(trimmed)) {
+      return `最近明显感受到${trimmed}，大家一起探索实践的节奏越来越棒，特别让人备受鼓舞，继续保持呀！`;
+    }
+    if (/感谢|谢谢|多亏|点赞|夸夸|表扬|默契/.test(trimmed)) {
+      return `由衷地想说一句：${trimmed}！有这样靠谱又温暖的伙伴并肩作战，每天干活都更有动力啦～`;
+    }
+    return `想和大家分享一个很开心的感受：${trimmed}，希望这份好状态一直延续下去，大家一起加油！`;
+  }
+
+  function localPolishNeutralZh(cleanText) {
+    const trimmed = String(cleanText || '').trim().replace(/[。！!～~\s]+$/, '');
+    if (!trimmed) return '分享一点最近的工作观察，欢迎大家一起交流探讨～';
+    if (/建议|希望|期待|不妨|可否|能否|想问|请问/.test(trimmed)) {
+      return `${trimmed}，期待和大家一起交流看看有没有更好的实践思路～`;
+    }
+    return `分享一点最近的工作观察：${trimmed}，欢迎感兴趣的同学一起讨论交流～`;
+  }
+
+  function localPolishConstructiveText(rawText) {
+    let clean = String(rawText || '').trim();
     if (!clean) return { polishedText: '', improvedNote: '' };
+    if (global.DioramaHRBP && typeof global.DioramaHRBP.scrubPiiPlainText === 'function') {
+      clean = global.DioramaHRBP.scrubPiiPlainText(clean) || clean;
+    }
     const guard = detectLocalInappropriateSpeech(clean);
     if (guard.triggered && guard.tier === 'block') {
       return {
         blocked: true,
         polishedText: clean,
-        improvedNote: '🛡️ 小绿护栏提示：当前输入暂无具体工作场景问题。请补充遇到的工具或协作卡点，AI 即可帮你转换为温和得体的建议！',
+        improvedNote: '🛡️ 小绿护栏提示：当前输入暂无具体工作场景内容。请补充想分享的感受、观察或协作建议，AI 即可帮你润色得更自然得体！',
+      };
+    }
+    const sentiment = detectLocalVoiceSentiment(clean);
+    if (sentiment === 'positive') {
+      return {
+        blocked: false,
+        sentiment: 'positive',
+        polishedText: localPolishPositiveZh(clean),
+        improvedNote: '✨ 已保留你的正向心声，润色得更温暖自然（可随时一键还原）',
+      };
+    }
+    if (sentiment === 'neutral') {
+      return {
+        blocked: false,
+        sentiment: 'neutral',
+        polishedText: localPolishNeutralZh(clean),
+        improvedNote: '✨ 已隐去敏感特征并润色得更自然清晰，完整保留你的原意（可随时一键还原）',
       };
     }
     const polishedText = autoConvertConstructiveZh(clean, false);
     return {
       blocked: false,
+      sentiment: 'venting',
       polishedText,
       improvedNote: '✨ 已自动隐去敏感特征并将原话转换为自然温和的改进建议（可随时一键还原）',
     };
@@ -8887,22 +8946,52 @@
           treeWallRuntime.polishing = true;
           renderWall(0);
 
-          const res = await apiTreeRequest('/api/oasis/tree_polish', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: curTxt }),
-          });
+          const preGuard = detectLocalInappropriateSpeech(curTxt);
+          if (preGuard.triggered && preGuard.tier === 'block') {
+            treeWallRuntime.polishing = false;
+            treeWallRuntime.originalBeforePolish = '';
+            treeWallRuntime.guardrailAlert = '🛡️ 小绿护栏提示：当前输入暂无具体工作场景内容。请补充想分享的感受、观察或协作建议，AI 即可帮你润色！';
+            notifyWhisper(treeWallRuntime.guardrailAlert);
+            renderWall(0);
+            return;
+          }
+
+          let res = null;
+          // 1. Prefer real LLM polish (`window.DioramaAI.polishWorldTreeVoice`) so cloud_sync & AI Gateway use live AI!
+          if (global.DioramaAI && typeof global.DioramaAI.polishWorldTreeVoice === 'function') {
+            try {
+              const aiRes = await global.DioramaAI.polishWorldTreeVoice(curTxt, { lang: getLang() });
+              if (aiRes && aiRes.ok && aiRes.polishedText) {
+                const origSent = detectLocalVoiceSentiment(curTxt);
+                // Guardrail: never allow positive praise to be mis-rewritten into a blocker ("小卡点")!
+                if (!(origSent === 'positive' && /小卡点|存在卡点|改进建议|梳理优化/.test(aiRes.polishedText))) {
+                  res = aiRes;
+                }
+              }
+            } catch (_) {}
+          }
+          // 2. Fallback to backend `/api/oasis/tree_polish` when running with local/enterprise BFF
+          if (!res || !res.ok || !res.polishedText) {
+            const apiRes = await apiTreeRequest('/api/oasis/tree_polish', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: curTxt }),
+            });
+            if (apiRes && (apiRes.blocked || (apiRes.ok && apiRes.polishedText))) {
+              res = apiRes;
+            }
+          }
           treeWallRuntime.polishing = false;
           if (res && res.blocked) {
             treeWallRuntime.originalBeforePolish = '';
-            treeWallRuntime.guardrailAlert = String(res.guardrailMessage || '🛡️ 小绿护栏提示：请补充具体的工具或协作卡点后再润色。');
+            treeWallRuntime.guardrailAlert = String(res.guardrailMessage || '🛡️ 小绿护栏提示：请补充具体的工作感受或协作建议后再润色。');
             notifyWhisper(treeWallRuntime.guardrailAlert);
             renderWall(0);
             return;
           }
           if (res && res.ok && res.polishedText) {
             treeWallRuntime.composeText = String(res.polishedText);
-            treeWallRuntime.polishNote = String(res.improvedNote || '✨ 已转化为自然温和的建设性表达（可随时还原）');
+            treeWallRuntime.polishNote = String(res.improvedNote || '✨ 已润色为更自然温暖的表达（可随时一键还原）');
           } else {
             const fb = localPolishConstructiveText(curTxt);
             if (fb.blocked) {
@@ -11590,7 +11679,7 @@
       if (!subEl) return;
       const passportBanner = curPassport.canClaim
         ? `<div class="rule-banner warn" style="margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-             <span>🛂 <b>11部门采风集章护照已集满 6/6！</b>快领你的跨部采风好礼！</span>
+             <span>🛂 <b>跨区田园采风集章护照已集满 6/6！</b>快领你的采风好礼！</span>
              <button type="button" class="btn xs amber" data-claim-passport="1">🎁 领跨部采风礼盒 (+40✨ + 💎紫水晶×1)</button>
            </div>`
         : '';
@@ -13267,6 +13356,8 @@
     onPlayerMoved,
     getActiveEntity: () => activeEntity,
     toast: notifyWhisper,
+    localPolishConstructiveText,
+    detectLocalVoiceSentiment,
   };
 
   global.OasisDialogue = publicApi;

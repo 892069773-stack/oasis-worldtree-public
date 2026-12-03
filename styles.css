@@ -4468,4 +4468,319 @@ button.hud-bag-btn {
   z-index: 10700;
 }
 
+/* ============================================================================
+ * v33.5 Categorized Quick-Teleport Drawer (`#quick-tp-drawer`)
+ * 5 Color-Accented Functional Zones · Warm Storybook Parchment (Zero Blur)
+ * ============================================================================ */
+@keyframes quickTpDrawerPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#hud-quick-teleport .quick-tp-drawer {
+  display: none;
+  width: min(940px, calc(100vw - 24px));
+  max-width: min(940px, calc(100vw - 24px));
+  max-height: min(74vh, 520px);
+  overflow-y: auto;
+  padding: 10px 11px;
+  border-radius: 20px;
+  background: #FFF8EA;
+  border: 3px solid #1E1B18;
+  box-shadow: 0 6px 0 #1E1B18, 0 18px 36px rgba(30, 27, 24, 0.28);
+  white-space: normal;
+}
+
+#hud-quick-teleport.expanded .quick-tp-drawer {
+  display: block;
+  animation: quickTpDrawerPopIn 0.16s ease-out both;
+}
+
+body.dialogue-open #hud-quick-teleport .quick-tp-drawer {
+  display: none !important;
+}
+
+.quick-tp-grid {
+  display: grid;
+  grid-template-columns: minmax(154px, 1.05fr) minmax(292px, 2fr) minmax(168px, 1.15fr) minmax(168px, 1.15fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.quick-tp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px 8px;
+  border-radius: 14px;
+  border: 2px solid #2A231D;
+  background: #FAF1DE;
+  min-width: 0;
+}
+
+.quick-tp-group.cat-social {
+  grid-column: 1 / -1;
+}
+
+.quick-tp-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.quick-tp-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  line-height: 1.35;
+  border: 1.5px solid #1E1B18;
+  box-shadow: 0 1.5px 0 rgba(30, 27, 24, 0.72);
+  white-space: nowrap;
+}
+
+/* Category 1: 💬 匿名聊天 (sky / emerald) */
+.quick-tp-group.cat-anon {
+  background: #EEFBF6;
+  border-color: #0F766E;
+}
+.quick-tp-group.cat-anon .quick-tp-cat-pill {
+  background: linear-gradient(135deg, #E0F2FE 0%, #A7F3D0 100%);
+  border-color: #0F766E;
+  color: #064E3B;
+}
+
+/* Category 2: ⚡ AI First 区域 (amber / teal) */
+.quick-tp-group.cat-aifirst {
+  background: #FEFCE8;
+  border-color: #B45309;
+}
+.quick-tp-group.cat-aifirst .quick-tp-cat-pill {
+  background: linear-gradient(135deg, #FDE68A 0%, #99F6E4 100%);
+  border-color: #B45309;
+  color: #78350F;
+}
+
+/* Category 3: 🎰 星光抽卡 (violet / gold) */
+.quick-tp-group.cat-gacha {
+  background: #F5F3FF;
+  border-color: #6D28D9;
+}
+.quick-tp-group.cat-gacha .quick-tp-cat-pill {
+  background: linear-gradient(135deg, #DDD6FE 0%, #FDE68A 100%);
+  border-color: #6D28D9;
+  color: #4C1D95;
+}
+
+/* Category 4: 🎁 星光兑换 (rose / gold) */
+.quick-tp-group.cat-redeem {
+  background: #FFF1F2;
+  border-color: #BE123C;
+}
+.quick-tp-group.cat-redeem .quick-tp-cat-pill {
+  background: linear-gradient(135deg, #FECDD3 0%, #FDE68A 100%);
+  border-color: #BE123C;
+  color: #881337;
+}
+
+/* Category 5: 🤝 社交区域 (warm cream) */
+.quick-tp-group.cat-social {
+  background: #F6ECDA;
+  border-color: #854D0E;
+}
+.quick-tp-group.cat-social .quick-tp-cat-pill {
+  background: linear-gradient(135deg, #FEF3C7 0%, #EED9B7 100%);
+  border-color: #854D0E;
+  color: #451A03;
+}
+
+.quick-tp-group-btns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  flex: 1;
+  align-items: stretch;
+}
+.quick-tp-group-btns.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quick-tp-group-btns.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.quick-tp-drawer .quick-tp-btn.mvp-dest {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px !important;
+  border-radius: 11px !important;
+  border: 2px solid #1E1B18 !important;
+  background: #FFFDF7 !important;
+  color: #1E1B18 !important;
+  box-shadow: 0 2px 0 #1E1B18 !important;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.24;
+  min-width: 0;
+}
+
+.quick-tp-drawer .quick-tp-btn.mvp-dest .quick-tp-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.24;
+  letter-spacing: 0.1px;
+}
+
+.quick-tp-drawer .quick-tp-btn.mvp-dest .quick-tp-sub {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.28;
+  opacity: 0.82;
+  margin-top: 1px;
+}
+
+.quick-tp-drawer .quick-tp-btn.cat-btn-anon:hover {
+  background: #D1FAE5 !important;
+  color: #064E3B !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-anon.active {
+  background: #059669 !important;
+  color: #FFFFFF !important;
+  border-color: #1E1B18 !important;
+  box-shadow: 0 2px 0 #1E1B18, 0 0 0 2px #6EE7B7 !important;
+}
+
+.quick-tp-drawer .quick-tp-btn.cat-btn-aifirst:hover {
+  background: #FEF08A !important;
+  color: #78350F !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-aifirst.active {
+  background: #0F766E !important;
+  color: #FFFFFF !important;
+  border-color: #1E1B18 !important;
+  box-shadow: 0 2px 0 #1E1B18, 0 0 0 2px #FCD34D !important;
+}
+
+.quick-tp-drawer .quick-tp-btn.cat-btn-gacha {
+  background: #EDE9FE !important;
+  color: #4C1D95 !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-gacha:hover {
+  background: #DDD6FE !important;
+  color: #3B0764 !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-gacha.active {
+  background: #7C3AED !important;
+  color: #FFFFFF !important;
+  border-color: #1E1B18 !important;
+  box-shadow: 0 2px 0 #1E1B18, 0 0 0 2px #FACC15 !important;
+}
+
+.quick-tp-drawer .quick-tp-btn.cat-btn-redeem {
+  background: #FFFDF9 !important;
+  color: #881337 !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-redeem:hover {
+  background: #FFE4E6 !important;
+  color: #881337 !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-redeem.active {
+  background: #E11D48 !important;
+  color: #FFFFFF !important;
+  border-color: #1E1B18 !important;
+  box-shadow: 0 2px 0 #1E1B18, 0 0 0 2px #FDE047 !important;
+}
+
+.quick-tp-drawer .quick-tp-btn.cat-btn-social {
+  background: #FFFBF2 !important;
+  color: #1E1B18 !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-social.genshin-gold {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-social:hover {
+  background: #FDE68A !important;
+  color: #1E1B18 !important;
+}
+.quick-tp-drawer .quick-tp-btn.cat-btn-social.active {
+  background: #16A34A !important;
+  color: #FFFFFF !important;
+  border-color: #1E1B18 !important;
+  box-shadow: 0 2px 0 #1E1B18, 0 0 0 2px #FDE047 !important;
+}
+
+.quick-tp-drawer .quick-tp-btn.mvp-dest.active .quick-tp-sub {
+  opacity: 0.96;
+}
+
+.quick-tp-phase2-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .quick-tp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quick-tp-group.cat-aifirst,
+  .quick-tp-group.cat-social {
+    grid-column: 1 / -1;
+  }
+  .quick-tp-group-btns.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hud-worldmap-btn.active {
+  background: #0F766E !important;
+  color: #FFFFFF !important;
+  border-color: #1E1B18 !important;
+}
+
+@media (max-width: 560px) {
+  #hud-quick-teleport .quick-tp-drawer {
+    padding: 8px;
+    border-radius: 16px;
+  }
+  .quick-tp-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .quick-tp-group-btns.cols-2,
+  .quick-tp-group-btns.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quick-tp-drawer .quick-tp-btn.mvp-dest {
+    min-height: 44px;
+    padding: 5px 6px !important;
+  }
+  .quick-tp-drawer .quick-tp-btn.mvp-dest .quick-tp-title {
+    font-size: 11.5px;
+  }
+}
+
+
 

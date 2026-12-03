@@ -5763,6 +5763,80 @@
     };
   }
 
+  async function polishWorldTreeVoice(rawText, opts = {}) {
+    const clean = String(rawText || '').trim();
+    if (!clean) {
+      return { ok: false, error: 'empty_text' };
+    }
+    const lang = (opts && opts.lang) || 'zh';
+    const sysPrompt = lang === 'en'
+      ? [
+          'You are a warm workplace communication assistant for an anonymous team World Tree board.',
+          'Step 1: Accurately identify the speaker\'s REAL sentiment: "positive" (praise, good vibe, gratitude, progress), "constructive" (neutral idea/observation), or "venting" (frustration, blocker, harsh complaint).',
+          'Step 2: Polish the message while 100% PRESERVING its true sentiment and factual meaning. NEVER turn positive praise or good news into a complaint or blocker!',
+          'If positive: make it warm, sincere, and uplifting (1-2 natural sentences).',
+          'If venting/complaint: soften harsh wording into polite, constructive feedback without inventing facts.',
+          'Return STRICT JSON ONLY: {"sentiment":"positive|constructive|venting","polishedText":"...","improvedNote":"..."}.',
+        ].join('\n')
+      : [
+          '你是团队匿名「世界树」心声看板的温和润色助手。',
+          '第一步：准确判断用户原话的真实情感倾向：',
+          '- "positive"：正向夸奖、鼓励、感谢、团队氛围变好、开心分享（例如「部门里ai first的氛围在越来越好」）；',
+          '- "constructive"：中立想法、日常观察、温和提议；',
+          '- "venting"：吐槽、工作卡点、不满抱怨或激烈措辞。',
+          '第二步：在100%忠实保留原话真实情感与核心事实的前提下进行自然润色：',
+          '- 如果原话是正向夸赞/好氛围/积极进展，绝对禁止扭曲成「遇到卡点/建议优化/问题反馈」，必须保留赞美与鼓励语气，润色得温暖、真诚、有感染力（1~2句自然口语，不官僚不套话）；',
+          '- 如果原话是吐槽抱怨或情绪激烈，才柔化尖锐措辞，转化为温和得体的建设性改进建议（不得凭空捏造事实）；',
+          '- 如果原话是中立观察或正常建议，让表达更清晰友善，保留原意。',
+          '- 顺手隐去真实姓名/工号/手机号等个人敏感特征。',
+          '严格仅输出 JSON：{"sentiment":"positive|constructive|venting","polishedText":"润色后的完整文本","improvedNote":"一句简短的润色说明（带✨开头）"}',
+        ].join('\n');
+
+    const userPrompt = `用户原话（请忠实保持原意与情感方向）：\n${clean.slice(0, 480)}`;
+    const messages = [
+      { role: 'system', content: sysPrompt },
+      { role: 'user', content: userPrompt },
+    ];
+
+    try {
+      let llmRes = null;
+      if (hasCloudModelSdk()) {
+        llmRes = await callPopSdkChatJson(messages, {
+          temperature: 0.35,
+          maxTokens: 320,
+          timeoutMs: 9000,
+        });
+      }
+      if ((!llmRes || !llmRes.ok) && runtimeGatewayConfig.apiKey) {
+        llmRes = await callai_gatewayJson(messages, {
+          model: runtimeGatewayConfig.model || DEFAULT_MODEL,
+          temperature: 0.35,
+          maxTokens: 320,
+          timeoutMs: 9000,
+        });
+      }
+      const d = llmRes && llmRes.ok && llmRes.data && typeof llmRes.data === 'object' ? llmRes.data : null;
+      const polished = d && typeof d.polishedText === 'string' ? d.polishedText.trim() : '';
+      if (polished && polished.length >= 4) {
+        const sentiment = String(d.sentiment || 'constructive').toLowerCase();
+        const defaultNote = sentiment === 'positive'
+          ? '✨ AI 已保留你的正向心声，润色得更温暖自然（可随时一键还原）'
+          : (sentiment === 'venting'
+            ? '✨ AI 已自动隐去敏感特征并柔化语气，转化为温和得体的改进建议（可随时一键还原）'
+            : '✨ AI 已帮你润色得更清晰自然，保留原意（可随时一键还原）');
+        return {
+          ok: true,
+          sentiment,
+          polishedText: polished.slice(0, 360),
+          improvedNote: (typeof d.improvedNote === 'string' && d.improvedNote.trim()) ? d.improvedNote.trim().slice(0, 90) : defaultNote,
+          source: llmRes.source || 'llm',
+          modelUsed: llmRes.model || '',
+        };
+      }
+    } catch (_) {}
+    return { ok: false, error: 'llm_unavailable' };
+  }
+
   global.DioramaAI = {
     VERSION: '34.0.0-gpt62sol-zip-smartguide',
     DEFAULT_MODEL,
@@ -5784,6 +5858,7 @@
     callai_gatewayChatText,
     moderateUgcText,
     moderateUgcTextLocal,
+    polishWorldTreeVoice,
     chatWithPersona,
     resolveSmartGuideIntent,
     clearSmartGuideMemory,

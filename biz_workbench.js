@@ -1784,15 +1784,118 @@
       openInstantWardrobeOverlay();
       return { ok: true, action: 'wardrobe_overlay', target: 'wardrobe' };
     }
-    const safeTarget = (m === 'bazaar' || m === 'neighbor' || !m) ? 'workshop' : m;
+    const safeTarget = (m === 'bazaar' || m === 'neighbor' || !m) ? 'skill_plaza' : m;
     const ds = getDS();
     if (global.OasisDialogue && typeof global.OasisDialogue.close === 'function') {
       try { global.OasisDialogue.close(); } catch (_) {}
     }
-    if (ds && typeof ds.switchMap === 'function') {
+    if (global.DioramaEngine && typeof global.DioramaEngine.switchScene === 'function') {
+      global.DioramaEngine.switchScene(safeTarget, null, { force: true });
+    } else if (ds && typeof ds.switchMap === 'function') {
       ds.switchMap(safeTarget);
     }
     return { ok: true, action: 'switch_map', target: safeTarget };
+  }
+
+  // v33.5 Anonymous Skill Garden Helpers (3 Role Zones × 4 Country Garden Maps = 12 Zones)
+  const SKILL_GARDEN_ROLES_BIZ = Object.freeze({
+    bizdriver:   Object.freeze({ id: 'bizdriver',   icon: '🚀', labelZh: 'BizDriver 业务增长',   shortZh: 'BizDriver',   legacyRole: 'Business Driver', pizzaRoleId: 'biz_driver' }),
+    architect:   Object.freeze({ id: 'architect',   icon: '🛠️', labelZh: 'Architect 技术架构',   shortZh: 'Architect',   legacyRole: 'Architect',       pizzaRoleId: 'architect' }),
+    prodbuilder: Object.freeze({ id: 'prodbuilder', icon: '🎨', labelZh: 'ProdBuilder 产品创变', shortZh: 'ProdBuilder', legacyRole: 'Product Builder', pizzaRoleId: 'prod_builder' }),
+  });
+
+  const SKILL_GARDEN_MAPS_BIZ = Object.freeze({
+    cn: Object.freeze({ id: 'cn', flag: '🇨🇳', labelZh: '中国 · 青绿梯田园', shortZh: '🇨🇳 中国青绿梯田' }),
+    us: Object.freeze({ id: 'us', flag: '🇺🇸', labelZh: '美国 · 阳光果庄园', shortZh: '🇺🇸 美国阳光果庄' }),
+    sg: Object.freeze({ id: 'sg', flag: '🇸🇬', labelZh: '新加坡 · 热带花田', shortZh: '🇸🇬 新加坡热带花田' }),
+    jp: Object.freeze({ id: 'jp', flag: '🇯🇵', labelZh: '日本 · 樱木森田园', shortZh: '🇯🇵 日本樱木森田' }),
+  });
+
+  function resolveBizSkillRoleZone(rawRole) {
+    const ds = getDS();
+    if (ds && typeof ds.normalizeSkillRoleZone === 'function') {
+      return ds.normalizeSkillRoleZone(rawRole);
+    }
+    const s = String(rawRole || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s.includes('biz') || s.includes('business') || s.includes('业务') || s.includes('增长')) return 'bizdriver';
+    if (s.includes('arch') || s.includes('技术') || s.includes('架构')) return 'architect';
+    return 'prodbuilder';
+  }
+
+  function resolveBizSkillGardenMap(rawMap) {
+    const ds = getDS();
+    if (ds && typeof ds.normalizeSkillGardenMap === 'function') {
+      return ds.normalizeSkillGardenMap(rawMap);
+    }
+    const s = String(rawMap || '').trim().toLowerCase();
+    return SKILL_GARDEN_MAPS_BIZ[s] ? s : 'cn';
+  }
+
+  function getActiveSkillGardenZoneMeta(roleOpt, mapOpt) {
+    const ds = getDS();
+    if (ds && typeof ds.getSkillGardenZone === 'function') {
+      const z = ds.getSkillGardenZone(roleOpt, mapOpt);
+      if (z && z.roleZone && z.gardenMap) {
+        const roleMeta = z.roleMeta || SKILL_GARDEN_ROLES_BIZ[z.roleZone] || SKILL_GARDEN_ROLES_BIZ.prodbuilder;
+        const mapMeta = z.mapMeta || SKILL_GARDEN_MAPS_BIZ[z.gardenMap] || SKILL_GARDEN_MAPS_BIZ.cn;
+        return {
+          roleZone: z.roleZone,
+          gardenMap: z.gardenMap,
+          zoneKey: z.zoneKey || `${z.roleZone}:${z.gardenMap}`,
+          roleMeta,
+          mapMeta,
+          zoneTag: `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.shortZh || mapMeta.labelZh}`,
+        };
+      }
+    }
+    const st = getState();
+    const roleZone = resolveBizSkillRoleZone(roleOpt || st?.skillRoleZone || st?.pizzaRole || st?.myRole);
+    const gardenMap = resolveBizSkillGardenMap(mapOpt || st?.skillGardenMap || st?.countryWing || 'cn');
+    const roleMeta = SKILL_GARDEN_ROLES_BIZ[roleZone] || SKILL_GARDEN_ROLES_BIZ.prodbuilder;
+    const mapMeta = SKILL_GARDEN_MAPS_BIZ[gardenMap] || SKILL_GARDEN_MAPS_BIZ.cn;
+    return {
+      roleZone,
+      gardenMap,
+      zoneKey: `${roleZone}:${gardenMap}`,
+      roleMeta,
+      mapMeta,
+      zoneTag: `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.shortZh}`,
+    };
+  }
+
+  // Collect ALL Skills across ALL 12 (roleZone × gardenMap) zones for AI-01 cross-zone anti-plagiarism scanning
+  function collectAllCrossZoneSkills() {
+    const ds = getDS();
+    const st = getState();
+    const corpus = [];
+    const seen = new Set();
+    const pushItem = (w) => {
+      if (!w || typeof w !== 'object') return;
+      const title = String(w.title || '').trim();
+      const body = String(w.body || w.content || w.template || w.summary || w.desc || '').trim();
+      if (!title && !body) return;
+      const key = `${title.toLowerCase()}::${body.slice(0, 64).toLowerCase()}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      corpus.push({
+        workId: w.workId || w.id || `cz_${corpus.length}`,
+        title,
+        summary: String(w.summary || w.desc || body).slice(0, 300),
+        body,
+        content: body,
+        roleZone: w.roleZone || resolveBizSkillRoleZone(w.roleId || w.role),
+        gardenMap: w.gardenMap || 'cn',
+        deptName: w.zoneLabel || w.deptName || w.dept || '匿名 Skill 田园',
+      });
+    };
+    if (ds && typeof ds.getAllSkillGardenWorks === 'function') {
+      try { ds.getAllSkillGardenWorks().forEach(pushItem); } catch (_) {}
+    }
+    if (st && Array.isArray(st.prompts)) {
+      st.prompts.forEach(pushItem);
+    }
+    Object.values(NEIGHBOR_DEPT_RECIPES).flat().forEach(pushItem);
+    return corpus;
   }
 
   function runGenerator(kind, customParams) {
@@ -1916,14 +2019,32 @@
     const ds = getDS();
     if (!st) return { ok: false, reason: 'no_state' };
 
-    const roleSpec = resolvePizzaRoleSpec(payload?.role || payload?.roleId || getActivePizzaRoleSpec(st).legacyRole);
+    const roleSpec = resolvePizzaRoleSpec(payload?.role || payload?.roleZone || payload?.roleId || getActivePizzaRoleSpec(st).legacyRole);
     const role = roleSpec.legacyRole;
+    const zoneMeta = getActiveSkillGardenZoneMeta(payload?.roleZone || roleSpec.id, payload?.gardenMap);
     const title = String(payload?.title || '').trim();
     const body = String(payload?.body ?? payload?.prompt ?? payload?.desc ?? '').trim();
     if (!title || !body) {
       uiSession.lastRewardNotice = '⚠️ 标题和提问词内容都填上才能分享给同事哦！';
       refreshMountedContainers();
       return { ok: false, reason: 'empty' };
+    }
+
+    // AI-01 Cross-Zone Skill Anti-Plagiarism Gate (scans ALL 12 roleZone × gardenMap zones)
+    if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginalitySync === 'function') {
+      try {
+        const origChk = global.DioramaAI.verifySkillUploadOriginalitySync(
+          { title, summary: body, body, content: body, deptName: zoneMeta.zoneTag },
+          collectAllCrossZoneSkills()
+        );
+        if (origChk && origChk.allowed === false) {
+          AudioEngine.sfx('error');
+          uiSession.lastRewardNotice = origChk.reason || '🛡️ 跨区防抄袭拦截：检测到与全站 12 座 Skill 田园已有作品高度相似，禁止微改搬运（+0✨）！';
+          logMsg(uiSession.lastRewardNotice);
+          refreshMountedContainers();
+          return { ok: false, blocked: true, duplicate: Boolean(origChk.duplicate), reason: origChk.matchType || 'duplicate_skill_blocked', check: origChk };
+        }
+      } catch (_) {}
     }
 
     const pubFp = `${title.toLowerCase()}|${body.toLowerCase()}`.replace(/\s+/g, ' ');
@@ -1938,10 +2059,14 @@
     const item = {
       id: newId,
       role,
+      roleZone: zoneMeta.roleZone,
+      gardenMap: zoneMeta.gardenMap,
+      zoneKey: zoneMeta.zoneKey,
+      zoneTag: zoneMeta.zoneTag,
       title: title.slice(0, 90),
       body: body.slice(0, 1200),
       uses: 1,
-      author: st.playerName || st.anonId || '工区同事',
+      author: `${zoneMeta.zoneTag} · 匿名共创`,
     };
     addBoundedSet(rewardedPromptCopies, newId, 96);
     if (!Array.isArray(st.prompts)) st.prompts = [];
@@ -1989,9 +2114,10 @@
       if (found) basePrompt = getHumanPromptDisplay(found);
     }
 
-    const rawRoleHint = customPayload?.roleId || customPayload?.role || (basePrompt && basePrompt.role) || getActivePizzaRoleSpec(st).id;
+    const rawRoleHint = customPayload?.roleZone || customPayload?.roleId || customPayload?.role || (basePrompt && basePrompt.role) || getActivePizzaRoleSpec(st).id;
     const roleSpec = resolvePizzaRoleSpec(rawRoleHint);
     const roleId = resolveExternalPizzaRoleId(roleSpec);
+    const zoneMeta = getActiveSkillGardenZoneMeta(customPayload?.roleZone || roleSpec.id, customPayload?.gardenMap);
 
     let title = String(customPayload?.title ?? (basePrompt ? basePrompt.title : '') ?? '').replace(/\s+/g, ' ').trim();
     let rawDesc = String(customPayload?.desc ?? customPayload?.body ?? (basePrompt ? basePrompt.body : '') ?? '').trim();
@@ -2007,16 +2133,39 @@
     const safeDesc = inspectSensitiveMaskStats(rawDesc).cleaned.slice(0, 1200);
     const safeTitle = inspectSensitiveMaskStats(title).cleaned.slice(0, 90);
 
+    // AI-01 Cross-Zone Skill Anti-Plagiarism Gate across ALL 12 (roleZone × gardenMap) zones!
+    if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginalitySync === 'function') {
+      try {
+        const origChk = global.DioramaAI.verifySkillUploadOriginalitySync(
+          { title: safeTitle, summary: safeDesc, body: safeDesc, content: safeDesc, deptName: zoneMeta.zoneTag },
+          collectAllCrossZoneSkills()
+        );
+        if (origChk && origChk.allowed === false) {
+          AudioEngine.sfx('error');
+          const errMsg = sanitizeNoRankText(origChk.reason || '🛡️ 跨区防抄袭拦截：检测到与全站 12 座 Skill 田园已有作品雷同，不允许微改上传刷星光（+0✨）！');
+          uiSession.deskNotice = errMsg;
+          uiSession.lastRewardNotice = errMsg;
+          logMsg(errMsg);
+          refreshMountedContainers();
+          return { ok: false, blocked: true, duplicate: Boolean(origChk.duplicate), reason: 'duplicate_skill_blocked', check: origChk };
+        }
+      } catch (_) {}
+    }
+
     // Keep user-created workflow pinned in D-08 local prompt library as well
     if (st && Array.isArray(st.prompts) && !st.prompts.some(p => p && p.title === safeTitle)) {
       const localId = 'p_wf_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       st.prompts.unshift({
         id: localId,
         role: roleSpec.legacyRole,
+        roleZone: zoneMeta.roleZone,
+        gardenMap: zoneMeta.gardenMap,
+        zoneKey: zoneMeta.zoneKey,
+        zoneTag: zoneMeta.zoneTag,
         title: safeTitle,
         body: safeDesc,
         uses: 1,
-        author: st.playerName || st.anonId || 'D-08 实战贡献',
+        author: `${zoneMeta.zoneTag} · 匿名共创`,
       });
       if (st.prompts.length > 48) st.prompts.length = 48;
       if (Array.isArray(st.starredPromptIds) && !st.starredPromptIds.includes(localId)) {
@@ -2028,6 +2177,8 @@
     let uploadRes = ds?.uploadAiWorkflow?.({
       title: safeTitle,
       roleId,
+      roleZone: zoneMeta.roleZone,
+      gardenMap: zoneMeta.gardenMap,
       desc: safeDesc,
     });
 
@@ -2035,6 +2186,8 @@
       uploadRes = ds?.uploadAiWorkflow?.({
         title: safeTitle,
         roleId: roleSpec.code,
+        roleZone: zoneMeta.roleZone,
+        gardenMap: zoneMeta.gardenMap,
         desc: safeDesc,
       });
     }
@@ -2097,8 +2250,8 @@
       (uploadRes && typeof uploadRes.message === 'string' && uploadRes.message.trim())
         ? uploadRes.message.trim()
         : (rewardedPts > 0
-            ? `🐪 已把《${safeTitle}》（${roleSpec.badge}）同步给东门基地游走商人！入账 +${rewardedPts}✨ 并计入礼遇兑奖进度！`
-            : `🐪 已更新《${safeTitle}》（${roleSpec.badge}）至东门基地游走商人秘籍池！`)
+            ? `🌾 已匿名种入【${zoneMeta.zoneTag}】Skill 田园《${safeTitle}》！入账 +${rewardedPts}✨！`
+            : `🌾 已匿名同步《${safeTitle}》至【${zoneMeta.zoneTag}】Skill 田园！`)
     );
     uiSession.deskNotice = successMsg;
     uiSession.lastRewardNotice = successMsg;
@@ -2108,10 +2261,147 @@
       ok: true,
       title: safeTitle,
       roleId,
+      roleZone: zoneMeta.roleZone,
+      gardenMap: zoneMeta.gardenMap,
+      zoneKey: zoneMeta.zoneKey,
+      zoneTag: zoneMeta.zoneTag,
       desc: safeDesc,
       rewardPoints: rewardedPts,
       result: uploadRes,
     };
+  }
+
+  // v33.5 Async Cross-Zone Verified Skill Upload (Runs full AI-01 verifySkillUploadOriginality across ALL 12 zones!)
+  async function uploadSkillToGardenZone(payload = {}) {
+    const ds = getDS();
+    const zoneMeta = getActiveSkillGardenZoneMeta(payload.roleZone || payload.roleId || payload.role, payload.gardenMap);
+    const safeTitle = inspectSensitiveMaskStats(String(payload.title || '').replace(/\s+/g, ' ').trim()).cleaned.slice(0, 90);
+    const safeBody = inspectSensitiveMaskStats(String(payload.body ?? payload.desc ?? payload.content ?? '').trim()).cleaned.slice(0, 1800);
+    if (!safeTitle || !safeBody) {
+      return { ok: false, reason: 'empty', message: '⚠️ 请填写 Skill 标题与实战步骤/Prompt 内容后再发布！' };
+    }
+    const corpus12 = collectAllCrossZoneSkills();
+    if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginality === 'function') {
+      try {
+        const aiCheck = await global.DioramaAI.verifySkillUploadOriginality(
+          {
+            title: safeTitle,
+            summary: safeBody.slice(0, 280),
+            body: safeBody,
+            content: safeBody,
+            deptName: zoneMeta.zoneTag,
+            roleZone: zoneMeta.roleZone,
+            gardenMap: zoneMeta.gardenMap,
+          },
+          corpus12
+        );
+        if (aiCheck && aiCheck.allowed === false) {
+          AudioEngine.sfx('error');
+          const msg = sanitizeNoRankText(aiCheck.reason || '🛡️ 跨区防抄袭拦截：与全站 12 座 Skill 田园已有作品高度相似，请提交原创实践（+0✨）！');
+          uiSession.lastRewardNotice = msg;
+          logMsg(msg);
+          return { ok: false, blocked: true, duplicate: Boolean(aiCheck.duplicate), reason: 'duplicate_skill_blocked', message: msg, check: aiCheck };
+        }
+      } catch (_) {}
+    }
+    if (ds && typeof ds.setSkillGardenZone === 'function' && payload.switchToZone) {
+      ds.setSkillGardenZone(zoneMeta.roleZone, zoneMeta.gardenMap, { silent: true });
+    }
+    return shareAiWorkflowToMerchant({
+      roleZone: zoneMeta.roleZone,
+      gardenMap: zoneMeta.gardenMap,
+      title: safeTitle,
+      desc: safeBody,
+      body: safeBody,
+    });
+  }
+
+  function openSkillUploadModal(opts = {}) {
+    if (typeof document === 'undefined' || !document.body) return false;
+    const modalId = 'oasis-biz-skill-upload-modal';
+    const prev = document.getElementById(modalId);
+    if (prev) prev.remove();
+
+    const initZone = getActiveSkillGardenZoneMeta(opts.roleZone, opts.gardenMap);
+    let selRole = initZone.roleZone;
+    let selMap = initZone.gardenMap;
+
+    const wrap = document.createElement('div');
+    wrap.id = modalId;
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:10980;background:rgba(30,27,24,0.64);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;';
+
+    const renderModalBody = (statusMsg = '', isErr = false) => {
+      const zNow = getActiveSkillGardenZoneMeta(selRole, selMap);
+      const roleBtns = Object.values(SKILL_GARDEN_ROLES_BIZ).map(r => {
+        const act = r.id === selRole;
+        return `<button type="button" data-sgu-role="${r.id}" style="padding:6px 10px;border-radius:10px;border:2px solid #1E1B18;background:${act ? '#FDE68A' : '#FFFDF7'};box-shadow:${act ? '0 2px 0 #1E1B18' : 'none'};font-size:12px;font-weight:900;color:#1E1B18;cursor:pointer;">${r.icon} ${esc(r.labelZh)}</button>`;
+      }).join('');
+      const mapBtns = Object.values(SKILL_GARDEN_MAPS_BIZ).map(m => {
+        const act = m.id === selMap;
+        return `<button type="button" data-sgu-map="${m.id}" style="padding:6px 10px;border-radius:10px;border:2px solid #1E1B18;background:${act ? '#A7F3D0' : '#FFFDF7'};box-shadow:${act ? '0 2px 0 #1E1B18' : 'none'};font-size:12px;font-weight:900;color:#1E1B18;cursor:pointer;">${esc(m.shortZh)}</button>`;
+      }).join('');
+      const curTitle = wrap.querySelector('[data-sgu-field="title"]')?.value || '';
+      const curBody = wrap.querySelector('[data-sgu-field="body"]')?.value || '';
+      wrap.innerHTML = [
+        '<div role="dialog" aria-label="匿名上传原创 Skill 到 3角色×4国田园" style="width:min(620px,95vw);background:#FFF8EA;border:3px solid #1E1B18;border-radius:20px;box-shadow:0 10px 0 #1E1B18,0 24px 48px rgba(30,27,24,0.42);padding:18px 20px;color:#1E1B18;display:flex;flex-direction:column;gap:11px;">',
+        '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1E1B18;padding-bottom:10px;">',
+        '    <div>',
+        '      <div style="font-size:16px;font-weight:900;">🌾 匿名发布原创 Skill · 3角色 × 4国田园</div>',
+        '      <div style="font-size:11.5px;font-weight:700;color:#57534E;margin-top:2px;">🔒 100% 匿名归档，不展示真实子部门与姓名 · 跨 12 区防抄袭微改自动核验</div>',
+        '    </div>',
+        '    <button type="button" data-sgu-close="1" style="background:#FAF0DC;border:2px solid #1E1B18;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:900;cursor:pointer;">✕</button>',
+        '  </div>',
+        `  <div style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:12px;font-weight:900;">1️⃣ 选择匿名角色分区：</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${roleBtns}</div></div>`,
+        `  <div style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:12px;font-weight:900;">2️⃣ 选择四国主题田园地图：</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${mapBtns}</div></div>`,
+        `  <div style="font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:10px;background:#FEF3C7;border:1.5px solid #1E1B18;color:#78350F;">📍 目标匿名田园：${esc(zNow.zoneTag)}</div>`,
+        `  <input type="text" data-sgu-field="title" value="${esc(curTitle)}" placeholder="一句话 Skill 标题（如：多语种 UI 截断自动巡检工作流）…" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;font-size:13px;font-weight:700;color:#1E1B18;" />`,
+        `  <textarea rows="4" data-sgu-field="body" placeholder="粘贴你的原创 Prompt / SOP / 脚本步骤（系统将自动跨全部 12 座田园查重防抄袭）…" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;font-size:12.5px;font-weight:600;color:#1E1B18;resize:vertical;">${esc(curBody)}</textarea>`,
+        statusMsg ? `<div style="padding:7px 10px;border-radius:10px;border:1.8px solid #1E1B18;background:${isErr ? '#FEE2E2' : '#DCFCE7'};color:${isErr ? '#991B1B' : '#14532D'};font-size:12px;font-weight:800;">${esc(statusMsg)}</div>` : '',
+        '  <div style="display:flex;justify-content:flex-end;gap:8px;">',
+        '    <button type="button" data-sgu-close="1" style="padding:7px 14px;border-radius:10px;border:2px solid #1E1B18;background:#FAF0DC;font-size:12.5px;font-weight:900;cursor:pointer;">取消</button>',
+        '    <button type="button" data-sgu-submit="1" style="padding:7px 16px;border-radius:10px;border:2px solid #1E1B18;background:#86EFAC;box-shadow:0 3px 0 #1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">🌱 查重并匿名种入田园 (+35✨)</button>',
+        '  </div>',
+        '</div>',
+      ].join('');
+    };
+
+    wrap.addEventListener('pointerdown', e => e.stopPropagation());
+    wrap.addEventListener('keydown', e => e.stopPropagation());
+    wrap.addEventListener('click', async e => {
+      e.stopPropagation();
+      if (e.target === wrap || (e.target.closest && e.target.closest('[data-sgu-close]'))) {
+        wrap.remove();
+        return;
+      }
+      const rBtn = e.target.closest && e.target.closest('[data-sgu-role]');
+      if (rBtn) {
+        selRole = rBtn.getAttribute('data-sgu-role') || selRole;
+        renderModalBody();
+        return;
+      }
+      const mBtn = e.target.closest && e.target.closest('[data-sgu-map]');
+      if (mBtn) {
+        selMap = mBtn.getAttribute('data-sgu-map') || selMap;
+        renderModalBody();
+        return;
+      }
+      const subBtn = e.target.closest && e.target.closest('[data-sgu-submit]');
+      if (subBtn) {
+        const title = wrap.querySelector('[data-sgu-field="title"]')?.value || '';
+        const body = wrap.querySelector('[data-sgu-field="body"]')?.value || '';
+        const res = await uploadSkillToGardenZone({ roleZone: selRole, gardenMap: selMap, title, body, switchToZone: true });
+        if (res && res.ok) {
+          renderModalBody(`✅ 已匿名种入【${res.zoneTag}】！`, false);
+          setTimeout(() => { try { wrap.remove(); } catch (_) {} }, 900);
+        } else {
+          renderModalBody((res && res.message) || '⚠️ 发布未通过，请补充原创内容后重试', true);
+        }
+      }
+    });
+
+    renderModalBody();
+    document.body.appendChild(wrap);
+    return true;
   }
 
   function pickDilemmaOption(dilemmaId, optIdx) {
@@ -2292,79 +2582,100 @@
     return { ok: true, bounty: newBounty };
   }
 
-  // 6 Distinct Signed Department Signature Prompts (v4.0 Neighbor Dept Archipelago)
+  // 6 Anonymous Role × Country Garden Signature Prompts (Backward-compatible keys, ZERO internal sub-dept exposure!)
   const NEIGHBOR_DEPT_PROMPTS = Object.freeze({
     dept_search: {
-      dept: '搜索架构组',
+      dept: '🛠️ Architect · 🇨🇳 中国青绿梯田',
+      roleZone: 'architect',
+      gardenMap: 'cn',
       role: 'Architect',
       title: '十秒钟从跨国报错日志里揪出慢查询真凶',
       body: '请帮我分析下面这段线上报错与耗时日志，按重要性排出最可疑的 2 个卡慢点，并给出一行可直接验证的排查命令（注意区分新加坡与北京机房时延）：\n【贴上日志片段】',
     },
     dept_agent: {
-      dept: '新加坡智能体组',
+      dept: '🎨 ProdBuilder · 🇸🇬 新加坡热带花田',
+      roleZone: 'prodbuilder',
+      gardenMap: 'sg',
       role: 'Product Builder',
       title: '防 Singlish 中英混杂问法跑偏的客服兜底提问词',
       body: '请帮我把下面这段客服智能体指令改得更稳：遇到新加坡用户中英夹杂（Singlish）提问能听懂重点，一旦没把握回答就礼貌转人工工单，绝不瞎编政策：\n【贴上当前指令】',
     },
     dept_growth: {
-      dept: '商业化增长组',
+      dept: '🚀 BizDriver · 🇺🇸 美国阳光果庄',
+      roleZone: 'bizdriver',
+      gardenMap: 'us',
       role: 'Business Driver',
       title: '周五 3 分钟自动写好东南亚客户投放复盘周报',
       body: '请把下面这组投放与转化数字整理成客户一眼爱看的简明双语周报：1) 本周跑得最好的亮点；2) 成本波动原因；3) 下周准备试的 2 个新动作：\n【贴上本周数据】',
     },
     dept_multimodal: {
-      dept: '多模态大模型组',
+      dept: '🎨 ProdBuilder · 🇯🇵 日本樱木森田',
+      roleZone: 'prodbuilder',
+      gardenMap: 'jp',
       role: 'Product Builder',
       title: '宣传海报与多语种界面截图一键挑错提问词',
       body: '请仔细看这张海外活动配图或界面文案，帮我挑出：1) 英文/印尼语有没有生硬机翻味；2) 按钮字太长会不会爆框；3) 有没有容易引起当地误解的表达：\n【贴上海报文案或描述】',
     },
     dept_sg_local: {
-      dept: '狮城本地化合规组',
+      dept: '🛠️ Architect · 🇸🇬 新加坡热带花田',
+      roleZone: 'architect',
+      gardenMap: 'sg',
       role: 'Architect',
       title: '发版前 30 秒自查新加坡隐私保护与公假免打扰清单',
       body: '请对照新加坡个人隐私保护规范和当地公休假习惯，帮我快速过一遍下面这个新功能：有没有漏打码准证号/手机号？定时消息会不会在晚上 7 点后或公假误发扰民？\n【贴上功能说明】',
     },
     dept_infra: {
-      dept: '跨国云原生基建组',
+      dept: '🛠️ Architect · 🇺🇸 美国阳光果庄',
+      roleZone: 'architect',
+      gardenMap: 'us',
       role: 'Architect',
       title: '发版切流前的一页纸安全回退检查单',
       body: '周四准备做跨机房灰度切流，请根据下面的变更内容帮我生成一张极简核对单：1) 监控看哪 3 个核心指标；2) 超过什么数字立刻一键回退；3) 回退完怎么验证干净：\n【贴上变更摘要】',
     },
   });
 
-  // v8.0 6 Departments × 3 Emergency Practical Recipes = 18 Signature Recipes
+  // 18 Practical Signature Skill Recipes tagged by anonymous Role Zone × Country Garden Map
   const NEIGHBOR_DEPT_RECIPES = Object.freeze({
     dept_search: [
-      { id: 'rec_search_1', dept: '搜索架构组', role: 'Architect', title: '十秒钟从跨国报错日志里揪出慢查询真凶', body: '请帮我分析下面这段线上报错与耗时日志，按重要性排出最可疑的 2 个卡慢点，并给出一行可直接验证的排查命令（区分新加坡与北京机房时延）：\n【贴上日志片段】' },
-      { id: 'rec_search_2', dept: '搜索架构组', role: 'Architect', title: '大促峰值前缓存穿透与超时兜底速查清单', body: '下周有海外流量高峰，请对照下面这段查询逻辑，帮我挑出容易发生缓存击穿或下游拖死的隐患，并给出 3 行降级兜底建议：\n【贴上接口说明】' },
-      { id: 'rec_search_3', dept: '搜索架构组', role: 'Product Builder', title: '把晦涩检索排序改动翻译成业务方秒懂的三句话', body: '请把下面这段底层召回与排序优化的技术说明，改写成运营和商务同事一眼看懂的 3 条体验变化（别堆术语）：\n【贴上技术改动】' },
+      { id: 'rec_search_1', dept: '🛠️ Architect · 🇨🇳 中国青绿梯田', roleZone: 'architect', gardenMap: 'cn', role: 'Architect', title: '十秒钟从跨国报错日志里揪出慢查询真凶', body: '请帮我分析下面这段线上报错与耗时日志，按重要性排出最可疑的 2 个卡慢点，并给出一行可直接验证的排查命令（区分新加坡与北京机房时延）：\n【贴上日志片段】' },
+      { id: 'rec_search_2', dept: '🛠️ Architect · 🇨🇳 中国青绿梯田', roleZone: 'architect', gardenMap: 'cn', role: 'Architect', title: '大促峰值前缓存穿透与超时兜底速查清单', body: '下周有海外流量高峰，请对照下面这段查询逻辑，帮我挑出容易发生缓存击穿或下游拖死的隐患，并给出 3 行降级兜底建议：\n【贴上接口说明】' },
+      { id: 'rec_search_3', dept: '🎨 ProdBuilder · 🇨🇳 中国青绿梯田', roleZone: 'prodbuilder', gardenMap: 'cn', role: 'Product Builder', title: '把晦涩检索排序改动翻译成业务方秒懂的三句话', body: '请把下面这段底层召回与排序优化的技术说明，改写成运营和商务同事一眼看懂的 3 条体验变化（别堆术语）：\n【贴上技术改动】' },
     ],
     dept_agent: [
-      { id: 'rec_agent_1', dept: '新加坡智能体组', role: 'Product Builder', title: '防 Singlish 中英混杂问法跑偏的客服兜底提问词', body: '请帮我把下面这段客服智能体指令改得更稳：遇到新加坡用户中英夹杂（Singlish）提问能听懂重点，没把握回答就礼貌转人工工单，绝不瞎编政策：\n【贴上当前指令】' },
-      { id: 'rec_agent_2', dept: '新加坡智能体组', role: 'Architect', title: '多工具串联调用超时自动降级保护模板', body: '当智能体连续调用外部查询接口超过 4 秒未返回时，请帮我设计一套优雅的半程结果先回传与重试话术，避免用户白屏干等：\n【贴上工具链路】' },
-      { id: 'rec_agent_3', dept: '新加坡智能体组', role: 'Product Builder', title: '上线前 20 条刁钻用户反问边界压测生成器', body: '我们要上线下面这个东南亚助手新技能，请帮我模拟当地用户最可能问出的 10 句口语化刁钻反问，测测会不会答非所问：\n【贴上功能描述】' },
+      { id: 'rec_agent_1', dept: '🎨 ProdBuilder · 🇸🇬 新加坡热带花田', roleZone: 'prodbuilder', gardenMap: 'sg', role: 'Product Builder', title: '防 Singlish 中英混杂问法跑偏的客服兜底提问词', body: '请帮我把下面这段客服智能体指令改得更稳：遇到新加坡用户中英夹杂（Singlish）提问能听懂重点，没把握回答就礼貌转人工工单，绝不瞎编政策：\n【贴上当前指令】' },
+      { id: 'rec_agent_2', dept: '🛠️ Architect · 🇸🇬 新加坡热带花田', roleZone: 'architect', gardenMap: 'sg', role: 'Architect', title: '多工具串联调用超时自动降级保护模板', body: '当智能体连续调用外部查询接口超过 4 秒未返回时，请帮我设计一套优雅的半程结果先回传与重试话术，避免用户白屏干等：\n【贴上工具链路】' },
+      { id: 'rec_agent_3', dept: '🎨 ProdBuilder · 🇸🇬 新加坡热带花田', roleZone: 'prodbuilder', gardenMap: 'sg', role: 'Product Builder', title: '上线前 20 条刁钻用户反问边界压测生成器', body: '我们要上线下面这个东南亚助手新技能，请帮我模拟当地用户最可能问出的 10 句口语化刁钻反问，测测会不会答非所问：\n【贴上功能描述】' },
     ],
     dept_growth: [
-      { id: 'rec_growth_1', dept: '商业化增长组', role: 'Business Driver', title: '周五 3 分钟自动写好东南亚客户投放复盘周报', body: '请把下面这组投放与转化数字整理成客户一眼爱看的简明双语周报：1) 本周跑得最好的亮点；2) 成本波动原因；3) 下周准备试的 2 个新动作：\n【贴上本周数据】' },
-      { id: 'rec_growth_2', dept: '商业化增长组', role: 'Business Driver', title: '高情商跟进东南亚客户续约预算的双语破冰信', body: '客户上月测试效果不错但还没批下季度预算，请帮我写一封不催命、带行业新案例参考的中英双语跟进短邮件：\n【贴上客户背景】' },
-      { id: 'rec_growth_3', dept: '商业化增长组', role: 'Product Builder', title: '落地页首屏流失率高的一眼诊断三板斧', body: '海外活动落地页点击不少但填表率偏低，请根据下面的页面文案与表单字段，帮我砍掉多余步骤并改出 2 版更吸引人的首屏标题：\n【贴上页面文案】' },
+      { id: 'rec_growth_1', dept: '🚀 BizDriver · 🇺🇸 美国阳光果庄', roleZone: 'bizdriver', gardenMap: 'us', role: 'Business Driver', title: '周五 3 分钟自动写好东南亚客户投放复盘周报', body: '请把下面这组投放与转化数字整理成客户一眼爱看的简明双语周报：1) 本周跑得最好的亮点；2) 成本波动原因；3) 下周准备试的 2 个新动作：\n【贴上本周数据】' },
+      { id: 'rec_growth_2', dept: '🚀 BizDriver · 🇸🇬 新加坡热带花田', roleZone: 'bizdriver', gardenMap: 'sg', role: 'Business Driver', title: '高情商跟进东南亚客户续约预算的双语破冰信', body: '客户上月测试效果不错但还没批下季度预算，请帮我写一封不催命、带行业新案例参考的中英双语跟进短邮件：\n【贴上客户背景】' },
+      { id: 'rec_growth_3', dept: '🎨 ProdBuilder · 🇺🇸 美国阳光果庄', roleZone: 'prodbuilder', gardenMap: 'us', role: 'Product Builder', title: '落地页首屏流失率高的一眼诊断三板斧', body: '海外活动落地页点击不少但填表率偏低，请根据下面的页面文案与表单字段，帮我砍掉多余步骤并改出 2 版更吸引人的首屏标题：\n【贴上页面文案】' },
     ],
     dept_multimodal: [
-      { id: 'rec_mm_1', dept: '多模态大模型组', role: 'Product Builder', title: '宣传海报与多语种界面截图一键挑错提问词', body: '请仔细看这张海外活动配图或界面文案，帮我挑出：1) 英文/印尼语有没有生硬机翻味；2) 按钮字太长会不会爆框；3) 有没有容易引起当地误解的表达：\n【贴上海报文案或描述】' },
-      { id: 'rec_mm_2', dept: '多模态大模型组', role: 'Product Builder', title: '把长篇产品说明书浓缩成 30 秒演示视频分镜脚本', body: '请把下面这份新功能说明改写成 30 秒竖屏演示短片的 4 个镜头脚本（含画面拍啥、字幕写啥、英文配音怎么念）：\n【贴上功能说明】' },
-      { id: 'rec_mm_3', dept: '多模态大模型组', role: 'Architect', title: '图片与文档识别接口异常格式防御清单', body: '用户上传模糊发票或超大旋转截图时容易报错，请帮我列出一份前端压缩预处理与后端友好错误提示的核对单：\n【贴上上传限制】' },
+      { id: 'rec_mm_1', dept: '🎨 ProdBuilder · 🇯🇵 日本樱木森田', roleZone: 'prodbuilder', gardenMap: 'jp', role: 'Product Builder', title: '宣传海报与多语种界面截图一键挑错提问词', body: '请仔细看这张海外活动配图或界面文案，帮我挑出：1) 英文/印尼语有没有生硬机翻味；2) 按钮字太长会不会爆框；3) 有没有容易引起当地误解的表达：\n【贴上海报文案或描述】' },
+      { id: 'rec_mm_2', dept: '🎨 ProdBuilder · 🇯🇵 日本樱木森田', roleZone: 'prodbuilder', gardenMap: 'jp', role: 'Product Builder', title: '把长篇产品说明书浓缩成 30 秒演示视频分镜脚本', body: '请把下面这份新功能说明改写成 30 秒竖屏演示短片的 4 个镜头脚本（含画面拍啥、字幕写啥、英文配音怎么念）：\n【贴上功能说明】' },
+      { id: 'rec_mm_3', dept: '🛠️ Architect · 🇯🇵 日本樱木森田', roleZone: 'architect', gardenMap: 'jp', role: 'Architect', title: '图片与文档识别接口异常格式防御清单', body: '用户上传模糊发票或超大旋转截图时容易报错，请帮我列出一份前端压缩预处理与后端友好错误提示的核对单：\n【贴上上传限制】' },
     ],
     dept_sg_local: [
-      { id: 'rec_sg_1', dept: '狮城本地化合规组', role: 'Architect', title: '发版前 30 秒自查新加坡隐私保护与公假免打扰清单', body: '请对照新加坡个人隐私保护规范和当地公休假习惯，帮我快速过一遍下面这个新功能：有没有漏打码准证号/手机号？定时消息会不会在晚上 7 点后或公假误发扰民？\n【贴上功能说明】' },
-      { id: 'rec_sg_2', dept: '狮城本地化合规组', role: 'Business Driver', title: '新加坡供应商合同与账期条款常见坑点速查', body: '准备和新加坡本地服务商签年度合作单，请帮我检查下面几条付款账期、消费税（9% GST）与解约通知期写得清不清楚：\n【贴上条款草稿】' },
-      { id: 'rec_sg_3', dept: '狮城本地化合规组', role: 'Product Builder', title: '英语×简体中文×马来语界面词条地道润色器', body: '请把下面这组产品弹窗提示翻译成新加坡本地人看着亲切自然的英文和马来文，保持简短不超宽：\n【贴上界面词条】' },
+      { id: 'rec_sg_1', dept: '🛠️ Architect · 🇸🇬 新加坡热带花田', roleZone: 'architect', gardenMap: 'sg', role: 'Architect', title: '发版前 30 秒自查新加坡隐私保护与公假免打扰清单', body: '请对照新加坡个人隐私保护规范和当地公休假习惯，帮我快速过一遍下面这个新功能：有没有漏打码准证号/手机号？定时消息会不会在晚上 7 点后或公假误发扰民？\n【贴上功能说明】' },
+      { id: 'rec_sg_2', dept: '🚀 BizDriver · 🇸🇬 新加坡热带花田', roleZone: 'bizdriver', gardenMap: 'sg', role: 'Business Driver', title: '新加坡供应商合同与账期条款常见坑点速查', body: '准备和新加坡本地服务商签年度合作单，请帮我检查下面几条付款账期、消费税（9% GST）与解约通知期写得清不清楚：\n【贴上条款草稿】' },
+      { id: 'rec_sg_3', dept: '🎨 ProdBuilder · 🇸🇬 新加坡热带花田', roleZone: 'prodbuilder', gardenMap: 'sg', role: 'Product Builder', title: '英语×简体中文×马来语界面词条地道润色器', body: '请把下面这组产品弹窗提示翻译成新加坡本地人看着亲切自然的英文和马来文，保持简短不超宽：\n【贴上界面词条】' },
     ],
     dept_infra: [
-      { id: 'rec_infra_1', dept: '跨国云原生基建组', role: 'Architect', title: '发版切流前的一页纸安全回退检查单', body: '周四准备做跨机房灰度切流，请根据下面的变更内容帮我生成一张极简核对单：1) 监控看哪 3 个核心指标；2) 超过什么数字立刻一键回退；3) 回退完怎么验证干净：\n【贴上变更摘要】' },
-      { id: 'rec_infra_2', dept: '跨国云原生基建组', role: 'Architect', title: '不甩锅、只找解法的跨地区故障复盘五步模板', body: '请把下面零散的故障排查时间线整理成一份清爽对事不对人的复盘简报：影响时长、止损动作、根因定位与本周内能落地的 2 项防呆改进：\n【贴上排查记录】' },
-      { id: 'rec_infra_3', dept: '跨国云原生基建组', role: 'Architect', title: '测试环境与线上配置项防漏配自动比对词', body: '准备把新服务推上新加坡生产机房，请帮我比对下面两份环境变量清单，标出漏配、写死内网地址或超时设太长的地方：\n【贴上配置清单】' },
+      { id: 'rec_infra_1', dept: '🛠️ Architect · 🇺🇸 美国阳光果庄', roleZone: 'architect', gardenMap: 'us', role: 'Architect', title: '发版切流前的一页纸安全回退检查单', body: '周四准备做跨机房灰度切流，请根据下面的变更内容帮我生成一张极简核对单：1) 监控看哪 3 个核心指标；2) 超过什么数字立刻一键回退；3) 回退完怎么验证干净：\n【贴上变更摘要】' },
+      { id: 'rec_infra_2', dept: '🛠️ Architect · 🇯🇵 日本樱木森田', roleZone: 'architect', gardenMap: 'jp', role: 'Architect', title: '不甩锅、只找解法的跨地区故障复盘五步模板', body: '请把下面零散的故障排查时间线整理成一份清爽对事不对人的复盘简报：影响时长、止损动作、根因定位与本周内能落地的 2 项防呆改进：\n【贴上排查记录】' },
+      { id: 'rec_infra_3', dept: '🛠️ Architect · 🇺🇸 美国阳光果庄', roleZone: 'architect', gardenMap: 'us', role: 'Architect', title: '测试环境与线上配置项防漏配自动比对词', body: '准备把新服务推上新加坡生产机房，请帮我比对下面两份环境变量清单，标出漏配、写死内网地址或超时设太长的地方：\n【贴上配置清单】' },
     ],
   });
+
+  function getSkillGardenRecipes(roleZoneOpt, gardenMapOpt) {
+    const all = Object.values(NEIGHBOR_DEPT_RECIPES).flat();
+    const rFilter = roleZoneOpt ? resolveBizSkillRoleZone(roleZoneOpt) : '';
+    const mFilter = gardenMapOpt ? resolveBizSkillGardenMap(gardenMapOpt) : '';
+    return all
+      .filter(r => (!rFilter || r.roleZone === rFilter) && (!mFilter || r.gardenMap === mFilter))
+      .map(r => ({ ...r }));
+  }
 
   function getNeighborDeptRecipes(deptId) {
     if (deptId && NEIGHBOR_DEPT_RECIPES[deptId]) {
@@ -4837,19 +5148,28 @@
       </div>
 
       <div class="dbiz-box" style="border-color:#166534;background:#F5EBD6">
-        <div class="dbiz-lbl">✨ 分享常用 AI 好词（可同步东门基地游走商人，计入礼遇兑奖进度）：</div>
-        <div class="dbiz-row" style="margin-top:4px">
-          <select class="dbiz-sel" style="width:148px" data-biz-field="new-p-role">
-            <option value="Product Builder" ${activePizza.id === 'prod_builder' ? 'selected' : ''}>🚀 产品巧匠</option>
-            <option value="Architect" ${activePizza.id === 'architect' ? 'selected' : ''}>🏗️ 技术架构</option>
-            <option value="Business Driver" ${activePizza.id === 'biz_driver' ? 'selected' : ''}>🧭 业务拓展</option>
+        <div class="dbiz-row" style="justify-content:space-between;gap:6px">
+          <div class="dbiz-lbl" style="margin:0">🌾 匿名发布 Skill（按角色 × 四国田园归档，跨 12 区防抄袭查重）：</div>
+          <button type="button" class="btn xs amber" data-biz-act="open-skill-upload-modal">🌱 打开独立上传弹窗</button>
+        </div>
+        <div class="dbiz-row" style="margin-top:6px;gap:6px">
+          <select class="dbiz-sel" style="width:170px" data-biz-field="new-p-role">
+            <option value="bizdriver" ${getActiveSkillGardenZoneMeta().roleZone === 'bizdriver' ? 'selected' : ''}>🚀 BizDriver 业务增长</option>
+            <option value="architect" ${getActiveSkillGardenZoneMeta().roleZone === 'architect' ? 'selected' : ''}>🛠️ Architect 技术架构</option>
+            <option value="prodbuilder" ${getActiveSkillGardenZoneMeta().roleZone === 'prodbuilder' ? 'selected' : ''}>🎨 ProdBuilder 产品创变</option>
           </select>
-          <input class="dbiz-inp" style="flex:1" data-biz-field="new-p-title" placeholder="一句话好词标题（留空点击也能按当前方向一键推荐）…">
+          <select class="dbiz-sel" style="width:155px" data-biz-field="new-p-garden-map">
+            <option value="cn" ${getActiveSkillGardenZoneMeta().gardenMap === 'cn' ? 'selected' : ''}>🇨🇳 中国青绿梯田</option>
+            <option value="us" ${getActiveSkillGardenZoneMeta().gardenMap === 'us' ? 'selected' : ''}>🇺🇸 美国阳光果庄</option>
+            <option value="sg" ${getActiveSkillGardenZoneMeta().gardenMap === 'sg' ? 'selected' : ''}>🇸🇬 新加坡热带花田</option>
+            <option value="jp" ${getActiveSkillGardenZoneMeta().gardenMap === 'jp' ? 'selected' : ''}>🇯🇵 日本樱木森田</option>
+          </select>
+          <input class="dbiz-inp" style="flex:1;min-width:140px" data-biz-field="new-p-title" placeholder="一句话 Skill 标题（匿名归档）…">
         </div>
         <div class="dbiz-row" style="margin-top:6px">
-          <textarea class="dbiz-txt" rows="2" style="flex:1" data-biz-field="new-p-body" placeholder="粘贴 AI 提问词或省事步骤…"></textarea>
+          <textarea class="dbiz-txt" rows="2" style="flex:1" data-biz-field="new-p-body" placeholder="粘贴原创 AI 提问词或工作流步骤（自动跨 12 区查重）…"></textarea>
           <button class="btn sm primary" data-biz-act="prompt-publish">🚀 分享好词</button>
-          <button type="button" class="btn sm amber" data-biz-act="share-merchant-workflow" data-source="prompts-tab">🐪 分享给游走商人 (+35✨)</button>
+          <button type="button" class="btn sm amber" data-biz-act="share-merchant-workflow" data-source="prompts-tab">🌾 匿名种入 Skill 田园 (+35✨)</button>
         </div>
       </div>
     `;
@@ -5882,14 +6202,22 @@
         return;
       }
 
+      if (act === 'open-skill-upload-modal') {
+        openSkillUploadModal();
+        return;
+      }
+
       if (act === 'share-merchant-workflow') {
         const src = btn.getAttribute('data-source') || '';
         const isPromptsTab = src === 'prompts-tab' || Boolean(containerEl.querySelector('[data-biz-field="new-p-title"]'));
         const roleEl = containerEl.querySelector(isPromptsTab ? '[data-biz-field="new-p-role"]' : '[data-biz-field="desk-tpl-role"]');
+        const mapEl = containerEl.querySelector('[data-biz-field="new-p-garden-map"]');
         const titleEl = containerEl.querySelector(isPromptsTab ? '[data-biz-field="new-p-title"]' : '[data-biz-field="desk-tpl-title"]');
         const bodyEl = containerEl.querySelector(isPromptsTab ? '[data-biz-field="new-p-body"]' : '[data-biz-field="desk-tpl-body"]');
         const res = shareAiWorkflowToMerchant({
           roleId: roleEl ? roleEl.value : '',
+          roleZone: roleEl ? roleEl.value : '',
+          gardenMap: mapEl ? mapEl.value : '',
           title: titleEl ? titleEl.value : '',
           desc: bodyEl ? bodyEl.value : '',
         });
@@ -6022,10 +6350,11 @@
       }
 
       if (act === 'prompt-publish') {
-        const role = containerEl.querySelector('[data-biz-field="new-p-role"]')?.value || 'Product Builder';
+        const role = containerEl.querySelector('[data-biz-field="new-p-role"]')?.value || 'prodbuilder';
+        const gardenMap = containerEl.querySelector('[data-biz-field="new-p-garden-map"]')?.value || '';
         const title = containerEl.querySelector('[data-biz-field="new-p-title"]')?.value || '';
         const body = containerEl.querySelector('[data-biz-field="new-p-body"]')?.value || '';
-        publishNewPrompt({ role, title, body });
+        publishNewPrompt({ role, roleZone: role, gardenMap, title, body });
         return;
       }
 
@@ -6247,13 +6576,19 @@
       sprite: 'prop_alchemist',
     };
     const mapped = mapToolOrBuildingToTab(bMeta.id);
+    const zMeta = getActiveSkillGardenZoneMeta();
+    const speakerTitle = bMeta.id === 'skill_plot'
+      ? `🌾 ${zMeta.zoneTag}${typeof padIdx === 'number' ? ` · 田块 P-${String(padIdx + 1).padStart(2, '0')}` : ''}`
+      : `${bMeta.icon} ${bMeta.name}${typeof padIdx === 'number' ? `（${padIdx + 1}号石台）` : ''}`;
     if (global.OasisDialogue && typeof global.OasisDialogue.open === 'function') {
       AudioEngine.sfx('dialogue_open');
       global.OasisDialogue.open({
-        speaker: `${bMeta.icon} ${bMeta.name}${typeof padIdx === 'number' ? `（${padIdx + 1}号石台）` : ''}`,
+        speaker: speakerTitle,
         portrait: 'sprites/portrait_artisan.webp',
         lines: [
-          '炉火正旺！直接用下方专属省事小工具一键出稿，顺手赚 ✨积分！',
+          bMeta.id === 'skill_plot'
+            ? `🔒 当前为全站匿名 Skill 田园【${zMeta.zoneTag}】，按角色与四国主题归档，上传自动跨 12 区防抄袭核验！`
+            : '炉火正旺！直接用下方专属省事小工具一键出稿，顺手赚 ✨积分！',
         ],
         mountCallback(panelEl) {
           renderIntoContainer(panelEl, {
@@ -6525,6 +6860,11 @@
     switchPizzaRole: switchWorkbenchPizzaRole,
     shareAiWorkflowToMerchant,
     uploadAiWorkflowFromDesk: shareAiWorkflowToMerchant,
+    uploadSkillToGardenZone,
+    openSkillUploadModal,
+    getActiveSkillGardenZoneMeta,
+    getSkillGardenRecipes,
+    collectAllCrossZoneSkills,
     openInstantWardrobeOverlay,
     routeMapTarget: routeWorkbenchMapTarget,
 

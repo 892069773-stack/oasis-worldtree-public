@@ -12,6 +12,8 @@
   const CUSTOM_NICK_STORAGE_KEY = 'OASIS_CUSTOM_NICK_V28';
   const MY_DEPT_STORAGE_KEY = 'OASIS_MY_DEPT_V28';
   const COUNTRY_WING_STORAGE_KEY = 'oasis_country_wing_v32';
+  const SKILL_ROLE_ZONE_STORAGE_KEY = 'oasis_skill_role_zone_v335';
+  const SKILL_GARDEN_MAP_STORAGE_KEY = 'oasis_skill_garden_map_v335';
   const CANVAS_W = 1376;
   const CANVAS_H = 768;
   const WORLD_W = 2064;
@@ -26,8 +28,8 @@
   const PET_ROSTER_KEY = 'oasis_pet_roster_v1';
   const EARNED_OUTFITS_KEY = 'oasis_earned_outfits_v1';
 
-  const ACTIVE_MAP_IDS = Object.freeze(['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen']);
-  const MAP_IDS = ['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen'];
+  const ACTIVE_MAP_IDS = Object.freeze(['studio', 'plaza', 'skill_plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen']);
+  const MAP_IDS = ['studio', 'plaza', 'skill_plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen'];
   const LEGACY_MAP_IDS = Object.freeze(['wardrobe', 'bazaar']);
 
   function normalizeMapId(rawMapId) {
@@ -1789,6 +1791,243 @@
     return COUNTRY_WINGS.find(w => w.id === clean) || COUNTRY_WINGS[0];
   }
 
+  // =========================================================================
+  // v33.5 Anonymous Skill Garden Architecture: 3 Role Zones × 4 Country Maps
+  // =========================================================================
+  const SKILL_ROLE_ZONES = Object.freeze({
+    bizdriver: Object.freeze({
+      id: 'bizdriver',
+      icon: '🚀',
+      labelZh: 'BizDriver 业务增长',
+      labelEn: 'BizDriver Growth',
+      labelJa: 'BizDriver 事業成長',
+      shortZh: 'BizDriver',
+      descZh: '市场增长 / 商业化 / ROI / 运营策略 Skill',
+      descEn: 'Growth / Monetization / ROI / Ops Strategy Skills',
+      descJa: '市場成長・商業化・ROI・運営戦略スキル',
+      accent: '#D97706',
+      pizzaRoleId: 'biz_driver',
+    }),
+    architect: Object.freeze({
+      id: 'architect',
+      icon: '🛠️',
+      labelZh: 'Architect 技术架构',
+      labelEn: 'Architect Tech',
+      labelJa: 'Architect 技術設計',
+      shortZh: 'Architect',
+      descZh: 'Agent 工程 / 代码脚本 / 研发提效 Skill',
+      descEn: 'Agent Engineering / Code Scripts / Dev Velocity Skills',
+      descJa: 'Agent開発・コードスクリプト・開発効率化スキル',
+      accent: '#0F766E',
+      pizzaRoleId: 'architect',
+    }),
+    prodbuilder: Object.freeze({
+      id: 'prodbuilder',
+      icon: '🎨',
+      labelZh: 'ProdBuilder 产品创变',
+      labelEn: 'ProdBuilder Product',
+      labelJa: 'ProdBuilder プロダクト',
+      shortZh: 'ProdBuilder',
+      descZh: 'PRD 工作流 / 原型设计 / Prompt 编排 Skill',
+      descEn: 'PRD Workflows / Prototyping / Prompt Orchestration Skills',
+      descJa: 'PRDワークフロー・プロトタイプ・Prompt設計スキル',
+      accent: '#DB2777',
+      pizzaRoleId: 'prod_builder',
+    }),
+  });
+
+  const SKILL_ROLE_ZONE_LIST = Object.freeze([
+    SKILL_ROLE_ZONES.bizdriver,
+    SKILL_ROLE_ZONES.architect,
+    SKILL_ROLE_ZONES.prodbuilder,
+  ]);
+
+  const SKILL_GARDEN_MAPS = Object.freeze({
+    cn: Object.freeze({
+      id: 'cn',
+      flag: '🇨🇳',
+      labelZh: '中国 · 青绿梯田园',
+      labelEn: 'China · Emerald Terrace',
+      labelJa: '中国・青緑段々菜園',
+      shortZh: '🇨🇳 青绿梯田',
+      shortEn: '🇨🇳 Emerald Terrace',
+      shortJa: '🇨🇳 青緑梯田',
+      bgKey: 'skill_garden_cn',
+      bg: 'maps/map_skill_garden_cn.webp?v=33.5',
+      fallbackBgKey: 'dept_farm_07',
+      fallbackBg: 'maps/dept_farm_07.webp',
+      accent: '#0F766E',
+    }),
+    us: Object.freeze({
+      id: 'us',
+      flag: '🇺🇸',
+      labelZh: '美国 · 阳光果庄园',
+      labelEn: 'US · Sunlit Orchard',
+      labelJa: '米国・陽光フルーツ農園',
+      shortZh: '🇺🇸 阳光果庄',
+      shortEn: '🇺🇸 Sunlit Orchard',
+      shortJa: '🇺🇸 陽光果樹園',
+      bgKey: 'skill_garden_us',
+      bg: 'maps/map_skill_garden_us.webp?v=33.5',
+      fallbackBgKey: 'dept_farm_08',
+      fallbackBg: 'maps/dept_farm_08.webp',
+      accent: '#D97706',
+    }),
+    sg: Object.freeze({
+      id: 'sg',
+      flag: '🇸🇬',
+      labelZh: '新加坡 · 热带花田',
+      labelEn: 'Singapore · Tropical Bloom',
+      labelJa: 'シンガポール・熱帯花畑',
+      shortZh: '🇸🇬 热带花田',
+      shortEn: '🇸🇬 Tropical Bloom',
+      shortJa: '🇸🇬 熱帯花畑',
+      bgKey: 'skill_garden_sg',
+      bg: 'maps/map_skill_garden_sg.webp?v=33.5',
+      fallbackBgKey: 'dept_farm_01',
+      fallbackBg: 'maps/dept_farm_01.webp',
+      accent: '#059669',
+    }),
+    jp: Object.freeze({
+      id: 'jp',
+      flag: '🇯🇵',
+      labelZh: '日本 · 樱木森田园',
+      labelEn: 'Japan · Sakura Timber',
+      labelJa: '日本・桜木森の菜園',
+      shortZh: '🇯🇵 樱木森田',
+      shortEn: '🇯🇵 Sakura Timber',
+      shortJa: '🇯🇵 桜木森田',
+      bgKey: 'skill_garden_jp',
+      bg: 'maps/map_skill_garden_jp.webp?v=33.5',
+      fallbackBgKey: 'dept_farm_11',
+      fallbackBg: 'maps/dept_farm_11.webp',
+      accent: '#DB2777',
+    }),
+  });
+
+  const SKILL_GARDEN_MAP_LIST = Object.freeze([
+    SKILL_GARDEN_MAPS.cn,
+    SKILL_GARDEN_MAPS.us,
+    SKILL_GARDEN_MAPS.sg,
+    SKILL_GARDEN_MAPS.jp,
+  ]);
+
+  const SKILL_GARDEN_ZONE_SEEDS = Object.freeze({
+    'bizdriver:cn': Object.freeze([
+      { id: 'sg_biz_cn_1', icon: '📈', title: '东南亚大促投放 ROI 周报一键生成器', author: '匿名共创 #201', summary: '自动拆解各渠道 CPA / LTV 波动并输出下周调优清单。' },
+      { id: 'sg_biz_cn_2', icon: '🤝', title: '跨区大客户续约方案双语提纲卡', author: '匿名共创 #218', summary: '输入行业痛点 3 分钟产出客户价值提案结构与案例对比。' },
+    ]),
+    'bizdriver:us': Object.freeze([
+      { id: 'sg_biz_us_1', icon: '☀️', title: '北美 GTM 冷启动增长实验矩阵模板', author: '匿名共创 #305', summary: '快速排布转化漏斗 A/B 假设、样本量门槛与复盘指标。' },
+      { id: 'sg_biz_us_2', icon: '📣', title: '高转化海外落地页卖点钩子批量润色词', author: '匿名共创 #319', summary: '按目标客群自动输出 3 组本地化标题与 CTA 对比。' },
+    ]),
+    'bizdriver:sg': Object.freeze([
+      { id: 'sg_biz_sg_1', icon: '🌺', title: '亚太节庆营销与多语种活动合规自检单', author: '匿名共创 #412', summary: '覆盖新加坡与东南亚节庆日历、话术禁忌与优惠机制核对。' },
+      { id: 'sg_biz_sg_2', icon: '💌', title: '高情商中英双语商务跟进与报价说明信', author: '匿名共创 #427', summary: '礼貌明确截止日期与下一步里程碑，零生硬机翻味。' },
+    ]),
+    'bizdriver:jp': Object.freeze([
+      { id: 'sg_biz_jp_1', icon: '🌸', title: '日本市场敬语客户提案与体验复盘模板', author: '匿名共创 #509', summary: '贴合日本商务礼仪的方案介绍、数据佐证与回访话术。' },
+      { id: 'sg_biz_jp_2', icon: '📊', title: '留存流失预警账号 14 天回访运营脚本', author: '匿名共创 #522', summary: '识别活跃下滑信号并自动匹配高价值权益召回策略。' },
+    ]),
+    'architect:cn': Object.freeze([
+      { id: 'sg_arch_cn_1', icon: '🛠️', title: '跨机房慢查询与异常日志 10 秒根因定位词', author: '匿名共创 #601', summary: '自动识别 SQL 慢查询瓶颈并输出可验证诊断命令。' },
+      { id: 'sg_arch_cn_2', icon: '⚙️', title: 'Multi-Agent 工具路由超时优雅降级模板', author: '匿名共创 #614', summary: '多工具串联超时自动回传半程结果并触发幂等重试。' },
+    ]),
+    'architect:us': Object.freeze([
+      { id: 'sg_arch_us_1', icon: '🔧', title: '发版灰度切流一页纸回滚与监控核对单', author: '匿名共创 #703', summary: '明确核心 SLO 红线指标与一键回退验收步骤。' },
+      { id: 'sg_arch_us_2', icon: '🧪', title: 'PR 变更自动生成人话发布说明与风险面', author: '匿名共创 #719', summary: '解析提交记录并提炼兼容性影响、回滚方案与测试建议。' },
+    ]),
+    'architect:sg': Object.freeze([
+      { id: 'sg_arch_sg_1', icon: '🛡️', title: '上线前 30 秒隐私脱敏与密钥泄露扫描词', author: '匿名共创 #808', summary: '自动排查准证号、手机号、Token 明文输出并给出脱敏补丁。' },
+      { id: 'sg_arch_sg_2', icon: '⚡', title: '接口缓存穿透与突发流量熔断防护清单', author: '匿名共创 #821', summary: '快速定位热点 Key 击穿风险与分级限流策略。' },
+    ]),
+    'architect:jp': Object.freeze([
+      { id: 'sg_arch_jp_1', icon: '📐', title: 'Agent 回归评测黄金集 2 分钟边界压测脚手架', author: '匿名共创 #904', summary: '覆盖越界输入、多语种混排与幻觉率雷达评分。' },
+      { id: 'sg_arch_jp_2', icon: '🔍', title: '对事不对人 5 分钟故障复盘改进单生成器', author: '匿名共创 #917', summary: '从排查时间线提炼根因与可落地防呆自动化检查。' },
+    ]),
+    'prodbuilder:cn': Object.freeze([
+      { id: 'sg_prod_cn_1', icon: '🎨', title: '需求评审前异常态与验收清单自动补全器', author: '匿名共创 #104', summary: '30 秒补齐断网连点、空态权限与研发可直接测的 AC。' },
+      { id: 'sg_prod_cn_2', icon: '🧩', title: '百条群聊讨论 30 秒提炼决策与分工卡', author: '匿名共创 #119', summary: '自动区分已拍板结论、待定分歧与 Owner 截止日。' },
+    ]),
+    'prodbuilder:us': Object.freeze([
+      { id: 'sg_prod_us_1', icon: '💡', title: '一页纸交互原型结构与用户路径走查官', author: '匿名共创 #233', summary: '模拟首次访问路径揪出卡顿文案与冗余弹窗。' },
+      { id: 'sg_prod_us_2', icon: '📱', title: '海外商店多语种评论痛点自动聚类需求单', author: '匿名共创 #249', summary: '按崩溃、支付、翻译生硬三大维度生成产品迭代优先级。' },
+    ]),
+    'prodbuilder:sg': Object.freeze([
+      { id: 'sg_prod_sg_1', icon: '🌏', title: '中英日三语 UI 文案防截断与地道润色器', author: '匿名共创 #344', summary: '保持按钮短小不爆框，去除机翻感并适配新加坡口语习惯。' },
+      { id: 'sg_prod_sg_2', icon: '🤖', title: '防 Singlish 混杂问法跑偏的智能体 Prompt 兜底词', author: '匿名共创 #358', summary: '精准提取混合语言意图，无把握时礼貌引导转人工。' },
+    ]),
+    'prodbuilder:jp': Object.freeze([
+      { id: 'sg_prod_jp_1', icon: '✨', title: '新功能 30 秒演示分镜与三语字幕编排器', author: '匿名共创 #462', summary: '将长篇文档浓缩为 4 镜高亮演示脚本与配音稿。' },
+      { id: 'sg_prod_jp_2', icon: '🌸', title: '精细化 Onboarding 首日 3 分钟引导流设计词', author: '匿名共创 #475', summary: '按角色拆解最小闭环任务，降低首日认知负担。' },
+    ]),
+  });
+
+  function normalizeSkillRoleZone(rawRole, fallbackRole) {
+    const s = String(rawRole || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if (s === 'bizdriver' || s === 'businessdriver' || s === 'biz' || s === 'growth' || s.includes('bizdriver') || s.includes('业务') || s.includes('商业') || s.includes('增长')) {
+      return 'bizdriver';
+    }
+    if (s === 'architect' || s === 'arch' || s === 'tech' || s === 'dev' || s.includes('architect') || s.includes('架构') || s.includes('技术') || s.includes('研发')) {
+      return 'architect';
+    }
+    if (s === 'prodbuilder' || s === 'productbuilder' || s === 'prod' || s === 'product' || s === 'pm' || s.includes('prodbuilder') || s.includes('产品')) {
+      return 'prodbuilder';
+    }
+    if (fallbackRole) {
+      const fb = String(fallbackRole).trim().toLowerCase().replace(/[\s_-]+/g, '');
+      if (fb === 'bizdriver' || fb === 'businessdriver' || fb === 'biz') return 'bizdriver';
+      if (fb === 'architect' || fb === 'arch') return 'architect';
+      if (fb === 'prodbuilder' || fb === 'productbuilder' || fb === 'prod') return 'prodbuilder';
+    }
+    return 'prodbuilder';
+  }
+
+  function normalizeSkillGardenMap(rawMap, fallbackMap) {
+    const s = String(rawMap || '').trim().toLowerCase();
+    if (s === 'cn' || s === 'china' || s === 'skill_garden_cn' || s === '1') return 'cn';
+    if (s === 'us' || s === 'usa' || s === 'america' || s === 'skill_garden_us' || s === '2') return 'us';
+    if (s === 'sg' || s === 'singapore' || s === 'skill_garden_sg' || s === '3') return 'sg';
+    if (s === 'jp' || s === 'japan' || s === 'skill_garden_jp' || s === '4') return 'jp';
+    if (fallbackMap && SKILL_GARDEN_MAPS[fallbackMap]) return fallbackMap;
+    return 'cn';
+  }
+
+  function buildSeedPadsForSkillZone(roleZone, gardenMap) {
+    const zKey = `${roleZone}:${gardenMap}`;
+    const roleMeta = SKILL_ROLE_ZONES[roleZone] || SKILL_ROLE_ZONES.prodbuilder;
+    const mapMeta = SKILL_GARDEN_MAPS[gardenMap] || SKILL_GARDEN_MAPS.cn;
+    const seeds = SKILL_GARDEN_ZONE_SEEDS[zKey] || [];
+    const pads = new Array(16).fill(null);
+    seeds.forEach((seed, i) => {
+      if (i >= 16) return;
+      pads[i] = {
+        buildingId: 'skill_plot',
+        type: 'skill_plot',
+        level: 1,
+        ownerName: seed.author || '匿名共创',
+        isSharedFromPeer: true,
+        roleZone,
+        gardenMap,
+        zoneKey: zKey,
+        plantedSkill: {
+          id: seed.id,
+          title: seed.title,
+          summary: seed.summary,
+          body: seed.summary,
+          icon: seed.icon || roleMeta.icon,
+          authorName: seed.author || '匿名共创',
+          roleZone,
+          gardenMap,
+          zoneKey: zKey,
+          zoneLabel: `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}`,
+          readyBatches: 1,
+        },
+      };
+    });
+    return pads;
+  }
+
   // Canonical 11 Departments (`DEPARTMENTS_11` — 1-Click Switchable Identity & Home Skill Base Themes + Trilingual I18N)
   const DEPARTMENTS_11 = [
     { id: 'dept_agent',      deptId: 'dept_agent',      name: '新加坡智能体组',   shortName: '智能体组',   nameI18n: { zh: '新加坡智能体组', en: 'SG Agent Engineering', ja: 'SGエージェント開発組' }, shortNameI18n: { zh: '智能体组', en: 'Agent Team', ja: 'エージェント組' }, icon: '🌴', farmName: '晴空椰林 Skill 基地',   bgKey: 'dept_farm_01', bg: 'maps/dept_farm_01.webp', farmIdx: 0 },
@@ -2400,14 +2639,15 @@
         },
         {
           id: 'portal_plaza_to_workshop',
-          to: 'workshop',
+          to: 'skill_plaza',
           dir: 'E',
           x: 0.925,
           y: 0.520,
           r: 0.070,
-          targetSpawn: { x: 0.185, y: 0.455 },
-          labelZh: '🌱 东门 · 本部门 Skill 基地',
-          labelEn: '🌱 East Gate · Dept Skill Base',
+          targetSpawn: { x: 0.330, y: 0.780 },
+          labelZh: '🌾 东门 · Skill 菜园广场（3角色 × 4国田园）',
+          labelEn: '🌾 East Gate · Skill Garden Plaza (3 Roles × 4 Maps)',
+          labelJa: '🌾 東門・スキル菜園広場（3役割 × 4菜園）',
           color: '#f59e0b',
           vfx: 'amber_gears',
         },
@@ -2423,6 +2663,112 @@
           labelEn: '👑 South Gate · Royal Starlight Treasury',
           color: '#fbbf24',
           vfx: 'royal_carpet',
+        },
+      ],
+    },
+
+    skill_plaza: {
+      id: 'skill_plaza',
+      bg: 'maps/map_skill_plaza.webp?v=33.5',
+      fallbackBg: 'maps/map_plaza.webp?v=32.1',
+      icon: '🌾',
+      shortZh: 'Skill 菜园广场',
+      shortEn: 'Skill Garden Plaza',
+      shortJa: 'スキル菜園広場',
+      titleZh: '🌾 Skill 菜园广场 · 三大角色分区入口',
+      titleEn: '🌾 Skill Garden Plaza · 3 Role Zone Gateways',
+      titleJa: '🌾 スキル菜園広場・3役割エリア入口',
+      subtitleZh: '全站匿名共创田园 · 选择 BizDriver / Architect / ProdBuilder 进入四国主题 Skill 田园',
+      subtitleEn: 'Anonymous Skill Gardens · Choose BizDriver / Architect / ProdBuilder to enter 4 Country Gardens',
+      subtitleJa: '匿名スキル菜園・3役割エリアから4カ国テーマのスキル菜園へ',
+      defaultSpawn: { x: 0.330, y: 0.780 },
+      walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.340, maxY: 0.930 },
+      portals: [
+        {
+          id: 'portal_skill_plaza_to_bizdriver',
+          to: 'workshop',
+          roleZone: 'bizdriver',
+          dir: 'NW',
+          x: 0.195,
+          y: 0.395,
+          standX: 0.235,
+          standY: 0.560,
+          r: 0.082,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🚀 BizDriver 业务增长田园',
+          labelEn: '🚀 BizDriver Growth Garden',
+          labelJa: '🚀 BizDriver 事業成長菜園',
+          subZh: '市场增长 / 商业化 / ROI / 运营策略 Skill',
+          color: '#D97706',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_architect',
+          to: 'workshop',
+          roleZone: 'architect',
+          dir: 'N',
+          x: 0.500,
+          y: 0.365,
+          standX: 0.500,
+          standY: 0.525,
+          r: 0.084,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🛠️ Architect 技术架构田园',
+          labelEn: '🛠️ Architect Tech Garden',
+          labelJa: '🛠️ Architect 技術設計菜園',
+          subZh: 'Agent 工程 / 代码脚本 / 研发提效 Skill',
+          color: '#0F766E',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_prodbuilder',
+          to: 'workshop',
+          roleZone: 'prodbuilder',
+          dir: 'NE',
+          x: 0.805,
+          y: 0.395,
+          standX: 0.765,
+          standY: 0.560,
+          r: 0.082,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🎨 ProdBuilder 产品创变田园',
+          labelEn: '🎨 ProdBuilder Product Garden',
+          labelJa: '🎨 ProdBuilder プロダクト菜園',
+          subZh: 'PRD 工作流 / 原型设计 / Prompt 编排 Skill',
+          color: '#DB2777',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_plaza',
+          to: 'plaza',
+          dir: 'S',
+          x: 0.500,
+          y: 0.895,
+          standX: 0.500,
+          standY: 0.845,
+          r: 0.072,
+          targetSpawn: { x: 0.770, y: 0.480 },
+          labelZh: '🏛️ 返回中央广场',
+          labelEn: '🏛️ Back to Central Plaza',
+          labelJa: '🏛️ 中央プラザへ戻る',
+          color: '#fbbf24',
+          vfx: 'return_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_studio',
+          to: 'studio',
+          dir: 'SW',
+          x: 0.145,
+          y: 0.880,
+          standX: 0.215,
+          standY: 0.825,
+          r: 0.068,
+          returnToOwnDesk: true,
+          labelZh: '🏢 回我的工区',
+          labelEn: '🏢 Back to My Office',
+          labelJa: '🏢 オフィスへ戻る',
+          color: '#a78bfa',
+          vfx: 'return_arch',
         },
       ],
     },
@@ -2574,8 +2920,8 @@
       subtitleZh: '中央星盘召唤祭坛 · 左侧传说六翼/御剑礼装展台 · 右侧传说宠物源码召唤台',
       subtitleEn: 'Center Summon Altar · Left SSR Outfit Stage · Right Pet Code Forge',
       bg: 'maps/map_gacha_hall.webp?v=33.0',
-      spawn: { x: 0.24, y: 0.72 },
-      defaultSpawn: { x: 0.24, y: 0.72 },
+      spawn: { x: 0.50, y: 0.715 },
+      defaultSpawn: { x: 0.50, y: 0.715 },
       walkBounds: { minX: 0.10, maxX: 0.90, minY: 0.30, maxY: 0.90 },
       altarPos: { x: 0.50, y: 0.50, r: 0.14, labelZh: '🌠 星盘召唤祭坛 · 点击开启祈愿' },
       portals: [
@@ -4027,6 +4373,8 @@
       sanctuaryRevealed: false, // Locked until player walks into `sanctuary`!
       visitedMaps: {
         studio: true,
+        plaza: false,
+        skill_plaza: false,
         sanctuary: false,
         gallery: false,
         workshop: false,
@@ -4422,6 +4770,11 @@
       lang: (global.OasisI18n && typeof global.OasisI18n.getLang === 'function') ? global.OasisI18n.getLang() : 'zh',
       countryWing: resolveCountryWing(safeStorageGet(COUNTRY_WING_STORAGE_KEY) || 'cn').id,
       studioZone: resolveCountryWing(safeStorageGet(COUNTRY_WING_STORAGE_KEY) || 'cn').zone,
+      skillRoleZone: normalizeSkillRoleZone(safeStorageGet(SKILL_ROLE_ZONE_STORAGE_KEY) || 'prodbuilder'),
+      skillGardenMap: normalizeSkillGardenMap(
+        safeStorageGet(SKILL_GARDEN_MAP_STORAGE_KEY) || resolveCountryWing(safeStorageGet(COUNTRY_WING_STORAGE_KEY) || 'cn').id
+      ),
+      skillGardenPlotsByZone: {},
       genOut: '',
       promptRoleFilter: 'ALL',
       promptQuery: '',
@@ -4544,6 +4897,7 @@
     'sunlightItems', 'bpSecretInbox', 'aiChat', 'bpChat', 'siloBridged',
     'seasonTheme', 'seasonProgress', 'seasonClaimed', 'revealTier', 'myRole', 'lang',
     'anonId', 'customNicknameSet', 'customNicknameLocked', 'myDeptId', 'countryWing', 'studioZone',
+    'skillRoleZone', 'skillGardenMap', 'skillGardenPlotsByZone',
     'pizzaRole', 'infoflowStatus', 'avatarSpecies', 'oasisTierExp',
     'daily', 'friendTokens', 'friends', 'friendChats', 'friendTeaGifts',
     'wardrobe', 'activeWorkshopDeptId', 'dailyHomeGardenDate',
@@ -5118,6 +5472,33 @@
         target.pizzaRole = normPizzaRole;
         const roleMeta = PIZZA_ROLES.find(r => r.id === normPizzaRole);
         if (roleMeta) target.myRole = roleMeta.legacyRole;
+      }
+      if (typeof parsed.skillRoleZone === 'string' && parsed.skillRoleZone.trim()) {
+        target.skillRoleZone = normalizeSkillRoleZone(parsed.skillRoleZone, target.pizzaRole || target.myRole);
+      } else {
+        const storedSkillRole = safeStorageGet(SKILL_ROLE_ZONE_STORAGE_KEY);
+        target.skillRoleZone = normalizeSkillRoleZone(storedSkillRole || target.pizzaRole || target.myRole);
+      }
+      if (typeof parsed.skillGardenMap === 'string' && parsed.skillGardenMap.trim()) {
+        target.skillGardenMap = normalizeSkillGardenMap(parsed.skillGardenMap, target.countryWing || 'cn');
+      } else {
+        const storedSkillMap = safeStorageGet(SKILL_GARDEN_MAP_STORAGE_KEY);
+        target.skillGardenMap = normalizeSkillGardenMap(storedSkillMap || target.countryWing || 'cn');
+      }
+      if (parsed.skillGardenPlotsByZone && typeof parsed.skillGardenPlotsByZone === 'object' && !Array.isArray(parsed.skillGardenPlotsByZone)) {
+        const cleanZones = {};
+        Object.keys(parsed.skillGardenPlotsByZone).forEach(zKey => {
+          const parts = String(zKey || '').split(':');
+          if (parts.length !== 2) return;
+          const rId = normalizeSkillRoleZone(parts[0]);
+          const mId = normalizeSkillGardenMap(parts[1]);
+          const normKey = `${rId}:${mId}`;
+          const rawPads = parsed.skillGardenPlotsByZone[zKey];
+          if (Array.isArray(rawPads)) {
+            cleanZones[normKey] = sanitizePadsArray(rawPads, 16);
+          }
+        });
+        target.skillGardenPlotsByZone = cleanZones;
       }
       const normInfoflow = resolveInfoflowStatusId(parsed.infoflowStatus);
       if (normInfoflow) {
@@ -10446,6 +10827,178 @@
     return payload;
   }
 
+  function getSkillGardenZone(roleOpt, mapOpt) {
+    const savedRole = safeStorageGet(SKILL_ROLE_ZONE_STORAGE_KEY);
+    const savedMap = safeStorageGet(SKILL_GARDEN_MAP_STORAGE_KEY);
+    const roleZone = normalizeSkillRoleZone(
+      roleOpt !== undefined && roleOpt !== null && String(roleOpt).trim() !== ''
+        ? roleOpt
+        : (rawState.skillRoleZone || savedRole || rawState.pizzaRole || rawState.myRole || 'prodbuilder'),
+      rawState.pizzaRole || rawState.myRole || 'prodbuilder'
+    );
+    const gardenMap = normalizeSkillGardenMap(
+      mapOpt !== undefined && mapOpt !== null && String(mapOpt).trim() !== ''
+        ? mapOpt
+        : (rawState.skillGardenMap || savedMap || rawState.countryWing || 'cn'),
+      rawState.countryWing || 'cn'
+    );
+    const roleMeta = SKILL_ROLE_ZONES[roleZone] || SKILL_ROLE_ZONES.prodbuilder;
+    const mapMeta = SKILL_GARDEN_MAPS[gardenMap] || SKILL_GARDEN_MAPS.cn;
+    const zoneKey = `${roleZone}:${gardenMap}`;
+    return {
+      roleZone,
+      gardenMap,
+      zoneKey,
+      roleMeta,
+      mapMeta,
+      labelZh: `${roleMeta.icon} ${roleMeta.shortZh} · ${mapMeta.shortZh}`,
+      fullLabelZh: `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}`,
+      labelEn: `${roleMeta.icon} ${roleMeta.labelEn} · ${mapMeta.shortEn}`,
+      labelJa: `${roleMeta.icon} ${roleMeta.labelJa} · ${mapMeta.shortJa}`,
+    };
+  }
+
+  function cloneGardenPadsSnapshot(padsArr) {
+    const out = new Array(16).fill(null);
+    if (!Array.isArray(padsArr)) return out;
+    for (let i = 0; i < 16; i++) {
+      const slot = padsArr[i];
+      if (!slot || typeof slot !== 'object') {
+        out[i] = null;
+      } else {
+        try {
+          out[i] = JSON.parse(JSON.stringify(slot));
+        } catch (_) {
+          out[i] = { ...slot };
+        }
+      }
+    }
+    return out;
+  }
+
+  function setSkillGardenZone(roleZoneArg, gardenMapArg, opts = {}) {
+    const prev = getSkillGardenZone();
+    const nextRole = (roleZoneArg !== undefined && roleZoneArg !== null && String(roleZoneArg).trim() !== '')
+      ? normalizeSkillRoleZone(roleZoneArg, prev.roleZone)
+      : prev.roleZone;
+    const nextMap = (gardenMapArg !== undefined && gardenMapArg !== null && String(gardenMapArg).trim() !== '')
+      ? normalizeSkillGardenMap(gardenMapArg, prev.gardenMap)
+      : prev.gardenMap;
+    const nextZoneKey = `${nextRole}:${nextMap}`;
+    const roleMeta = SKILL_ROLE_ZONES[nextRole] || SKILL_ROLE_ZONES.prodbuilder;
+    const mapMeta = SKILL_GARDEN_MAPS[nextMap] || SKILL_GARDEN_MAPS.cn;
+
+    safeStorageSet(SKILL_ROLE_ZONE_STORAGE_KEY, nextRole);
+    safeStorageSet(SKILL_GARDEN_MAP_STORAGE_KEY, nextMap);
+
+    batch(st => {
+      if (!st.skillGardenPlotsByZone || typeof st.skillGardenPlotsByZone !== 'object' || Array.isArray(st.skillGardenPlotsByZone)) {
+        st.skillGardenPlotsByZone = {};
+      }
+      if (prev.zoneKey !== nextZoneKey) {
+        st.skillGardenPlotsByZone[prev.zoneKey] = cloneGardenPadsSnapshot(st.pads);
+        if (Array.isArray(st.skillGardenPlotsByZone[nextZoneKey])) {
+          st.pads = cloneGardenPadsSnapshot(st.skillGardenPlotsByZone[nextZoneKey]);
+        } else {
+          const seeded = buildSeedPadsForSkillZone(nextRole, nextMap);
+          st.skillGardenPlotsByZone[nextZoneKey] = cloneGardenPadsSnapshot(seeded);
+          st.pads = seeded;
+        }
+      }
+      st.skillRoleZone = nextRole;
+      st.skillGardenMap = nextMap;
+    });
+
+    if (MAPS && MAPS.workshop) {
+      MAPS.workshop.bg = mapMeta.bg;
+      MAPS.workshop.icon = roleMeta.icon;
+      MAPS.workshop.shortZh = `${roleMeta.shortZh} · ${mapMeta.shortZh}`;
+      MAPS.workshop.shortEn = `${roleMeta.labelEn} · ${mapMeta.shortEn}`;
+      MAPS.workshop.titleZh = `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}`;
+      MAPS.workshop.titleEn = `${roleMeta.icon} ${roleMeta.labelEn} · ${mapMeta.labelEn}`;
+    }
+
+    saveNow({ immediate: true });
+    const nextInfo = getSkillGardenZone(nextRole, nextMap);
+    const payload = {
+      ok: true,
+      prevRoleZone: prev.roleZone,
+      prevGardenMap: prev.gardenMap,
+      prevZoneKey: prev.zoneKey,
+      ...nextInfo,
+    };
+    if (!opts.silent) {
+      setLiveLog(`🌾 已进入匿名 Skill 田园【${nextInfo.fullLabelZh}】！`);
+    }
+    emit('skillGarden:changed', payload);
+    if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+      try { global.dispatchEvent(new global.CustomEvent('oasis:skillGardenChanged', { detail: payload })); } catch (_) {}
+    }
+    return payload;
+  }
+
+  function getAllSkillGardenWorks() {
+    const out = [];
+    const seen = new Set();
+    const pushWork = (w, fallbackRole, fallbackMap) => {
+      if (!w || typeof w !== 'object') return;
+      const title = String(w.title || '').trim();
+      const body = String(w.body || w.content || w.template || w.summary || w.desc || '').trim();
+      if (!title && !body) return;
+      const rZone = normalizeSkillRoleZone(w.roleZone || w.roleId || fallbackRole || 'prodbuilder');
+      const gMap = normalizeSkillGardenMap(w.gardenMap || fallbackMap || 'cn');
+      const rMeta = SKILL_ROLE_ZONES[rZone] || SKILL_ROLE_ZONES.prodbuilder;
+      const mMeta = SKILL_GARDEN_MAPS[gMap] || SKILL_GARDEN_MAPS.cn;
+      const zoneKey = `${rZone}:${gMap}`;
+      const zoneLabel = `${rMeta.icon} ${rMeta.labelZh} · ${mMeta.labelZh}`;
+      const dedupKey = `${zoneKey}::${title.toLowerCase()}::${body.slice(0, 64).toLowerCase()}`;
+      if (seen.has(dedupKey)) return;
+      seen.add(dedupKey);
+      out.push({
+        id: w.id || w.workId || `sgw_${out.length + 1}`,
+        workId: w.workId || w.id || `sgw_${out.length + 1}`,
+        title,
+        summary: String(w.summary || w.desc || body).slice(0, 300),
+        body,
+        content: body,
+        roleZone: rZone,
+        gardenMap: gMap,
+        zoneKey,
+        deptId: zoneKey,
+        deptName: zoneLabel,
+        author: w.author || w.authorName || '匿名共创',
+      });
+    };
+
+    const curZone = getSkillGardenZone();
+    if (Array.isArray(rawState.pads)) {
+      rawState.pads.forEach(slot => {
+        if (slot && slot.plantedSkill) pushWork(slot.plantedSkill, curZone.roleZone, curZone.gardenMap);
+      });
+    }
+    if (rawState.skillGardenPlotsByZone && typeof rawState.skillGardenPlotsByZone === 'object') {
+      Object.entries(rawState.skillGardenPlotsByZone).forEach(([zKey, padsArr]) => {
+        const [rz, gm] = String(zKey || '').split(':');
+        if (Array.isArray(padsArr)) {
+          padsArr.forEach(slot => {
+            if (slot && slot.plantedSkill) pushWork(slot.plantedSkill, rz, gm);
+          });
+        }
+      });
+    }
+    Object.entries(SKILL_GARDEN_ZONE_SEEDS).forEach(([zKey, list]) => {
+      const [rz, gm] = String(zKey || '').split(':');
+      if (Array.isArray(list)) list.forEach(seed => pushWork(seed, rz, gm));
+    });
+    if (Array.isArray(rawState.sharedAiWorkflows)) {
+      rawState.sharedAiWorkflows.forEach(w => pushWork(w, w.roleZone || w.roleId, w.gardenMap));
+    }
+    if (Array.isArray(AI_WORKFLOW_ITEMS)) {
+      AI_WORKFLOW_ITEMS.forEach(w => pushWork(w, w.roleId, 'cn'));
+    }
+    return out;
+  }
+
   function getRosterDepartments() {
     return Array.isArray(rosterDepartmentsI18n) && rosterDepartmentsI18n.length > 0
       ? rosterDepartmentsI18n
@@ -11641,8 +12194,12 @@
     const usedThisWeek = Math.max(0, Math.floor(Number(dcNow.uploadWeeklyCount) || 0));
     const canRewardUpload = usedThisWeek < DAILY_CAP_LIMITS.uploadMaxCountPerWeek;
 
-    const normRoleId = resolvePizzaRoleId(payload && payload.roleId) || resolvePizzaRoleId(rawState.pizzaRole) || 'prod_builder';
+    const normRoleId = resolvePizzaRoleId(payload && (payload.roleId || payload.roleZone)) || resolvePizzaRoleId(rawState.pizzaRole) || 'prod_builder';
     const roleMeta = PIZZA_ROLES.find(r => r.id === normRoleId) || PIZZA_ROLES[0];
+    const activeZone = getSkillGardenZone(
+      payload && (payload.roleZone || payload.roleId),
+      payload && payload.gardenMap
+    );
     const cleanDesc = String((payload && payload.desc) || cleanTitle).replace(/\s+/g, ' ').trim().slice(0, 300);
     const cleanBody = String((payload && (payload.body || payload.content)) || cleanDesc).trim().slice(0, 6000);
     const cleanTemplate = String((payload && payload.template) || cleanBody).trim().slice(0, 6000);
@@ -11653,21 +12210,21 @@
       (payload && payload.fileName) || (payload && payload.fileMeta && payload.fileMeta.fileName) || ''
     ).trim().slice(0, 120);
 
-    // Local anti-cheat fallback: block identical normalized title or body in sharedAiWorkflows + AI_WORKFLOW_ITEMS
+    // Local anti-cheat fallback: scan ALL 12 (roleZone × gardenMap) zones + sharedAiWorkflows + AI_WORKFLOW_ITEMS
     const normCheck = s => String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
     const candTitleNorm = normCheck(cleanTitle);
     const candBodyNorm = normCheck(cleanBody);
-    const existingAll = getAiWorkflowCatalog();
+    const existingAll = [...getAiWorkflowCatalog(), ...getAllSkillGardenWorks()];
     const isLocalDup = existingAll.some(w => {
       if (!w) return false;
       const wt = normCheck(w.title);
-      const wb = normCheck(w.body || w.template || w.desc || '');
+      const wb = normCheck(w.body || w.template || w.desc || w.summary || '');
       if (candTitleNorm && candTitleNorm.length >= 4 && wt === candTitleNorm) return true;
       if (candBodyNorm && candBodyNorm.length >= 16 && wb === candBodyNorm) return true;
       return false;
     });
     if (isLocalDup) {
-      const dupMsg = '🛡️ 检测到与货架已有 Skill 标题或内容重复，请分享你的原创实践工具（重复上传不发放星光）！';
+      const dupMsg = '🛡️ 跨区防抄袭拦截：检测到与全站 12 座 Skill 田园已有作品标题或内容重复，请分享你的原创实践工具（重复上传不发放星光）！';
       if (!opts.silent) setLiveLog(dupMsg);
       return {
         ok: false,
@@ -11684,9 +12241,13 @@
       title: cleanTitle,
       roleId: roleMeta.id,
       roleShort: roleMeta.shortZh,
-      icon: roleMeta.icon,
-      deptId: 'home',
-      deptName: '本部门 Skill 基地',
+      roleZone: activeZone.roleZone,
+      gardenMap: activeZone.gardenMap,
+      zoneKey: activeZone.zoneKey,
+      zoneLabel: activeZone.fullLabelZh,
+      icon: activeZone.roleMeta.icon || roleMeta.icon,
+      deptId: activeZone.zoneKey,
+      deptName: activeZone.fullLabelZh,
       author: rawState.anonId,
       desc: cleanDesc,
       body: cleanBody,
@@ -13008,6 +13569,18 @@
     getCountryWing,
     setCountryWing,
     resolveCountryWing,
+    SKILL_ROLE_ZONES,
+    SKILL_ROLE_ZONE_LIST,
+    SKILL_GARDEN_MAPS,
+    SKILL_GARDEN_MAP_LIST,
+    SKILL_GARDEN_ZONE_SEEDS,
+    SKILL_ROLE_ZONE_STORAGE_KEY,
+    SKILL_GARDEN_MAP_STORAGE_KEY,
+    normalizeSkillRoleZone,
+    normalizeSkillGardenMap,
+    getSkillGardenZone,
+    setSkillGardenZone,
+    getAllSkillGardenWorks,
     getRosterDepartments,
     CUSTOM_NICK_STORAGE_KEY,
     MY_DEPT_STORAGE_KEY,

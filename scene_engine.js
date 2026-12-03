@@ -287,6 +287,101 @@
   const COURTYARD_CTRL_ID = 'oasis-courtyard-ctrl';
   const COURTYARD_CTRL_COLLAPSED_KEY = 'oasis_courtyard_ctrl_collapsed_v2';
   const SANCTUARY_CTRL_COLLAPSED_KEY = 'oasis_sanctuary_ctrl_collapsed_v1';
+  const SKILL_GARDEN_CTRL_ID = 'oasis-skill-garden-ctrl';
+  const SKILL_GARDEN_CTRL_COLLAPSED_KEY = 'oasis_skill_garden_ctrl_collapsed_v1';
+
+  // v33.5 Panoramic Skill Garden Plaza (`1720x960` = exact 1.25x 16:9 so 0.95x & 0.85x stay zero-black-bars!)
+  const SKILL_PLAZA_WORLD_W = 1720;
+  const SKILL_PLAZA_WORLD_H = 960;
+  const FALLBACK_SKILL_ROLE_ZONES = Object.freeze({
+    bizdriver: Object.freeze({ id: 'bizdriver', icon: '🚀', labelZh: 'BizDriver 业务增长', labelEn: 'BizDriver Growth', labelJa: 'BizDriver 事業成長', shortZh: 'BizDriver', accent: '#D97706' }),
+    architect: Object.freeze({ id: 'architect', icon: '🛠️', labelZh: 'Architect 技术架构', labelEn: 'Architect Tech', labelJa: 'Architect 技術設計', shortZh: 'Architect', accent: '#0F766E' }),
+    prodbuilder: Object.freeze({ id: 'prodbuilder', icon: '🎨', labelZh: 'ProdBuilder 产品创变', labelEn: 'ProdBuilder Product', labelJa: 'ProdBuilder プロダクト', shortZh: 'ProdBuilder', accent: '#DB2777' }),
+  });
+  const FALLBACK_SKILL_GARDEN_MAPS = Object.freeze({
+    cn: Object.freeze({ id: 'cn', flag: '🇨🇳', labelZh: '中国 · 青绿梯田园', labelEn: 'China · Emerald Terrace', labelJa: '中国・青緑段々菜園', shortZh: '🇨🇳 青绿梯田', shortEn: '🇨🇳 Emerald Terrace', shortJa: '🇨🇳 青緑梯田', bgKey: 'skill_garden_cn', bg: 'maps/map_skill_garden_cn.webp?v=33.5', fallbackBgKey: 'dept_farm_07', accent: '#0F766E' }),
+    us: Object.freeze({ id: 'us', flag: '🇺🇸', labelZh: '美国 · 阳光果庄园', labelEn: 'US · Sunlit Orchard', labelJa: '米国・陽光フルーツ農園', shortZh: '🇺🇸 阳光果庄', shortEn: '🇺🇸 Sunlit Orchard', shortJa: '🇺🇸 陽光果樹園', bgKey: 'skill_garden_us', bg: 'maps/map_skill_garden_us.webp?v=33.5', fallbackBgKey: 'dept_farm_08', accent: '#D97706' }),
+    sg: Object.freeze({ id: 'sg', flag: '🇸🇬', labelZh: '新加坡 · 热带花田', labelEn: 'Singapore · Tropical Bloom', labelJa: 'シンガポール・熱帯花畑', shortZh: '🇸🇬 热带花田', shortEn: '🇸🇬 Tropical Bloom', shortJa: '🇸🇬 熱帯花畑', bgKey: 'skill_garden_sg', bg: 'maps/map_skill_garden_sg.webp?v=33.5', fallbackBgKey: 'dept_farm_01', accent: '#059669' }),
+    jp: Object.freeze({ id: 'jp', flag: '🇯🇵', labelZh: '日本 · 樱木森田园', labelEn: 'Japan · Sakura Timber', labelJa: '日本・桜木森の菜園', shortZh: '🇯🇵 樱木森田', shortEn: '🇯🇵 Sakura Timber', shortJa: '🇯🇵 桜木森田', bgKey: 'skill_garden_jp', bg: 'maps/map_skill_garden_jp.webp?v=33.5', fallbackBgKey: 'dept_farm_11', accent: '#DB2777' }),
+  });
+  const SKILL_GARDEN_MAP_ORDER = Object.freeze(['cn', 'us', 'sg', 'jp']);
+
+  function getActiveSkillGardenZone(dsOpt, stOpt) {
+    const ds = dsOpt || getDS();
+    const st = stOpt || getState();
+    if (ds && typeof ds.getSkillGardenZone === 'function') {
+      try {
+        const z = ds.getSkillGardenZone();
+        if (z && z.roleZone && z.gardenMap) {
+          const roleMeta = z.roleMeta || (ds.SKILL_ROLE_ZONES && ds.SKILL_ROLE_ZONES[z.roleZone]) || FALLBACK_SKILL_ROLE_ZONES[z.roleZone] || FALLBACK_SKILL_ROLE_ZONES.prodbuilder;
+          const mapMeta = z.mapMeta || (ds.SKILL_GARDEN_MAPS && ds.SKILL_GARDEN_MAPS[z.gardenMap]) || FALLBACK_SKILL_GARDEN_MAPS[z.gardenMap] || FALLBACK_SKILL_GARDEN_MAPS.cn;
+          return {
+            ...z,
+            roleMeta,
+            mapMeta,
+            labelZh: z.labelZh || `${roleMeta.icon} ${roleMeta.shortZh || roleMeta.labelZh} · ${mapMeta.shortZh}`,
+            fullLabelZh: z.fullLabelZh || `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}`,
+          };
+        }
+      } catch (_) {}
+    }
+    const rawRole = String(st?.skillRoleZone || st?.pizzaRole || 'prodbuilder').toLowerCase();
+    const roleZone = rawRole.includes('biz') ? 'bizdriver' : (rawRole.includes('arch') ? 'architect' : 'prodbuilder');
+    const rawMap = String(st?.skillGardenMap || st?.countryWing || 'cn').toLowerCase();
+    const gardenMap = FALLBACK_SKILL_GARDEN_MAPS[rawMap] ? rawMap : 'cn';
+    const roleMeta = FALLBACK_SKILL_ROLE_ZONES[roleZone];
+    const mapMeta = FALLBACK_SKILL_GARDEN_MAPS[gardenMap];
+    return {
+      roleZone,
+      gardenMap,
+      zoneKey: `${roleZone}:${gardenMap}`,
+      roleMeta,
+      mapMeta,
+      labelZh: `${roleMeta.icon} ${roleMeta.shortZh} · ${mapMeta.shortZh}`,
+      fullLabelZh: `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}`,
+      labelEn: `${roleMeta.icon} ${roleMeta.labelEn} · ${mapMeta.shortEn}`,
+      labelJa: `${roleMeta.icon} ${roleMeta.labelJa} · ${mapMeta.shortJa}`,
+    };
+  }
+
+  function getAdjacentSkillGardenMaps(gardenMapId) {
+    const idx = Math.max(0, SKILL_GARDEN_MAP_ORDER.indexOf(gardenMapId || 'cn'));
+    const prevId = SKILL_GARDEN_MAP_ORDER[(idx + SKILL_GARDEN_MAP_ORDER.length - 1) % SKILL_GARDEN_MAP_ORDER.length];
+    const nextId = SKILL_GARDEN_MAP_ORDER[(idx + 1) % SKILL_GARDEN_MAP_ORDER.length];
+    const ds = getDS();
+    const mapDict = (ds && ds.SKILL_GARDEN_MAPS) || FALLBACK_SKILL_GARDEN_MAPS;
+    return {
+      prevMap: mapDict[prevId] || FALLBACK_SKILL_GARDEN_MAPS[prevId],
+      nextMap: mapDict[nextId] || FALLBACK_SKILL_GARDEN_MAPS[nextId],
+    };
+  }
+
+  function syncSkillGardenMapMeta(dsOpt, stOpt) {
+    const ds = dsOpt || getDS();
+    const st = stOpt || getState();
+    if (!ds || !ds.MAPS) return null;
+    const z = getActiveSkillGardenZone(ds, st);
+    const { roleMeta, mapMeta } = z;
+    if (ds.MAPS.workshop) {
+      ds.MAPS.workshop.bg = mapMeta.bg;
+      ds.MAPS.workshop.icon = roleMeta.icon || '🌾';
+      ds.MAPS.workshop.shortZh = `${roleMeta.shortZh || roleMeta.labelZh} · ${mapMeta.shortZh}`;
+      ds.MAPS.workshop.shortEn = `${roleMeta.labelEn} · ${mapMeta.shortEn}`;
+      ds.MAPS.workshop.shortJa = `${roleMeta.labelJa} · ${mapMeta.shortJa}`;
+      ds.MAPS.workshop.titleZh = `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}`;
+      ds.MAPS.workshop.titleEn = `${roleMeta.icon} ${roleMeta.labelEn} · ${mapMeta.labelEn}`;
+      ds.MAPS.workshop.titleJa = `${roleMeta.icon} ${roleMeta.labelJa} · ${mapMeta.labelJa}`;
+    }
+    if (ds.MAPS.neighbor) {
+      ds.MAPS.neighbor.bg = mapMeta.bg;
+      ds.MAPS.neighbor.icon = mapMeta.flag || '🌾';
+      ds.MAPS.neighbor.shortZh = `${roleMeta.shortZh || roleMeta.labelZh} · ${mapMeta.shortZh}`;
+      ds.MAPS.neighbor.shortEn = `${roleMeta.labelEn} · ${mapMeta.shortEn}`;
+      ds.MAPS.neighbor.titleZh = `${roleMeta.icon} ${roleMeta.labelZh} · ${mapMeta.labelZh}（匿名串门田园）`;
+      ds.MAPS.neighbor.titleEn = `${roleMeta.icon} ${roleMeta.labelEn} · ${mapMeta.labelEn}`;
+    }
+    return z;
+  }
 
   // v32.6 2.58x Expanded Panoramic Country Courtyards (`2200x1240` world area vs `1376x768` = 2.58x!)
   const COURTYARD_WORLD_W = 2200;
@@ -395,7 +490,7 @@
       bgKey: 'courtyard_jp',
       bg: 'maps/map_courtyard_jp.webp?v=33.0',
       accent: '#DB2777',
-      polaroidCalib: Object.freeze({ x: 0.868, y: 0.218, skewY: 0.44, skewX: 0.0, w: 106, h: 76 }),
+      polaroidCalib: Object.freeze({ x: 0.873, y: 0.236, skewY: 0.44, skewX: 0.0, w: 112, h: 80 }),
       vfxType: 'sakura_petals',
       portalLabelZh: '🌸 樱花庭院 · 后花园',
       portalLabelEn: '🌸 Sakura Courtyard',
@@ -733,6 +828,7 @@
             st.playerPos.x = player.x;
             st.playerPos.y = player.y;
           }
+          camera.lastMapId = '';
           try { updateCamera(0.016, 'courtyard', true); } catch (_) {}
           try { syncCourtyardOverlayUI(); } catch (_) {}
         }
@@ -1037,6 +1133,11 @@
     courtyard_sg:         'maps/map_courtyard_sg.webp?v=33.0',
     courtyard_jp:         'maps/map_courtyard_jp.webp?v=33.0',
     plaza:                'maps/map_plaza.webp?v=32.1',
+    skill_plaza:          'maps/map_skill_plaza.webp?v=33.5',
+    skill_garden_cn:      'maps/map_skill_garden_cn.webp?v=33.5',
+    skill_garden_us:      'maps/map_skill_garden_us.webp?v=33.5',
+    skill_garden_sg:      'maps/map_skill_garden_sg.webp?v=33.5',
+    skill_garden_jp:      'maps/map_skill_garden_jp.webp?v=33.5',
     studio_wing2:         'maps/map_studio_wing2.webp?v=31.0',
     studio_wing3:         'maps/map_studio_wing3.webp?v=31.0',
     studio_wing4:         'maps/map_studio_wing4.webp?v=31.0',
@@ -1260,6 +1361,9 @@
     if (m === 'palace') {
       return PALACE_WORLD_W;
     }
+    if (m === 'skill_plaza') {
+      return SKILL_PLAZA_WORLD_W;
+    }
     if (isGallerySubMap(m)) {
       return MAP_W * getGalleryWingTiles(m);
     }
@@ -1273,6 +1377,9 @@
     }
     if (m === 'palace') {
       return PALACE_WORLD_H;
+    }
+    if (m === 'skill_plaza') {
+      return SKILL_PLAZA_WORLD_H;
     }
     return MAP_H;
   }
@@ -1381,6 +1488,7 @@
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => { bgReady[id] = true; };
+      img.onerror = () => { bgReady[id] = false; };
       img.src = src;
       bgImages[id] = img;
       if (id.startsWith('dept_farm_')) {
@@ -2308,6 +2416,7 @@
     studio:            Object.freeze({ minX: 0.042, maxX: 0.958, minY: 0.145, maxY: 0.935 }),
     courtyard:         Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.240, maxY: 0.900 }),
     plaza:             Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.880 }),
+    skill_plaza:       Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.340, maxY: 0.930 }),
     pizza_kitchen:     Object.freeze({ minX: 0.120, maxX: 0.880, minY: 0.360, maxY: 0.900 }),
     workshop:          Object.freeze({ minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 }),
     sanctuary:         Object.freeze({ minX: 0.085, maxX: 0.915, minY: 0.380, maxY: 0.935 }),
@@ -2571,6 +2680,17 @@
       };
     }
 
+    if (mapId === 'skill_plaza') {
+      let sx = Math.max(b.minX, Math.min(b.maxX, x));
+      let sy = Math.max(b.minY, Math.min(b.maxY, y));
+      if (!isAstral) {
+        const c = resolveEllipseObstacle(prevX, prevY, sx, sy, 0.495, 0.715, 0.135, 0.085);
+        sx = Math.max(b.minX, Math.min(b.maxX, c.x));
+        sy = Math.max(b.minY, Math.min(b.maxY, c.y));
+      }
+      return { x: sx, y: sy };
+    }
+
     if (mapId === 'courtyard') {
       const cb = getCourtyardThemeMeta(null, getState()).walkBounds || b;
       return {
@@ -2587,12 +2707,26 @@
     }
 
     if (mapId === 'palace') {
-      let px = Math.max(b.minX, Math.min(b.maxX, x));
-      let py = Math.max(b.minY, Math.min(b.maxY, y));
+      const getPalaceLimits = (valX) => {
+        const cx = Math.max(0.080, Math.min(0.920, valX));
+        let minY = 0.365;
+        if (cx < 0.30) minY = Math.max(minY, 0.520 - 0.645 * (cx - 0.060));
+        if (cx > 0.70) minY = Math.max(minY, 0.520 - 0.645 * (0.940 - cx));
+        const maxLeftDiag = 0.5935 + 0.93 * cx;
+        const maxRightDiag = 1.5235 - 0.93 * cx;
+        const maxY = Math.min(0.920, maxLeftDiag, maxRightDiag);
+        return { minY, maxY: Math.max(minY, maxY) };
+      };
+      let px = Math.max(0.080, Math.min(0.920, x));
+      let lim = getPalaceLimits(px);
+      let py = Math.max(lim.minY, Math.min(lim.maxY, y));
       if (!isAstral) {
-        const c = resolveEllipseObstacle(prevX, prevY, px, py, 0.500, 0.295, 0.065, 0.040);
-        px = Math.max(b.minX, Math.min(b.maxX, c.x));
-        py = Math.max(b.minY, Math.min(b.maxY, c.y));
+        // Curved grand reception counter (`0.500, 0.335`) & right purple scroll chest (`0.805, 0.555`)
+        let c = resolveEllipseObstacle(prevX, prevY, px, py, 0.500, 0.335, 0.115, 0.075);
+        c = resolveEllipseObstacle(prevX, prevY, c.x, c.y, 0.805, 0.555, 0.068, 0.058);
+        px = Math.max(0.080, Math.min(0.920, c.x));
+        lim = getPalaceLimits(px);
+        py = Math.max(lim.minY, Math.min(lim.maxY, c.y));
       }
       return { x: px, y: py };
     }
@@ -2625,13 +2759,23 @@
     }
 
     if (mapId === 'gacha_hall') {
+      const getGachaLimits = (valX) => {
+        const cx = Math.max(0.115, Math.min(0.885, valX));
+        let minY = 0.300;
+        if (cx > 0.68) minY = Math.max(minY, 0.300 + 0.58 * (cx - 0.68));
+        let maxY = 0.885;
+        if (cx < 0.26) maxY = Math.min(maxY, 0.780 + 0.65 * (cx - 0.115));
+        return { minY, maxY: Math.max(minY, maxY) };
+      };
       let gx = Math.max(0.115, Math.min(0.885, x));
-      let gy = Math.max(0.295, Math.min(0.885, y));
+      let glim = getGachaLimits(gx);
+      let gy = Math.max(glim.minY, Math.min(glim.maxY, y));
       if (!isAstral) {
         // Smoothly slide around the central golden armillary sphere plinth (`0.500, 0.495`)
         const c = resolveEllipseObstacle(prevX, prevY, gx, gy, 0.500, 0.495, 0.086, 0.054);
         gx = Math.max(0.115, Math.min(0.885, c.x));
-        gy = Math.max(0.295, Math.min(0.885, c.y));
+        glim = getGachaLimits(gx);
+        gy = Math.max(glim.minY, Math.min(glim.maxY, c.y));
       }
       return { x: gx, y: gy };
     }
@@ -2779,12 +2923,24 @@
       return false;
     }
 
+    if (mapId === 'skill_plaza') {
+      return Math.hypot((nx - 0.495) / 0.135, (ny - 0.715) / 0.085) < 1.0;
+    }
+
     if (mapId === 'pizza_kitchen' || isGallerySubMap(mapId)) {
       return false;
     }
 
     if (mapId === 'palace') {
-      return Math.hypot((nx - 0.500) / 0.065, (ny - 0.295) / 0.040) < 1.0;
+      if (nx < 0.080 || nx > 0.920) return true;
+      let minY = 0.365;
+      if (nx < 0.30) minY = Math.max(minY, 0.520 - 0.645 * (nx - 0.060));
+      if (nx > 0.70) minY = Math.max(minY, 0.520 - 0.645 * (0.940 - nx));
+      const maxY = Math.min(0.920, 0.5935 + 0.93 * nx, 1.5235 - 0.93 * nx);
+      if (ny < minY || ny > maxY) return true;
+      if (Math.hypot((nx - 0.500) / 0.115, (ny - 0.335) / 0.075) < 1.0) return true;
+      if (Math.hypot((nx - 0.805) / 0.068, (ny - 0.555) / 0.058) < 1.0) return true;
+      return false;
     }
 
     if (mapId === 'gallery') {
@@ -2792,6 +2948,10 @@
     }
 
     if (mapId === 'gacha_hall') {
+      if (nx < 0.115 || nx > 0.885) return true;
+      const minY = nx > 0.68 ? 0.300 + 0.58 * (nx - 0.68) : 0.300;
+      const maxY = nx < 0.26 ? 0.780 + 0.65 * (nx - 0.115) : 0.885;
+      if (ny < minY || ny > maxY) return true;
       return Math.hypot((nx - 0.500) / 0.086, (ny - 0.495) / 0.054) < 1.0;
     }
 
@@ -3259,17 +3419,17 @@
         },
         {
           id: 'portal_plaza_to_workshop',
-          to: 'workshop',
+          to: 'skill_plaza',
           dir: 'E',
           x: 0.890,
           y: 0.450,
           standX: 0.805,
           standY: 0.480,
           r: 0.074,
-          targetSpawn: { x: 0.500, y: 0.770 },
-          labelZh: '🌱 部门 Skill 基地（上传 & 灵宠偷菜）',
-          labelEn: '🌱 Dept Skill Base (Upload & Pet Steal)',
-          labelJa: '🌱 部門 Skill 基地（投稿 & ペット訪問）',
+          targetSpawn: { x: 0.330, y: 0.780 },
+          labelZh: '🌾 Skill 菜园广场（3角色 × 4国田园）',
+          labelEn: '🌾 Skill Garden Plaza (3 Roles × 4 Maps)',
+          labelJa: '🌾 スキル菜園広場（3役割 × 4菜園）',
           color: '#f59e0b',
           vfx: 'amber_gears',
         },
@@ -3304,6 +3464,119 @@
           labelJa: '🏢 マイオフィスへ戻る（GPD）',
           color: '#a78bfa',
           vfx: 'office_arch',
+        },
+      ],
+    };
+
+    // 1D. Register Brand-New Walkable Skill Garden Plaza Hub (`skill_plaza` — 3 Role Gateways × 4 Country Gardens!)
+    ds.MAPS.skill_plaza = {
+      id: 'skill_plaza',
+      bg: 'maps/map_skill_plaza.webp?v=33.5',
+      fallbackBg: 'maps/map_plaza.webp?v=32.1',
+      icon: '🌾',
+      shortZh: tScene('landmark.skillPlaza', '🌾 Skill 菜园广场', '🌾 Skill Garden Plaza', '🌾 スキル菜園広場'),
+      shortEn: 'Skill Garden Plaza',
+      shortJa: 'スキル菜園広場',
+      titleZh: '🌾 Skill 菜园广场 · 三大角色分区入口',
+      titleEn: '🌾 Skill Garden Plaza · 3 Role Zone Gateways',
+      titleJa: '🌾 スキル菜園広場・3役割エリア入口',
+      subtitleZh: '全站 100% 匿名 Skill 田园 · 走进任意角色拱门，自由切换中/美/新/日四国田园！',
+      subtitleEn: '100% Anonymous Skill Gardens · Walk into BizDriver, Architect or ProdBuilder to explore 4 Country Gardens!',
+      subtitleJa: '100%匿名スキル菜園・3役割ゲートから中/米/SG/日の4菜園へ！',
+      defaultSpawn: { x: 0.330, y: 0.780 },
+      walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.340, maxY: 0.930 },
+      portals: [
+        {
+          id: 'portal_skill_plaza_to_bizdriver',
+          to: 'workshop',
+          roleZone: 'bizdriver',
+          dir: 'NW',
+          x: 0.195,
+          y: 0.395,
+          standX: 0.235,
+          standY: 0.560,
+          r: 0.084,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🚀 BizDriver 业务增长田园',
+          labelEn: '🚀 BizDriver Growth Garden',
+          labelJa: '🚀 BizDriver 事業成長菜園',
+          subZh: '市场增长 / 商业化 / ROI / 运营策略 Skill',
+          subEn: 'Growth / ROI / Monetization / Ops Skills',
+          subJa: '市場成長・商業化・ROI・運営スキル',
+          color: '#D97706',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_architect',
+          to: 'workshop',
+          roleZone: 'architect',
+          dir: 'N',
+          x: 0.500,
+          y: 0.365,
+          standX: 0.500,
+          standY: 0.525,
+          r: 0.086,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🛠️ Architect 技术架构田园',
+          labelEn: '🛠️ Architect Tech Garden',
+          labelJa: '🛠️ Architect 技術設計菜園',
+          subZh: 'Agent 工程 / 代码脚本 / 研发提效 Skill',
+          subEn: 'Agent Eng / Code Scripts / Dev Velocity Skills',
+          subJa: 'Agent開発・コード・開発効率化スキル',
+          color: '#0F766E',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_prodbuilder',
+          to: 'workshop',
+          roleZone: 'prodbuilder',
+          dir: 'NE',
+          x: 0.805,
+          y: 0.395,
+          standX: 0.765,
+          standY: 0.560,
+          r: 0.084,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🎨 ProdBuilder 产品创变田园',
+          labelEn: '🎨 ProdBuilder Product Garden',
+          labelJa: '🎨 ProdBuilder プロダクト菜園',
+          subZh: 'PRD 工作流 / 原型设计 / Prompt 编排 Skill',
+          subEn: 'PRD Workflows / Prototyping / Prompt Design',
+          subJa: 'PRDワークフロー・プロトタイプ・Prompt設計',
+          color: '#DB2777',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_plaza',
+          to: 'plaza',
+          dir: 'S',
+          x: 0.500,
+          y: 0.895,
+          standX: 0.500,
+          standY: 0.845,
+          r: 0.072,
+          targetSpawn: { x: 0.770, y: 0.480 },
+          labelZh: '🏛️ 返回中央广场',
+          labelEn: '🏛️ Back to Central Plaza',
+          labelJa: '🏛️ 中央プラザへ戻る',
+          color: '#fbbf24',
+          vfx: 'return_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_studio',
+          to: 'studio',
+          dir: 'SW',
+          x: 0.145,
+          y: 0.880,
+          standX: 0.215,
+          standY: 0.825,
+          r: 0.068,
+          returnToOwnDesk: true,
+          labelZh: '🏢 回我的工区',
+          labelEn: '🏢 Back to My Office',
+          labelJa: '🏢 オフィスへ戻る',
+          color: '#a78bfa',
+          vfx: 'return_arch',
         },
       ],
     };
@@ -3376,7 +3649,7 @@
             standX: 0.875,
             standY: 0.515,
             r: 0.084,
-            targetSpawn: { x: 0.255, y: 0.735 },
+            targetSpawn: { x: 0.500, y: 0.715 },
             labelZh: tScene('portal.toGachaHall', '🎰 星光抽卡大厅', '🎰 Starlight Gacha Hall', '🎰 星光ガチャ聖殿'),
             labelEn: '🎰 Starlight Gacha Hall',
             labelJa: '🎰 星光ガチャ聖殿',
@@ -3528,30 +3801,32 @@
     }
 
     if (ds.MAPS.workshop) {
-      const homeFarm = getMyHomeFarmDef(ds, st);
-      ds.MAPS.workshop.bg = homeFarm.bg || 'maps/dept_farm_01.webp';
-      ds.MAPS.workshop.icon = homeFarm.flag || '🌱';
-      ds.MAPS.workshop.shortZh = `${homeFarm.deptName} Skill 基地`;
-      ds.MAPS.workshop.titleZh = `${homeFarm.flag} ${homeFarm.deptName} · ${homeFarm.gardenName} (${homeFarm.idx + 1}/11)`;
-      ds.MAPS.workshop.titleEn = `${homeFarm.flag} ${homeFarm.deptName} · ${homeFarm.gardenName} (${homeFarm.idx + 1}/11)`;
-      ds.MAPS.workshop.subtitleZh = '16块木框 Skill 田 · 点击或按 [E] 找掌柜上传 Skill、点炼金炉领养灵宠、走两侧石路去隔壁偷菜！';
-      ds.MAPS.workshop.subtitleEn = '16 Skill Plots · Click or [E] on Boss to Upload Skills, Adopt Pet & Visit All 11 Dept Skill Bases!';
+      const sgZone = getActiveSkillGardenZone(ds, st);
+      ds.MAPS.workshop.bg = sgZone.mapMeta.bg || 'maps/map_skill_garden_cn.webp?v=33.5';
+      ds.MAPS.workshop.icon = sgZone.roleMeta.icon || '🌾';
+      ds.MAPS.workshop.shortZh = `${sgZone.roleMeta.shortZh} · ${sgZone.mapMeta.shortZh}`;
+      ds.MAPS.workshop.shortEn = `${sgZone.roleMeta.labelEn} · ${sgZone.mapMeta.shortEn}`;
+      ds.MAPS.workshop.titleZh = `${sgZone.roleMeta.icon} ${sgZone.roleMeta.labelZh} · ${sgZone.mapMeta.labelZh}`;
+      ds.MAPS.workshop.titleEn = `${sgZone.roleMeta.icon} ${sgZone.roleMeta.labelEn} · ${sgZone.mapMeta.labelEn}`;
+      ds.MAPS.workshop.subtitleZh = '16块匿名木框 Skill 田 · 点击或按 [E] 上传 Skill、领养灵宠，右上角自由切换 3大角色 × 4国田园！';
+      ds.MAPS.workshop.subtitleEn = '16 Anonymous Skill Plots · Upload Skills, Adopt Pets & Switch 3 Role Zones × 4 Country Gardens!';
       ds.MAPS.workshop.forgePos = { x: 0.340, y: 0.270, r: 0.088, sparkOrigin: { x: 0.340, y: 0.225 }, labelZh: '🔥 炼金炉 · 点击或按 [E] 领养灵宠', labelEn: '🔥 AI Pet Forge' };
       ds.MAPS.workshop.merchantPos = { x: 0.500, y: 0.305, r: 0.115, labelZh: '🏪 掌柜老墨 · 点击或按 [E] 上传 Skill / 看货架', labelEn: '🏪 Boss Lao Mo · Upload & Shelf' };
-      ds.MAPS.workshop.waypointPos = { x: 0.660, y: 0.270, r: 0.088, labelZh: '💠 传送锚点 · 点击或按 [E] 逛 11 部门 Skill 基地', labelEn: '💠 Teleport Waypoint' };
+      ds.MAPS.workshop.waypointPos = { x: 0.660, y: 0.270, r: 0.088, labelZh: '💠 传送锚点 · 点击或按 [E] 切换角色与四国田园', labelEn: '💠 Teleport Waypoint · Switch Role & 4 Gardens' };
       ds.MAPS.workshop.defaultSpawn = { x: 0.500, y: 0.770 };
       ds.MAPS.workshop.walkBounds = { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 };
       ds.MAPS.workshop.portals = [
         {
-          id: mvp ? 'portal_workshop_to_plaza' : 'portal_workshop_to_studio',
-          to: mvp ? 'plaza' : 'studio',
+          id: 'portal_workshop_to_skill_plaza',
+          to: 'skill_plaza',
           dir: 'S',
           x: 0.500,
           y: 0.920,
           r: 0.072,
-          targetSpawn: mvp ? { x: 0.770, y: 0.480 } : { x: 0.810, y: 0.460 },
-          labelZh: mvp ? '🚪 回广场' : '🚪 回大厅',
-          labelEn: mvp ? '🚪 Back to Plaza' : '🚪 Office Hall',
+          targetSpawn: { x: 0.330, y: 0.780 },
+          labelZh: '🌾 回 Skill 菜园广场',
+          labelEn: '🌾 Back to Skill Plaza',
+          labelJa: '🌾 スキル菜園広場へ',
           color: '#f59e0b',
           vfx: 'return_arch',
         },
@@ -3561,35 +3836,37 @@
     if (!ds.MAPS.neighbor) {
       ds.MAPS.neighbor = {
         id: 'neighbor',
-        bg: 'maps/dept_farm_02.webp',
+        bg: 'maps/map_skill_garden_us.webp?v=33.5',
         icon: '🌾',
-        shortZh: '隔壁 Skill 基地',
-        shortEn: 'Neighbor Skill Bases',
-        titleZh: '11大部门 Skill 基地 · 派灵宠切磋偷 Skill',
-        titleEn: '11 Dept Skill Bases · Pet Clash & Skill Steal',
-        subtitleZh: '点击或按 [E] 切磋偷 Skill · 点击传送锚点一键切换部门 Skill 基地',
-        subtitleEn: 'Click or [E] on Plots or Guardian Pets to Clash & Steal Skills',
+        shortZh: '匿名 Skill 串门田园',
+        shortEn: 'Anonymous Skill Garden',
+        titleZh: '🌾 匿名 Skill 田园 · 灵宠串门采风 & 切磋',
+        titleEn: '🌾 Anonymous Skill Garden · Pet Visit & Skill Exchange',
+        subtitleZh: '点击或按 [E] 切磋采风 Skill · 右上角自由切换 3 角色 × 4 国田园',
+        subtitleEn: 'Click or [E] on Plots or Guardian Pets to Clash & Exchange Skills',
         defaultSpawn: { x: 0.220, y: 0.560 },
         walkBounds: { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 },
         portals: [],
       };
     }
-    ds.MAPS.neighbor.bg = 'maps/dept_farm_02.webp';
-    ds.MAPS.neighbor.shortZh = '隔壁 Skill 基地';
-    ds.MAPS.neighbor.titleZh = '11大部门 Skill 基地 · 派灵宠切磋偷 Skill';
+    const sgZoneNb = getActiveSkillGardenZone(ds, st);
+    ds.MAPS.neighbor.bg = sgZoneNb.mapMeta.bg || 'maps/map_skill_garden_us.webp?v=33.5';
+    ds.MAPS.neighbor.shortZh = `${sgZoneNb.roleMeta.shortZh} · ${sgZoneNb.mapMeta.shortZh}`;
+    ds.MAPS.neighbor.titleZh = `${sgZoneNb.roleMeta.icon} ${sgZoneNb.roleMeta.labelZh} · ${sgZoneNb.mapMeta.labelZh}`;
     ds.MAPS.neighbor.defaultSpawn = { x: 0.220, y: 0.560 };
     ds.MAPS.neighbor.walkBounds = { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 };
     ds.MAPS.neighbor.portals = [
       {
-        id: mvp ? 'portal_neighbor_to_plaza' : 'portal_neighbor_to_studio',
-        to: mvp ? 'plaza' : 'studio',
+        id: 'portal_neighbor_to_skill_plaza',
+        to: 'skill_plaza',
         dir: 'S',
         x: 0.500,
         y: 0.920,
         r: 0.072,
-        targetSpawn: mvp ? { x: 0.770, y: 0.480 } : { x: 0.810, y: 0.460 },
-        labelZh: mvp ? '🚪 回广场' : '🚪 回大厅',
-        labelEn: mvp ? '🚪 Back to Plaza' : '🚪 Office Hall',
+        targetSpawn: { x: 0.330, y: 0.780 },
+        labelZh: '🌾 回 Skill 菜园广场',
+        labelEn: '🌾 Back to Skill Plaza',
+        labelJa: '🌾 スキル菜園広場へ',
         color: '#34d399',
         vfx: 'return_arch',
       },
@@ -3672,14 +3949,14 @@
       shortZh: tScene('gachaHall.short', '星光抽卡大厅', 'Starlight Gacha Hall', '星光ガチャ聖殿'),
       shortEn: 'Starlight Gacha Hall',
       shortJa: '星光ガチャ聖殿',
-      titleZh: tScene('gachaHall.title', '🎰 星光祈愿抽卡大厅 · 传说神装 & 源码灵宠召唤殿', '🎰 Starlight Gacha Hall · SSR Outfits & Pet Code Forge', '🎰 星光ガチャ聖殿・伝説衣装＆AIペット召喚'),
-      titleEn: '🎰 Starlight Gacha Hall · SSR Outfits & Pet Code Forge',
-      titleJa: '🎰 星光ガチャ聖殿・伝説衣装＆AIペット召喚',
-      subtitleZh: '中央星盘抽卡 · 左侧展台试穿5★神装 · 右侧符文砧上传源码自制传说灵宠 · 左下木门回我的工区',
-      subtitleEn: 'Center Summon Astrolabe · Left SSR Outfit Stage · Right Source-Code Pet Forge · SW Archway to Office',
-      subtitleJa: '中央天球儀ガチャ・左ステージSSR試着・右ルーン金床AIペット鍛造・左下扉でオフィスへ',
+      titleZh: tScene('gachaHall.title', '🎰 星光祈愿抽卡大厅 · 多品类5★萌宠 & 传说华服', '🎰 Starlight Gacha Hall · 5★ Pets & Legendary Outfits', '🎰 星光ガチャ聖殿・5★ペット＆伝説衣装'),
+      titleEn: '🎰 Starlight Gacha Hall · 5★ Pets & Legendary Outfits',
+      titleJa: '🎰 星光ガチャ聖殿・5★ペット＆伝説衣装',
+      subtitleZh: '中央星盘抽卡直抽多品类5★SSR萌宠/华服/好礼 · 左侧展台试穿5★华服 · 左下木门回我的工区',
+      subtitleEn: 'Center Astrolabe Gacha Pool (5★ Pets, Outfits & Rewards) · Left SSR Outfit Stage · SW Archway to Office',
+      subtitleJa: '中央天球儀ガチャプール・左ステージSSR試着・左下扉でオフィスへ',
       bg: 'maps/map_gacha_hall.webp?v=33.0',
-      defaultSpawn: { x: 0.500, y: 0.735 },
+      defaultSpawn: { x: 0.500, y: 0.715 },
       walkBounds: { minX: 0.115, maxX: 0.885, minY: 0.295, maxY: 0.885 },
       portals: [
         {
@@ -4226,7 +4503,9 @@
     onArrive: null,
   };
 
-  // v31.0 Adaptive Hall Camera + Locked 1.85x Stormy Lighthouse + 1.56x Extended Museum Sub-Galleries:
+  // v33.4 Adaptive Hall Camera + 0.85x Panoramic Default for Royal Palace & Courtyard + Locked 1.85x Stormy Lighthouse:
+  // - Palace (`palace`) & Backyard Courtyard (`courtyard`): default to `0.85x` wide panoramic zoom on entry so oversized
+  //   2.0x/1.6x scenic rooms reveal key landmarks right away while keeping zero black bars and full manual zoom control.
   // - Studio: targets ~1.72x effective magnification on full-screen wide monitors for exploration immersion
   //   while clamping smartly on narrow/half-screen windows (`Math.min(1.72, 1.95 / effMin)`).
   // - Lighthouse: strictly LOCKED at `1.85x` so the player spawns enveloped in dense rain & fog and
@@ -4234,11 +4513,16 @@
   // - Extended Museum Sub-Galleries (`gallery_*`): `~1.56x` smooth follow along wide seamless corridors.
   const CAMERA_MIN_ZOOM = 1.0;
   const CAMERA_MAX_ZOOM = 2.4;
+  const PANORAMIC_DEFAULT_ZOOM = 0.85;
   function getDefaultUserZoomForMap(mapId) {
     const id = mapId || 'studio';
     if (id === 'lighthouse') return 1.85;
+    if (id === 'palace' || id === 'courtyard') {
+      return Number(Math.max(getMinUserZoomForMap(id), PANORAMIC_DEFAULT_ZOOM).toFixed(2));
+    }
+    if (id === 'skill_plaza') return 0.95;
     if (id === 'plaza') return 1.0;
-    const effMin = computeEffectiveMinZoom();
+    const effMin = computeEffectiveMinZoom(id);
     if (id === 'studio') {
       if (isMvpMode()) {
         return 1.05;
@@ -4398,8 +4682,8 @@
       return;
     }
 
-    // 2. Lush Outdoor Grasslands (`sanctuary` outer moss, `workshop`, `neighbor` 6 gardens, `lighthouse`)
-    const isGrassMap = curMap === 'sanctuary' || curMap === 'workshop' || curMap === 'neighbor' || curMap === 'lighthouse';
+    // 2. Lush Outdoor Grasslands (`sanctuary` outer moss, `skill_plaza`, `workshop`, `neighbor`, `lighthouse`)
+    const isGrassMap = curMap === 'sanctuary' || curMap === 'skill_plaza' || curMap === 'workshop' || curMap === 'neighbor' || curMap === 'lighthouse';
     if (isGrassMap) {
       const grassColors = ['#86efac', '#6ee7b7', '#bbf7d0', '#fde68a'];
       pushMicroParticle({
@@ -4678,6 +4962,9 @@
       const coverMin = Math.max(viewW / PALACE_WORLD_W, viewH / PALACE_WORLD_H) + 0.008;
       return Math.max(0.55, Math.min(1.0, Number(coverMin.toFixed(2))));
     }
+    if (m === 'skill_plaza') {
+      return 0.85;
+    }
     return CAMERA_MIN_ZOOM;
   }
 
@@ -4827,6 +5114,7 @@
       camera.effectiveZoom = Math.max(1.85, effMin * 1.85);
     } else {
       const zEase = instant ? 1 : (dt > 0 ? (1 - Math.exp(-9.0 * dt)) : 0);
+      camera.targetUserZoom = Math.max(minUserZoom, Math.min(CAMERA_MAX_ZOOM, Number.isFinite(camera.targetUserZoom) ? camera.targetUserZoom : getDefaultUserZoomForMap(activeMap)));
       camera.userZoom += (camera.targetUserZoom - camera.userZoom) * zEase;
       camera.userZoom = Math.max(minUserZoom, Math.min(CAMERA_MAX_ZOOM, Number.isFinite(camera.userZoom) ? camera.userZoom : getDefaultUserZoomForMap(activeMap)));
 
@@ -5212,7 +5500,7 @@
       }
     }
     if (mapId === 'gacha_hall') {
-      return { x: 0.500, y: 0.500, r: 0.115, radius: 0.115, label: '✨ 点击中央星盘召唤祭坛体验祈愿抽卡', stepId };
+      return { x: 0.500, y: 0.500, r: 0.115, radius: 0.115, label: '🎰 点击中央星盘抽卡池体验星光抽卡', stepId };
     }
     return null;
   }
@@ -5863,65 +6151,56 @@
     }
     const ds = getDS();
     const st = getState();
-    const curFarmIdx = st?.currentMap === 'workshop'
-      ? 0
-      : (st?.currentMap === 'neighbor' ? resolveNeighborFarmIdxFromState(ds, st) + 1 : -1);
+    const curZone = getActiveSkillGardenZone(ds, st);
+    const roleList = (ds && ds.SKILL_ROLE_ZONE_LIST) || Object.values(FALLBACK_SKILL_ROLE_ZONES);
+    const mapList = (ds && ds.SKILL_GARDEN_MAP_LIST) || Object.values(FALLBACK_SKILL_GARDEN_MAPS);
 
     const wrap = document.createElement('div');
     wrap.id = 'oasis-genshin-map-modal';
     wrap.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(30,27,24,0.68);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;';
 
-    const cardsHtml = DEPT_FARMS_11.map(f => {
-      const isHere = f.idx === curFarmIdx;
+    const roleSectionsHtml = roleList.map(r => {
+      const tiles = mapList.map(m => {
+        const isHere = (st?.currentMap === 'workshop' || st?.currentMap === 'neighbor') && curZone.roleZone === r.id && curZone.gardenMap === m.id;
+        return [
+          `<button type="button" data-tp-skill-role="${escHtmlScene(r.id)}" data-tp-skill-map="${escHtmlScene(m.id)}" style="text-align:left;padding:9px 11px;border-radius:12px;border:2px solid #1E1B18;background:${isHere ? '#FDE68A' : '#FFFBF0'};color:#1E1B18;cursor:pointer;display:flex;flex-direction:column;gap:3px;box-shadow:0 2.5px 0 #1E1B18;">`,
+          `  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">`,
+          `    <span style="font-size:12.5px;font-weight:900;color:#1E1B18;">${escHtmlScene(m.shortZh)}</span>`,
+          `    <span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;border:1.5px solid #1E1B18;background:${isHere ? '#86EFAC' : '#FEF3C7'};color:#1E1B18;">${isHere ? '📍 当前' : '直达 →'}</span>`,
+          `  </div>`,
+          `  <div style="font-size:11px;color:#57534E;font-weight:700;">${escHtmlScene(m.labelZh)}</div>`,
+          `</button>`,
+        ].join('');
+      }).join('');
       return [
-        `<button type="button" data-tp-farm-idx="${f.idx}" style="text-align:left;padding:10px 12px;border-radius:12px;border:2.5px solid #1E1B18;background:${isHere ? '#FDE68A' : '#FFFBF0'};color:#1E1B18;cursor:pointer;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 #1E1B18;">`,
-        `  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">`,
-        `    <span style="font-size:13px;font-weight:900;color:#1E1B18;">${escHtmlScene(f.flag)} ${escHtmlScene(f.deptName)}</span>`,
-        `    <span style="font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:999px;border:1.5px solid #1E1B18;background:${f.isHome ? '#86EFAC' : '#FEF3C7'};color:#1E1B18;">${f.isHome ? '本组基地' : `#${f.idx + 1}`}</span>`,
+        `<div style="padding:10px 12px;border-radius:14px;border:2px solid #1E1B18;background:#FAF0DC;display:flex;flex-direction:column;gap:8px;">`,
+        `  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">`,
+        `    <span style="font-size:13.5px;font-weight:900;color:#1E1B18;">${escHtmlScene(r.icon)} ${escHtmlScene(r.labelZh)}</span>`,
+        `    <span style="font-size:11px;font-weight:700;color:#57534E;">${escHtmlScene(r.descZh || '匿名共创 Skill 分区')}</span>`,
         `  </div>`,
-        `  <div style="font-size:11.5px;color:#57534E;font-weight:700;">🏡 ${escHtmlScene(f.gardenName)} · 负责人：${escHtmlScene(f.lead)}</div>`,
-        `  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:11px;color:#9A3412;font-weight:900;">`,
-        `    <span>🌱 16块木框田</span>`,
-        `    <span>${isHere ? '📍 当前所在' : '💠 0.3秒直传 →'}</span>`,
-        `  </div>`,
-        `</button>`,
+        `  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">${tiles}</div>`,
+        `</div>`,
       ].join('');
     }).join('');
 
-    const mvp = isMvpMode();
-    const curZone = global.OasisModules?.OfficeZones?.getCurrentZone?.() || 'zone_1';
-    const wingButtonsHtml = [
-      { id: 'zone_1', label: '☀️ 1工区·阳光主厅' },
-      { id: 'zone_2', label: '🌊 2工区·星海露台' },
-      { id: 'zone_3', label: '🌲 3工区·森屿树屋' },
-      { id: 'zone_4', label: '☕ 4工区·南洋咖啡' },
-    ].map(w => {
-      const active = curZone === w.id;
-      return `<button type="button" data-tp-zone="${w.id}" style="padding:6px 11px;border-radius:10px;border:2px solid #1E1B18;background:${active ? '#FDE68A' : '#FFFBF0'};color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">${w.label}</button>`;
-    }).join('');
-
     wrap.innerHTML = [
-      '<div style="width:min(880px,96vw);max-height:90vh;overflow-y:auto;background:#FFF8EA;border:3px solid #1E1B18;border-radius:18px;padding:18px 20px;color:#1E1B18;box-shadow:0 12px 0 #1E1B18,0 24px 48px rgba(30,27,24,0.45);">',
-      '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">',
+      '<div style="width:min(860px,96vw);max-height:90vh;overflow-y:auto;background:#FFF8EA;border:3px solid #1E1B18;border-radius:18px;padding:18px 20px;color:#1E1B18;box-shadow:0 12px 0 #1E1B18,0 24px 48px rgba(30,27,24,0.45);">',
+      '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">',
       '    <div>',
-      `      <div style="font-size:17px;font-weight:900;color:#1E1B18;">💠 绿洲传送锚点总图 · 11 部门 Skill 基地</div>`,
-      '      <div style="font-size:12px;color:#57534E;font-weight:700;margin-top:2px;">11 张部门 Skill 基地地图 × 16 块木框田 · 点击下方任意锚点 0.3 秒直传！</div>',
+      '      <div style="font-size:17px;font-weight:900;color:#1E1B18;">🌾 匿名 Skill 田园总图 · 3 大角色 × 4 国主题田园</div>',
+      '      <div style="font-size:12px;color:#57534E;font-weight:700;margin-top:2px;">100% 匿名分区（BizDriver / Architect / ProdBuilder）× 中国/美国/新加坡/日本 4 座主题田园，一键直达！</div>',
       '    </div>',
       '    <button type="button" data-tp-close="1" style="background:#FFFBF0;border:2px solid #1E1B18;color:#1E1B18;border-radius:999px;width:32px;height:32px;cursor:pointer;font-weight:900;box-shadow:0 2px 0 #1E1B18;">✕</button>',
       '  </div>',
-      mvp ? '' : `  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:10px 12px;background:#FEF3C7;border:2px solid #1E1B18;border-radius:12px;"><span style="font-size:12px;font-weight:900;color:#1E1B18;">🏢 4大工区直切：</span>${wingButtonsHtml}</div>`,
-      `  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:9px;margin-bottom:14px;">${cardsHtml}</div>`,
+      `  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">${roleSectionsHtml}</div>`,
       '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:2px dashed rgba(30,27,24,0.22);">',
-      '    <span style="font-size:11.5px;color:#57534E;font-weight:700;">💡 小贴士：点任意部门 Skill 基地直接传送去串门 / 派灵宠偷 Skill</span>',
+      '    <span style="font-size:11.5px;color:#57534E;font-weight:700;">🔒 全站匿名归档，不展示内部子部门名称</span>',
       '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
-      `      <button type="button" data-tp-map="studio" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FDE68A;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">${mvp ? '🏢 我的部门工区' : '💻 办公大厅'}</button>`,
+      '      <button type="button" data-tp-map="skill_plaza" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FDE68A;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🌾 回 Skill 菜园广场</button>',
       '      <button type="button" data-tp-map="plaza" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FEF3C7;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🏛️ 绿洲中央广场</button>',
-      mvp ? '' : '      <button type="button" data-tp-map="pizza_kitchen" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FED7AA;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🍕 披萨厨房</button>',
-      mvp ? '' : '      <button type="button" data-tp-map="gacha" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#E9D5FF;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🌌 抽卡祈愿殿</button>',
+      '      <button type="button" data-tp-map="studio" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#BAE6FD;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🏢 我的工区</button>',
       '      <button type="button" data-tp-map="sanctuary" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#BBF7D0;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🌳 世界树</button>',
-      `      <button type="button" data-tp-map="gallery" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#BAE6FD;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">${mvp ? '🏆 部门 Top Skill' : '🏛️ 知识画廊'}</button>`,
-      `      <button type="button" data-tp-map="palace" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FECDD3;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">${mvp ? '🎁 星光兑换' : '👑 礼遇殿'}</button>`,
-      mvp ? '' : '      <button type="button" data-tp-map="lighthouse" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#CBD5E1;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">🗼 匿名灯塔</button>',
+      '      <button type="button" data-tp-map="palace" style="padding:7px 12px;border-radius:10px;border:2px solid #1E1B18;background:#FECDD3;color:#1E1B18;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #1E1B18;">👑 星光兑换</button>',
       '    </div>',
       '  </div>',
       '</div>',
@@ -5932,28 +6211,17 @@
         wrap.remove();
         return;
       }
-      const zoneBtn = ev.target.closest && ev.target.closest('[data-tp-zone]');
-      if (zoneBtn) {
-        const zid = zoneBtn.getAttribute('data-tp-zone') || 'zone_1';
+      const sgBtn = ev.target.closest && ev.target.closest('[data-tp-skill-role]');
+      if (sgBtn) {
+        const rId = sgBtn.getAttribute('data-tp-skill-role') || curZone.roleZone;
+        const mId = sgBtn.getAttribute('data-tp-skill-map') || curZone.gardenMap;
         wrap.remove();
-        if (global.OasisModules?.OfficeZones?.switchZone) {
-          global.OasisModules.OfficeZones.switchZone(zid);
-        }
-        if (getState()?.currentMap !== 'studio') {
-          switchScene('studio', { x: 0.50, y: 0.52 }, { force: true });
-        }
-        return;
-      }
-      const farmBtn = ev.target.closest && ev.target.closest('[data-tp-farm-idx]');
-      if (farmBtn) {
-        const idx = Number(farmBtn.getAttribute('data-tp-farm-idx') || 0);
-        wrap.remove();
-        teleportToDeptFarm(idx);
+        enterSkillGarden(rId, mId, { viaPortal: false });
         return;
       }
       const mapBtn = ev.target.closest && ev.target.closest('[data-tp-map]');
       if (mapBtn) {
-        const toMap = mapBtn.getAttribute('data-tp-map') || 'studio';
+        const toMap = mapBtn.getAttribute('data-tp-map') || 'skill_plaza';
         wrap.remove();
         switchScene(toMap, null, { force: true });
       }
@@ -5964,6 +6232,10 @@
   }
 
   function openTeleportWaypointGuideMap() {
+    const curMap = getState()?.currentMap || 'studio';
+    if (curMap === 'workshop' || curMap === 'neighbor' || curMap === 'skill_plaza') {
+      return openBuiltIn11FarmTeleportModal();
+    }
     const onboarding = global.OasisModules && global.OasisModules.CozyOnboarding;
     if (onboarding && typeof onboarding.openHandbookModal === 'function') {
       try {
@@ -6111,7 +6383,7 @@
     const mvp = isMvpMode();
     const curOfficeZone = global.OasisModules?.OfficeZones?.getCurrentZone?.() || st.officeZone || 'zone_1';
     const curCountryWing = (mapId === 'studio' && mvp) ? getCountryWing(st) : '';
-    const cacheKey = `${mapId}|${mvp ? 1 : 0}|${curCountryWing}|${mapId === 'sanctuary' ? sanctuaryMode : ''}|${curOfficeZone}|${st.seatedAtDesk ? 1 : 0}|${st.astral ? 1 : 0}|${st.activeNeighborIdx ?? ''}|${st.activeNeighborDeptId || ''}|${curLang}`;
+    const cacheKey = `${mapId}|${mvp ? 1 : 0}|${curCountryWing}|${mapId === 'sanctuary' ? sanctuaryMode : ''}|${curOfficeZone}|${st.seatedAtDesk ? 1 : 0}|${st.astral ? 1 : 0}|${st.activeNeighborIdx ?? ''}|${st.activeNeighborDeptId || ''}|${st.skillRoleZone || ''}|${st.skillGardenMap || ''}|${curLang}`;
     if (frameTickId > 0 && cachedEntitiesFrameId === frameTickId && cachedEntitiesMapKey === cacheKey && cachedEntitiesList) {
       return cachedEntitiesList;
     }
@@ -6637,14 +6909,17 @@
         });
       }
     } else if (mapId === 'workshop') {
-      const wsFarmCtx = getFarm11Context('workshop', ds, st);
+      const sgZone = getActiveSkillGardenZone(ds, st);
+      const adjMaps = getAdjacentSkillGardenMaps(sgZone.gardenMap);
 
       // 1. Front Porch Storefront Boss (`x: 0.500, y: 0.305`)
       list.push({
         id: 'wandering_merchant',
         kind: 'wandering_merchant',
         mapId: 'workshop',
-        deptId: 'home',
+        deptId: sgZone.zoneKey,
+        roleZone: sgZone.roleZone,
+        gardenMap: sgZone.gardenMap,
         name: isEn ? '🏪 Boss Lao Mo' : '🏪 掌柜老墨',
         sprite: 'portrait_merchant',
         x: 0.500,
@@ -6654,16 +6929,19 @@
         standY: 0.355,
         interactionRadius: 0.115,
         priority: 7,
-        promptLabel: isEn
-          ? '🏪 Boss Lao Mo · Click or [E] to Upload Skill / Shelf'
-          : '🌱 部门 Skill 基地 · 点击或按 [E] 上传 Skill / 看货架',
+        promptLabel: triScene(
+          `${sgZone.roleMeta.icon} ${sgZone.roleMeta.shortZh} · ${sgZone.mapMeta.shortZh} · 点击或按 [E] 上传 Skill / 看货架`,
+          `${sgZone.roleMeta.icon} ${sgZone.roleMeta.labelEn} · ${sgZone.mapMeta.shortEn} · Click or [E]`,
+          `${sgZone.roleMeta.icon} ${sgZone.roleMeta.labelJa} · ${sgZone.mapMeta.shortJa}・クリック / [E]`,
+          curLang
+        ),
         lines: [
-          '「🏪 掌柜老墨拍拍宽敞的金丝楠木货架：咱们部门 Skill 基地外边有整整 16 块大木框田，部门几十位同事的 Skill 作品还全装在我的【🏪 部门作品货架栏】里，再多作品也装得下！点击或按 [E] 就能传作品或下载复用～」',
+          `「🏪 掌柜老墨拍拍宽敞的金丝楠木货架：欢迎来到匿名 Skill 田园【${sgZone.fullLabelZh}】！外边有整整 16 块大木框田，所有作品均按角色与四国田园匿名归档，点击或按 [E] 就能上传原创 Skill 或下载复用～」`,
         ],
         choices: [
           {
             key: '1',
-            label: '🏪 打开部门作品货架栏（全部作品库 + 一键上传）',
+            label: '🏪 打开匿名 Skill 作品货架（全站检索 + 一键上传）',
             variant: 'amber',
             action: () => global.OasisDialogue?.openBazaarDialogue?.({ id: 'wandering_merchant', kind: 'wandering_merchant', tab: 'ai_works' }),
           },
@@ -6696,8 +6974,8 @@
         id: 'workshop_teleport_waypoint',
         kind: 'teleport_waypoint',
         mapId: 'workshop',
-        deptId: 'dept_agent',
-        name: isEn ? '💠 Teleport Waypoint' : '💠 传送锚点',
+        deptId: sgZone.zoneKey,
+        name: triScene('💠 菜园传送锚点', '💠 Skill Garden Waypoint', '💠 菜園転送ポイント', curLang),
         sprite: 'prop_beacon',
         x: wpPos.x,
         y: wpPos.y,
@@ -6706,9 +6984,12 @@
         standY: 0.312,
         interactionRadius: 0.098,
         priority: 6,
-        promptLabel: isEn
-          ? '💠 Teleport Waypoint · Click or [E] for 11 Dept Skill Bases'
-          : '💠 传送锚点 · 点击或按 [E] 去 11 部门 Skill 基地偷 Skill',
+        promptLabel: triScene(
+          '💠 菜园传送锚点 · 点击或按 [E] 切换 3角色 × 4国田园',
+          '💠 Skill Garden Waypoint · Switch 3 Roles × 4 Gardens',
+          '💠 菜園転送ポイント・3役割 × 4菜園を切替',
+          curLang
+        ),
       });
 
       // 3B. Phase 2/3 Pet Fusion & Egg Hatchery Nest (hidden in MVP!)
@@ -6733,13 +7014,13 @@
         });
       }
 
-      // 4. West & East Stone Road Walking Portals (`x: 0.06, y: 0.56` & `x: 0.94, y: 0.56`)
+      // 4. West & East Stone Road Walking Portals -> Step cleanly across the 4 Country Gardens (CN/US/SG/JP)!
       list.push({
         id: 'farm_walk_prev',
         kind: 'farm_walk_prev',
         mapId: 'workshop',
-        deptId: wsFarmCtx.prevFarm.deptId,
-        name: `◀ 去【${wsFarmCtx.prevFarm.deptName}】偷菜`,
+        gardenMap: adjMaps.prevMap.id,
+        name: `◀ 去【${adjMaps.prevMap.shortZh}】`,
         sprite: 'portrait_goose',
         x: 0.060,
         y: 0.560,
@@ -6748,16 +7029,19 @@
         standY: 0.560,
         interactionRadius: 0.092,
         priority: 5,
-        promptLabel: isEn
-          ? `◀ Visit [${wsFarmCtx.prevFarm.deptName}] · Click`
-          : `◀ 点我去【${wsFarmCtx.prevFarm.deptName}】串门偷菜`,
+        promptLabel: triScene(
+          `◀ 点我去【${adjMaps.prevMap.labelZh}】`,
+          `◀ Visit [${adjMaps.prevMap.labelEn}] · Click`,
+          `◀ 【${adjMaps.prevMap.labelJa}】へ移動`,
+          curLang
+        ),
       });
       list.push({
         id: 'farm_walk_next',
         kind: 'farm_walk_next',
         mapId: 'workshop',
-        deptId: wsFarmCtx.nextFarm.deptId,
-        name: `去【${wsFarmCtx.nextFarm.deptName}】偷菜 ▶`,
+        gardenMap: adjMaps.nextMap.id,
+        name: `去【${adjMaps.nextMap.shortZh}】 ▶`,
         sprite: 'portrait_goose',
         x: 0.940,
         y: 0.560,
@@ -6766,9 +7050,12 @@
         standY: 0.560,
         interactionRadius: 0.092,
         priority: 5,
-        promptLabel: isEn
-          ? `Visit [${wsFarmCtx.nextFarm.deptName}] ▶ Click`
-          : `点我去【${wsFarmCtx.nextFarm.deptName}】串门偷菜 ▶`,
+        promptLabel: triScene(
+          `点我去【${adjMaps.nextMap.labelZh}】 ▶`,
+          `Visit [${adjMaps.nextMap.labelEn}] ▶ Click`,
+          `【${adjMaps.nextMap.labelJa}】へ移動 ▶`,
+          curLang
+        ),
       });
 
       // 5. All 16 Symmetrical Raised Timber Farm Plots (`P-01..P-16`)
@@ -6792,13 +7079,13 @@
 
         let entName = `${pad.code} · 空木框田`;
         let entPrompt = isEn
-          ? `🌱 ${pad.code} Empty Farm Bed · Click to Plant Skill`
+          ? `🌱 ${pad.code} Empty Skill Bed · Click to Plant Skill`
           : `🌱 ${pad.code} 空木框田 · 点我上传/种 Skill`;
         if (planted) {
-          const rawTitle = String(planted.title || planted.fileName || '共创作品').trim();
+          const rawTitle = String(planted.title || planted.fileName || '匿名共创 Skill').trim();
           const shortTitle = Array.from(rawTitle).slice(0, 8).join('');
           const rawOwner = String(slot.ownerName || planted.authorName || '').trim();
-          const shortOwner = rawOwner ? Array.from(rawOwner).slice(0, 6).join('') : '本组同事';
+          const shortOwner = rawOwner ? Array.from(rawOwner).slice(0, 6).join('') : '匿名伙伴';
           if (isSharedPeer) {
             entName = `${pad.code} · 📦《${shortTitle}》· ${shortOwner}`;
             entPrompt = isEn
@@ -7043,17 +7330,18 @@
       });
     } else if (mapId === 'neighbor') {
       const dept = getActiveNeighborDeptMeta(ds, st);
-      const nbFarmCtx = getFarm11Context('neighbor', ds, st);
+      const sgZoneNb = getActiveSkillGardenZone(ds, st);
+      const adjMapsNb = getAdjacentSkillGardenMaps(sgZoneNb.gardenMap);
       const econDept = global.DioramaEconomy?.getNeighborDeptById?.(dept.id) || null;
       const isStolen = Boolean(econDept?.stolen);
 
-      // 1. Front Porch Department Storefront Steward (`x: 0.500, y: 0.305`)
+      // 1. Front Porch Storefront Steward (`x: 0.500, y: 0.305`) — Anonymized Role + Country Garden Label
       list.push({
         id: 'neighbor_storefront',
         kind: 'neighbor_storefront',
         mapId: 'neighbor',
         deptId: dept.id,
-        name: isEn ? `🏪 [${dept.deptEn}] Works Shelf` : `🏪 【${dept.deptName}】作品货架`,
+        name: triScene(`🏪 ${sgZoneNb.labelZh} 作品货架`, `🏪 ${sgZoneNb.labelEn} Works Shelf`, `🏪 ${sgZoneNb.labelJa} スキル棚`, curLang),
         sprite: 'portrait_merchant',
         x: 0.500,
         y: 0.305,
@@ -7062,9 +7350,12 @@
         standY: 0.355,
         interactionRadius: 0.115,
         priority: 7,
-        promptLabel: isEn
-          ? `🏪 Works Shelf · Click`
-          : `🏪 本组 Skill 货架 · 点我查看`,
+        promptLabel: triScene(
+          `🏪 ${sgZoneNb.labelZh} Skill 货架 · 点击或按 [E] 查看`,
+          `🏪 ${sgZoneNb.labelEn} Skill Shelf · Click or [E]`,
+          `🏪 ${sgZoneNb.labelJa} スキル棚・クリック / [E]`,
+          curLang
+        ),
       });
 
       // 2. Top-Left Garden Guestbook / Note Board (`x: 0.340, y: 0.270`)
@@ -7073,7 +7364,7 @@
         kind: 'neighbor_note_board',
         mapId: 'neighbor',
         deptId: dept.id,
-        name: isEn ? `${dept.deptEn} Garden Notes` : `${dept.deptName} · 护园留言木牌`,
+        name: triScene(`${sgZoneNb.labelZh} · 匿名护园留言木牌`, `${sgZoneNb.labelEn} · Garden Notes`, `${sgZoneNb.labelJa}・匿名掲示板`, curLang),
         sprite: 'portrait_goose',
         x: 0.340,
         y: 0.270,
@@ -7082,9 +7373,12 @@
         standY: 0.312,
         interactionRadius: 0.095,
         priority: 4,
-        promptLabel: isEn
-          ? `📋 Garden Notes for [${dept.deptEn}] · Click`
-          : `📋 护园留言木牌 · 点我看看`,
+        promptLabel: triScene(
+          '📋 匿名护园留言木牌 · 点我看看',
+          '📋 Anonymous Garden Notes · Click',
+          '📋 匿名ガーデン掲示板・クリックで見る',
+          curLang
+        ),
       });
 
       // 3. Top-Right Genshin-Style Teleport Waypoint Spire (`x: 0.660, y: 0.270`)
@@ -7093,7 +7387,7 @@
         kind: 'teleport_waypoint',
         mapId: 'neighbor',
         deptId: dept.id,
-        name: isEn ? '💠 Teleport Waypoint' : '💠 传送锚点',
+        name: triScene('💠 菜园传送锚点', '💠 Skill Garden Waypoint', '💠 菜園転送ポイント', curLang),
         sprite: 'prop_beacon',
         x: 0.660,
         y: 0.270,
@@ -7102,9 +7396,12 @@
         standY: 0.312,
         interactionRadius: 0.098,
         priority: 6,
-        promptLabel: isEn
-          ? '💠 Teleport Waypoint · Click or [E] for 11 Dept Skill Bases'
-          : '💠 传送锚点 · 点击或按 [E] 切换 11 部门 Skill 基地',
+        promptLabel: triScene(
+          '💠 菜园传送锚点 · 点击或按 [E] 切换 3角色 × 4国田园',
+          '💠 Skill Garden Waypoint · Switch 3 Roles × 4 Gardens',
+          '💠 菜園転送ポイント・3役割 × 4菜園を切替',
+          curLang
+        ),
       });
 
       // 3B. Central Plaza Pet Clash Duel Arena (`⚔️ 守田灵宠切磋`)
@@ -7113,9 +7410,9 @@
         kind: 'neighbor_pet_duel',
         mapId: 'neighbor',
         deptId: dept.id,
-        deptName: dept.deptName,
-        deptFlag: dept.flag,
-        name: isEn ? '⚔️ Pet Clash Duel Ring' : `⚔️ 守田灵宠切磋 · 挑战【${dept.deptName}】`,
+        deptName: sgZoneNb.labelZh,
+        deptFlag: sgZoneNb.mapMeta.flag,
+        name: triScene(`⚔️ 守田灵宠切磋 · ${sgZoneNb.labelZh}`, `⚔️ Pet Clash · ${sgZoneNb.labelEn}`, `⚔️ ペット切磋琢磨・${sgZoneNb.labelJa}`, curLang),
         sprite: 'portrait_goose',
         x: 0.500,
         y: 0.460,
@@ -7140,8 +7437,8 @@
             kind: 'neighbor_guardian_pet',
             mapId: 'neighbor',
             deptId: dept.id,
-            deptName: dept.deptName,
-            deptFlag: dept.flag,
+            deptName: sgZoneNb.labelZh,
+            deptFlag: sgZoneNb.mapMeta.flag,
             guardian: gp,
             name: `${gp.emoji || '🛡️'} ${gp.name || '护田兽'}`,
             sprite: 'portrait_goose',
@@ -7159,13 +7456,13 @@
         });
       }
 
-      // 4. West & East Stone Road Walking Portals (`x: 0.06, y: 0.56` & `x: 0.94, y: 0.56`)
+      // 4. West & East Stone Road Walking Portals (`x: 0.06, y: 0.56` & `x: 0.94, y: 0.56`) -> Step across 4 Country Gardens!
       list.push({
         id: 'farm_walk_prev',
         kind: 'farm_walk_prev',
         mapId: 'neighbor',
-        deptId: nbFarmCtx.prevFarm.deptId,
-        name: `◀ 去【${nbFarmCtx.prevFarm.deptName}】`,
+        gardenMap: adjMapsNb.prevMap.id,
+        name: `◀ 去【${adjMapsNb.prevMap.shortZh}】`,
         sprite: 'portrait_goose',
         x: 0.060,
         y: 0.560,
@@ -7174,16 +7471,19 @@
         standY: 0.560,
         interactionRadius: 0.092,
         priority: 5,
-        promptLabel: isEn
-          ? `◀ Visit [${nbFarmCtx.prevFarm.deptName}] · Click`
-          : `◀ 点我去【${nbFarmCtx.prevFarm.deptName}】`,
+        promptLabel: triScene(
+          `◀ 点我去【${adjMapsNb.prevMap.labelZh}】`,
+          `◀ Visit [${adjMapsNb.prevMap.labelEn}] · Click`,
+          `◀ 【${adjMapsNb.prevMap.labelJa}】へ移動`,
+          curLang
+        ),
       });
       list.push({
         id: 'farm_walk_next',
         kind: 'farm_walk_next',
         mapId: 'neighbor',
-        deptId: nbFarmCtx.nextFarm.deptId,
-        name: `去【${nbFarmCtx.nextFarm.deptName}】▶`,
+        gardenMap: adjMapsNb.nextMap.id,
+        name: `去【${adjMapsNb.nextMap.shortZh}】▶`,
         sprite: 'portrait_goose',
         x: 0.940,
         y: 0.560,
@@ -7192,9 +7492,12 @@
         standY: 0.560,
         interactionRadius: 0.092,
         priority: 5,
-        promptLabel: isEn
-          ? `Visit [${nbFarmCtx.nextFarm.deptName}] ▶ Click`
-          : `点我去【${nbFarmCtx.nextFarm.deptName}】▶`,
+        promptLabel: triScene(
+          `点我去【${adjMapsNb.nextMap.labelZh}】▶`,
+          `Visit [${adjMapsNb.nextMap.labelEn}] ▶ Click`,
+          `【${adjMapsNb.nextMap.labelJa}】へ移動 ▶`,
+          curLang
+        ),
       });
 
       // 5. All 16 Symmetrical Farm Beds (`T-01..T-16`)
@@ -7420,7 +7723,7 @@
         id: 'gacha_summon_altar',
         kind: 'gacha_summon_altar',
         mapId: 'gacha_hall',
-        name: triScene('🎰 中央星盘祈愿祭坛', '🎰 Center Astrolabe Summon Altar', '🎰 中央天球儀ガチャ祭壇', curLang),
+        name: triScene('🎰 中央星盘抽卡池', '🎰 Center Astrolabe Gacha Pool', '🎰 中央天球儀ガチャプール', curLang),
         sprite: 'prop_beacon',
         x: 0.500,
         y: 0.500,
@@ -7430,9 +7733,9 @@
         interactionRadius: 0.255,
         priority: 8,
         promptLabel: triScene(
-          '🎰 星盘祈愿召唤台 · 点击或按 [E] 开启抽卡',
-          '🎰 Astrolabe Summon Altar · Click or [E] to Pull',
-          '🎰 天球儀ガチャ祭壇・クリック / [E] で召喚',
+          '🎰 星盘抽卡池 · 点击或按 [E] 抽卡（直抽多品类5★SSR萌宠/华服）',
+          '🎰 Starlight Gacha Pool · Click or [E] to Pull (5★ Pets & Outfits)',
+          '🎰 星盤ガチャプール・クリック / [E] でガチャ（5★ペット・衣装）',
           curLang
         ),
       });
@@ -7441,7 +7744,7 @@
         id: 'gacha_outfit_stage',
         kind: 'gacha_outfit_stage',
         mapId: 'gacha_hall',
-        name: triScene('👑 5★ 传说神装试穿展台', '👑 5★ SSR Legendary Outfit Stage', '👑 5★ 伝説衣装プレビューステージ', curLang),
+        name: triScene('👑 5★ 传说华服试穿展台', '👑 5★ SSR Legendary Outfit Stage', '👑 5★ 伝説衣装プレビューステージ', curLang),
         sprite: 'char_stylist',
         x: 0.225,
         y: 0.360,
@@ -7451,51 +7754,9 @@
         interactionRadius: 0.185,
         priority: 6,
         promptLabel: triScene(
-          '👑 传说级六翼/黑闪/御剑/浮游炮神装展台 · 点击或按 [E] 试穿',
+          '👑 传说级流光六翼/御剑/星盘/虹翼华服展台 · 点击或按 [E] 试穿',
           '👑 5★ SSR Legendary Outfit Stage · Click or [E] to Preview',
           '👑 5★ 伝説衣装ステージ・クリック / [E] で試着',
-          curLang
-        ),
-      });
-
-      list.push({
-        id: 'gacha_pet_code_altar',
-        kind: 'gacha_pet_code_altar',
-        mapId: 'gacha_hall',
-        name: triScene('📜 传说级宠物自制券 · 上传源码召唤台', '📜 Legendary Pet Source-Code Forge', '📜 伝説ペット自作券・コード召喚台', curLang),
-        sprite: 'prop_alchemist',
-        x: 0.802,
-        y: 0.745,
-        r: 0.118,
-        standX: 0.665,
-        standY: 0.765,
-        interactionRadius: 0.185,
-        priority: 7,
-        promptLabel: triScene(
-          '📜 传说级宠物自制券 · 点击或按 [E] 上传源码召唤 SR/SSR 灵宠',
-          '📜 Legendary Pet Ticket · Click or [E] to Forge SR/SSR Pet from Code',
-          '📜 伝説ペット自作券・クリック / [E] でコード召喚',
-          curLang
-        ),
-      });
-
-      list.push({
-        id: 'gacha_return_studio',
-        kind: 'gacha_return_studio',
-        mapId: 'gacha_hall',
-        name: triScene('🚪 返回我的工区', '🚪 Back to My Office', '🚪 オフィスへ戻る', curLang),
-        sprite: 'prop_beacon',
-        x: 0.148,
-        y: 0.745,
-        r: 0.088,
-        standX: 0.245,
-        standY: 0.735,
-        interactionRadius: 0.125,
-        priority: 5,
-        promptLabel: triScene(
-          '🚪 返回我的工区（右侧走廊）· 点击或按 [E]',
-          '🚪 Return to Office Hall · Click or [E]',
-          '🚪 オフィスへ戻る・クリック / [E]',
           curLang
         ),
       });
@@ -7758,24 +8019,6 @@
       return true;
     }
 
-    if (entity.kind === 'gacha_pet_code_altar') {
-      const gc = global.OasisModules?.GachaCinema || global.OasisGachaCinema;
-      if (gc && typeof gc.openLegendaryPetForgeModal === 'function') {
-        gc.openLegendaryPetForgeModal();
-        return true;
-      }
-      if (global.OasisModules?.CreativeForgeSocial && typeof global.OasisModules.CreativeForgeSocial.openPetForgeModal === 'function') {
-        global.OasisModules.CreativeForgeSocial.openPetForgeModal({ useLegendaryTicket: true });
-        return true;
-      }
-      if (global.OasisModules?.PetGardenAI && typeof global.OasisModules.PetGardenAI.openPetDashboard === 'function') {
-        global.OasisModules.PetGardenAI.openPetDashboard({ tab: 'forge' });
-        return true;
-      }
-      spawnFloatText(entity.x, Math.max(0.12, entity.y - 0.10), '📜 传说级宠物源码召唤台准备就绪…', '#c084fc');
-      return true;
-    }
-
     if (entity.kind === 'gacha_return_studio') {
       switchScene('studio', { x: 0.875, y: 0.515 }, { viaPortal: true });
       return true;
@@ -8017,11 +8260,15 @@
     }
 
     if (entity.kind === 'farm_walk_prev' || entity.kind === 'neighbor_bridge_prev') {
-      stepWalkBetweenDeptFarms(-1);
+      const zCur = getActiveSkillGardenZone(getDS(), st);
+      const adj = getAdjacentSkillGardenMaps(zCur.gardenMap);
+      enterSkillGarden(zCur.roleZone, entity.gardenMap || adj.prevMap.id, { viaPortal: false });
       return true;
     }
     if (entity.kind === 'farm_walk_next' || entity.kind === 'neighbor_bridge_next') {
-      stepWalkBetweenDeptFarms(1);
+      const zCur = getActiveSkillGardenZone(getDS(), st);
+      const adj = getAdjacentSkillGardenMaps(zCur.gardenMap);
+      enterSkillGarden(zCur.roleZone, entity.gardenMap || adj.nextMap.id, { viaPortal: false });
       return true;
     }
 
@@ -8248,12 +8495,78 @@
     return best;
   }
 
+  function enterSkillGarden(roleZone, gardenMap, opts = {}) {
+    patchV4WorldLayout();
+    const ds = getDS();
+    const st = getState();
+    if (!ds || !st) return false;
+    const prevZone = getActiveSkillGardenZone(ds, st);
+    const nextRole = (roleZone !== undefined && roleZone !== null && String(roleZone).trim() !== '')
+      ? roleZone
+      : prevZone.roleZone;
+    const nextMap = (gardenMap !== undefined && gardenMap !== null && String(gardenMap).trim() !== '')
+      ? gardenMap
+      : prevZone.gardenMap;
+    if (typeof ds.setSkillGardenZone === 'function') {
+      ds.setSkillGardenZone(nextRole, nextMap, { silent: Boolean(opts.silent) });
+    } else {
+      st.skillRoleZone = nextRole;
+      st.skillGardenMap = nextMap;
+    }
+    const zone = syncSkillGardenMapMeta(ds, st) || getActiveSkillGardenZone(ds, st);
+    invalidateEntitiesCache();
+
+    const curMap = st.currentMap || 'studio';
+    const wantMap = opts.targetMap === 'neighbor' ? 'neighbor' : 'workshop';
+    if ((curMap === 'workshop' || curMap === 'neighbor') && !opts.forceSwitch && (!opts.targetMap || opts.targetMap === curMap)) {
+      if (opts.spawn && Number.isFinite(opts.spawn.x) && Number.isFinite(opts.spawn.y)) {
+        const cl = clampToMapWalkable(curMap, opts.spawn.x, opts.spawn.y, Boolean(st.astral));
+        player.x = cl.x;
+        player.y = cl.y;
+        player.waypoints = [];
+        player.onArrive = null;
+        if (st.playerPos) {
+          st.playerPos.x = cl.x;
+          st.playerPos.y = cl.y;
+        }
+      }
+      lastSkillGardenCtrlSig = '';
+      try { syncSkillGardenOverlayUI(); } catch (_) {}
+      if (!opts.silent) {
+        const curLang = getSceneLang(ds);
+        const toast = triScene(
+          `🌾 已切换至【${zone.fullLabelZh}】`,
+          `🌾 Switched to [${zone.labelEn}]`,
+          `🌾 【${zone.labelJa}】へ切替ました`,
+          curLang
+        );
+        spawnFloatText(0.50, 0.19, toast, zone.roleMeta?.accent || '#fde047');
+      }
+      return true;
+    }
+
+    const spawnPt = (opts.spawn && Number.isFinite(opts.spawn.x) && Number.isFinite(opts.spawn.y))
+      ? { x: Number(opts.spawn.x), y: Number(opts.spawn.y) }
+      : (wantMap === 'neighbor' ? { x: 0.220, y: 0.560 } : { x: 0.500, y: 0.770 });
+    return switchScene(wantMap, spawnPt, {
+      viaPortal: Boolean(opts.viaPortal),
+      force: true,
+    });
+  }
+
   function enterPortalCleanly(portal) {
     if (!portal || !portal.to) return false;
     const ds = getDS();
     const st = getState();
     if (!isGoldenGuideActionPermitted({ type: 'portal', mapId: st?.currentMap || 'studio', portal, portalId: portal.id, toMap: portal.to })) {
       return false;
+    }
+    if (portal.roleZone) {
+      return enterSkillGarden(portal.roleZone, portal.gardenMap || null, {
+        viaPortal: true,
+        spawn: portal.targetSpawn || { x: 0.500, y: 0.770 },
+        targetMap: portal.to || 'workshop',
+      });
     }
     let tSpawn = portal.targetSpawn || null;
     const extraOpts = { viaPortal: true };
@@ -8368,13 +8681,13 @@
     ).trim();
     const destIcon = String(destMeta.icon || '').trim();
     let titleText = destIcon && !rawDestTitle.startsWith(destIcon) ? `${destIcon} ${rawDestTitle}` : rawDestTitle;
-    if (toMap === 'neighbor') {
-      const nbMeta = getActiveNeighborDeptMeta(ds, st);
+    if (toMap === 'workshop' || toMap === 'neighbor') {
+      const sgZoneSw = getActiveSkillGardenZone(ds, st);
       titleText = isJa
-        ? `${nbMeta.flag} ${nbMeta.deptName} · Skillベース`
-        : (isEn
-          ? `${nbMeta.flag} ${nbMeta.deptEn} · ${nbMeta.gardenEn}`
-          : `${nbMeta.flag} ${nbMeta.deptName} · ${nbMeta.gardenName}`);
+        ? sgZoneSw.labelJa
+        : (isEn ? sgZoneSw.labelEn : sgZoneSw.fullLabelZh);
+    } else if (toMap === 'skill_plaza') {
+      titleText = triScene('🌾 Skill 菜园广场 · 三大角色入口', '🌾 Skill Garden Plaza · 3 Role Zones', '🌾 スキル菜園広場・3役割エリア', langNow);
     } else if (toMap === 'courtyard') {
       const ct = getCourtyardThemeMeta(null, st);
       titleText = isJa
@@ -8408,6 +8721,8 @@
       }
       if (toMap === 'courtyard') {
         syncCourtyardMapMeta(ds, st);
+      } else if (toMap === 'workshop' || toMap === 'neighbor') {
+        syncSkillGardenMapMeta(ds, st);
       }
       const portalMatch = fromMap && ds.MAPS[fromMap]
         ? (ds.MAPS[fromMap].portals || []).find(p => p.to === toMap)
@@ -8478,8 +8793,9 @@
             floatingTexts.splice(i, 1);
           }
         }
-        if (nbArrMeta) {
-          spawnFloatText(0.50, 0.20, `✨ 已抵达【${nbArrMeta.deptName}·${nbArrMeta.gardenName}】`, '#fde047');
+        const sgArr = getActiveSkillGardenZone(ds, st);
+        if (sgArr) {
+          spawnFloatText(0.50, 0.20, `✨ 已抵达【${sgArr.fullLabelZh}】`, '#fde047');
         }
         stampNeighborPassportVisit(st.activeNeighborDeptId || 'dept_search');
       }
@@ -8496,6 +8812,7 @@
       notifyHudUnlockForMap(toMap);
       try { syncSanctuaryOverlayUI(); } catch (_) {}
       try { syncCourtyardOverlayUI(); } catch (_) {}
+      try { syncSkillGardenOverlayUI(); } catch (_) {}
       if (
         toMap === 'sanctuary' &&
         !opts.skipPicker &&
@@ -9492,7 +9809,7 @@
         ent.kind === 'studio_country_wing_kiosk' ? 0.088 :
         ent.kind === 'neighbor_pet_duel' ? 0.090 :
         ent.kind === 'gacha_summon_altar' ? 0.105 :
-        ent.kind === 'gacha_outfit_stage' || ent.kind === 'gacha_pet_code_altar' || ent.kind === 'gacha_return_studio' ? 0.092 :
+        ent.kind === 'gacha_outfit_stage' || ent.kind === 'gacha_return_studio' ? 0.092 :
         ent.kind === 'gacha_exit_south' || ent.kind === 'gacha_preview_left' ? 0.085 :
         ent.kind === 'wandering_merchant' || ent.kind === 'neighbor_storefront' ? 0.078 :
         ent.kind === 'neighbor_guardian_pet' ? 0.074 :
@@ -9758,6 +10075,7 @@
       invalidateEntitiesCache();
       try { syncCourtyardOverlayUI(); } catch (_) {}
       try { syncSanctuaryOverlayUI(); } catch (_) {}
+      try { syncSkillGardenOverlayUI(); } catch (_) {}
     };
     global.addEventListener('oasis:lang-changed', onSceneLangChanged);
     global.addEventListener('oasis:langChanged', onSceneLangChanged);
@@ -12163,159 +12481,25 @@
     if (!forceSync && nowSyncMs - lastHudPillSyncMs < 240) return;
     lastHudPillSyncMs = nowSyncMs;
     syncPetDashboardHudPill();
-    const ds = getDS();
-    const st = getState();
-    const dlgOpen = Boolean(global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen());
-    const shouldShow = Boolean(st && st.currentMap === 'neighbor' && !transition.active && !dlgOpen);
-    let root = document.getElementById('oasis-neighbor-14dept-pill');
-
-    if (!shouldShow) {
-      if (root) root.style.display = 'none';
-      return;
+    // Legacy `11部门 Skill 基地直传` floating pill is completely replaced by `#oasis-skill-garden-ctrl`
+    const legacyRoot = document.getElementById('oasis-neighbor-14dept-pill');
+    if (legacyRoot && legacyRoot.parentNode) {
+      legacyRoot.parentNode.removeChild(legacyRoot);
     }
-
-    const activeMeta = getActiveNeighborDeptMeta(ds, st);
-    const myHome = getMyHomeFarmDef(ds, st);
-    const myPet = resolveCustomPetState(ds, st);
-    const sig = `${activeMeta.id}|${activeMeta.idx}|${myHome.deptId}|${myPet ? myPet.name : ''}|${neighbor14DrawerExpanded ? 1 : 0}`;
-    if (root && lastNeighborPillSig === sig) {
-      if (root.style.display !== 'flex') root.style.display = 'flex';
-      return;
-    }
-    lastNeighborPillSig = sig;
-
-    if (!root) {
-      root = document.createElement('div');
-      root.id = 'oasis-neighbor-14dept-pill';
-      // Docked cleanly at bottom-right above mini-compass (`bottom: 58px; right: 14px`) with upward drawer so center-top shop building & steward are 100% unobstructed!
-      root.style.cssText = 'position:fixed;bottom:58px;right:14px;top:auto;left:auto;transform:none;z-index:8400;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px;max-width:min(560px,calc(100vw - 28px));pointer-events:auto;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;';
-      root.addEventListener('click', ev => {
-        ev.stopPropagation();
-        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-nb14-act]') : null;
-        if (!btn) return;
-        const act = btn.getAttribute('data-nb14-act');
-        const curMetaNow = getActiveNeighborDeptMeta(getDS(), getState());
-        if (act === 'toggle') {
-          toggleNeighbor14DeptDrawer();
-        } else if (act === 'prev') {
-          stepWalkBetweenDeptFarms(-1);
-        } else if (act === 'next') {
-          stepWalkBetweenDeptFarms(1);
-        } else if (act === 'map') {
-          neighbor14DrawerExpanded = false;
-          lastNeighborPillSig = '';
-          openTeleportWaypointGuideMap();
-        } else if (act === 'pet-dash') {
-          global.OasisModules?.PetGardenAI?.openPetDashboard?.();
-        } else if (act === 'jump') {
-          const dId = btn.getAttribute('data-dept-id') || 'dept_agent';
-          neighbor14DrawerExpanded = false;
-          lastNeighborPillSig = '';
-          if (dId.startsWith('dept_overseas_')) {
-            if (global.OasisDialogue && typeof global.OasisDialogue.openForEntity === 'function') {
-              global.OasisDialogue.openForEntity({
-                id: `neighbor_plot_${dId}_0`,
-                kind: 'neighbor_plot',
-                mapId: 'neighbor',
-                deptId: dId,
-              });
-            }
-          } else {
-            teleportToDeptFarm(dId);
-          }
-        } else if (act === 'open-showcase') {
-          neighbor14DrawerExpanded = false;
-          lastNeighborPillSig = '';
-          if (global.OasisDialogue && typeof global.OasisDialogue.openForEntity === 'function') {
-            global.OasisDialogue.openForEntity({
-              id: `neighbor_plot_${curMetaNow.id}_0`,
-              kind: 'neighbor_plot',
-              mapId: 'neighbor',
-              deptId: curMetaNow.id,
-            });
-          }
-        } else if (act === 'home') {
-          neighbor14DrawerExpanded = false;
-          lastNeighborPillSig = '';
-          teleportToDeptFarm('home');
-        }
-      });
-      document.body.appendChild(root);
-    }
-
-    root.style.display = 'flex';
-    const overseasDepts = NEIGHBOR_DEPTS_META.filter(d => d.group === 'overseas');
-
-    const renderFarm11Chips = DEPT_FARMS_11.map(f => {
-      const isCur = f.deptId === activeMeta.id;
-      const isHomeChip = f.deptId === myHome.deptId;
-      return `<button type="button" data-nb14-act="jump" data-dept-id="${escHtmlScene(f.deptId)}" style="padding:3px 8px;border-radius:999px;border:1.5px solid ${isCur ? '#38bdf8' : 'rgba(148,163,184,0.32)'};background:${isCur ? '#0284c7' : '#182235'};color:#ffffff;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">${escHtmlScene(f.flag)} ${escHtmlScene(f.deptName)}${isHomeChip ? ' (本组)' : ''}</button>`;
-    }).join('');
-    const renderOverseasChips = overseasDepts.map(d =>
-      `<button type="button" data-nb14-act="jump" data-dept-id="${escHtmlScene(d.id)}" style="padding:3px 8px;border-radius:999px;border:1.5px solid rgba(52,211,153,0.42);background:#182235;color:#d1fae5;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">${escHtmlScene(d.flag)} ${escHtmlScene(d.deptName)} · 货架</button>`
-    ).join('');
-
-    root.innerHTML = [
-      '<div style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#111927;border:1.5px solid #38bdf8;box-shadow:0 8px 20px rgba(0,0,0,0.48);color:#fef3c7;flex-wrap:wrap;justify-content:flex-end;">',
-      '  <button type="button" data-nb14-act="prev" title="顺西石路去上一部门 Skill 基地" style="background:#1e293b;border:1px solid rgba(56,189,248,0.5);color:#bae6fd;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;">◀</button>',
-      `  <button type="button" data-nb14-act="toggle" style="background:transparent;border:none;color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;padding:1px 4px;">${escHtmlScene(activeMeta.flag)} ${escHtmlScene(activeMeta.deptName)} (${activeMeta.idx + 1}/11) ${neighbor14DrawerExpanded ? '▴' : '▾'}</button>`,
-      '  <button type="button" data-nb14-act="next" title="顺东石路去下一部门 Skill 基地" style="background:#1e293b;border:1px solid rgba(56,189,248,0.5);color:#bae6fd;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;">▶</button>',
-      '  <button type="button" data-nb14-act="open-showcase" style="background:#059669;border:1px solid #6ee7b7;color:#ffffff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;">🏪 货架(.zip)</button>',
-      '  <button type="button" data-nb14-act="home" style="background:#332417;border:1px solid #fbbf24;color:#fde68a;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;">🏡 回本组</button>',
-      myPet ? '  <button type="button" data-nb14-act="pet-dash" style="background:#422006;border:1px solid #facc15;color:#fef08a;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;">🐾 灵宠</button>' : '',
-      '</div>',
-      neighbor14DrawerExpanded ? [
-        '<div style="width:min(540px,52vw);padding:9px 11px;border-radius:14px;background:#111927;border:1.5px solid #38bdf8;box-shadow:0 14px 32px rgba(0,0,0,0.62);display:flex;flex-direction:column;gap:7px;">',
-        `  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span style="font-size:11px;font-weight:900;color:#7dd3fc;">💠 11部门 Skill 基地直传：</span>${renderFarm11Chips}</div>`,
-        `  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span style="font-size:11px;font-weight:900;color:#6ee7b7;">🌏 海外货架：</span>${renderOverseasChips}</div>`,
-        '</div>',
-      ].join('') : '',
-    ].join('');
+    lastNeighborPillSig = '';
   }
 
   function isNeighborGardenNightMode() {
     return false;
   }
 
-  // Interactive 11-Department Farm Status Header in `neighbor` (Synced with `#oasis-neighbor-14dept-pill`!)
-  function drawNeighborDeptHeaderBanner(dept, isEn) {
+  // Legacy 11-Department Farm Status Header replaced cleanly by `#oasis-skill-garden-ctrl`!
+  function drawNeighborDeptHeaderBanner() {
     deptPrevHitbox = null;
     deptNextHitbox = null;
     deptCenterHitbox = null;
     syncNeighbor14DeptFloatingPill();
-    if (typeof document !== 'undefined' && document.getElementById('oasis-neighbor-14dept-pill')) {
-      return;
-    }
-    const dlgOpen = Boolean(global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen());
-    if (dlgOpen) return;
-
-    const mainTitle = isEn
-      ? `💠 11 Dept Skill Bases · ${dept.deptEn} (${dept.idx + 1}/11)`
-      : `🏡 11部门 Skill 基地 · 【${dept.deptName}】${dept.gardenName} (${dept.idx + 1}/11)`;
-
-    ctx.save();
-    const font = getCachedUiFont(800, Math.round(13.5 * uiScale));
-    const txtW = measureBadgeTextCached(font, `${dept.flag} ${mainTitle}`);
-    const w = Math.min(Math.max(Math.round(380 * uiScale), Math.round(txtW + 44 * uiScale)), viewW - 36);
-    const h = Math.round(36 * uiScale);
-    const bx = Math.round((viewW - w) / 2);
-    const by = 56;
-    const r = Math.round(h / 2);
-
-    ctx.fillStyle = 'rgba(11, 17, 32, 0.94)';
-    ctx.strokeStyle = dept.accent;
-    ctx.lineWidth = 1.8;
-    roundedPath(ctx, bx, by, w, h, r);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = font;
-    drawOutlinedCanvasText(`${dept.flag} ${mainTitle}`, viewW / 2, by + h / 2 + 0.5, '#ffffff', 3.4);
-    ctx.restore();
-
-    deptCenterHitbox = { x1: bx / viewW, y1: by / viewH, x2: (bx + w) / viewW, y2: (by + h) / viewH };
+    syncSkillGardenOverlayUI();
   }
 
   // Bottom-Right Explicit Zoom Pill (`−` / `1.xx` / `+` clickable buttons — Zero-Guessing for Non-Gamers!)
@@ -12736,6 +12920,21 @@
     if (portal.id === 'portal_plaza_to_studio') {
       return { x: 0.145, y: 0.420 };
     }
+    if (portal.id === 'portal_skill_plaza_to_bizdriver') {
+      return { x: 0.195, y: 0.255 };
+    }
+    if (portal.id === 'portal_skill_plaza_to_architect') {
+      return { x: 0.500, y: 0.195 };
+    }
+    if (portal.id === 'portal_skill_plaza_to_prodbuilder') {
+      return { x: 0.805, y: 0.255 };
+    }
+    if (portal.id === 'portal_skill_plaza_to_plaza') {
+      return { x: 0.500, y: 0.860 };
+    }
+    if (portal.id === 'portal_skill_plaza_to_studio') {
+      return { x: 0.165, y: 0.835 };
+    }
     let bx = portal.x;
     let by = portal.y;
     if (portal.dir === 'NE') { bx = portal.x + 0.012; by = portal.y + 0.032; }
@@ -12808,6 +13007,39 @@
       ctx.moveTo(-10, cy + 6);
       ctx.lineTo(0, cy - 3);
       ctx.lineTo(10, cy + 6);
+      ctx.stroke();
+      ctx.restore();
+    } else if (portal.vfx === 'skill_role_arch') {
+      const archPulse = 0.92 + Math.sin(t * 2.6 + portal.x * 7) * 0.08;
+      const gCol = portal.color || '#D97706';
+      ctx.save();
+      ctx.translate(px, py + 42);
+      const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 62 * archPulse);
+      glow.addColorStop(0, near ? 'rgba(254, 240, 138, 0.42)' : 'rgba(254, 240, 138, 0.20)');
+      glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 62 * archPulse, 26 * archPulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = gCol;
+      ctx.lineWidth = near ? 3.0 : 2.1;
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = -t * 16;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 44 * archPulse, 18 * archPulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Subtle beckoning chevron pointing into the illustrated wooden gate
+      const cy = -10 - ((t * 12) % 12);
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 2.4;
+      ctx.globalAlpha = near ? 0.95 : 0.72;
+      ctx.beginPath();
+      ctx.moveTo(-9, cy + 5);
+      ctx.lineTo(0, cy - 3);
+      ctx.lineTo(9, cy + 5);
       ctx.stroke();
       ctx.restore();
     } else if (portal.vfx === 'courtyard_garden_arch' || portal.id === 'portal_studio_to_courtyard') {
@@ -16013,6 +16245,9 @@
       portal.id === 'portal_courtyard_to_studio' ||
       portal.id === 'portal_gallery_to_plaza' ||
       String(portal.id || '').startsWith('portal_plaza_to_') ||
+      String(portal.id || '').startsWith('portal_skill_plaza_to_') ||
+      portal.id === 'portal_workshop_to_skill_plaza' ||
+      portal.id === 'portal_neighbor_to_skill_plaza' ||
       portal.id === 'portal_sanctuary_to_plaza'
     );
 
@@ -16443,6 +16678,32 @@
   let sanctuaryPickerEscListener = null;
   let courtyardCtrlCollapsedMem = false;
   let sanctuaryCtrlCollapsedMem = false;
+  let skillGardenCtrlCollapsedMem = false;
+  let lastSkillGardenCtrlSig = '';
+
+  function isSkillGardenCtrlCollapsed() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const v = localStorage.getItem(SKILL_GARDEN_CTRL_COLLAPSED_KEY);
+        if (v === '1' || v === 'true') return true;
+        if (v === '0' || v === 'false') return false;
+      }
+    } catch (_) {}
+    return skillGardenCtrlCollapsedMem;
+  }
+
+  function setSkillGardenCtrlCollapsed(flag) {
+    const next = Boolean(flag);
+    skillGardenCtrlCollapsedMem = next;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(SKILL_GARDEN_CTRL_COLLAPSED_KEY, next ? '1' : '0');
+      }
+    } catch (_) {}
+    lastSkillGardenCtrlSig = '';
+    syncSkillGardenOverlayUI();
+    return next;
+  }
 
   function isCourtyardCtrlCollapsed() {
     try {
@@ -16814,6 +17075,106 @@
       `  <button type="button" data-ct-act="open-jukebox" style="appearance:none;background:#FED7AA;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:900;color:#7C2D12;cursor:pointer;white-space:nowrap;">${jukeboxLbl}</button>`,
       '</div>',
       cameoLbl ? `<button type="button" data-ct-act="open-cameo" style="appearance:none;background:#E0F2FE;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:900;color:#0C4A6E;cursor:pointer;text-align:center;">${cameoLbl}</button>` : '',
+    ].join('');
+  }
+
+  // v33.5 Compact Top-Right Anonymous Skill Garden Control Card (`#oasis-skill-garden-ctrl`, right:104px; top:58px — ZERO overlap with `[🦊 宠物]`!)
+  function syncSkillGardenOverlayUI() {
+    if (typeof document === 'undefined' || !document.body) return;
+    const ds = getDS();
+    const st = getState();
+    const curMap = st?.currentMap || 'studio';
+    const dlgOpen = Boolean(
+      (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) ||
+      isCourtyardMomentsOpen()
+    );
+    const shouldShow = Boolean((curMap === 'workshop' || curMap === 'neighbor') && !dlgOpen && !transition.active);
+    let bar = document.getElementById(SKILL_GARDEN_CTRL_ID);
+
+    if (!shouldShow) {
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      lastSkillGardenCtrlSig = '';
+      return;
+    }
+
+    const zone = getActiveSkillGardenZone(ds, st);
+    const curLang = getSceneLang(ds);
+    const collapsed = isSkillGardenCtrlCollapsed();
+    const sig = `${curMap}|${zone.zoneKey}|${curLang}|${collapsed ? 1 : 0}`;
+    if (bar && lastSkillGardenCtrlSig === sig) {
+      const wantDisp = collapsed ? 'inline-flex' : 'flex';
+      if (bar.style.display !== wantDisp) bar.style.display = wantDisp;
+      return;
+    }
+    lastSkillGardenCtrlSig = sig;
+
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = SKILL_GARDEN_CTRL_ID;
+      bar.addEventListener('pointerdown', e => e.stopPropagation());
+      bar.addEventListener('click', e => {
+        e.stopPropagation();
+        const btn = e.target && e.target.closest ? e.target.closest('[data-sg-act]') : null;
+        if (!btn) return;
+        const act = btn.getAttribute('data-sg-act');
+        const zNow = getActiveSkillGardenZone(getDS(), getState());
+        if (act === 'collapse') {
+          setSkillGardenCtrlCollapsed(true);
+        } else if (act === 'expand') {
+          setSkillGardenCtrlCollapsed(false);
+        } else if (act === 'back-skill-plaza') {
+          switchScene('skill_plaza', { x: 0.330, y: 0.780 }, { viaPortal: true, force: true });
+        } else if (act === 'switch-role') {
+          const rId = btn.getAttribute('data-role-zone');
+          if (rId) enterSkillGarden(rId, zNow.gardenMap, { viaPortal: false });
+        } else if (act === 'switch-map') {
+          const mId = btn.getAttribute('data-garden-map');
+          if (mId) enterSkillGarden(zNow.roleZone, mId, { viaPortal: false });
+        }
+      });
+      document.body.appendChild(bar);
+    }
+
+    const headerZoneTxt = curLang === 'en'
+      ? `${zone.roleMeta.icon} ${zone.roleMeta.shortZh || zone.roleMeta.labelEn} · ${zone.mapMeta.shortEn}`
+      : (curLang === 'ja'
+        ? `${zone.roleMeta.icon} ${zone.roleMeta.shortZh || zone.roleMeta.labelJa} · ${zone.mapMeta.shortJa}`
+        : `${zone.roleMeta.icon} ${zone.roleMeta.shortZh} · ${zone.mapMeta.shortZh}`);
+
+    if (collapsed) {
+      const expandTxt = curLang === 'en'
+        ? `${headerZoneTxt} ▾`
+        : (curLang === 'ja' ? `${headerZoneTxt} ▾` : `${headerZoneTxt} · 展开 ▾`);
+      bar.style.cssText = 'position:fixed;top:58px;right:104px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;background:#FFF8EA;border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18,0 8px 18px rgba(30,27,24,0.20);padding:0 12px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;';
+      bar.innerHTML = `<button type="button" data-sg-act="expand" style="appearance:none;background:transparent;border:none;padding:0;margin:0;height:28px;line-height:28px;font-size:11.5px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${escHtmlScene(expandTxt)}</button>`;
+      return;
+    }
+
+    const backPlazaLbl = triScene('🌾 回菜园广场', '🌾 Skill Plaza', '🌾 菜園広場へ', curLang);
+    const collapseLbl = triScene('收起 ▲', 'Hide ▲', '閉じる ▲', curLang);
+    const mkRoleBtn = (id, lbl, activeBg) => {
+      const isAct = zone.roleZone === id;
+      return `<button type="button" data-sg-act="switch-role" data-role-zone="${id}" style="appearance:none;background:${isAct ? activeBg : '#FFFDF7'};border:${isAct ? '2px solid #1E1B18' : '1.5px solid #78716C'};box-shadow:${isAct ? '0 2px 0 #1E1B18' : 'none'};border-radius:9px;padding:4px 8px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+    };
+    const mkMapBtn = (id, lbl, activeBg) => {
+      const isAct = zone.gardenMap === id;
+      return `<button type="button" data-sg-act="switch-map" data-garden-map="${id}" style="appearance:none;background:${isAct ? activeBg : '#FFFDF7'};border:${isAct ? '2px solid #1E1B18' : '1.5px solid #78716C'};box-shadow:${isAct ? '0 2px 0 #1E1B18' : 'none'};border-radius:9px;padding:4px 7px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+    };
+
+    bar.style.cssText = 'position:fixed;top:58px;right:104px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:8px 10px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;max-width:358px;user-select:none;';
+    bar.innerHTML = [
+      `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:900;padding:4px 8px;border-radius:8px;border:1.5px solid #1E1B18;background:#FEF3C7;color:#78350F;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtmlScene(headerZoneTxt)}</span><span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;"><button type="button" data-sg-act="back-skill-plaza" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${backPlazaLbl}</button><button type="button" data-sg-act="collapse" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${collapseLbl}</button></span></div>`,
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">',
+      `  ${mkRoleBtn('bizdriver', '🚀 BizDriver', '#FDE68A')}`,
+      `  ${mkRoleBtn('architect', '🛠️ Architect', '#99F6E4')}`,
+      `  ${mkRoleBtn('prodbuilder', '🎨 ProdBuilder', '#FBCFE8')}`,
+      '</div>',
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">',
+      `  ${mkMapBtn('cn', triScene('🇨🇳 青绿梯田', '🇨🇳 Emerald', '🇨🇳 青緑梯田', curLang), '#A7F3D0')}`,
+      `  ${mkMapBtn('us', triScene('🇺🇸 阳光果庄', '🇺🇸 Orchard', '🇺🇸 陽光果樹', curLang), '#FED7AA')}`,
+      `  ${mkMapBtn('sg', triScene('🇸🇬 热带花田', '🇸🇬 Tropical', '🇸🇬 熱帯花畑', curLang), '#BBF7D0')}`,
+      `  ${mkMapBtn('jp', triScene('🇯🇵 樱木森田', '🇯🇵 Sakura', '🇯🇵 桜木森田', curLang), '#FBCFE8')}`,
+      '</div>',
     ].join('');
   }
 
@@ -17384,12 +17745,18 @@
         }
       }
 
-      // Seamless East/West Stone Road Auto-Walk Detection Across ALL 11 Department Farms (only when walking outward!)
+      // Seamless East/West Stone Road Auto-Walk Detection Across the 4 Country Gardens (CN / US / SG / JP)!
       if (!portalTriggered && (mapId === 'workshop' || mapId === 'neighbor') && movedThisFrame && performance.now() - lastDeptBridgeStamp > 1400) {
         if (player.x < 0.058 && Math.abs(player.y - 0.54) < 0.12 && frameMoveDx < -1e-5) {
-          stepWalkBetweenDeptFarms(-1);
+          lastDeptBridgeStamp = performance.now();
+          const zCur = getActiveSkillGardenZone(ds, st);
+          const adj = getAdjacentSkillGardenMaps(zCur.gardenMap);
+          enterSkillGarden(zCur.roleZone, adj.prevMap.id, { spawn: { x: 0.85, y: 0.56 } });
         } else if (player.x > 0.942 && Math.abs(player.y - 0.54) < 0.12 && frameMoveDx > 1e-5) {
-          stepWalkBetweenDeptFarms(1);
+          lastDeptBridgeStamp = performance.now();
+          const zCur = getActiveSkillGardenZone(ds, st);
+          const adj = getAdjacentSkillGardenMaps(zCur.gardenMap);
+          enterSkillGarden(zCur.roleZone, adj.nextMap.id, { spawn: { x: 0.15, y: 0.56 } });
         }
       }
     }
@@ -17608,29 +17975,75 @@
     ctx.fillRect(imgX, imgY, imgW, imgH);
     ctx.restore();
 
-    // 4. Polaroid Bottom Strip: Author / Caption whisper + `❤️ <likesCount>` Top-1 Crown Badge!
+    // 4. Polaroid Bottom Strip: Crisp pure-vector Crown + Clipped Author + Vector Red Heart Pill (100% Safari/Chrome aligned!)
     const likes = Math.max(0, Number(topPhoto.likesCount) || 0);
-    const shortAuthor = Array.from(String(topPhoto.authorAlias || 'TOP1').trim()).slice(0, 6).join('');
-    ctx.fillStyle = '#44403C';
-    ctx.font = '800 8.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`👑 ${shortAuthor}`, imgX + 1, hh - 9.5);
-
-    const likeTxt = `❤️ ${likes}`;
-    ctx.font = '900 9px -apple-system, BlinkMacSystemFont, sans-serif';
-    const lw = Math.max(30, ctx.measureText(likeTxt).width + 9);
-    const lx = hw - padSide - lw;
+    const numTxt = String(likes);
+    const pillH = 13.5;
     const ly = hh - 16.5;
+    const midY = ly + pillH * 0.5;
+    ctx.font = '900 8.8px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+    const numW = Math.ceil(ctx.measureText(numTxt).width);
+    const heartW = 8.5;
+    const gapHeartNum = 3.2;
+    const padPillX = 5.5;
+    const lw = Math.min(imgW * 0.52, Math.max(30, Math.ceil(padPillX * 2 + heartW + gapHeartNum + numW)));
+    const lx = hw - padSide - lw;
+
+    // Pink rounded pill strictly inside Polaroid right bottom margin
     ctx.fillStyle = '#FFE4E6';
     ctx.strokeStyle = '#FB7185';
     ctx.lineWidth = 1.2;
-    roundedPath(ctx, lx, ly, lw, 13.5, 6.5);
+    roundedPath(ctx, lx, ly, lw, pillH, 6.5);
     ctx.fill();
     ctx.stroke();
+
+    // Pure-vector red heart centered inside left half of pill (immune to Safari Apple Color Emoji skew/measureText bug!)
+    const contentW = heartW + gapHeartNum + numW;
+    const contentStartX = lx + Math.max(padPillX * 0.65, (lw - contentW) * 0.5);
+    const hx = contentStartX + heartW * 0.5;
+    const hy = midY - 0.3;
+    ctx.save();
+    ctx.fillStyle = '#E11D48';
+    ctx.beginPath();
+    ctx.moveTo(hx, hy + 3.4);
+    ctx.bezierCurveTo(hx - 4.6, hy + 0.4, hx - 4.8, hy - 3.6, hx - 2.1, hy - 3.6);
+    ctx.bezierCurveTo(hx - 0.8, hy - 3.6, hx - 0.1, hy - 2.6, hx, hy - 1.8);
+    ctx.bezierCurveTo(hx + 0.1, hy - 2.6, hx + 0.8, hy - 3.6, hx + 2.1, hy - 3.6);
+    ctx.bezierCurveTo(hx + 4.8, hy - 3.6, hx + 4.6, hy + 0.4, hx, hy + 3.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Pure ASCII digit count aligned cleanly right beside the vector heart
     ctx.fillStyle = '#BE123C';
-    ctx.textAlign = 'center';
-    ctx.fillText(likeTxt, lx + lw / 2, ly + 7);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(numTxt, contentStartX + heartW + gapHeartNum, midY + 0.4);
+
+    // Left Author Strip: Tiny pure-vector gold crown + safely clipped alias (never touches pink pill!)
+    const authorAreaMaxW = Math.max(16, lx - imgX - 5);
+    const shortAuthor = Array.from(String(topPhoto.authorAlias || 'TOP1').trim()).slice(0, 5).join('');
+    ctx.save();
+    roundedPath(ctx, imgX, ly - 1, authorAreaMaxW, pillH + 2, 2);
+    ctx.clip();
+    // Vector mini crown at (imgX + 1, midY)
+    ctx.fillStyle = '#D97706';
+    ctx.beginPath();
+    ctx.moveTo(imgX + 1, midY + 2.6);
+    ctx.lineTo(imgX + 1, midY - 2.2);
+    ctx.lineTo(imgX + 3.2, midY - 0.2);
+    ctx.lineTo(imgX + 5.2, midY - 3.0);
+    ctx.lineTo(imgX + 7.2, midY - 0.2);
+    ctx.lineTo(imgX + 9.4, midY - 2.2);
+    ctx.lineTo(imgX + 9.4, midY + 2.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#44403C';
+    ctx.font = '800 8.2px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(shortAuthor, imgX + 11.5, midY + 0.3, Math.max(10, authorAreaMaxW - 12));
+    ctx.restore();
 
     // 5. 3D Glossy Crimson-Gold Pushpin / Thumbtack (`📌`) pinning the Polaroid onto the wood!
     ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
@@ -17990,19 +18403,19 @@
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
       bgKey = (wing.bgKey && bgReady[wing.bgKey]) ? wing.bgKey : 'gallery';
-    } else if (mapId === 'workshop') {
-      const homeFarm = getMyHomeFarmDef(ds, st);
-      activeFarmIdx = homeFarm.idx;
-      bgKey = homeFarm.bgKey || 'dept_farm_01';
-      if (ds.MAPS && ds.MAPS.workshop && ds.MAPS.workshop.bg !== homeFarm.bg) {
-        ds.MAPS.workshop.bg = homeFarm.bg;
-        ds.MAPS.workshop.icon = homeFarm.flag;
-        ds.MAPS.workshop.titleZh = `${homeFarm.flag} ${homeFarm.deptName} · ${homeFarm.gardenName} (${homeFarm.idx + 1}/11)`;
-      }
-    } else if (mapId === 'neighbor') {
-      const nbIdx = resolveNeighborFarmIdxFromState(ds, st);
-      activeFarmIdx = nbIdx + 1;
-      bgKey = (DEPT_FARMS_11[activeFarmIdx] && DEPT_FARMS_11[activeFarmIdx].bgKey) || 'dept_farm_02';
+    } else if (mapId === 'skill_plaza') {
+      bgKey = (bgImages.skill_plaza && bgReady.skill_plaza && bgImages.skill_plaza.naturalWidth)
+        ? 'skill_plaza'
+        : ((bgImages.plaza && bgReady.plaza && bgImages.plaza.naturalWidth) ? 'plaza' : 'skill_plaza');
+    } else if (mapId === 'workshop' || mapId === 'neighbor') {
+      const sgZoneBg = getActiveSkillGardenZone(ds, st);
+      const primaryBgKey = sgZoneBg.mapMeta.bgKey || 'skill_garden_cn';
+      const fallbackBgKey = sgZoneBg.mapMeta.fallbackBgKey || 'dept_farm_01';
+      activeFarmIdx = sgZoneBg.gardenMap === 'us' ? 7 : (sgZoneBg.gardenMap === 'sg' ? 0 : (sgZoneBg.gardenMap === 'jp' ? 10 : 6));
+      bgKey = (bgImages[primaryBgKey] && bgReady[primaryBgKey] && bgImages[primaryBgKey].naturalWidth)
+        ? primaryBgKey
+        : fallbackBgKey;
+      syncSkillGardenMapMeta(ds, st);
     }
     const bg = sprites[bgKey] || mapImages[bgKey] || bgImages[bgKey] || (mapId !== 'workshop' && mapId !== 'neighbor' && mapId !== 'sanctuary' ? bgImages[mapId] : null);
     if (isGallerySubMap(mapId)) {
@@ -18039,7 +18452,7 @@
       ctGrad.addColorStop(1, '#E6D5B8');
       ctx.fillStyle = ctGrad;
       ctx.fillRect(0, 0, curMapW, curMapH);
-    } else if (mapId === 'plaza') {
+    } else if (mapId === 'plaza' || mapId === 'skill_plaza') {
       drawPlazaFallbackBg();
     } else if (mapId === 'workshop' || mapId === 'neighbor') {
       drawManorFarmFallbackBg(activeFarmIdx);
@@ -18140,6 +18553,20 @@
       ctx.beginPath();
       ctx.ellipse(cx, cy, 114 * pulse, 64 * pulse, 0, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
+    } else if (mapId === 'skill_plaza') {
+      // Warm drifting sunlit botanical motes across the Skill Garden Plaza
+      ctx.save();
+      for (let i = 0; i < 18; i++) {
+        const seed = i * 41.7;
+        const mx = ((seed * 47 + t * (18 + (i % 4) * 5) + Math.sin(t * 1.1 + i) * 28) % (curMapW + 80)) - 40;
+        const my = ((seed * 29 + t * (12 + (i % 3) * 4)) % (curMapH + 60)) - 30;
+        ctx.globalAlpha = 0.36 + Math.sin(t * 2.1 + i) * 0.24;
+        ctx.fillStyle = i % 3 === 0 ? '#FEF08A' : (i % 3 === 1 ? '#86EFAC' : '#FBCFE8');
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.4 + (i % 2) * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     } else if (mapId === 'pizza_kitchen') {
       drawPizzaKitchenAtmosphere(t);
@@ -19233,7 +19660,7 @@
         },
       });
     } else if (mapId === 'gacha_hall') {
-      // v33.0 Walkable Starlight Gacha Hall (`gacha_hall`) — 4 Interactive Landmarks!
+      // v33.5 Walkable Starlight Gacha Hall (`gacha_hall`) — Clean Direct Multi-Category Pull & 5★ Outfit Try-On!
       drawQueue.push({
         y: 0.500,
         draw: () => {
@@ -19243,9 +19670,9 @@
               0.500,
               -74,
               triScene(
-                '🎰 星盘祈愿池 · 点击或按 [E] 抽卡（80抽必出5★神装）',
-                '🎰 Starlight Summon Pool · Click or [E] (80-Pull 5★ Pity)',
-                '🎰 星盤祈願プール・クリック / [E] でガチャ（80連天井）',
+                '🎰 星盘抽卡池 · 点击或按 [E] 抽卡（直抽多品类5★SSR萌宠/华服）',
+                '🎰 Starlight Gacha Pool · Click or [E] to Pull (5★ Pets & Outfits)',
+                '🎰 星盤ガチャプール・クリック / [E] でガチャ（5★ペット・衣装）',
                 curLang
               ),
               {
@@ -19268,7 +19695,7 @@
               0.355,
               -58,
               triScene(
-                '👑 5★ 传说神装展台 · 点击试穿六翼/黑闪/剑仙/浮游炮',
+                '👑 5★ 传说华服展台 · 点击试穿六翼/御剑/星盘/虹翼',
                 '👑 5★ Legendary Outfit Stage · Click to Try On',
                 '👑 5★ 伝説衣装ステージ・クリックで試着',
                 curLang
@@ -19282,30 +19709,6 @@
                 padX: 11,
                 glow: 'rgba(244, 114, 182, 0.40)',
                 alpha: stageAlpha,
-              }
-            );
-          }
-          const forgeAlpha = Math.max(0.88, getProximityRevealAlpha(0.805, 0.760, 0.24, 0.105));
-          if (!isEntityFocused('gacha_pet_code_altar') && forgeAlpha > 0) {
-            queueWorldBadge(
-              0.805,
-              0.760,
-              -56,
-              triScene(
-                '📜 宠物源码召唤台 · 点击写代码召唤 SSR 专属神宠',
-                '📜 Pet Code Forge · Click to Summon Custom SSR Pet',
-                '📜 ペットコード召喚台・クリックでSSR神ペット召喚',
-                curLang
-              ),
-              {
-                minimal: false,
-                border: '#C084FC',
-                color: '#F3E8FF',
-                height: 24,
-                fontPx: 11.5,
-                padX: 11,
-                glow: 'rgba(192, 132, 252, 0.44)',
-                alpha: forgeAlpha,
               }
             );
           }
@@ -19688,7 +20091,7 @@
             queueWorldBadge(
               bp.x,
               bp.y,
-              48,
+              86,
               triScene(
                 `📸 匿名朋友圈看板 (${stats.total}) · 点击或按 [E] 逛动态`,
                 `📸 Anon Moments Board (${stats.total}) · Click or [E]`,
@@ -19709,7 +20112,7 @@
             queueWorldBadge(
               bp.x,
               bp.y,
-              75,
+              113,
               shortTicker,
               {
                 minimal: false,
@@ -19869,6 +20272,7 @@
         });
       }
     } else if (mapId === 'workshop') {
+      const sgZoneDraw = getActiveSkillGardenZone(ds, st);
       // 1. Front-Porch Storefront Boss (`x: 0.500, y: 0.305` — standing cleanly on red carpet right in front of doorway!)
       drawQueue.push({
         y: 0.305,
@@ -19880,9 +20284,12 @@
               0.500,
               0.305,
               -86,
-              isEn
-                ? '🌱 Dept Skill Base · Click or [E] to Upload / Shelf'
-                : '🌱 部门 Skill 基地 · 点击或按 [E] 上传/看全部 Skill',
+              triScene(
+                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.shortZh} · ${sgZoneDraw.mapMeta.shortZh} · 点击上传/看 Skill`,
+                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.labelEn} · ${sgZoneDraw.mapMeta.shortEn} · Upload / Shelf`,
+                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.labelJa} · ${sgZoneDraw.mapMeta.shortJa}・投稿＆閲覧`,
+                curLang
+              ),
               {
                 minimal: false,
                 border: '#fbbf24',
@@ -19943,7 +20350,12 @@
               wpPos.x,
               wpPos.y,
               -68,
-              isEn ? '💠 Teleport · Visit Neighbor Skill Bases' : '💠 传送锚点 · 点击或按 [E] 去隔壁 Skill 基地偷 Skill',
+              triScene(
+                '💠 菜园传送锚点 · 点击或按 [E] 切换 3角色 × 4国田园',
+                '💠 Teleport · Switch 3 Roles × 4 Country Gardens',
+                '💠 転送ポイント・3役割 × 4菜園を切替',
+                curLang
+              ),
               {
                 minimal: true,
                 border: '#38bdf8',
@@ -20013,7 +20425,7 @@
               const rawTitle = String(planted.title || planted.fileName || '共创作品').trim();
               const shortTitle = Array.from(rawTitle).slice(0, 8).join('');
               const rawOwner = String(slot.ownerName || planted.authorName || '').trim();
-              const shortOwner = rawOwner ? Array.from(rawOwner).slice(0, 6).join('') : '本组';
+              const shortOwner = rawOwner ? Array.from(rawOwner).slice(0, 6).join('') : '匿名';
               drawPlantedSkillPlotWorld(px, py, planted, hasReady || isSharedPeer, t, pad.idx);
               if (global.OasisModules && global.OasisModules.GardenLootTrophies && typeof global.OasisModules.GardenLootTrophies.drawPopularPlotSparkle === 'function') {
                 global.OasisModules.GardenLootTrophies.drawPopularPlotSparkle(ctx, px, py, pad.idx, slot, t);
@@ -20176,7 +20588,7 @@
           drawGenshinWaypointSpire(0.660 * MAP_W, 0.270 * MAP_H, t, { scale: 1.02 });
           const nbWpAlpha = getProximityRevealAlpha(0.660, 0.270, NPC_LABEL_DIST, 0.072);
           if (!isEntityFocused('neighbor_teleport_waypoint') && nbWpAlpha > 0) {
-            queueWorldBadge(0.660, 0.270, -68, isEn ? '💠 Teleport · Switch Dept' : '💠 传送锚点 · 点击或按 [E] 切换部门 Skill 基地', {
+            queueWorldBadge(0.660, 0.270, -68, triScene('💠 菜园传送锚点 · 切换 3角色 × 4国田园', '💠 Teleport · Switch Skill Garden', '💠 転送ポイント・スキル菜園切替', curLang), {
               minimal: true,
               border: '#38bdf8',
               color: '#e0f2fe',
@@ -20946,9 +21358,9 @@
       } else {
         const offsetPx =
           ent.kind === 'gallery_museum_artwork' ? -92 :
-          ent.kind === 'courtyard_board' ? -52 :
+          ent.kind === 'courtyard_board' ? -90 :
           ent.kind === 'gacha_summon_altar' ? 92 :
-          ent.kind === 'gacha_outfit_stage' || ent.kind === 'gacha_pet_code_altar' ? 84 :
+          ent.kind === 'gacha_outfit_stage' ? 84 :
           ent.kind === 'world_tree' ? 88 :
           ent.kind === 'sanctuary_bp_guardian' ? 86 :
           ent.kind === 'courtyard_cameo' ? 98 :
@@ -21175,6 +21587,7 @@
     }
     syncSanctuaryOverlayUI();
     syncCourtyardOverlayUI();
+    syncSkillGardenOverlayUI();
 
     // 8E. Bottom-Right Cozy Mini-Compass & Zoom Pill
     if (!dialogueOpenNow) {
@@ -21404,6 +21817,7 @@
       mapEnteredAtMs = performance.now();
       if (!transition.active) {
         lastTransitionStartMs = mapEnteredAtMs - 260;
+        camera.lastMapId = '';
         syncPlayerFromState(true);
         portalCooldownUntil = performance.now() + 850;
       }
@@ -21728,6 +22142,12 @@
     };
     ds.on('state:exported', handleSaveExported);
     ds.on('save:exported', handleSaveExported);
+    ds.on('skillGarden:changed', () => {
+      try { syncSkillGardenMapMeta(ds, ds.state); } catch (_) {}
+      invalidateEntitiesCache();
+      lastSkillGardenCtrlSig = '';
+      try { syncSkillGardenOverlayUI(); } catch (_) {}
+    });
 
     // v8.0 Lucky Outfit Gacha Confetti Ribbons + Weekly Report & Sunlight Nudge Feedback!
     let lastGachaVfxAt = 0;
@@ -22270,6 +22690,7 @@
     notifyHudUnlockForMap(initMapId);
     syncSanctuaryOverlayUI();
     syncCourtyardOverlayUI();
+    syncSkillGardenOverlayUI();
 
     lastNow = global.performance ? global.performance.now() : Date.now();
     if (rafId) global.cancelAnimationFrame(rafId);
@@ -22476,6 +22897,11 @@
     setCourtyardCtrlCollapsed,
     isSanctuaryCtrlCollapsed,
     setSanctuaryCtrlCollapsed,
+    enterSkillGarden,
+    getSkillGardenZone: () => getActiveSkillGardenZone(getDS(), getState()),
+    syncSkillGardenOverlayUI,
+    isSkillGardenCtrlCollapsed,
+    setSkillGardenCtrlCollapsed,
     openCountryWingPicker: openCountryWingPickerSafe,
     setSanctuaryPrivacyMode,
     getSanctuaryPrivacyMode,
@@ -22564,6 +22990,8 @@
     sitAtOwnDesk: (opts) => goSitAtMyDesk(opts),
     standFromMyDesk: (opts) => performStandFromMyDesk(opts),
     setCameraZoom,
+    getDefaultUserZoomForMap,
+    getMinUserZoomForMap,
     getCamera: () => ({ ...camera }),
     getCameraBounds: () => {
       const curMapId = getState()?.currentMap || 'studio';

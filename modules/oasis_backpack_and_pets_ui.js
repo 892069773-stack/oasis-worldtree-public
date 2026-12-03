@@ -38,6 +38,9 @@
   const GACHA_PETS_LS_KEY_B = 'oasis_gacha_unlocked_pets_v1';
   const GACHA_VOUCHERS_LS_KEY_A = 'oasis_gacha_lucky_vouchers_v1';
   const GACHA_VOUCHERS_LS_KEY_B = 'oasis_gacha_gift_vouchers_v1';
+  const PET_UPGRADE_PROGRESS_LS_KEY = 'oasis_pet_starlight_upgrades_v1';
+  const STARLIGHT_FEED_COST = 20;
+  const PET_MAX_LEVEL = 30;
 
   const OUTFIT_ART_MAP = Object.freeze({
     outfit_091: 'sprites/gacha/item_ssr_swan_wings.webp?v=33.2',
@@ -128,6 +131,128 @@
     C:   { label: 'C 灵萌',      bg: 'linear-gradient(135deg, #E7E5E4 0%, #A8A29E 100%)', fg: '#1C1917', border: '#78716C', cardGlow: 'none' },
     R:   { label: '3★ R 精选',   bg: 'linear-gradient(135deg, #CCFBF1 0%, #2DD4BF 100%)', fg: '#134E4A', border: '#14B8A6', cardGlow: 'none' },
   });
+
+  const PET_CATEGORY_THEME = Object.freeze({
+    '东方瑞兽': { icon: '🐉', bg: 'linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%)', fg: '#451A03', border: '#D97706' },
+    '治愈萌兽': { icon: '🐾', bg: 'linear-gradient(135deg, #FED7AA 0%, #FB923C 100%)', fg: '#431407', border: '#EA580C' },
+    '星灵奇幻': { icon: '✨', bg: 'linear-gradient(135deg, #E9D5FF 0%, #A855F7 100%)', fg: '#2E1065', border: '#9333EA' },
+    '赛博机甲': { icon: '🤖', bg: 'linear-gradient(135deg, #BAE6FD 0%, #38BDF8 100%)', fg: '#082F49', border: '#0284C7' },
+  });
+
+  function resolvePetCategory(pet) {
+    if (!pet || typeof pet !== 'object') return '治愈萌兽';
+    const explicit = [pet.petCategory, pet.category, pet.element]
+      .map(v => String(v || '').trim())
+      .find(v => Object.prototype.hasOwnProperty.call(PET_CATEGORY_THEME, v));
+    if (explicit) return explicit;
+    const hay = `${pet.id || ''} ${pet.name || ''} ${pet.nameZh || ''} ${pet.species || ''} ${pet.title || ''}`.toLowerCase();
+    if (/cyber|mecha|robot|terminator|t-?800|iron|gundam|corgi|赛博|机甲|机械|终结者|钢铁侠|高达|星核|护目镜|全息/.test(hay)) {
+      return '赛博机甲';
+    }
+    if (/qilin|koi|dragon|star_fox|jade_dragon|moon_bunny|white_tiger|麒麟|锦鲤|青龙|灵狐|白虎|玉兔|瑞兽|神兽|奶龙|青丘|九尾/.test(hay)) {
+      return '东方瑞兽';
+    }
+    if (/unicorn|phoenix|cloud_deer|snow_owl|frog|sasuke|naruto|gojo|独角兽|凤凰|灵鹿|雪鸮|旅行小蛙|星灵|星穹|佐助|鸣人|五条|仙/.test(hay)) {
+      return '星灵奇幻';
+    }
+    return '治愈萌兽';
+  }
+
+  function renderPetCategoryBadgeHtml(category, compact = false) {
+    const key = Object.prototype.hasOwnProperty.call(PET_CATEGORY_THEME, category) ? category : '治愈萌兽';
+    const theme = PET_CATEGORY_THEME[key];
+    const pad = compact ? '1px 6px' : '2px 8px';
+    const fs = compact ? '10px' : '11px';
+    return `<span style="display:inline-flex;align-items:center;gap:3px;padding:${pad};border-radius:999px;background:${theme.bg};color:${theme.fg};border:1.5px solid ${theme.border};font-size:${fs};font-weight:900;line-height:1.25;white-space:nowrap">${theme.icon} ${escHtml(key)}</span>`;
+  }
+
+  let memoryPetUpgrades = null;
+
+  function loadPetUpgradeProgress() {
+    if (memoryPetUpgrades && typeof memoryPetUpgrades === 'object') {
+      return Object.assign({}, memoryPetUpgrades);
+    }
+    const raw = safeLsGet(PET_UPGRADE_PROGRESS_LS_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          memoryPetUpgrades = parsed;
+          return Object.assign({}, parsed);
+        }
+      } catch (_) {}
+    }
+    memoryPetUpgrades = {};
+    return {};
+  }
+
+  function savePetUpgradeProgress(map) {
+    const clean = (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+    memoryPetUpgrades = Object.assign({}, clean);
+    safeLsSet(PET_UPGRADE_PROGRESS_LS_KEY, JSON.stringify(memoryPetUpgrades));
+    return memoryPetUpgrades;
+  }
+
+  function getSavedPetUpgrade(pet) {
+    if (!pet || typeof pet !== 'object') return null;
+    const map = loadPetUpgradeProgress();
+    const rawId = String(pet.id || pet.petId || '').trim();
+    const strippedId = rawId.replace(/^gacha_pet_/, '');
+    const cleanName = String(pet.name || '').trim();
+    return map[rawId] || (strippedId ? map[strippedId] : null) || (cleanName ? map[`name:${cleanName}`] : null) || null;
+  }
+
+  function persistPetStarlightUpgrade(pet) {
+    if (!pet || typeof pet !== 'object') return null;
+    const rawId = String(pet.id || pet.petId || '').trim();
+    const strippedId = rawId.replace(/^gacha_pet_/, '');
+    const cleanName = String(pet.name || '').trim();
+    const record = {
+      level: Math.max(1, Math.min(PET_MAX_LEVEL, Math.floor(Number(pet.level) || 1))),
+      speedStat: Math.min(100, Math.max(20, Math.round(Number(pet.speedStat) || 82))),
+      guardStat: Math.min(100, Math.max(20, Math.round(Number(pet.guardStat) || 80))),
+      lootStat: Math.min(100, Math.max(20, Math.round(Number(pet.lootStat) || 78))),
+      raidBonusPct: Math.min(65, Math.max(10, Math.round(Number(pet.raidBonusPct) || 16))),
+      petCategory: resolvePetCategory(pet),
+      updatedAt: Date.now(),
+    };
+    const map = loadPetUpgradeProgress();
+    if (rawId) map[rawId] = record;
+    if (strippedId && strippedId !== rawId) map[strippedId] = record;
+    if (cleanName) map[`name:${cleanName}`] = record;
+    savePetUpgradeProgress(map);
+
+    // Sync upgraded level & boosted stats into cached pet localStorage lists as well
+    [PET_ROSTER_LS_KEY, FORGED_CODE_PETS_LS_KEY, GACHA_PETS_LS_KEY_A, GACHA_PETS_LS_KEY_B].forEach(lsKey => {
+      const raw = safeLsGet(lsKey);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          let touched = false;
+          const next = parsed.map(item => {
+            if (!item || typeof item !== 'object') return item;
+            const iid = String(item.id || '').trim();
+            const isMatch = (rawId && (iid === rawId || iid === strippedId || `gacha_pet_${iid}` === rawId))
+              || (cleanName && cleanCharacterOrPetNameLocal(item.name || '', '') === cleanName);
+            if (!isMatch) return item;
+            touched = true;
+            return Object.assign({}, item, {
+              level: record.level,
+              speedStat: record.speedStat,
+              guardStat: record.guardStat,
+              lootStat: record.lootStat,
+              raidBonusPct: record.raidBonusPct,
+              petCategory: record.petCategory,
+              element: record.petCategory,
+            });
+          });
+          if (touched) safeLsSet(lsKey, JSON.stringify(next));
+        }
+      } catch (_) {}
+    });
+    return record;
+  }
 
   const state = {
     initialized: false,
@@ -707,10 +832,14 @@
       if (!cleanName) return;
       const key = String(p.id || p.petId || cleanName).trim();
       if (!key) return;
-      const existing = byKey.get(key);
+      const dedupeKey = key.replace(/^gacha_pet_/, '');
+      const existing = byKey.get(dedupeKey);
       const artSrc = String(p.artSrc || p.img || p.image || existing?.artSrc || '').trim();
+      const preferredId = (existing && String(existing.id || '').startsWith('gacha_pet_'))
+        ? existing.id
+        : String(p.id || p.petId || key);
       const merged = Object.assign({}, existing || {}, p, {
-        id: String(p.id || p.petId || key),
+        id: preferredId,
         name: cleanName,
         rarity: String(p.rarity || existing?.rarity || 'A').toUpperCase(),
         level: Math.max(1, Number(p.level || existing?.level) || 1),
@@ -719,26 +848,55 @@
         artSrc,
         sourceTag: p.sourceTag || existing?.sourceTag || defaultSource || '绿洲灵宠',
       });
+      merged.petCategory = resolvePetCategory(merged);
+      merged.element = merged.element || merged.petCategory;
+
+      const savedUpgrade = getSavedPetUpgrade(merged);
+      if (savedUpgrade) {
+        merged.level = Math.max(merged.level, Math.min(PET_MAX_LEVEL, Math.floor(Number(savedUpgrade.level) || 1)));
+      }
+      const lvSteps = Math.max(0, merged.level - 1);
+      const baseSpd = Math.min(100, Math.max(20, Number(merged.speedStat) || 82));
+      const baseGrd = Math.min(100, Math.max(20, Number(merged.guardStat) || 80));
+      const baseLot = Math.min(100, Math.max(20, Number(merged.lootStat) || 78));
+      const effSpd = Math.min(100, Math.max(baseSpd, Number(savedUpgrade?.speedStat) || (baseSpd + lvSteps * 2)));
+      const effGrd = Math.min(100, Math.max(baseGrd, Number(savedUpgrade?.guardStat) || (baseGrd + lvSteps * 2)));
+      const effLot = Math.min(100, Math.max(baseLot, Number(savedUpgrade?.lootStat) || (baseLot + lvSteps * 2)));
+      const baseRaid = Number(merged.raidBonusPct) || (merged.rarity === 'SSR' ? 30 : merged.rarity === 'SR' ? 20 : 12);
+      const effRaid = Math.min(65, Math.max(baseRaid, Number(savedUpgrade?.raidBonusPct) || (baseRaid + lvSteps * 2)));
+      const effShield = Math.min(68, (merged.rarity === 'SSR' ? 28 : merged.rarity === 'SR' ? 20 : 14) + lvSteps * 2);
+
+      merged.speedStat = effSpd;
+      merged.guardStat = effGrd;
+      merged.lootStat = effLot;
+      merged.raidBonusPct = effRaid;
       merged.spriteUrls = getPetSpriteUrls(merged);
+
       const pga = global.OasisModules && global.OasisModules.PetGardenAI;
+      let pgaStats = null;
       if (pga && typeof pga.computePetCombatStats === 'function') {
         try {
-          merged.combatStats = pga.computePetCombatStats(merged);
+          pgaStats = pga.computePetCombatStats(merged);
         } catch (_) {}
       }
-      if (!merged.combatStats) {
-        const rMult = merged.rarity === 'SSR' ? 1.55 : merged.rarity === 'SR' ? 1.32 : merged.rarity === 'S' ? 1.18 : 1.0;
-        const cp = Math.round((240 + merged.level * 28) * rMult);
-        merged.combatStats = {
-          combatPower: cp,
-          speedStat: Number(merged.speedStat) || 82,
-          guardStat: Number(merged.guardStat) || 80,
-          lootStat: Number(merged.lootStat) || 78,
-          raidSuccessBonusPct: merged.rarity === 'SSR' ? 22 : merged.rarity === 'SR' ? 16 : 10,
-          shieldBlockPct: merged.rarity === 'SSR' ? 28 : merged.rarity === 'SR' ? 20 : 12,
-        };
-      }
-      byKey.set(key, merged);
+      const rMult = merged.rarity === 'SSR' ? 1.55 : merged.rarity === 'SR' ? 1.32 : merged.rarity === 'S' ? 1.18 : 1.0;
+      const extraLevelsAbove5 = Math.max(0, merged.level - 5);
+      const baseComputedCp = pgaStats && Number.isFinite(Number(pgaStats.combatPower))
+        ? Number(pgaStats.combatPower)
+        : Math.round((240 + Math.min(5, merged.level) * 28) * rMult);
+      const totalCp = Math.round(baseComputedCp + extraLevelsAbove5 * Math.round(48 * rMult));
+      merged.combatStats = Object.assign({}, pgaStats || {}, {
+        level: merged.level,
+        combatPower: totalCp,
+        cp: totalCp,
+        speedStat: effSpd,
+        guardStat: effGrd,
+        lootStat: effLot,
+        raidSuccessBonusPct: effRaid,
+        raidBonusPct: effRaid,
+        shieldBlockPct: effShield,
+      });
+      byKey.set(dedupeKey, merged);
     };
 
     if (DS && typeof DS.getCustomAiPet === 'function') {
@@ -1687,8 +1845,11 @@
       return `
         <div class="obp-card ${p.rarity === 'SSR' ? 'ssr-foil' : ''}" style="box-shadow:${rTheme.cardGlow}">
           <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${escHtml(p.rarity)} · Lv.${p.level || 1}</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${escHtml(p.rarity)} · Lv.${p.level || 1}</span>
+                ${renderPetCategoryBadgeHtml(p.petCategory, true)}
+              </div>
               <span style="font-size:11.5px;font-weight:900;color:#FDE047">⚔️ CP ${cp}</span>
             </div>
             <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
@@ -1932,6 +2093,11 @@
         </div>
       `;
     }
+    const DS = global.DioramaState;
+    const unlimited = Boolean(DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited());
+    const curPts = Math.max(0, Math.floor(Number(DS?.state?.points) || 0));
+    const ptsLabel = unlimited ? '∞' : `${curPts}✨`;
+    const isMaxLv = (Number(active.level) || 1) >= PET_MAX_LEVEL;
     const rTheme = RARITY_THEME[active.rarity] || RARITY_THEME.SR;
     const urls = active.spriteUrls || [];
     const curFrameUrl = urls.length ? urls[state.pixelAnimFrame % urls.length] : '';
@@ -1946,8 +2112,9 @@
         ? '<span style="display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:#EF4444;color:#FEF08A;font-size:10px;font-weight:900;border:1px solid #1E1B18">! 新</span>'
         : '';
       return `
-      <button type="button" class="obp-act-btn ${p.id === active.id ? '' : 'ghost'}" style="padding:5px 10px;font-size:12px" data-ph-select-pet="${escHtml(p.id)}">
-        ${escHtml(p.emoji || '🐾')} ${escHtml(p.name)} (${escHtml(p.rarity)})${newPill}
+      <button type="button" class="obp-act-btn ${p.id === active.id ? '' : 'ghost'}" style="padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap" data-ph-select-pet="${escHtml(p.id)}">
+        <span>${escHtml(p.emoji || '🐾')} ${escHtml(p.name)} (${escHtml(p.rarity)} · Lv.${p.level || 1})</span>
+        ${renderPetCategoryBadgeHtml(p.petCategory, true)}${newPill}
       </button>
     `;
     }).join('');
@@ -1970,6 +2137,7 @@
           <div style="min-width:0;flex:1">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg};border:1.5px solid #1E1B18">${escHtml(active.rarity)}</span>
+              ${renderPetCategoryBadgeHtml(active.petCategory, false)}
               <span style="font-size:12px;font-weight:900;color:#B45309">Lv.${active.level || 1} · ⚔️ CP ${cp}</span>
             </div>
             <div style="font-size:18px;font-weight:900;color:#1E1B18;margin-top:4px">${escHtml(active.name)}</div>
@@ -1978,9 +2146,12 @@
           </div>
         </div>
 
-        <!-- 240-Point Balanced Radar Bars -->
+        <!-- Balanced Stats & One-Click Starlight Direct Upgrade -->
         <div style="display:flex;flex-direction:column;gap:7px">
-          <div style="font-size:12px;font-weight:900;color:#44403C">⚖️ 240点平衡三维属性（采风率 +${active.combatStats?.raidSuccessBonusPct || 14}% · 护园盾 +${active.combatStats?.shieldBlockPct || 18}%）</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="font-size:12px;font-weight:900;color:#44403C">⚖️ 灵宠三维属性（采风率 +${active.combatStats?.raidSuccessBonusPct || 14}% · 护园盾 +${active.combatStats?.shieldBlockPct || 18}%）</div>
+            <span style="font-size:11.5px;font-weight:900;color:#92400E;padding:1px 8px;border-radius:999px;background:#FEF08A;border:1.5px solid #1E1B18">✨ 余额 ${escHtml(ptsLabel)}</span>
+          </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800">
             <span style="width:66px">⚡ 敏捷 ${spd}</span>
             <div style="flex:1;height:10px;border-radius:999px;background:#E7E5E4;border:1.5px solid #1E1B18;overflow:hidden"><div style="width:${spd}%;height:100%;background:#F59E0B"></div></div>
@@ -1993,8 +2164,15 @@
             <span style="width:66px">🍀 灵巧 ${lot}</span>
             <div style="flex:1;height:10px;border-radius:999px;background:#E7E5E4;border:1.5px solid #1E1B18;overflow:hidden"><div style="width:${lot}%;height:100%;background:#8B5CF6"></div></div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
-            <button type="button" class="obp-act-btn emerald" data-ph-action="feed-pet">🍖 投喂清晨露水升级</button>
+          <div style="display:flex;gap:8px;margin-top:5px;flex-wrap:wrap">
+            <button type="button"
+                    class="obp-act-btn"
+                    id="oasis-pethub-starlight-levelup-btn"
+                    data-ph-action="feed-pet-starlight"
+                    ${isMaxLv ? 'disabled' : ''}
+                    style="background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);color:#1E1B18;border:2px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;font-weight:900">
+              ${isMaxLv ? '👑 已达满级 Lv.30' : `✨ 投喂星光升级宠物（消耗 ${STARLIGHT_FEED_COST}✨，+1 级）`}
+            </button>
             <button type="button" class="obp-act-btn violet" data-ph-action="go-neighbor">⚔️ 去隔壁基地采风/切磋</button>
           </div>
         </div>
@@ -2003,7 +2181,7 @@
       <div style="margin-top:16px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
           <b style="font-size:13.5px;color:#1E1B18">🐾 一键切换随行出战灵宠（共 ${pets.length} 只）</b>
-          <button type="button" class="obp-act-btn" style="padding:4px 10px;font-size:11.5px" data-ph-tab="forge">➕ 源码 / AI 召唤新灵宠</button>
+          <button type="button" class="obp-act-btn" style="padding:4px 10px;font-size:11.5px" data-ph-tab="forge">➕ 源码 / AI 定制新灵宠</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${switcherHtml}</div>
       </div>
@@ -2370,7 +2548,7 @@
     const DS = global.DioramaState;
     try {
       if (DS && typeof DS.saveCustomAiPet === 'function') {
-        DS.saveCustomAiPet(petObj);
+        DS.saveCustomAiPet(petObj, opts.silentToast ? { silent: true } : undefined);
       } else if (DS && typeof DS.addPetToRoster === 'function') {
         DS.addPetToRoster(petObj);
       }
@@ -2597,29 +2775,58 @@
       } else if (act === 'clear-avatar') {
         global.OasisAiCharStudio?.clearEquippedPlayerAvatar?.();
         renderPetHubModal();
-      } else if (act === 'feed-pet') {
+      } else if (act === 'feed-pet-starlight' || act === 'feed-pet') {
         const DS = global.DioramaState;
-        const matsStore = (DS && DS.state && (DS.state.mats || DS.state.materials)) || {};
-        const dew = Number(matsStore.dew) || 0;
-        const unlimited = DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited();
-        if (!unlimited && dew < 1) {
-          showToast('💧 清晨露水不足 1 滴～去世界树祈愿或本部门果园收获露水再来投喂吧！');
+        const pets = getAggregatedPets();
+        const active = pets.find(p => p.isActiveCompanion) || pets[0];
+        if (!active) {
+          showToast('🐾 还没有随行灵宠～先去星光抽卡馆抽一只灵宠伙伴吧！');
           return;
         }
-        if (!unlimited) {
-          if (DS && typeof DS.updateMats === 'function') DS.updateMats({ dew: -1 });
-          else if (matsStore) matsStore.dew = Math.max(0, dew - 1);
+        const curLv = Math.max(1, Math.floor(Number(active.level) || 1));
+        if (curLv >= PET_MAX_LEVEL) {
+          showToast(`👑 【${active.name}】已达满级 Lv.${PET_MAX_LEVEL}！`);
+          return;
         }
-        const pets = getAggregatedPets();
-        const active = pets[0];
-        if (active) {
-          const nextLv = Math.min(30, (Number(active.level) || 1) + 1);
-          const updated = Object.assign({}, active, { level: nextLv, exp: 0 });
-          deployPetAsActiveCompanion(updated, { silentToast: true });
-          playUiSfx('reward');
-          showToast(`🍖 投喂成功！【${updated.name}】升至 Lv.${nextLv}，战力大幅跃升！`);
-          renderPetHubModal();
+        const unlimited = Boolean(DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited());
+        const curPts = Math.max(0, Math.floor(Number(DS?.state?.points) || 0));
+        if (!unlimited && curPts < STARLIGHT_FEED_COST) {
+          showToast(`✨ 星光不足（升级需消耗 ${STARLIGHT_FEED_COST}✨，当前 ${curPts}✨），去打卡或世界树攒点星光吧！`);
+          return;
         }
+        if (DS && typeof DS.spendPoints === 'function') {
+          const spentOk = DS.spendPoints(STARLIGHT_FEED_COST, 'pet_starlight_levelup');
+          if (!unlimited && spentOk === false) {
+            showToast(`✨ 星光不足（需要 ${STARLIGHT_FEED_COST}✨）！`);
+            return;
+          }
+        } else if (!unlimited && DS && typeof DS.addPoints === 'function') {
+          DS.addPoints(-STARLIGHT_FEED_COST, 'pet_starlight_levelup');
+        }
+        const nextLv = Math.min(PET_MAX_LEVEL, curLv + 1);
+        const curSpd = Math.min(100, Math.max(20, Number(active.combatStats?.speedStat || active.speedStat) || 82));
+        const curGrd = Math.min(100, Math.max(20, Number(active.combatStats?.guardStat || active.guardStat) || 80));
+        const curLot = Math.min(100, Math.max(20, Number(active.combatStats?.lootStat || active.lootStat) || 78));
+        const curRaid = Math.min(65, Math.max(10, Number(active.combatStats?.raidSuccessBonusPct || active.raidBonusPct) || 16));
+        const updated = Object.assign({}, active, {
+          level: nextLv,
+          exp: 0,
+          speedStat: Math.min(100, curSpd + 2),
+          guardStat: Math.min(100, curGrd + 2),
+          lootStat: Math.min(100, curLot + 2),
+          raidBonusPct: Math.min(65, curRaid + 2),
+          petCategory: resolvePetCategory(active),
+          element: resolvePetCategory(active),
+        });
+        persistPetStarlightUpgrade(updated);
+        deployPetAsActiveCompanion(updated, { silentToast: true });
+        playUiSfx('reward');
+        const refreshedActive = getAggregatedPets().find(p => p.id === updated.id) || updated;
+        const nextCp = refreshedActive.combatStats?.combatPower || '';
+        showToast(
+          `✨ 星光投喂成功${unlimited ? '（无限星光）' : `（消耗 ${STARLIGHT_FEED_COST}✨）`}！【${updated.name}】升至 Lv.${nextLv}${nextCp ? ` · ⚔️ CP ${nextCp}` : ''}！`
+        );
+        renderPetHubModal();
       }
     }
   }
@@ -2860,6 +3067,10 @@
       });
       DS.on('economy:mats', () => {
         if (state.backpackOpen && state.backpackTab === 'materials') renderBackpackModal();
+      });
+      DS.on('economy:points', () => {
+        if (state.petHubOpen && state.petHubTab === 'dashboard') renderPetHubModal();
+        if (state.backpackOpen) renderBackpackModal();
       });
       DS.on('i18n:changed', () => syncFloatingButtons());
     };
