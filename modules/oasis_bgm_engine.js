@@ -1,24 +1,23 @@
 /* ============================================================================
- * 《绿洲工区 · 全地图实录原声配乐引擎 & 庭院联机点歌留声机》 v33.0
+ * 《绿洲工区 · 全地图实录原声配乐引擎 & 庭院联机点歌留声机》 v33.1
  * File: modules/oasis_bgm_engine.js
  *
- * v33.0 Upgrades:
- *   1. Item 10 — Walkable Gacha Hall & Summon Cinema Soundtrack (`TRACKS.gacha_hall`
- *      + `playGachaHallBgm()`): `media/bgm/bgm_gacha_jjk.mp3?v=33.0`
- *      (`呪術廻戦 ファントムパレード · 扭蛋召唤原声`).
- *   2. Item 7 — Live Multiplayer Courtyard DJ Jukebox (`#oasis-vinyl-jukebox-modal`):
- *      - Smart QQ Music share text/link parser (`周杰伦《晴天》 https://c6.y.qq.com/...`)
- *        & song/artist keyword search (`🔍 搜歌试听`) powered by CORS-friendly
- *        iTunes Search API (`CN` -> `US` -> `JP` 256kbps AAC streams + cover art).
- *      - Direct `.mp3/.m4a/.ogg` stream URL & local computer audio file picker
- *        (`.mp3/.m4a/.wav/.ogg`) with compact `< 140KB` Opus/dataURL clip encoding.
- *      - One-click `📡 同步点播给全院同事` -> `POST /api/oasis/courtyard_jukebox`.
- *      - Real-time `3500ms` courtyard sync polling (`GET /api/oasis/courtyard_jukebox?wing=<wing>`)
- *        with timestamp offset seeking (`(Date.now() - startedAtMs)/1000 % duration`)
- *        and live `#oasis-bgm-pill` banner: `🎧 全院同步点歌中：<djAlias> 点播《<title>》`.
- *      - 1-Click Opt-Out (`oasis_jukebox_opt_out_v1`):
- *        `📻 跟随庭院同事点歌（同步中）` ↔ `🛡️ 不听他人点歌 · 只听默认音乐`
- *        on both `#oasis-vinyl-jukebox-modal` and `#oasis-bgm-pill`!
+ * v33.1 Upgrades:
+ *   1. Req 4 — Dual Reference Gacha Soundtracks (`?v=33.1`):
+ *      - `TRACKS.gacha_hall` (`抽卡圣殿漫步曲`): `media/bgm/bgm_gacha_hall_ref.mp3?v=33.1`
+ *        (JJK Phantom Parade · Jazzy Piano & Flute Hall Theme).
+ *      - `TRACKS.gacha_summon` (`祈愿召唤界面曲`): `media/bgm/bgm_gacha_summon_ref.mp3?v=33.1`
+ *        (JJK Phantom Parade · Gacha Banner & Summon Theme).
+ *      - Added `jb_gacha_hall_ref` (`🎹 幻影夜行 · 祈愿大厅爵士钢琴曲`) to `JUKEBOX_GROUPS`.
+ *   2. Bug 1 — Single BGM Owner & Zero-Leak Hard Teardown:
+ *      - Real overlay detection (`oasis-gacha-hall-overlay`, `oasis-gacha-cinema-overlay`,
+ *        `oasis-legendary-pet-forge-overlay`, `OasisModules.GachaCinema.isOpen()`).
+ *      - `playGachaHallBgm()`, `playGachaSummonBgm()`, `stopGachaSummonBgm()`, `stopGachaHallBgm()`
+ *        with hard `<audio>` DOM teardown & `visibilitychange` auto-stop.
+ *   3. Bug 1 — Priority 0 Character Ultimate SFX Channel & Sidechain Ducking:
+ *      - `playPriorityUltSfx(sfxSrc, opts)` (`ult-sfx` Priority 0 > `bgm` Priority 2)
+ *        never muted by global BGM mute, immediately sidechain-ducks BGM to `25%` (`duckGain = 0.25`),
+ *        and smoothly restores `0.25 -> 1.0` in `300ms` when SFX finishes.
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -28,7 +27,15 @@
   const PILL_ID = 'oasis-bgm-pill';
   const JUKEBOX_MODAL_ID = 'oasis-vinyl-jukebox-modal';
   const JUKEBOX_STYLE_ID = 'oasis-vinyl-jukebox-style';
-  const BGM_VER = '33.0';
+  const BGM_VER = '33.1';
+  const ASSET_VER = BGM_VER;
+  const CHANNEL_PRIORITY = Object.freeze({
+    'ult-sfx': 0,
+    'ui-sfx': 1,
+    bgm: 2,
+  });
+  const PRIORITY_SFX_DUCK_GAIN = 0.25;
+  const DUCK_RECOVERY_MS = 300;
   const CROSSFADE_SEC = 1.0;
   const TICK_MS = 40;
   const JUKEBOX_POLL_MS = 3500;
@@ -144,19 +151,32 @@
       melody: [73, null, 76, 73, 71, null, 69, null, 66, 69, 73, null, 71, null, 68, null],
     },
 
-    // === CORE OASIS LANDMARKS & GACHA HALL ===
+    // === CORE OASIS LANDMARKS & DUAL GACHA SOUNDTRACKS (v33.1) ===
     gacha_hall: {
-      src: `media/bgm/bgm_gacha_jjk.mp3?v=${BGM_VER}`,
-      titleZh: '呪術廻戦 ファントムパレード · 扭蛋召唤原声',
-      titleEn: 'JJK Phantom Parade · Gacha Summon OST',
-      titleJa: '呪術廻戦 ファントムパレード・ガチャ召喚原曲',
-      refTag: '呪術廻戦 ファントムパレード · 扭蛋召唤原声',
-      refTagEn: 'Jujutsu Kaisen: Phantom Parade · Summon Theme',
-      refTagJa: '呪術廻戦 ファントムパレード・召喚テーマ原曲',
+      src: `media/bgm/bgm_gacha_hall_ref.mp3?v=${ASSET_VER}`,
+      titleZh: '抽卡圣殿漫步曲 · 幻影夜行爵士钢琴',
+      titleEn: 'Gacha Hall Stroll · JJK Phantom Parade Jazzy Piano & Flute',
+      titleJa: '祈願聖殿散策曲・呪術廻戦 ファントムパレード ジャズピアノ＆フルート',
+      refTag: '实录原声: 呪術廻戦 ファントムパレード · 抽卡圣殿爵士钢琴与长笛漫步曲',
+      refTagEn: 'Original OST: Jujutsu Kaisen: Phantom Parade · Jazzy Piano & Flute Hall Theme',
+      refTagJa: '原曲収録: 呪術廻戦 ファントムパレード・祈願ホールジャズピアノ曲',
+      credit: 'Jujutsu Kaisen: Phantom Parade OST',
+      bpm: 118,
+      chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]],
+      melody: [69, 72, 76, null, 77, 76, 72, null, 74, 71, 67, null, 69, 72, 76, null],
+    },
+    gacha_summon: {
+      src: `media/bgm/bgm_gacha_summon_ref.mp3?v=${ASSET_VER}`,
+      titleZh: '祈愿召唤界面曲 · 幻影夜行高燃召唤原声',
+      titleEn: 'Gacha Summon Theme · JJK Phantom Parade Banner & Summon OST',
+      titleJa: '祈願召喚テーマ曲・呪術廻戦 ファントムパレード ガチャ召喚原曲',
+      refTag: '实录原声: 呪術廻戦 ファントムパレード · 祈愿召唤界面原声',
+      refTagEn: 'Original OST: Jujutsu Kaisen: Phantom Parade · Gacha Banner & Summon Theme',
+      refTagJa: '原曲収録: 呪術廻戦 ファントムパレード・ガチャ召喚テーマ原曲',
       credit: 'Jujutsu Kaisen: Phantom Parade OST',
       bpm: 142,
       chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]],
-      melody: [69, 72, 76, null, 77, 76, 72, null, 74, 71, 67, null, 69, 72, 76, null],
+      melody: [76, 79, 81, null, 84, 81, 79, null, 77, 76, 72, null, 74, 76, 81, null],
     },
     plaza: {
       src: `media/bgm/bgm_plaza.mp3?v=${BGM_VER}`,
@@ -224,17 +244,17 @@
       melody: [76, 79, 83, 79, 76, 72, 76, 79, 81, 76, 72, 76, 75, 71, 75, null],
     },
     palace: {
-      src: `media/bgm/bgm_gallery.mp3?v=${BGM_VER}`,
-      titleZh: '许愿星尘 · 古典室内华章',
-      titleEn: 'Starlight Exchange · Baroque Concerto',
-      titleJa: '星屑の祈願・チェンバロ古典華章',
-      refTag: '实录原声: J.S. Bach · 羽管键琴长笛与弦乐合奏',
-      refTagEn: 'Studio Recording: J.S. Bach · Harpsichord, Flute & Strings',
-      refTagJa: 'スタジオ生録音: J.S.バッハ・チェンバロとフルート合奏',
-      credit: 'J.S. Bach / Kevin MacLeod (CC BY 4.0)',
-      bpm: 177,
-      chords: [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]],
-      melody: [84, 83, 79, 76, 81, 79, 76, 72, 77, 76, 72, 69, 74, 79, 83, null],
+      src: `media/bgm/bgm_palace_p3r.mp3?v=${BGM_VER}`,
+      titleZh: '星光兑礼 · Color Your Night（女神异闻录3R）',
+      titleEn: 'Starlight Rewards · Color Your Night (Persona 3 Reload)',
+      titleJa: '星光交換・Color Your Night（ペルソナ3 リロード）',
+      refTag: '实录原声: Persona 3 Reload · Color Your Night (Lotus Juice & 高橋あず美)',
+      refTagEn: 'Original OST: Persona 3 Reload · Color Your Night (Lotus Juice & Azumi Takahashi)',
+      refTagJa: '原曲収録: ペルソナ3 リロード『Color Your Night』（Lotus Juice & 高橋あず美）',
+      credit: 'Lotus Juice & Azumi Takahashi · ATLUS Sound Team (P3R OST)',
+      bpm: 95,
+      chords: [[60, 63, 67, 70], [56, 60, 63, 67], [58, 62, 65, 69], [55, 58, 62, 67]],
+      melody: [72, null, 75, 74, 70, null, 67, 70, 72, null, 74, 75, 79, null, 75, null],
     },
   });
 
@@ -335,16 +355,40 @@
       ja: '🏛️ オアシス広場・呪術召喚＆クラシック名盤',
       items: Object.freeze([
         {
-          id: 'jb_gacha_jjk',
+          id: 'jb_gacha_hall_ref',
           trackKey: 'gacha_hall',
+          icon: '🎹',
+          accent: '#0EA5E9',
+          nameZh: '🎹 幻影夜行 · 祈愿大厅爵士钢琴曲',
+          nameEn: '🎹 JJK Phantom Parade · Jazzy Hall Piano & Flute',
+          nameJa: '🎹 呪術廻戦 ファントムパレード・祈願ホールジャズピアノ曲',
+          subZh: '抽卡圣殿漫步曲 · 爵士钢琴与长笛原声 (bgm_gacha_hall_ref)',
+          subEn: 'Gacha Hall Stroll · Jazzy Piano & Flute OST (bgm_gacha_hall_ref)',
+          subJa: '祈願聖殿散策・ジャズピアノ＆フルート原曲 (bgm_gacha_hall_ref)',
+        },
+        {
+          id: 'jb_palace_p3r',
+          trackKey: 'palace',
+          icon: '🌙',
+          accent: '#2563EB',
+          nameZh: '🌙 女神异闻录3R · Color Your Night',
+          nameEn: '🌙 Persona 3 Reload · Color Your Night',
+          nameJa: '🌙 ペルソナ3 リロード『Color Your Night』',
+          subZh: '星光兑换专属曲 · Lotus Juice & 高橋あず美 都会夜色爵士说唱',
+          subEn: 'Starlight Rewards Theme · Lotus Juice & Azumi Takahashi City-Pop Jazz Rap',
+          subJa: '星光交換ホール曲・Lotus Juice & 高橋あず美 ナイトジャズボーカル',
+        },
+        {
+          id: 'jb_gacha_jjk',
+          trackKey: 'gacha_summon',
           icon: '🎰',
           accent: '#9333EA',
-          nameZh: '呪術廻戦 ファントムパレード · 召唤原声',
-          nameEn: 'JJK Phantom Parade · Gacha Summon',
-          nameJa: '呪術廻戦 ファントムパレード・召喚BGM',
-          subZh: '星光祈愿大厅 · 高燃宿命扭蛋原声',
-          subEn: 'Starlight Gacha Hall · High-Energy Summon OST',
-          subJa: '星光ガチャ聖殿・高揚感あふれる召喚曲',
+          nameZh: '呪術廻戦 ファントムパレード · 祈愿召唤原声',
+          nameEn: 'JJK Phantom Parade · Gacha Summon OST',
+          nameJa: '呪術廻戦 ファントムパレード・祈願召喚BGM',
+          subZh: '祈愿召唤界面曲 · 高燃宿命扭蛋原声 (bgm_gacha_summon_ref)',
+          subEn: 'Starlight Gacha Summon · High-Energy Summon OST (bgm_gacha_summon_ref)',
+          subJa: '星光ガチャ聖殿・高揚感あふれる召喚原曲 (bgm_gacha_summon_ref)',
         },
         {
           id: 'jb_plaza',
@@ -526,11 +570,19 @@
   let activeSharedBroadcast = null; // { wing, trackId, title, artist, coverUrl, audioUrl, presetKey, djAlias, startedAtMs, syncSignature }
   let gachaBgmOverrideUntilMs = 0;
   let gachaBgmOverrideActive = false;
+  let gachaActiveMode = ''; // '' | 'hall' | 'summon'
+  let bgmSuspendedUntilGesture = false;
+  let resumeArmTimer = null;
 
   let lastAutoMapId = 'studio';
   let lastAutoWingId = 'cn';
   let duckUntilMs = 0;
   let duckGain = 1.0;
+  let priorityDuckActive = false;
+  let duckRampStartGain = 1.0;
+  let duckRampStartMs = 0;
+  let duckRampTimer = null;
+  let activePrioritySfxEl = null;
   let unlocked = false;
   let popoverOpen = false;
   let jukeboxModalOpen = false;
@@ -559,21 +611,71 @@
     if (m === 'studio') return `studio:${w}`;
     if (m === 'courtyard') return `courtyard:${w}`;
     if (m === 'gacha_hall' || m === 'gacha') return 'gacha_hall';
+    if (m === 'gacha_summon') return 'gacha_summon';
     if (TRACKS[m]) return m;
     if (m.startsWith('gallery')) return 'gallery';
     return 'plaza';
   }
 
+  function isDocumentHidden() {
+    try {
+      return Boolean(typeof document !== 'undefined' && document.hidden === true);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isGlobalBgmMuted() {
+    if (!enabled) return true;
+    try {
+      if (global.DioramaState && typeof global.DioramaState.isAudioMuted === 'function' && global.DioramaState.isAudioMuted()) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function isPriorityUltSfxElement(el) {
+    if (!el) return false;
+    try {
+      if (el === activePrioritySfxEl) return true;
+      if (el.classList && typeof el.classList.contains === 'function' && el.classList.contains('oasis-priority-ult-sfx')) {
+        return true;
+      }
+      if (typeof el.getAttribute === 'function' && el.getAttribute('data-oasis-channel') === 'ult-sfx') {
+        return true;
+      }
+      if (String(el.className || '').includes('oasis-priority-ult-sfx')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function isGachaOverlayVisible() {
     if (typeof document === 'undefined') return false;
     try {
+      if (global.OasisModules?.GachaCinema?.isOpen?.()) {
+        return true;
+      }
       if (global.OasisGachaCinema && typeof global.OasisGachaCinema.isOpen === 'function' && global.OasisGachaCinema.isOpen()) {
         return true;
       }
-      const ids = ['oasis-gacha-modal', 'gacha-cinema-modal', 'oasis-gacha-cinema-modal', 'oasis-legendary-pet-forge-modal'];
+      const ids = [
+        'oasis-gacha-hall-overlay',
+        'oasis-gacha-cinema-overlay',
+        'oasis-legendary-pet-forge-overlay',
+        'oasis-legendary-pet-forge-modal',
+        'oasis-gacha-stage-overlay',
+        'oasis-gacha-modal',
+        'gacha-cinema-modal',
+        'oasis-gacha-cinema-modal',
+      ];
       for (const id of ids) {
         const el = document.getElementById(id);
-        if (el && el.style && el.style.display !== 'none') return true;
+        if (el && el.isConnected !== false && (!el.style || el.style.display !== 'none') && !el.hidden) {
+          return true;
+        }
       }
     } catch (_) {}
     return false;
@@ -657,7 +759,106 @@
   }
 
   function shouldPlayNow() {
-    return Boolean(enabled && unlocked && !isExternalOfficeJukeboxPlaying());
+    return Boolean(!isGlobalBgmMuted() && unlocked && !bgmSuspendedUntilGesture && !isDocumentHidden() && !isExternalOfficeJukeboxPlaying());
+  }
+
+  function clearResumeArmTimer() {
+    if (resumeArmTimer && typeof global.clearTimeout === 'function') {
+      try { global.clearTimeout(resumeArmTimer); } catch (_) {}
+    }
+    resumeArmTimer = null;
+  }
+
+  function removeLegacyGachaAudioNodes() {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    try {
+      const legacy = document.getElementById('oasis-gacha-jjk-bgm-audio');
+      if (legacy) {
+        try { legacy.pause(); } catch (_) {}
+        try { legacy.currentTime = 0; } catch (_) {}
+        try { legacy.removeAttribute('src'); if (typeof legacy.load === 'function') legacy.load(); } catch (_) {}
+        if (legacy.parentNode) legacy.parentNode.removeChild(legacy);
+      }
+    } catch (_) {}
+  }
+
+  function hardTeardownBgmDecks(opts) {
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const suspend = options.suspendUntilGesture !== false;
+    gachaBgmOverrideActive = false;
+    gachaBgmOverrideUntilMs = 0;
+    gachaActiveMode = '';
+
+    if (decks) {
+      for (let i = 0; i < decks.length; i++) {
+        const deck = decks[i];
+        if (!deck) continue;
+        deck.playPending = false;
+        deck.fade = 0;
+        deck.src = '';
+        deck.pendingSeekOffsetSec = 0;
+        const el = deck.el;
+        if (el) {
+          try { el.pause(); } catch (_) {}
+          try { el.currentTime = 0; } catch (_) {}
+          try {
+            if (typeof el.removeAttribute === 'function') el.removeAttribute('src');
+            else el.src = '';
+            if (typeof el.load === 'function') el.load();
+          } catch (_) {}
+          try {
+            if (el.parentNode && typeof el.parentNode.removeChild === 'function') {
+              el.parentNode.removeChild(el);
+            }
+          } catch (_) {}
+        }
+      }
+      decks = null;
+      activeIdx = 0;
+    }
+
+    removeLegacyGachaAudioNodes();
+
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      try {
+        const allAudios = Array.from(document.querySelectorAll('audio') || []);
+        for (const a of allAudios) {
+          if (isPriorityUltSfxElement(a)) continue;
+          try { a.pause(); } catch (_) {}
+          try { a.currentTime = 0; } catch (_) {}
+          const isBgmNode = Boolean(
+            (typeof a.hasAttribute === 'function' && a.hasAttribute('data-oasis-bgm-deck')) ||
+            a.id === 'oasis-gacha-jjk-bgm-audio'
+          );
+          if (isBgmNode) {
+            try {
+              if (typeof a.removeAttribute === 'function') a.removeAttribute('src');
+              if (typeof a.load === 'function') a.load();
+            } catch (_) {}
+            try {
+              if (a.parentNode && typeof a.parentNode.removeChild === 'function') {
+                a.parentNode.removeChild(a);
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (suspend) {
+      bgmSuspendedUntilGesture = true;
+      unlocked = false;
+      disarmUnlockListeners();
+      clearResumeArmTimer();
+      if (typeof global.setTimeout === 'function') {
+        resumeArmTimer = global.setTimeout(() => {
+          resumeArmTimer = null;
+          armUnlockListeners();
+        }, 180);
+      } else {
+        armUnlockListeners();
+      }
+    }
   }
 
   function safePlayDeck(deck) {
@@ -696,15 +897,76 @@
     return 0.5 - 0.5 * Math.cos(Math.PI * c);
   }
 
+  function updateDuckGainState() {
+    const now = Date.now();
+    if (priorityDuckActive) {
+      if (now < duckUntilMs) {
+        duckGain = PRIORITY_SFX_DUCK_GAIN;
+        return;
+      }
+      priorityDuckActive = false;
+      duckUntilMs = 0;
+      duckRampStartGain = duckGain;
+      duckRampStartMs = now;
+    }
+    if (now < duckUntilMs) {
+      const targetDuck = PRIORITY_SFX_DUCK_GAIN;
+      duckGain += (targetDuck - duckGain) * 0.35;
+      if (Math.abs(targetDuck - duckGain) < 0.004) duckGain = targetDuck;
+      return;
+    }
+    if (duckRampStartMs > 0) {
+      const elapsed = Math.max(0, now - duckRampStartMs);
+      if (elapsed >= DUCK_RECOVERY_MS) {
+        duckGain = 1.0;
+        duckRampStartMs = 0;
+      } else {
+        const progress = applySmoothCurve(elapsed / DUCK_RECOVERY_MS);
+        duckGain = duckRampStartGain + (1.0 - duckRampStartGain) * progress;
+      }
+      return;
+    }
+    if (duckGain < 1.0) {
+      duckGain = Math.min(1.0, duckGain + (TICK_MS / DUCK_RECOVERY_MS) * 0.75);
+      if (1.0 - duckGain < 0.004) duckGain = 1.0;
+    }
+  }
+
+  function applyDeckVolumesImmediate() {
+    if (!decks) return;
+    for (let i = 0; i < decks.length; i++) {
+      const deck = decks[i];
+      if (!deck || !deck.el) continue;
+      const shaped = applySmoothCurve(deck.fade);
+      const targetVol = Math.max(0, Math.min(1, shaped * volume * duckGain));
+      try {
+        if (targetVol === 0 ? deck.el.volume !== 0 : Math.abs(deck.el.volume - targetVol) > 0.001) {
+          deck.el.volume = targetVol;
+        }
+      } catch (_) {}
+    }
+  }
+
+  function ensureDuckRampTimer() {
+    if (duckRampTimer || typeof global.setInterval !== 'function') return;
+    duckRampTimer = global.setInterval(() => {
+      updateDuckGainState();
+      applyDeckVolumesImmediate();
+      if (!priorityDuckActive && Date.now() >= duckUntilMs && duckRampStartMs === 0 && duckGain >= 0.999) {
+        duckGain = 1.0;
+        if (typeof global.clearInterval === 'function') {
+          try { global.clearInterval(duckRampTimer); } catch (_) {}
+        }
+        duckRampTimer = null;
+      }
+    }, 25);
+  }
+
   function stepEnvelope() {
+    updateDuckGainState();
     if (!decks) return;
     const dt = TICK_MS / 1000;
     const playingAllowed = shouldPlayNow();
-
-    const targetDuck = Date.now() < duckUntilMs ? 0.22 : 1.0;
-    const duckSpeed = targetDuck < duckGain ? 0.26 : 0.12;
-    duckGain += (targetDuck - duckGain) * duckSpeed;
-    if (Math.abs(targetDuck - duckGain) < 0.004) duckGain = targetDuck;
 
     for (let i = 0; i < 2; i++) {
       const deck = decks[i];
@@ -713,10 +975,11 @@
         if (deck.el.paused) safePlayDeck(deck);
         deck.fade = Math.min(1, deck.fade + dt / CROSSFADE_SEC);
       } else {
-        const fadeOutDur = playingAllowed ? CROSSFADE_SEC : 0.28;
+        const fadeOutDur = playingAllowed ? CROSSFADE_SEC : 0.18;
         deck.fade = Math.max(0, deck.fade - dt / fadeOutDur);
-        if (deck.fade <= 0.001) {
-          deck.fade = 0;
+        if (!playingAllowed || deck.fade <= 0.001) {
+          if (!playingAllowed) deck.fade = 0;
+          else deck.fade = 0;
           safePauseDeck(deck);
         }
       }
@@ -815,16 +1078,27 @@
   }
 
   // ==========================================================================
-  // Item 10: Gacha Hall & Summon Cinema BGM (`bgm_gacha_jjk.mp3?v=33.0`)
+  // Dual Reference Gacha BGM (`bgm_gacha_hall_ref` & `bgm_gacha_summon_ref`)
+  // Single BGM Owner & Zero-Leak Hard Teardown (`Bug 1` + `Req 4`)
   // ==========================================================================
   function playGachaHallBgm() {
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
+    removeLegacyGachaAudioNodes();
+    gachaActiveMode = 'hall';
     gachaBgmOverrideActive = true;
     gachaBgmOverrideUntilMs = Date.now() + 4500;
-    const hadPrevious = Boolean(currentTrackKey);
+    if (!isDocumentHidden() && !isGlobalBgmMuted()) {
+      unlocked = true;
+      disarmUnlockListeners();
+    }
+    const hadPrevious = Boolean(currentTrackKey && decks);
     currentTrackKey = 'gacha_hall';
     const track = TRACKS.gacha_hall;
     cueTrackSrc(track.src, hadPrevious, 0);
-    if (enabled && unlocked && decks && decks[activeIdx]) {
+    if (shouldPlayNow() && decks && decks[activeIdx]) {
+      decks[activeIdx].fade = Math.max(decks[activeIdx].fade, 0.35);
+      stepEnvelope();
       safePlayDeck(decks[activeIdx]);
     }
     renderPill();
@@ -832,17 +1106,63 @@
     return true;
   }
 
-  function stopGachaHallBgm() {
-    gachaBgmOverrideActive = false;
-    gachaBgmOverrideUntilMs = 0;
+  function playGachaSummonBgm() {
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
+    removeLegacyGachaAudioNodes();
+    gachaActiveMode = 'summon';
+    gachaBgmOverrideActive = true;
+    gachaBgmOverrideUntilMs = Date.now() + 10 * 60 * 1000;
+    if (!isDocumentHidden() && !isGlobalBgmMuted()) {
+      unlocked = true;
+      disarmUnlockListeners();
+    }
+    const hadPrevious = Boolean(currentTrackKey && decks);
+    currentTrackKey = 'gacha_summon';
+    const track = TRACKS.gacha_summon || TRACKS.gacha_hall;
+    cueTrackSrc(track.src, hadPrevious, 0);
+    if (shouldPlayNow() && decks && decks[activeIdx]) {
+      decks[activeIdx].fade = Math.max(decks[activeIdx].fade, 0.35);
+      stepEnvelope();
+      safePlayDeck(decks[activeIdx]);
+    }
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return true;
+  }
+
+  function stopGachaSummonBgm() {
+    hardTeardownBgmDecks({ suspendUntilGesture: true });
     const st = global.DioramaState && global.DioramaState.state;
     const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
     const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
-    if (String(mapNow).toLowerCase() !== 'gacha_hall') {
-      currentTrackKey = '';
-      setScene(mapNow, wingNow);
-    }
+    lastAutoMapId = String(mapNow || 'studio').trim().toLowerCase();
+    lastAutoWingId = normalizeWing(wingNow || 'cn');
+    currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
     return true;
+  }
+
+  function stopGachaHallBgm() {
+    hardTeardownBgmDecks({ suspendUntilGesture: true });
+    const st = global.DioramaState && global.DioramaState.state;
+    const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
+    const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
+    lastAutoMapId = String(mapNow || 'studio').trim().toLowerCase();
+    lastAutoWingId = normalizeWing(wingNow || 'cn');
+    currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+    renderPill();
+    if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+    return true;
+  }
+
+  function syncToCurrentMap() {
+    const st = global.DioramaState && global.DioramaState.state;
+    const mapNow = (st && st.currentMap) || lastAutoMapId || 'studio';
+    const wingNow = (st && st.countryWing) || lastAutoWingId || 'cn';
+    setScene(mapNow, wingNow);
+    return currentTrackKey;
   }
 
   function setScene(mapId, wingId) {
@@ -851,9 +1171,42 @@
     lastAutoMapId = String(mapId || 'studio').trim().toLowerCase();
     lastAutoWingId = normalizeWing(wingId || 'cn');
 
-    // Keep JJK Gacha BGM active while inside `gacha_hall` or while Gacha Cinema modal is open
+    if (isDocumentHidden()) {
+      hardTeardownBgmDecks({ suspendUntilGesture: true });
+      currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+      renderPill();
+      return;
+    }
+
+    // Leaving `gacha_hall` or closing Gacha when switching maps -> immediate zero-leak hard teardown!
+    const wasPlayingGachaBgm = (
+      prevMap === 'gacha_hall' ||
+      gachaActiveMode === 'hall' ||
+      gachaActiveMode === 'summon' ||
+      currentTrackKey === 'gacha_hall' ||
+      currentTrackKey === 'gacha_summon'
+    );
+    if (lastAutoMapId !== 'gacha_hall' && wasPlayingGachaBgm) {
+      if (isGachaOverlayVisible()) {
+        return;
+      }
+      hardTeardownBgmDecks({ suspendUntilGesture: true });
+      currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+      renderPill();
+      if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+      return;
+    }
+
+    // Entering `gacha_hall` freshly when no summon modal is covering it -> play Gacha Hall Jazzy Piano & Flute BGM
     if (lastAutoMapId === 'gacha_hall') {
       gachaBgmOverrideActive = false;
+      if (isGachaOverlayVisible() && currentTrackKey === 'gacha_summon') {
+        return;
+      }
+      if (prevMap !== 'gacha_hall') {
+        playGachaHallBgm();
+        return;
+      }
     } else if (gachaBgmOverrideActive) {
       if (Date.now() < gachaBgmOverrideUntilMs || isGachaOverlayVisible()) {
         return;
@@ -874,6 +1227,17 @@
       return;
     }
     if (manualTrackKey && TRACKS[manualTrackKey]) {
+      return;
+    }
+
+    // While suspended right after closing Gacha / leaving Gacha Hall, update pill metadata ONLY without spawning DOM <audio>!
+    if (bgmSuspendedUntilGesture) {
+      const nextSuspendedKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
+      if (currentTrackKey !== nextSuspendedKey) {
+        currentTrackKey = nextSuspendedKey;
+        renderPill();
+        if (jukeboxModalOpen) updateJukeboxDynamicRegions();
+      }
       return;
     }
 
@@ -898,31 +1262,47 @@
     const nextTrack = TRACKS[nextKey] || TRACKS['studio:cn'];
     if (nextKey === currentTrackKey && curDeckSrc === nextTrack.src) return;
 
-    const hadPrevious = Boolean(currentTrackKey);
+    const hadPrevious = Boolean(currentTrackKey && decks);
     currentTrackKey = nextKey;
-    cueTrackSrc(nextTrack.src, hadPrevious, 0);
+    if (unlocked && !isGlobalBgmMuted()) {
+      cueTrackSrc(nextTrack.src, hadPrevious, 0);
+    }
     renderPill();
     if (jukeboxModalOpen) updateJukeboxDynamicRegions();
   }
 
   function selectManualTrack(jukeboxIdOrTrackKey) {
     const raw = String(jukeboxIdOrTrackKey || '').trim();
-    const jbHit = JUKEBOX_TRACKS.find(item => item.id === raw || item.trackKey === raw);
-    const nextKey = jbHit ? jbHit.trackKey : (TRACKS[raw] ? raw : '');
+    if (!raw) return false;
+    const jbHit = JUKEBOX_TRACKS.find(item => (
+      item.id === raw ||
+      item.trackKey === raw ||
+      (TRACKS[item.trackKey] && TRACKS[item.trackKey].src.includes(raw))
+    ));
+    let nextKey = jbHit ? jbHit.trackKey : (TRACKS[raw] ? raw : '');
+    if (!nextKey) {
+      const matchedTrackEntry = Object.keys(TRACKS).find(k => TRACKS[k].src.includes(raw));
+      if (matchedTrackEntry) nextKey = matchedTrackEntry;
+    }
     if (!nextKey || !TRACKS[nextKey]) return false;
 
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
     unlocked = true;
+    disarmUnlockListeners();
     customLocalPreview = null;
     if (!enabled) {
       enabled = true;
       savePrefs();
     }
-    const hadPrevious = Boolean(currentTrackKey);
+    const hadPrevious = Boolean(currentTrackKey && decks);
     manualTrackKey = nextKey;
     currentTrackKey = nextKey;
     const track = TRACKS[nextKey];
     cueTrackSrc(track.src, hadPrevious, 0);
     if (decks && decks[activeIdx]) {
+      decks[activeIdx].fade = Math.max(decks[activeIdx].fade, 0.35);
+      stepEnvelope();
       safePlayDeck(decks[activeIdx]);
     }
     renderPill();
@@ -1198,7 +1578,10 @@
 
   function previewCandidateLocally(cand) {
     if (!cand) return false;
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
     unlocked = true;
+    disarmUnlockListeners();
     if (!enabled) {
       enabled = true;
       savePrefs();
@@ -1388,7 +1771,10 @@
     };
 
     // Apply immediately locally (respecting localBlobUrl if broadcaster picked a local file)
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
     unlocked = true;
+    disarmUnlockListeners();
     if (!listenToSharedJukebox) {
       listenToSharedJukebox = true;
       saveOptOutPref();
@@ -1408,7 +1794,7 @@
     } catch (_) {}
 
     let serverOk = false;
-    if (typeof global.fetch === 'function' && !(!(global.OasisCloudBridge && global.OasisCloudBridge.active) && global.location && (global.location.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(global.location.hostname || '')))) {
+    if (typeof global.fetch === 'function') {
       try {
         const resp = await global.fetch(buildApiUrl('/api/oasis/courtyard_jukebox'), {
           method: 'POST',
@@ -1507,7 +1893,7 @@
   }
 
   async function pollCourtyardJukeboxOnce(wingOpt) {
-    if (jukeboxPollInFlight || typeof global.fetch !== 'function' || (!(global.OasisCloudBridge && global.OasisCloudBridge.active) && global.location && (global.location.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(global.location.hostname || '')))) return false;
+    if (jukeboxPollInFlight || typeof global.fetch !== 'function') return false;
     const st = global.DioramaState && global.DioramaState.state;
     const mapNow = String((st && st.currentMap) || lastAutoMapId || '').toLowerCase();
     if (!wingOpt && mapNow !== 'courtyard') return false;
@@ -1554,6 +1940,7 @@
   }
 
   function setEnabled(nextVal) {
+    // Global mute (`enabled === false`) ONLY mutes BGM (Priority 2) — NEVER touches Priority 0 `ult-sfx`!
     enabled = Boolean(nextVal);
     savePrefs();
     if (!currentTrackKey) {
@@ -1561,14 +1948,27 @@
       currentTrackKey = resolveTrackKey(st?.currentMap || 'studio', st?.countryWing || 'cn');
     }
     if (enabled) {
+      bgmSuspendedUntilGesture = false;
+      clearResumeArmTimer();
       unlocked = true;
+      disarmUnlockListeners();
       const sharedSrc = hasActiveSharedBroadcastForCurrentCourtyard()
         ? resolveBroadcastPlayableSrc(activeSharedBroadcast)
         : '';
       const track = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
       cueTrackSrc(sharedSrc || track.src, false, 0);
-      if (decks && decks[activeIdx]) {
+      if (decks && decks[activeIdx] && !isGlobalBgmMuted()) {
+        decks[activeIdx].fade = Math.max(decks[activeIdx].fade, 0.35);
+        stepEnvelope();
         safePlayDeck(decks[activeIdx]);
+      }
+    } else if (decks) {
+      for (let i = 0; i < decks.length; i++) {
+        if (decks[i]) {
+          decks[i].fade = 0;
+          try { decks[i].el.volume = 0; } catch (_) {}
+          safePauseDeck(decks[i]);
+        }
       }
     }
     renderPill();
@@ -1595,17 +1995,150 @@
 
   function duckFor(ms) {
     duckUntilMs = Math.max(duckUntilMs, Date.now() + (Number(ms) || 3500));
+    ensureDuckRampTimer();
+  }
+
+  // ==========================================================================
+  // Priority 0 Audio Channel (`ult-sfx`) & BGM Sidechain Ducking (`0.25 -> 1.0` in 300ms)
+  // ==========================================================================
+  function duckForPrioritySfx(durationMs) {
+    const ms = Math.max(250, Number(durationMs) || 8000);
+    priorityDuckActive = true;
+    duckRampStartMs = 0;
+    duckUntilMs = Math.max(duckUntilMs, Date.now() + ms);
+    duckGain = PRIORITY_SFX_DUCK_GAIN;
+    applyDeckVolumesImmediate();
+    ensureDuckRampTimer();
+    return duckGain;
+  }
+
+  function beginPriorityDuckRecoveryRamp() {
+    priorityDuckActive = false;
+    duckUntilMs = 0;
+    duckRampStartGain = duckGain;
+    duckRampStartMs = Date.now();
+    ensureDuckRampTimer();
+  }
+
+  function cleanupPrioritySfxElement(targetEl, startRecoveryRamp) {
+    if (!targetEl || targetEl._oasisCleaned) return;
+    targetEl._oasisCleaned = true;
+    if (targetEl._oasisSafetyTimer && typeof global.clearTimeout === 'function') {
+      try { global.clearTimeout(targetEl._oasisSafetyTimer); } catch (_) {}
+      targetEl._oasisSafetyTimer = null;
+    }
+    try {
+      if (typeof targetEl.pause === 'function') targetEl.pause();
+    } catch (_) {}
+    try {
+      if (targetEl.parentNode && typeof targetEl.parentNode.removeChild === 'function') {
+        targetEl.parentNode.removeChild(targetEl);
+      } else if (typeof targetEl.remove === 'function') {
+        targetEl.remove();
+      }
+    } catch (_) {}
+    if (activePrioritySfxEl === targetEl) {
+      activePrioritySfxEl = null;
+      if (startRecoveryRamp !== false) {
+        beginPriorityDuckRecoveryRamp();
+      }
+    }
+  }
+
+  function stopPriorityUltSfx() {
+    if (!activePrioritySfxEl) return false;
+    cleanupPrioritySfxElement(activePrioritySfxEl, true);
+    return true;
+  }
+
+  function playPriorityUltSfx(sfxSrc, opts) {
+    const cleanSrc = String(sfxSrc || '').trim();
+    if (!cleanSrc) return null;
+    const options = opts && typeof opts === 'object' ? opts : {};
+
+    // Stop any previous active Priority Ultimate SFX cleanly without releasing ducking prematurely
+    if (activePrioritySfxEl) {
+      cleanupPrioritySfxElement(activePrioritySfxEl, false);
+    }
+
+    let el = null;
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+      el = document.createElement('audio');
+    } else if (typeof global.Audio === 'function') {
+      el = new global.Audio();
+    }
+    if (!el) return null;
+
+    const cameoId = String(options.cameoId || options.id || '').trim();
+    const durationSec = Number(options.durationSec) > 0 ? Number(options.durationSec) : 8;
+    const safetyTimeoutMs = Math.max(500, Math.round(durationSec * 1000));
+
+    el.className = 'oasis-priority-ult-sfx';
+    if (typeof el.setAttribute === 'function') {
+      el.setAttribute('data-oasis-channel', 'ult-sfx');
+      el.setAttribute('data-oasis-priority', String(CHANNEL_PRIORITY['ult-sfx']));
+      if (cameoId) el.setAttribute('data-cameo-id', cameoId);
+    }
+    el.preload = 'auto';
+    el.loop = false;
+    el.playsInline = true;
+    // Priority 0 channel MUST NEVER be muted by global BGM mute!
+    el.muted = false;
+    el.volume = 1.0;
+    el.src = cleanSrc;
+    if (el.style) el.style.display = 'none';
+
+    if (typeof document !== 'undefined' && document.body && typeof document.body.appendChild === 'function') {
+      try { document.body.appendChild(el); } catch (_) {}
+    }
+
+    activePrioritySfxEl = el;
+    duckForPrioritySfx(safetyTimeoutMs + 250);
+
+    const onDone = () => cleanupPrioritySfxElement(el, true);
+    if (typeof el.addEventListener === 'function') {
+      el.addEventListener('ended', onDone, { once: true });
+      el.addEventListener('error', onDone, { once: true });
+    }
+    if (typeof global.setTimeout === 'function') {
+      el._oasisSafetyTimer = global.setTimeout(onDone, safetyTimeoutMs);
+    }
+
+    try {
+      el.muted = false;
+      el.volume = 1.0;
+      const p = typeof el.play === 'function' ? el.play() : null;
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    } catch (_) {}
+
+    return el;
+  }
+
+  function getActivePrioritySfxElement() {
+    return activePrioritySfxEl;
   }
 
   let unlockArmed = false;
-  function unlockOnGesture() {
+  function unlockOnGesture(evt) {
+    if (isDocumentHidden()) return;
+    if (evt && evt.type === 'keydown' && evt.key === 'Escape') return;
+    if (evt && evt.target && typeof evt.target.closest === 'function') {
+      const isCloseAction = evt.target.closest(
+        '[data-gacha-close], [data-gacha-act="close"], .oasis-gacha-close, [data-ovj-act="close"]'
+      );
+      if (isCloseAction) return;
+    }
     if (!currentTrackKey) {
       const st = global.DioramaState && global.DioramaState.state;
       currentTrackKey = resolveTrackKey(st?.currentMap || 'studio', st?.countryWing || 'cn');
     }
+    bgmSuspendedUntilGesture = false;
+    clearResumeArmTimer();
     unlocked = true;
     disarmUnlockListeners();
-    if (enabled) {
+    if (!isGlobalBgmMuted()) {
       const sharedSrc = hasActiveSharedBroadcastForCurrentCourtyard()
         ? resolveBroadcastPlayableSrc(activeSharedBroadcast)
         : '';
@@ -2447,14 +2980,34 @@
     if (jukeboxModalOpen) renderJukeboxModal();
   }
 
+  function handleVisibilityChange() {
+    if (isDocumentHidden()) {
+      hardTeardownBgmDecks({ suspendUntilGesture: true });
+      renderPill();
+    }
+  }
+
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('oasis:langChanged', handleLangSwitch);
     global.addEventListener('oasis:lang-changed', handleLangSwitch);
     global.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !e.isComposing && !isJukeboxImeComposing && e.keyCode !== 229 && isJukeboxModalOpen()) {
-        closeVinylJukeboxModal();
+      if (e.key === 'Escape' && !e.isComposing && !isJukeboxImeComposing && e.keyCode !== 229) {
+        if (isJukeboxModalOpen()) {
+          closeVinylJukeboxModal();
+        }
+        if (gachaActiveMode && typeof global.setTimeout === 'function') {
+          global.setTimeout(() => {
+            if (!isGachaOverlayVisible() && String(lastAutoMapId).toLowerCase() !== 'gacha_hall') {
+              stopGachaSummonBgm();
+            }
+          }, 30);
+        }
       }
     });
+  }
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
   }
 
   function boot() {
@@ -2464,9 +3017,6 @@
     if (!currentTrackKey) {
       currentTrackKey = resolveTrackKey(lastAutoMapId, lastAutoWingId);
     }
-    ensureDecks();
-    const initialTrack = TRACKS[currentTrackKey] || TRACKS['studio:cn'];
-    cueTrackSrc(initialTrack.src, false, 0);
     renderPill();
 
     if (global.DioramaState && typeof global.DioramaState.on === 'function') {
@@ -2500,6 +3050,8 @@
 
   const api = {
     VERSION: BGM_VER,
+    ASSET_VER,
+    CHANNEL_PRIORITY,
     OPT_OUT_STORAGE_KEY,
     TRACKS,
     JUKEBOX_GROUPS,
@@ -2508,11 +3060,21 @@
     getTrackTitle,
     getTrackRefTag,
     getLiveDisplayLabel,
+    isGachaOverlayVisible,
     setScene,
+    syncToCurrentMap,
+    playForMap: mapId => setScene(mapId, getCurrentWingNow()),
     setEnabled,
     setVolume,
     duckFor,
+    duckForPrioritySfx,
+    playPriorityUltSfx,
+    stopPriorityUltSfx,
+    getActivePrioritySfxElement,
+    getDuckGain: () => duckGain,
     playGachaHallBgm,
+    playGachaSummonBgm,
+    stopGachaSummonBgm,
     stopGachaHallBgm,
     selectManualTrack,
     clearManualOverride,
@@ -2539,4 +3101,5 @@
   global.OasisBgmEngine = api;
   global.OasisModules = global.OasisModules || {};
   global.OasisModules.BgmEngine = api;
+  global.OasisModules.OasisBgmEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

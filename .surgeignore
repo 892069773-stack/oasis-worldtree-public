@@ -35,3 +35,4 @@ scripts/
 *org_roster*.real.*
 *org_roster*.local.*
 *org_roster*.runtime.*
+CNAME

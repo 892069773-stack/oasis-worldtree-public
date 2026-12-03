@@ -7,7 +7,7 @@
  * - Phase B: Pure CSS/Canvas Shooting-Star & Golden-Card Reveal Animations (ZERO external media files, 0 HTTP 404s!)
  * - 3 Original 5★ Signature Celebrations (Pure 2D Storybook Canvas + Procedural Web Audio):
  *     1. `capybara`   — 🍊 水豚大仙·金果天降 (Zen Fortune: sunglasses capybara on pastel rainbow cloud nods calmly -> giant golden yuzu splits!)
- *     2. `corgi_crit` — 🐶 小度暴击·紫变金逆转！(Hilarious Fake-Out: calm 4★ purple fruit -> record scratch -> lobby Corgi 小度 headbutts it to gold!)
+ *     2. `corgi_crit` — 🐶 小绿暴击·紫变金逆转！(Hilarious Fake-Out: calm 4★ purple fruit -> record scratch -> lobby Corgi 小绿 headbutts it to gold!)
  *     3. `tehtaric`   — ☕ 南洋拉茶·金杯倾泻 (Workplace Chill Epic: golden kopitiam teapot slow-mo pours liquid-gold starlight teh tarik -> golden fireworks!)
  * - Tactile 3D Flipping Blind-Box Fruit Card Reveal Stage (`世界树盲盒果实卡`) with staggered wave flip & Volcengine Ark 5★ blessing banner
  * - Zero CSS blur overlay filters, strict `esc()` XSS escaping, honors `DioramaState.isAudioMuted()`, clean legacy alias mapping
@@ -15,7 +15,7 @@
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '32.0.0';
+  const MODULE_VERSION = '33.1.0';
   const STYLE_ID = 'oasis-gacha-cinema-style';
   const HALL_OVERLAY_ID = 'oasis-gacha-hall-overlay';
   const CINEMA_OVERLAY_ID = 'oasis-gacha-cinema-overlay';
@@ -74,21 +74,21 @@
       accent: '#f59e0b',
       accent2: '#fde047',
       videoSrc: '',
-      canvasDurationMs: 3600,
+      canvasDurationMs: 2850,
     },
     corgi_crit: {
       id: 'corgi_crit',
       emoji: '🐶',
-      shortLabel: '🐶 小度暴击·紫变金逆转',
+      shortLabel: '🐶 小绿暴击·紫变金逆转',
       shortLabelEn: '🐶 Corgi Crit · Purple-to-Gold Flip',
       shortLabelJa: '🐶 コーギー会心・紫から金へ大逆転',
-      fullTitle: '小度暴击 · 紫变金逆转！',
+      fullTitle: '小绿暴击 · 紫变金逆转！',
       fullTitleEn: 'Xiaodu Corgi Crit · Golden Reversal!',
       fullTitleJa: 'シャオドゥ会心・黄金大逆転！',
-      subtitle: '本来只是紫果…小度闪电头槌护主改命成金卡！',
+      subtitle: '本来只是紫果…小绿闪电头槌护主改命成金卡！',
       subtitleEn: 'Looks like 4★ purple... until Corgi Xiaodu headbutts it into 5★ Gold!',
       subtitleJa: '4★紫かと思いきや…コーギーの頭突きで5★黄金カードへ大逆転！',
-      calloutSub: '小度护主 · 紫变金暴击！',
+      calloutSub: '小绿护主 · 紫变金暴击！',
       calloutSubEn: 'Corgi Crit · Purple to 5★ Gold!',
       calloutSubJa: 'シャオドゥ会心の一撃・5★黄金確定！',
       badge: '5★ 绿洲彩蛋 · 紫变金暴击',
@@ -97,7 +97,7 @@
       accent: '#fb923c',
       accent2: '#fde047',
       videoSrc: '',
-      canvasDurationMs: 3900,
+      canvasDurationMs: 2920,
     },
     tehtaric: {
       id: 'tehtaric',
@@ -120,7 +120,7 @@
       accent: '#d97706',
       accent2: '#fef08a',
       videoSrc: '',
-      canvasDurationMs: 3700,
+      canvasDurationMs: 2880,
     },
     sr: {
       id: 'sr',
@@ -143,7 +143,7 @@
       accent: '#c084fc',
       accent2: '#f0abfc',
       videoSrc: '',
-      canvasDurationMs: 2100,
+      canvasDurationMs: 2050,
     },
     r: {
       id: 'r',
@@ -166,7 +166,7 @@
       accent: '#2dd4bf',
       accent2: '#67e8f9',
       videoSrc: '',
-      canvasDurationMs: 1450,
+      canvasDurationMs: 1550,
     },
   });
 
@@ -176,7 +176,18 @@
   const GACHA_VOUCHER_LS_KEY = 'oasis_gacha_lucky_vouchers_v1';
   const GACHA_PETS_LS_KEY = 'oasis_gacha_unlocked_pets_v1';
   const LEGENDARY_FORGE_OVERLAY_ID = 'oasis-legendary-pet-forge-modal';
-  const JJK_GACHA_BGM_SRC = 'media/bgm/bgm_gacha_jjk.mp3?v=33.0';
+  const GACHA_SUMMON_BGM_SRC = 'media/bgm/bgm_gacha_summon_ref.mp3?v=33.1';
+  const JJK_GACHA_BGM_SRC = GACHA_SUMMON_BGM_SRC;
+  const GACHA_REVEAL_SFX = Object.freeze({
+    R: 'media/sfx/gacha_reveal_r.mp3?v=33.1',
+    SR: 'media/sfx/gacha_reveal_sr.mp3?v=33.1',
+    SSR: 'media/sfx/gacha_reveal_ssr.mp3?v=33.1',
+  });
+  const GACHA_REVEAL_DUR_SEC = Object.freeze({
+    R: 1.55,
+    SR: 2.25,
+    SSR: 3.35,
+  });
 
   // Upgraded v33.0 Flagship Pool:
   // - 4 Ostentatious 5★ Legendary Outfits (`outfit_091`, `outfit_096`, `outfit_101`, `outfit_107`) with wings/auras/flying swords/drones
@@ -553,9 +564,9 @@
       '心静自然出金！踩着彩云路过的水豚大仙把今日份头等奖轻轻放在你工位上啦！',
     ],
     corgi_crit: [
-      '本来以为只是紫果，大厅小度一个闪电头槌直接帮你撞出 5★ 金光！护主改命太顶了！',
-      '紫变金暴击触发！小度绝不允许自家同事当非酋，今天必须给小度加双份鸡腿！',
-      '刚准备叹气就被小度闪电截胡——一记快乐头槌劈开漫天金烟花，工区欧皇就是你！',
+      '本来以为只是紫果，大厅小绿一个闪电头槌直接帮你撞出 5★ 金光！护主改命太顶了！',
+      '紫变金暴击触发！小绿绝不允许自家同事当非酋，今天必须给小绿加双份鸡腿！',
+      '刚准备叹气就被小绿闪电截胡——一记快乐头槌劈开漫天金烟花，工区欧皇就是你！',
     ],
     tehtaric: [
       '南洋金壶高空慢拉星光茶瀑，绵密金泡炸开满屏好运——这波出金像头道拉茶一样丝滑！',
@@ -568,6 +579,9 @@
   let preferredSsrStyle = 'auto'; // 'auto' | 'capybara' | 'corgi_crit' | 'tehtaric'
   let activeSession = null;
   let activeHallOpts = null;
+  let activeHallBgCtrl = null;
+  let activeHallPoolKey = 'outfits';
+  let activeHallSyncBalance = null;
   let hallEscListenerBound = false;
 
   // ---------------------------------------------------------------------------
@@ -657,51 +671,80 @@
     return `${base}${rawPath.startsWith('/') ? rawPath : '/' + rawPath}`;
   }
 
-  let jjkBgmAudioEl = null;
+  function getBgmEngine() {
+    return global.OasisBgmEngine
+      || (global.OasisModules && (global.OasisModules.BgmEngine || global.OasisModules.OasisBgmEngine))
+      || null;
+  }
 
-  function ensureJjkGachaBgmPlaying() {
-    if (isAudioMuted()) {
-      pauseFallbackJjkAudio();
-      return false;
-    }
-    const bgmEngine = global.OasisBgmEngine || (global.OasisModules && global.OasisModules.OasisBgmEngine) || null;
-    if (bgmEngine && typeof bgmEngine.playGachaHallBgm === 'function') {
-      try {
-        bgmEngine.playGachaHallBgm();
-        return true;
-      } catch (_) {}
-    }
-    if (typeof document !== 'undefined' && typeof global.Audio === 'function') {
-      try {
-        if (!jjkBgmAudioEl) {
-          jjkBgmAudioEl = document.getElementById('oasis-gacha-jjk-bgm-audio');
-          if (!jjkBgmAudioEl) {
-            jjkBgmAudioEl = new global.Audio(JJK_GACHA_BGM_SRC);
-            jjkBgmAudioEl.id = 'oasis-gacha-jjk-bgm-audio';
-            jjkBgmAudioEl.loop = true;
-            jjkBgmAudioEl.preload = 'auto';
-            jjkBgmAudioEl.volume = 0.48;
-            if (document.body) {
-              jjkBgmAudioEl.style.display = 'none';
-              document.body.appendChild(jjkBgmAudioEl);
-            }
-          }
-        }
-        jjkBgmAudioEl.muted = isAudioMuted();
-        if (jjkBgmAudioEl.paused && !jjkBgmAudioEl.muted) {
-          const p = jjkBgmAudioEl.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-        return true;
-      } catch (_) {}
-    }
+  function isUnlimitedStarlight() {
+    try {
+      if (global.DioramaState && typeof global.DioramaState.isStarlightUnlimited === 'function') {
+        return Boolean(global.DioramaState.isStarlightUnlimited());
+      }
+    } catch (_) {}
     return false;
   }
 
-  function pauseFallbackJjkAudio() {
-    if (jjkBgmAudioEl) {
-      try { jjkBgmAudioEl.pause(); } catch (_) {}
+  // Single-Owner Audio Contract: NEVER create any BGM <audio> element in gacha_cinema.js!
+  // Always delegate BGM start/stop exclusively to OasisBgmEngine and NEVER touch audio.oasis-priority-ult-sfx!
+  function ensureJjkGachaBgmPlaying() {
+    if (isAudioMuted()) {
+      stopGachaSummonBgmCleanly();
+      return false;
     }
+    const bgmEngine = getBgmEngine();
+    if (!bgmEngine) return false;
+    try {
+      if (typeof bgmEngine.playGachaSummonBgm === 'function') {
+        bgmEngine.playGachaSummonBgm();
+        return true;
+      }
+      if (typeof bgmEngine.playGachaHallBgm === 'function') {
+        bgmEngine.playGachaHallBgm();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  // Safely stop ONLY gacha_* priority reveal SFX while NEVER stopping character ult_* clips!
+  function stopGachaPriorityRevealSfxIfActive() {
+    const bgmEngine = getBgmEngine();
+    if (!bgmEngine || typeof bgmEngine.stopPriorityUltSfx !== 'function') return false;
+    try {
+      const activeEl = typeof bgmEngine.getActivePrioritySfxElement === 'function'
+        ? bgmEngine.getActivePrioritySfxElement()
+        : (typeof document !== 'undefined' ? document.querySelector('audio.oasis-priority-ult-sfx') : null);
+      if (!activeEl) return false;
+      const cameoId = (typeof activeEl.getAttribute === 'function' && activeEl.getAttribute('data-cameo-id')) || '';
+      const srcStr = String(activeEl.src || '');
+      if (String(cameoId).startsWith('gacha_') || /gacha_reveal_/i.test(srcStr)) {
+        bgmEngine.stopPriorityUltSfx();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function stopGachaSummonBgmCleanly() {
+    stopGachaPriorityRevealSfxIfActive();
+    const bgmEngine = getBgmEngine();
+    if (!bgmEngine) return;
+    const ds = global.DioramaState || null;
+    const curMap = String(
+      (ds && typeof ds.getCurrentMap === 'function' ? ds.getCurrentMap() : (ds && ds.state && ds.state.currentMap)) || 'studio'
+    ).trim().toLowerCase();
+    try {
+      if (typeof bgmEngine.stopGachaSummonBgm === 'function') {
+        bgmEngine.stopGachaSummonBgm();
+      } else if (curMap !== 'gacha_hall' && typeof bgmEngine.stopGachaHallBgm === 'function') {
+        bgmEngine.stopGachaHallBgm();
+      }
+      if (curMap !== 'gacha_hall' && typeof bgmEngine.stopGachaHallBgm === 'function') {
+        bgmEngine.stopGachaHallBgm();
+      }
+    } catch (_) {}
   }
 
   function restoreMapBgmIfIdle() {
@@ -713,19 +756,101 @@
       );
       if (anyGachaUiOpen) return;
     }
-    const ds = global.DioramaState || null;
-    const curMap = (ds && typeof ds.getCurrentMap === 'function')
-      ? ds.getCurrentMap()
-      : (ds && ds.state && ds.state.currentMap) || 'studio';
-    if (curMap === 'gacha_hall') return;
-    pauseFallbackJjkAudio();
-    const bgmEngine = global.OasisBgmEngine || (global.OasisModules && global.OasisModules.OasisBgmEngine) || null;
-    if (bgmEngine) {
-      try {
-        if (typeof bgmEngine.syncToCurrentMap === 'function') bgmEngine.syncToCurrentMap();
-        else if (typeof bgmEngine.playForMap === 'function') bgmEngine.playForMap(curMap);
-      } catch (_) {}
+    stopGachaSummonBgmCleanly();
+  }
+
+  function broadcastGachaRewardsClaimed(resultsList) {
+    if (!Array.isArray(resultsList) || resultsList.length === 0) return;
+    try {
+      if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+        global.dispatchEvent(new global.CustomEvent('oasis:gacha-rewards-claimed', {
+          detail: { items: resultsList, ts: Date.now() },
+        }));
+      }
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordGachaBatch === 'function') {
+        global.OasisBackpackUI.recordGachaBatch(resultsList);
+      } else if (global.OasisModules?.BackpackUI?.recordGachaBatch) {
+        global.OasisModules.BackpackUI.recordGachaBatch(resultsList);
+      }
+    } catch (_) {}
+  }
+
+  function openBackpackFromGacha() {
+    stopGachaPriorityRevealSfxIfActive();
+    closeCinema(true);
+    closeLegendaryPetForgeModal();
+    closeHallModal();
+    try {
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openBackpack === 'function') {
+        global.OasisBackpackUI.openBackpack();
+        return true;
+      }
+      const bpMod = global.OasisModules && (global.OasisModules.BackpackUI || global.OasisModules.OasisBackpackUI);
+      if (bpMod && typeof bpMod.openBackpack === 'function') {
+        bpMod.openBackpack();
+        return true;
+      }
+      const hudBtn = typeof document !== 'undefined'
+        ? (document.getElementById('oasis-hud-backpack-btn') || document.querySelector('[data-action="open-backpack"]'))
+        : null;
+      if (hudBtn && typeof hudBtn.click === 'function') {
+        hudBtn.click();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function getRewardDestinationLabel(item, langOpt) {
+    const l = langOpt || getLang();
+    const it = item || {};
+    const idStr = String(it.baseId || it.id || '');
+    if (it.kind === 'legendary_pet_ticket' || idStr.includes('legendary_pet_diy_ticket')) {
+      return pickTrilingual(
+        '🎒 已存入右下角【背包 → 🎟️ 传说自制券】（可源码召唤 SR/SSR 神宠）',
+        '🎒 Stored in [Backpack → 🎟️ Legendary DIY Ticket] (Forge SR/SSR Code Pet)',
+        '🎒 右下【バッグ → 🎟️ 伝説自作券】に収納（SR/SSR神獣をコード召喚可能）',
+        l
+      );
     }
+    if (it.isPhysicalTicket || it.kind === 'lucky_ticket' || idStr.includes('lucky_swag_ticket')) {
+      return pickTrilingual(
+        '🎒 已存入右下角【背包 → 🎟️ 实物兑换码】（唯一匿名码线下领奖）',
+        '🎒 Stored in [Backpack → 🎟️ Merch Voucher] (Redeem offline anonymously)',
+        '🎒 右下【バッグ → 🎟️ 実物引換コード】に収納（匿名コードで景品交換）',
+        l
+      );
+    }
+    if (it.kind === 'pet') {
+      return pickTrilingual(
+        '🎒 已存入右下角【背包 → 🦊 灵宠伙伴】及右上角【🦊 灵宠】',
+        '🎒 Stored in [Backpack → 🦊 Companions] & Top-Right [🦊 Pets]',
+        '🎒 右下【バッグ → 🦊 霊獣パートナー】および右上【🦊 霊獣】に収納',
+        l
+      );
+    }
+    if (it.kind === 'outfit' || (it.kind === 'accessory' && it.outfitId && !it.mats)) {
+      return pickTrilingual(
+        '🎒 已存入右下角【背包 → 👑 时装外观】（可一键穿戴）',
+        '🎒 Stored in [Backpack → 👑 Wardrobe Outfits] (1-click equip)',
+        '🎒 右下【バッグ → 👑 衣装外観】に収納（ワンタップで着替え可能）',
+        l
+      );
+    }
+    if (it.kind === 'accessory' && it.outfitId && it.mats) {
+      return pickTrilingual(
+        '🎒 已存入右下角【背包 → 👑 时装外观】（可一键穿戴）及【💎 星光建材】',
+        '🎒 Stored in [Backpack → 👑 Outfits] & [💎 Starlight Materials]',
+        '🎒 右下【バッグ → 👑 衣装外観】および【💎 星光素材】に収納',
+        l
+      );
+    }
+    return pickTrilingual(
+      '🎒 已存入右下角【背包 → 💎 星光建材】',
+      '🎒 Stored in [Backpack → 💎 Starlight Materials]',
+      '🎒 右下【バッグ → 💎 星光素材】に収納',
+      l
+    );
   }
 
   function isAudioMuted() {
@@ -887,7 +1012,7 @@
         } else {
           const curBonus = existing ? (Number(existing.raidBonusPct) || 0) : 0;
           if (!existing || bonusPct >= curBonus) {
-            ds.saveCustomAiPet(gachaPetObj, { silent: true });
+            ds.saveCustomAiPet(gachaPetObj, { silent: true, fromGacha: true });
           }
         }
       }
@@ -897,7 +1022,7 @@
 
   function getPlayerContext() {
     let playerName = '绿洲探索者';
-    let deptName = '全球产品研发中心工区';
+    let deptName = '全球产品事业群工区';
     let points = 0;
     let pityCount = 0;
     let pityMax = MVP_PITY_MAX;
@@ -1276,18 +1401,46 @@
       });
     }
 
-    function playCardFlipSfx(rarity) {
+    function playCardFlipSfx(rarity, gainScale = 1.0) {
       const audioCtx = ensureContext();
       if (!audioCtx) return;
-      if (rarity === 'SSR') {
-        [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, idx) => {
-          playTone(audioCtx, f, idx * 0.045, 0.78, { type: 'sine', gain: 0.11, attack: 0.008 });
+      const g = clamp(Number(gainScale) || 1.0, 0.15, 1.4);
+      const norm = String(rarity || 'R').toUpperCase().trim();
+      if (norm === 'SSR') {
+        // 5★ SSR WebAudio Harmonic Signature: Black-Flash Sub-Drop + Reality Shatter + D->F#->A->D6->F#6->A6 Fanfare!
+        playTone(audioCtx, 128, 0.0, 0.55, { type: 'sine', endFreq: 38, expFreq: true, gain: 0.28 * g, attack: 0.005 });
+        playNoiseBurst(audioCtx, 0.03, 0.34, { filterType: 'highpass', startFreq: 3800, endFreq: 1400, Q: 1.2, gain: 0.18 * g, attack: 0.005 });
+        [293.66, 369.99, 440.0, 587.33, 739.99, 880.0, 1174.66, 1479.98, 1760.0].forEach((f, idx) => {
+          playTone(audioCtx, f, 0.12 + idx * 0.065, 1.35, {
+            type: idx < 3 ? 'sawtooth' : (idx < 6 ? 'triangle' : 'sine'),
+            gain: (idx < 3 ? 0.075 : 0.105) * g,
+            attack: 0.018,
+            filterFreq: 3400,
+            filterEndFreq: 1200,
+            detune: idx % 2 === 0 ? 4 : -4,
+          });
         });
-      } else if (rarity === 'SR') {
-        playTone(audioCtx, 659.25, 0.0, 0.35, { type: 'sine', gain: 0.085, attack: 0.006 });
-        playTone(audioCtx, 987.77, 0.045, 0.42, { type: 'triangle', gain: 0.075, attack: 0.006 });
+        [2349.32, 2959.96, 3520.0].forEach((f, idx) => {
+          playTone(audioCtx, f, 0.78 + idx * 0.09, 0.65, { type: 'sine', gain: 0.075 * g, attack: 0.006 });
+        });
+      } else if (norm === 'SR') {
+        // 4★ SR WebAudio Harmonic Signature: Metallic Seal-Break + Harp Glissando + Fmaj9 -> G6 -> A6!
+        playTone(audioCtx, 155, 0.0, 0.24, { type: 'triangle', endFreq: 56, expFreq: true, gain: 0.18 * g, attack: 0.005 });
+        playNoiseBurst(audioCtx, 0.01, 0.22, { filterType: 'bandpass', startFreq: 900, endFreq: 3800, Q: 2.0, gain: 0.11 * g, attack: 0.01 });
+        [349.23, 440.0, 523.25, 659.25, 783.99, 880.0, 1046.5, 1318.51, 1567.98, 1760.0].forEach((f, idx) => {
+          playTone(audioCtx, f, 0.05 + idx * 0.042, 0.85, {
+            type: idx < 4 ? 'triangle' : 'sine',
+            gain: 0.085 * g,
+            attack: 0.006,
+          });
+        });
       } else {
-        playTone(audioCtx, 740, 0.0, 0.14, { type: 'sine', endFreq: 920, gain: 0.055, attack: 0.005 });
+        // 3★ R WebAudio Harmonic Signature: Crisp Silk Card-Flip + C6 -> E6 -> G6 Crystal Bell Triad!
+        playNoiseBurst(audioCtx, 0.0, 0.15, { filterType: 'bandpass', startFreq: 950, endFreq: 3400, Q: 1.8, gain: 0.08 * g, attack: 0.008 });
+        [1046.5, 1318.51, 1567.98].forEach((f, idx) => {
+          playTone(audioCtx, f, 0.035 + idx * 0.065, 0.58, { type: 'sine', gain: 0.09 * g, attack: 0.005 });
+          playTone(audioCtx, f * 2, 0.035 + idx * 0.065, 0.24, { type: 'triangle', gain: 0.03 * g, attack: 0.004 });
+        });
       }
     }
 
@@ -1306,6 +1459,39 @@
     }
 
     return { playRopePullSnap, playStoryScore, playVideoFinisherChime, playCardFlipSfx, stopAll };
+  }
+
+  let sharedRevealSynth = null;
+  function playCardRevealSfx(rarity, sessionAudio) {
+    if (isAudioMuted()) {
+      stopGachaPriorityRevealSfxIfActive();
+      return null;
+    }
+    const raw = String(rarity || 'R').toUpperCase().trim();
+    const norm = raw === 'SSR' ? 'SSR' : (raw === 'SR' ? 'SR' : 'R');
+    const sfxUrl = GACHA_REVEAL_SFX[norm] || GACHA_REVEAL_SFX.R;
+    const durationSec = GACHA_REVEAL_DUR_SEC[norm] || 1.55;
+
+    let priorityEl = null;
+    const bgmEngine = getBgmEngine();
+    if (bgmEngine && typeof bgmEngine.playPriorityUltSfx === 'function') {
+      try {
+        priorityEl = bgmEngine.playPriorityUltSfx(sfxUrl, {
+          cameoId: 'gacha_' + norm,
+          durationSec,
+        });
+      } catch (_) {}
+    }
+
+    // Always layer rich WebAudio harmonic signature (0.58x tactile transient layer when MP3 active, 1.0x standalone!)
+    try {
+      const synth = sessionAudio || sharedRevealSynth || (sharedRevealSynth = createAudioEngine());
+      if (synth && typeof synth.playCardFlipSfx === 'function') {
+        synth.playCardFlipSfx(norm, priorityEl ? 0.58 : 1.0);
+      }
+    } catch (_) {}
+
+    return priorityEl;
   }
 
   // ---------------------------------------------------------------------------
@@ -1885,7 +2071,7 @@
     ctx.restore();
   }
 
-  // Illustrated Lobby Corgi 小度 (`🐶`) — Flying Hero Dive & Triumphant Wag Pose!
+  // Illustrated Lobby Corgi 小绿 (`🐶`) — Flying Hero Dive & Triumphant Wag Pose!
   function drawLobbyCorgiHero(ctx, x, y, scale, mode, tSec) {
     ctx.save();
     ctx.translate(x, y);
@@ -2555,6 +2741,146 @@
       ctx2d.restore();
     }
 
+    function drawShibuyaNightSkyline(ctx2d, cw, ch, scrollT, alphaVal) {
+      if (alphaVal <= 0.01) return;
+      ctx2d.save();
+      ctx2d.globalAlpha = clamp(alphaVal, 0, 1);
+
+      // Left angled high-rise office tower (matching frame_033.jpg perspective)
+      ctx2d.fillStyle = '#0a0b14';
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, ch * 0.22);
+      ctx2d.lineTo(cw * 0.34, ch * 0.56);
+      ctx2d.lineTo(cw * 0.31, ch);
+      ctx2d.lineTo(0, ch);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.strokeStyle = 'rgba(139, 92, 246, 0.28)';
+      ctx2d.lineWidth = 1.5;
+      ctx2d.stroke();
+
+      // Lit perspective windows on left tower
+      for (let row = 0; row < 7; row++) {
+        for (let col = 0; col < 5; col++) {
+          const u = (col + 0.35) / 5.4;
+          const v = (row + 0.35) / 7.5;
+          const wx = u * cw * 0.30;
+          const wy = ch * (0.28 + v * 0.66 + u * 0.24);
+          if (wy > ch - 12) continue;
+          const lit = ((row * 7 + col * 3 + Math.floor(scrollT * 2)) % 5) !== 0;
+          ctx2d.fillStyle = lit ? 'rgba(216, 180, 254, 0.52)' : 'rgba(30, 41, 59, 0.45)';
+          ctx2d.save();
+          ctx2d.translate(wx, wy);
+          ctx2d.transform(1, 0.52, 0, 1, 0, 0);
+          ctx2d.fillRect(0, 0, cw * 0.034, ch * 0.024);
+          ctx2d.restore();
+        }
+      }
+
+      // Center-distance pyramid skyscraper with red aircraft warning beacon (frame_033.jpg!)
+      ctx2d.fillStyle = '#0d1021';
+      ctx2d.beginPath();
+      ctx2d.moveTo(cw * 0.36, ch);
+      ctx2d.lineTo(cw * 0.415, ch * 0.64);
+      ctx2d.lineTo(cw * 0.52, ch * 0.72);
+      ctx2d.lineTo(cw * 0.52, ch);
+      ctx2d.closePath();
+      ctx2d.fill();
+      const beaconGlow = ctx2d.createRadialGradient(cw * 0.415, ch * 0.64, 1, cw * 0.415, ch * 0.64, 18);
+      beaconGlow.addColorStop(0, '#ef4444');
+      beaconGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx2d.fillStyle = beaconGlow;
+      ctx2d.beginPath();
+      ctx2d.arc(cw * 0.415, ch * 0.64, 18, 0, Math.PI * 2);
+      ctx2d.fill();
+
+      // Right dark modern glass tower (frame_033.jpg right building)
+      ctx2d.fillStyle = '#090d18';
+      ctx2d.beginPath();
+      ctx2d.moveTo(cw * 0.51, ch * 0.42);
+      ctx2d.lineTo(cw, ch * 0.36);
+      ctx2d.lineTo(cw, ch);
+      ctx2d.lineTo(cw * 0.50, ch);
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx2d.stroke();
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 6; c++) {
+          const rx = cw * (0.55 + c * 0.072);
+          const ry = ch * (0.47 + r * 0.10 - c * 0.008);
+          ctx2d.fillStyle = r >= 3 ? 'rgba(186, 230, 253, 0.34)' : 'rgba(51, 65, 85, 0.38)';
+          ctx2d.fillRect(rx, ry, cw * 0.052, ch * 0.062);
+        }
+      }
+      ctx2d.restore();
+    }
+
+    function drawPrismaticRainbowOrb(ctx2d, ox, oy, radius, tVal, tierMode) {
+      ctx2d.save();
+      ctx2d.translate(ox, oy);
+
+      if (tierMode === 'rainbow') {
+        // Iconic JJK Phantom Parade 7-Color Prismatic Rainbow-Ringed Supernova Orb (frame_033.jpg!)
+        const outerBloom = ctx2d.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 2.5);
+        outerBloom.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        outerBloom.addColorStop(0.22, 'rgba(165, 243, 252, 0.85)');
+        outerBloom.addColorStop(0.45, 'rgba(232, 121, 249, 0.58)');
+        outerBloom.addColorStop(0.72, 'rgba(250, 204, 21, 0.28)');
+        outerBloom.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx2d.fillStyle = outerBloom;
+        ctx2d.beginPath();
+        ctx2d.arc(0, 0, radius * 2.5, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        const ringColors = ['#22d3ee', '#a855f7', '#ec4899', '#facc15', '#4ade80', '#38bdf8'];
+        ringColors.forEach((col, i) => {
+          ctx2d.save();
+          ctx2d.rotate((i * Math.PI) / 6 + tVal * (i % 2 === 0 ? 3.2 : -2.7));
+          ctx2d.strokeStyle = col;
+          ctx2d.lineWidth = 3.2;
+          ctx2d.shadowColor = col;
+          ctx2d.shadowBlur = 14;
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, 0, radius * (1.55 + (i % 3) * 0.18), radius * (0.54 + (i % 2) * 0.22), 0, 0, Math.PI * 2);
+          ctx2d.stroke();
+          ctx2d.restore();
+        });
+
+        // Sharp starburst diffraction spikes (frame_033.jpg!)
+        for (let sp = 0; sp < 14; sp++) {
+          const ang = (sp / 14) * Math.PI * 2 + tVal * 0.8;
+          const len = (sp % 2 === 0 ? 2.65 : 1.75) * radius;
+          ctx2d.strokeStyle = sp % 3 === 0 ? '#fde047' : (sp % 3 === 1 ? '#f472b6' : '#67e8f9');
+          ctx2d.lineWidth = sp % 2 === 0 ? 2.4 : 1.3;
+          ctx2d.beginPath();
+          ctx2d.moveTo(0, 0);
+          ctx2d.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+          ctx2d.stroke();
+        }
+      } else {
+        // Blazing Golden (SR / pre-fakeout) or Cyan-Blue (R) Cursed Orb (frame_031.jpg!)
+        const isGold = tierMode === 'gold';
+        const g = ctx2d.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.8);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.35, isGold ? '#fde047' : '#38bdf8');
+        g.addColorStop(0.72, isGold ? 'rgba(234, 179, 8, 0.55)' : 'rgba(37, 99, 235, 0.52)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx2d.fillStyle = g;
+        ctx2d.beginPath();
+        ctx2d.arc(0, 0, radius * 1.8, 0, Math.PI * 2);
+        ctx2d.fill();
+      }
+
+      // White-hot core
+      ctx2d.fillStyle = '#ffffff';
+      ctx2d.beginPath();
+      ctx2d.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
+      ctx2d.fill();
+      ctx2d.restore();
+    }
+
     // State machine: 'WAITING_PULL' -> 'TREE_SHAKE' -> ('VIDEO_CLEAN' | 'CANVAS_STORY') -> 'FINISHER'
     let phase = 'WAITING_PULL';
     let pullStretch = 0;
@@ -2570,7 +2896,7 @@
 
     const startTimeMs = performance.now();
     const meta = VARIANT_META[variant] || VARIANT_META.r;
-    const TREE_INTRO_MS = 1180; // AAA Astral Rift Tear + Meteor Cluster + Stained-Glass Shatter + Kokusen Escalation
+    const TREE_INTRO_MS = 1180; // Phantom Parade Night Shibuya + Black-Flash (`黒閃`) + Prismatic Rainbow Orb Fake-Out!
     const isSsr = SSR_VARIANTS.includes(variant);
     const isGoldTell = variant === 'capybara' || variant === 'tehtaric';
     const sapColor = isGoldTell ? '#fde047' : (variant === 'sr' || variant === 'corgi_crit' ? '#d8b4fe' : '#5eead4');
@@ -2613,10 +2939,10 @@
       const elapsedAll = now - startTimeMs;
       const tSec = elapsedAll / 1000;
 
-      // Auto-pull gracefully at 0.68s..0.84s if player hasn't manually dragged
-      if (phase === 'WAITING_PULL' && !userDragging && elapsedAll >= 680) {
-        pullStretch = clamp((elapsedAll - 680) / 160, 0, 1);
-        if (elapsedAll >= 840) {
+      // Snappy auto-trigger at 0.28s..0.42s so 1.15s hits peak Black-Flash + Prismatic Rainbow Orb!
+      if (phase === 'WAITING_PULL' && !userDragging && elapsedAll >= 280) {
+        pullStretch = clamp((elapsedAll - 280) / 140, 0, 1);
+        if (elapsedAll >= 420) {
           triggerPull();
         }
       }
@@ -2863,33 +3189,89 @@
             });
           }
 
-          // 3) Dramatic Rarity Escalation: Crimson-Black Flash (`黒閃`) -> Rainbow-Gold Supernova on 5★ SSR!
-          if (isSsr && dtSnap >= 0.52) {
-            const tk = dtSnap - 0.52;
-            // Brief inverted impact flash frame (`黒閃` strike!)
-            if (tk < 0.09) {
-              ctx.fillStyle = 'rgba(9, 9, 11, 0.92)';
+          // 3) JJK Phantom Parade Signature Escalation: Night Shibuya Skyline + Crimson-Black `黒閃` + Ascending Cursed Orb -> 7-Color Prismatic Rainbow Fake-Out!
+          drawShibuyaNightSkyline(ctx, w, h, dtSnap, clamp(dtSnap / 0.28, 0, 0.94));
+
+          const orbY = lerp(h * 0.72, h * 0.34, easeOutCubic(clamp(dtSnap / 0.76, 0, 1)));
+          const orbBaseR = Math.min(w, h) * 0.085;
+
+          if (dtSnap >= 0.18 && dtSnap < 0.62) {
+            const tk = dtSnap - 0.18;
+            if (tk < 0.07) {
+              ctx.fillStyle = 'rgba(9, 9, 11, 0.88)';
               ctx.fillRect(-40, -40, w + 80, h + 80);
             }
-            drawKokusenBlackFlashBolts(ctx, cx, cy, Math.max(w, h) * 0.72, dtSnap, clamp(1 - tk / 0.55, 0, 1));
+            drawKokusenBlackFlashBolts(
+              ctx,
+              cx,
+              orbY,
+              Math.max(w, h) * (isSsr ? 0.76 : 0.45),
+              dtSnap,
+              clamp(1 - tk / 0.44, 0, 1)
+            );
+          }
 
-            // Rainbow-Gold Supernova Expanding Shockwave Ring
-            const ringR = easeOutCubic(clamp(tk / 0.62, 0, 1)) * Math.max(w, h) * 0.75;
+          // Vertical golden/cyan comet trail behind ascending orb (frame_031.jpg)
+          ctx.save();
+          const trailGrad = ctx.createLinearGradient(cx, orbY, cx, orbY + h * 0.34);
+          trailGrad.addColorStop(0, isSsr && dtSnap >= 0.54 ? 'rgba(232, 121, 249, 0.85)' : 'rgba(253, 224, 71, 0.78)');
+          trailGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.strokeStyle = trailGrad;
+          ctx.lineWidth = orbBaseR * 0.62;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx, orbY);
+          ctx.lineTo(cx, orbY + h * 0.30);
+          ctx.stroke();
+          ctx.restore();
+
+          // Fake-out transformation: Gold at 0.30..0.54s -> Shatters into 7-Color Prismatic Rainbow Orb at 0.54s+ for SSR! (frame_033.jpg!)
+          const orbTier = isSsr
+            ? (dtSnap >= 0.52 ? 'rainbow' : 'gold')
+            : (variant === 'sr' ? 'gold' : 'blue');
+          drawPrismaticRainbowOrb(ctx, cx, orbY, orbBaseR * (orbTier === 'rainbow' ? 1.24 : 1.0), dtSnap, orbTier);
+
+          if (isSsr && dtSnap >= 0.52) {
+            const tr = dtSnap - 0.52;
+            drawKokusenBlackFlashBolts(ctx, cx, orbY, Math.max(w, h) * 0.62, dtSnap * 1.3, clamp(0.75 - tr * 0.9, 0, 0.75));
+            const ringR = easeOutCubic(clamp(tr / 0.56, 0, 1)) * Math.max(w, h) * 0.72;
             ctx.save();
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = Math.max(3, 18 * (1 - tk / 0.66));
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = Math.max(2.5, 14 * (1 - tr / 0.62));
             ctx.beginPath();
-            ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+            ctx.arc(cx, orbY, ringR, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
 
-          // Final supernova bloom cut into signature story
-          if (dtSnap > 0.94) {
-            const flash = clamp((dtSnap - 0.94) / 0.24, 0, 1);
+          // Pitch-black Quote Flash + RGB Chromatic Glitch right at transition into SSR Splash (frame_051 & frame_053!)
+          if (isSsr && dtSnap >= 0.92 && dtSnap < 1.12) {
+            ctx.fillStyle = 'rgba(4, 6, 12, 0.94)';
+            ctx.fillRect(-40, -40, w + 80, h + 80);
+            // RGB Glitch bars (frame_053.jpg)
+            for (let g = 0; g < 18; g++) {
+              const gx = ((g * 137 + Math.floor(dtSnap * 900)) % w);
+              const gy = ((g * 79 + Math.floor(dtSnap * 650)) % h);
+              ctx.fillStyle = g % 3 === 0 ? 'rgba(34, 211, 238, 0.65)' : (g % 3 === 1 ? 'rgba(236, 72, 153, 0.65)' : 'rgba(250, 204, 21, 0.65)');
+              ctx.fillRect(gx - 40, gy, 36 + (g % 5) * 24, 3);
+            }
+            ctx.save();
+            ctx.font = `900 ${Math.round(clamp(w * 0.024, 16, 28))}px "Hiragino Mincho ProN", "Songti SC", Georgia, serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = '#e0f2fe';
+            const quoteStr = getLang() === 'ja'
+              ? '「宿命の呪力を解き放て——特級星界召喚！」'
+              : (getLang() === 'en' ? '“Unleash the Astral Cursed Spark — 5★ Special Grade!”' : '「破除虚空咒印——特级星界金光降临！」');
+            ctx.fillText(quoteStr, cx, h * 0.5);
+            ctx.restore();
+          } else if (dtSnap >= 1.08) {
+            const flash = clamp((dtSnap - 1.08) / 0.10, 0, 1);
             ctx.fillStyle = isSsr
-              ? `rgba(255, 251, 235, ${flash * 0.92})`
-              : `rgba(245, 208, 254, ${flash * 0.48})`;
+              ? `rgba(255, 255, 255, ${flash * 0.94})`
+              : `rgba(216, 180, 254, ${flash * 0.48})`;
             ctx.fillRect(-40, -40, w + 80, h + 80);
           }
         }
@@ -2903,8 +3285,10 @@
       // MODE 4: HAND-CRAFTED 2D STORYBOOK CANVAS STORIES (`CANVAS_STORY`)
       // -----------------------------------------------------------------------
       const tStoryMs = now - snapTimeMs - TREE_INTRO_MS;
-      const tStory = Math.max(0, tStoryMs / 1000);
-      const storyDurSec = (meta.canvasDurationMs - TREE_INTRO_MS) / 1000;
+      const rawStorySec = Math.max(0.25, (meta.canvasDurationMs - TREE_INTRO_MS) / 1000);
+      const storyTimeScale = isSsr ? 1.52 : 1.05;
+      const tStory = Math.max(0, (tStoryMs / 1000) * storyTimeScale);
+      const storyDurSec = rawStorySec * storyTimeScale;
       const scale = clamp(Math.min(w / 1080, h / 680), 0.58, 1.25);
 
       if (variant === 'capybara') {
@@ -3016,7 +3400,7 @@
           ctx.restore();
         }
       } else if (variant === 'corgi_crit') {
-        // 🐶 小度暴击·紫变金逆转！(Hilarious Fake-Out Twist!)
+        // 🐶 小绿暴击·紫变金逆转！(Hilarious Fake-Out Twist!)
         const isFreeze = tStory >= 0.80 && tStory < 1.10;
         const isCharge = tStory >= 1.10 && tStory < 1.62;
         const isImpact = tStory >= 1.62;
@@ -3113,7 +3497,7 @@
           }
         }
 
-        // ACT III: Corgi 小度 streaks in from the left and HEADBUTTS the purple fruit!
+        // ACT III: Corgi 小绿 streaks in from the left and HEADBUTTS the purple fruit!
         if (isCharge) {
           const ct = easeInOutCubic((tStory - 1.10) / 0.52);
           const corgiX = lerp(-w * 0.14, cushionX - 58 * scale, ct);
@@ -3121,12 +3505,12 @@
           drawLobbyCorgiHero(ctx, corgiX, corgiY, scale * 1.12, 'dive', tSec);
         }
 
-        // ACT IV: IMPACT! Purple shell shatters into BLINDING GOLDEN FIREWORKS & 小度 celebrates!
+        // ACT IV: IMPACT! Purple shell shatters into BLINDING GOLDEN FIREWORKS & 小绿 celebrates!
         if (isImpact) {
           const ti = tStory - 1.62;
           if (!calledComicBanner && typeof opts.onShowComicBanner === 'function') {
             calledComicBanner = true;
-            opts.onShowComicBanner('🐶 小度护主暴击 · 紫变金！！');
+            opts.onShowComicBanner('🐶 小绿护主暴击 · 紫变金！！');
           }
           if (ti >= 0.45 && !calledCallout && typeof opts.onShowCallout === 'function') {
             calledCallout = true;
@@ -3192,7 +3576,7 @@
             }
           });
 
-          // Triumphant Corgi 小度 lands proudly beside the golden core wagging its tail!
+          // Triumphant Corgi 小绿 lands proudly beside the golden core wagging its tail!
           const landX = lerp(cushionX - 64 * scale, cushionX - 96 * scale, easeOutCubic(clamp(ti / 0.45, 0, 1)));
           drawLobbyCorgiHero(ctx, landX, cushionY - 10 * scale, scale * 1.08, 'happy', tSec);
         }
@@ -3342,27 +3726,54 @@
 
         drawGoldenAstrolabe(ctx, w * 0.5, h * 0.48, Math.min(w, h) * 0.38, tStory * 0.65, '#fde047', 0.36);
 
-        // Final 0.95s 5★ Splash Reveal Card before transitioning to 10-pull matrix
-        if (remainSec <= 1.05 && opts.featuredSsrItem) {
-          const spT = easeOutBack(clamp((1.05 - remainSec) / 0.38, 0, 1));
+        // Final JJK Phantom Parade SSR 35mm Film-Strip & Holographic Bottom-Left `NEW + SSR` Splash Reveal (frame_039 & frame_059!)
+        if (remainSec <= 1.15 && opts.featuredSsrItem) {
+          const spT = easeOutBack(clamp((1.15 - remainSec) / 0.36, 0, 1));
           const spItem = opts.featuredSsrItem;
+          // Top & bottom 35mm cinema film-sprocket bars (frame_039.jpg!)
           ctx.save();
-          ctx.translate(w * 0.5, h * 0.22);
+          ctx.fillStyle = 'rgba(7, 9, 17, 0.88)';
+          const barH = Math.max(30, h * 0.055);
+          ctx.fillRect(0, 0, w, barH);
+          ctx.fillRect(0, h - barH, w, barH);
+          ctx.fillStyle = 'rgba(165, 243, 252, 0.42)';
+          for (let sx = 18; sx < w; sx += 34) {
+            ctx.fillRect(sx, 8, 16, barH - 16);
+            ctx.fillRect(sx, h - barH + 8, 16, barH - 16);
+          }
+          // Bottom-left holographic `NEW` + `SSR` + Item Splash Typography (frame_059.jpg!)
+          ctx.translate(w * 0.06, h * 0.82);
           ctx.scale(spT, spT);
-          ctx.fillStyle = 'rgba(17, 24, 39, 0.90)';
+          // Crimson-gold `NEW` pill
+          ctx.fillStyle = '#991b1b';
           ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          traceRoundRect(ctx, -230, -44, 460, 88, 18);
+          traceRoundRect(ctx, 0, -68, 64, 24, 12);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = '#fde047';
-          ctx.font = '900 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('★★★★★ 5★ LEGENDARY SPLASH REVEAL ★★★★★', 0, -16);
           ctx.fillStyle = '#ffffff';
-          ctx.font = '900 21px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-          ctx.fillText(`${spItem.icon || '👑'} ${spItem.dispName || spItem.name}`, 0, 18);
+          ctx.font = '900 12px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('NEW', 32, -52);
+
+          // Prismatic `SSR` serif emblem
+          const ssrGrad = ctx.createLinearGradient(0, -40, 110, 10);
+          ssrGrad.addColorStop(0, '#67e8f9');
+          ssrGrad.addColorStop(0.5, '#e879f9');
+          ssrGrad.addColorStop(1, '#fde047');
+          ctx.fillStyle = ssrGrad;
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 18;
+          ctx.textAlign = 'left';
+          ctx.font = 'italic 900 44px Georgia, "Times New Roman", serif';
+          ctx.fillText('SSR', 0, 2);
+
+          ctx.shadowColor = '#a855f7';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 26px "Hiragino Mincho ProN", "PingFang SC", sans-serif';
+          ctx.fillText(`${spItem.icon || '👑'} ${spItem.dispName || spItem.name}`, 108, -2);
           ctx.restore();
         }
       }
@@ -3402,7 +3813,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Stylesheet Injection (Solid Opaque Cozy World-Tree Theme · Zero Blur Filter)
+  // Stylesheet Injection (JJK Phantom Parade AAA Cursed-Astral Banner & Reveal UI)
   // ---------------------------------------------------------------------------
   function injectStyles() {
     if (typeof document === 'undefined') return;
@@ -3411,7 +3822,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-/* === World Tree Wishing Hall Modal (#oasis-gacha-hall-overlay) · Warm Storybook Parchment === */
+/* === JJK Phantom Parade Gacha Banner Arena (#oasis-gacha-hall-overlay) === */
 #${HALL_OVERLAY_ID} {
   position: fixed;
   inset: 0;
@@ -3419,375 +3830,677 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(30, 27, 24, 0.58);
-  padding: 18px;
-  font-family: "Nunito", "Quicksand", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  animation: ogcFadeIn 0.2s ease-out;
+  background: radial-gradient(circle at 46% 48%, rgba(13, 18, 34, 0.93) 0%, rgba(5, 7, 14, 0.98) 100%);
+  padding: 12px 16px;
+  font-family: "Hiragino Sans", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  animation: ogcFadeIn 0.18s ease-out;
 }
-.ogc-hall-card {
-  width: min(940px, 95vw);
-  max-height: 92vh;
-  overflow-y: auto;
-  border-radius: 20px;
-  background: #FFF8EA;
-  border: 3px solid #1E1B18;
-  box-shadow: 0 8px 0 #1E1B18, 0 18px 40px rgba(30, 27, 24, 0.28);
-  padding: 0 0 20px;
-  color: #1E1B18;
+.ogc-pp-shell {
+  position: relative;
+  width: min(1240px, 97vw);
+  height: min(760px, 93vh);
+  min-height: 540px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #070912;
+  border: 1.5px solid rgba(100, 116, 139, 0.55);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.88), inset 0 0 68px rgba(56, 189, 248, 0.08);
+  color: #F8FAFC;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  justify-content: space-between;
+  user-select: none;
 }
-.ogc-hall-head {
+.ogc-hall-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Top Chrome Bar (Torn Crimson Brush Plaque + Metallic Currency Boxes) */
+.ogc-pp-topbar {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 12px 18px 6px 0;
   flex-wrap: wrap;
-  padding: 16px 22px 14px;
-  background: #F4E4C1;
-  border-bottom: 2px solid #1E1B18;
 }
-.ogc-hall-card > *:not(.ogc-hall-head) {
-  margin-left: 22px;
-  margin-right: 22px;
-}
-.ogc-hall-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.ogc-hall-orb {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  background: #FEF3C7;
-  border: 2.5px solid #1E1B18;
-  box-shadow: 0 3px 0 #1E1B18;
-  flex-shrink: 0;
-}
-.ogc-hall-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 900;
-  color: #1E1B18;
-  letter-spacing: 0.2px;
-}
-.ogc-hall-sub {
-  margin: 3px 0 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: #574B3F;
-}
-.ogc-hall-head-right {
+.ogc-pp-title-plaque {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 8px 38px 8px 18px;
+  background: linear-gradient(90deg, #5A0D18 0%, #3F0911 76%, rgba(63, 9, 17, 0.05) 100%);
+  border-left: 4px solid #EF4444;
+  border-top: 1px solid rgba(248, 113, 113, 0.35);
+  border-bottom: 1.5px solid rgba(239, 68, 68, 0.62);
+  clip-path: polygon(0 0, 96% 0, 100% 32%, 94% 68%, 99% 100%, 0 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
 }
-.ogc-balance-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background-color: #FFFFFF;
-  border: 2px solid #1E1B18;
-  box-shadow: 0 3px 0 #1E1B18;
-  color: #B45309;
-  font-size: 14px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-.ogc-close-btn {
+.ogc-pp-back-ico {
   appearance: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background-color: #FAF1DE;
-  border: 2px solid #1E1B18;
-  box-shadow: 0 3px 0 #1E1B18;
-  color: #1E1B18;
-  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2D3546 0%, #191E2A 100%);
+  border: 1.5px solid #94A3B8;
+  color: #F8FAFC;
+  font-size: 14px;
   font-weight: 900;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.14s ease, transform 0.12s ease;
 }
-.ogc-close-btn:hover {
-  background-color: #FDE68A;
+.ogc-pp-back-ico:hover {
+  border-color: #FACC15;
+  color: #FEF08A;
+}
+.ogc-pp-header-txt {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #FFFFFF;
+  font-family: "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+.ogc-pp-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ogc-balance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 9px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #0E121B 0%, #171E2C 100%);
+  border: 1.5px solid #64748B;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.55);
+  color: #F8FAFC;
+  font-size: 13.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.ogc-balance-pill.tickets {
+  border-color: #A855F7;
+  color: #F3E8FF;
+  cursor: pointer;
+}
+.ogc-balance-pill.tickets:hover {
+  border-color: #FACC15;
+}
+.ogc-cube-gem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  transform: rotate(12deg);
+  background: conic-gradient(from 45deg, #38BDF8, #A855F7, #EC4899, #FDE047, #38BDF8);
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.85);
+  font-size: 10px;
+  color: #090D16;
+  font-weight: 900;
+}
+.ogc-pts-val {
+  min-width: 42px;
+  text-align: right;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+}
+.ogc-pts-val.unlimited {
+  color: #FDE047;
+  font-size: 18px;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+}
+.ogc-pp-metal-btn {
+  appearance: none;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #323A4B 0%, #1F2533 52%, #151A24 100%);
+  border: 1.5px solid #94A3B8;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #F1F5F9;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.ogc-pp-metal-btn:hover {
+  border-color: #FACC15;
+  color: #FEF08A;
   transform: translateY(-1px);
 }
-.ogc-pity-box {
-  background-color: #FFFFFF;
-  border: 2px solid #2A231D;
-  border-radius: 15px;
-  padding: 13px 16px;
+.ogc-close-btn {
+  appearance: none;
+  width: 34px;
+  height: 32px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3B1219 0%, #22090E 100%);
+  border: 1.5px solid #F87171;
+  color: #FEE2E2;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+.ogc-close-btn:hover {
+  border-color: #FDE047;
+  color: #FEF08A;
+  transform: translateY(-1px);
+}
+
+/* Main 3-Zone Phantom Parade Stage */
+.ogc-pp-body {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr) 392px;
+  gap: 12px;
+  padding: 6px 20px 14px 14px;
+  align-items: stretch;
+}
+
+/* Zone 1: Left Banner Selector Rail (frame_009.jpg) */
+.ogc-pp-left-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  background: linear-gradient(180deg, rgba(6, 9, 17, 0.82) 0%, rgba(10, 14, 26, 0.88) 100%);
+  border: 1px solid rgba(71, 85, 105, 0.38);
+  border-radius: 6px;
+}
+.ogc-pp-banner-tab {
+  appearance: none;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border-radius: 4px;
+  border: 1.5px solid #475569;
+  background: #0F172A;
+  color: #F8FAFC;
+  text-align: left;
+  cursor: pointer;
+  overflow: visible;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.62);
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.25, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.ogc-pp-banner-tab:hover {
+  border-color: #94A3B8;
+  transform: translateX(4px);
+}
+.ogc-pp-banner-tab.active {
+  transform: translateX(10px);
+  border: 2px solid #FACC15;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.62), 0 8px 20px rgba(0, 0, 0, 0.78);
+}
+.ogc-pp-diamond-ptr {
+  display: none;
+  position: absolute;
+  left: -17px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, #FEF9C3 0%, #EAB308 100%);
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 0 10px #FACC15;
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.ogc-pp-banner-tab.active .ogc-pp-diamond-ptr {
+  display: block;
+}
+.ogc-pp-tab-art {
+  padding: 9px 10px 7px;
+  border-radius: 3px 3px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ogc-pp-banner-tab[data-pool="outfits"] .ogc-pp-tab-art {
+  background: linear-gradient(125deg, #1E1B4B 0%, #6D28D9 52%, #BE185D 100%);
+}
+.ogc-pp-banner-tab[data-pool="forge_pets"] .ogc-pp-tab-art {
+  background: linear-gradient(125deg, #0F172A 0%, #0369A1 52%, #7C3AED 100%);
+}
+.ogc-pp-banner-tab[data-pool="merch_voucher"] .ogc-pp-tab-art {
+  background: linear-gradient(125deg, #451A03 0%, #B45309 55%, #DC2626 100%);
+}
+.ogc-pp-banner-tab[data-pool="standard_all"] .ogc-pp-tab-art {
+  background: linear-gradient(125deg, #270915 0%, #7F1D1D 55%, #1E293B 100%);
+}
+.ogc-pp-tab-ico {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+.ogc-pp-tab-titles {
+  min-width: 0;
+  flex: 1;
+}
+.ogc-pp-tab-kicker {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #FDE047;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.ogc-pp-tab-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.ogc-pp-tab-foot {
+  padding: 2.5px 8px;
+  background: rgba(5, 7, 13, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #CBD5E1;
+  text-align: center;
+  border-radius: 0 0 3px 3px;
+}
+
+/* Zone 2: Center Dramatic Showcase Stage (frame_005 & frame_011) */
+.ogc-pp-center-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px 10px 6px;
+  pointer-events: none;
+}
+.ogc-pp-hero-caption {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+}
+.ogc-pp-ssr-nameplate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 16px 8px 12px;
+  background: linear-gradient(90deg, rgba(8, 12, 24, 0.86) 0%, rgba(30, 27, 75, 0.68) 68%, rgba(8, 12, 24, 0) 100%);
+  border-left: 3.5px solid #38BDF8;
+  transform: skewX(-6deg);
+}
+.ogc-pp-ssr-glyph {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, #67E8F9 0%, #E879F9 52%, #FDE047 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+.ogc-pp-hero-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: 0.6px;
+  text-shadow: 0 0 14px rgba(168, 85, 247, 0.85), 0 2px 6px #000000;
+}
+.ogc-pp-featured-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ogc-pp-feat-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(11, 15, 27, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  color: #E2E8F0;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.ogc-pp-feat-chip:hover,
+.ogc-pp-feat-chip.active {
+  border-color: #FACC15;
+  background: rgba(30, 27, 75, 0.90);
+  color: #FEF08A;
+  transform: translateY(-1px);
+}
+
+/* Zone 3: Right Control Panel (Logo + Info + Forge + Notched Pull Plaques) */
+.ogc-pp-right-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ogc-pp-logo-block {
+  text-align: center;
+  padding: 6px 8px 2px;
+}
+.ogc-pp-logo-kicker {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0) 0%, rgba(153, 27, 27, 0.9) 50%, rgba(127, 29, 29, 0) 100%);
+  color: #FEF08A;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+.ogc-pp-logo-main {
+  margin: 3px 0 2px;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 1px;
+  transform: skewX(-8deg) rotate(-1.2deg);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FEF08A 55%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #7F1D1D) drop-shadow(0 0 14px rgba(220, 38, 38, 0.78));
+}
+.ogc-pp-logo-sub {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #FCA5A5;
+  letter-spacing: 3px;
+}
+.ogc-pp-info-box {
+  background: rgba(8, 11, 20, 0.84);
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  border-top: 2px solid rgba(56, 189, 248, 0.65);
+  border-radius: 5px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.ogc-pity-row {
+.ogc-pp-info-text {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.48;
+  color: #E2E8F0;
+}
+.ogc-pp-info-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.ogc-pp-forge-banner-btn {
+  appearance: none;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #3B0764 0%, #6D28D9 52%, #4C1D95 100%);
+  border: 1.5px solid #E9D5FF;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.48);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+.ogc-pp-forge-banner-btn:hover {
+  border-color: #FDE047;
+  transform: translateY(-1px);
+}
+.ogc-pp-preview-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   flex-wrap: wrap;
 }
-.ogc-pity-label {
-  font-size: 13.5px;
-  font-weight: 900;
-  color: #1E1B18;
-}
-.ogc-pity-tip {
-  font-size: 12.5px;
+.ogc-pp-preview-pill {
+  appearance: none;
+  flex: 1;
+  min-width: 92px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #CBD5E1;
+  font-size: 10.5px;
   font-weight: 800;
-  color: #15803D;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ogc-pp-preview-pill:hover {
+  border-color: #FACC15;
+  color: #FEF08A;
+}
+
+/* Signature Phantom Parade Ticket-Notched Pull Plaques (frame_009.jpg!) */
+.ogc-pp-cta-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ogc-pp-pull-row {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 10px;
+  align-items: end;
+}
+.ogc-pp-pull-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ogc-pp-sr-ribbon {
+  padding: 3px 8px;
+  background: linear-gradient(90deg, #9A6F0B 0%, #EAB308 50%, #9A6F0B 100%);
+  border: 1px solid #FEF08A;
+  border-radius: 2px;
+  color: #1C1002;
+  font-size: 11px;
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 0.4px;
+  box-shadow: 0 2px 8px rgba(234, 179, 8, 0.45);
+}
+.ogc-pp-pull-btn {
+  appearance: none;
+  position: relative;
+  width: 100%;
+  padding: 9px 11px 8px;
+  border: 1.5px solid #FCA5A5;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #EF4444 0%, #C8251D 54%, #991B1B 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), inset 0 0 0 2px rgba(254, 240, 138, 0.28);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+.ogc-pp-pull-btn.ten {
+  border-color: #FDE047;
+  background: linear-gradient(180deg, #F44E42 0%, #D62820 52%, #9F1712 100%);
+  box-shadow: 0 6px 22px rgba(220, 38, 38, 0.55), inset 0 0 0 2px rgba(254, 240, 138, 0.45);
+}
+.ogc-pp-pull-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+.ogc-pp-pull-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ogc-pp-pull-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+.ogc-pp-pull-label {
+  font-family: "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #FFFFFF;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+}
+.ogc-pp-pull-costbar {
+  width: 100%;
+  padding: 2.5px 8px;
+  border-radius: 3px;
+  background: rgba(10, 12, 20, 0.88);
+  border: 1px solid rgba(254, 240, 138, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 900;
+  color: #F8FAFC;
+  font-variant-numeric: tabular-nums;
+}
+.ogc-hall-warn {
+  min-height: 15px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FCA5A5;
+  text-align: right;
+}
+.ogc-pp-pity-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(8, 11, 20, 0.90);
+  border: 1px solid rgba(100, 116, 139, 0.5);
+  border-radius: 4px;
+}
+.ogc-pp-pity-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ogc-pp-pity-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #E2E8F0;
+}
+.ogc-pp-pity-num {
+  color: #FDE047;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 .ogc-pity-track {
-  height: 12px;
+  height: 5px;
   border-radius: 999px;
-  background-color: #F5EBD6;
-  border: 2px solid #1E1B18;
+  background: rgba(30, 41, 59, 0.95);
   overflow: hidden;
 }
 .ogc-pity-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #16A34A 0%, #F59E0B 65%, #EA580C 100%);
-  transition: width 0.35s ease;
-}
-.ogc-style-section {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.ogc-sec-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.ogc-sec-title {
-  font-size: 14px;
-  font-weight: 900;
-  color: #1E1B18;
-}
-.ogc-sec-hint {
-  font-size: 12px;
-  font-weight: 700;
-  color: #574B3F;
-}
-.ogc-style-pills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.ogc-style-pill {
-  appearance: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 13px;
-  border-radius: 14px;
-  background-color: #FFFFFF;
-  border: 2px solid #2A231D;
-  box-shadow: 0 3px 0 #1E1B18;
-  color: #1E1B18;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-.ogc-style-pill:hover {
-  transform: translateY(-2px);
-  background-color: #FFFBF0;
-}
-.ogc-style-pill.capybara { background: #FEF3C7; border-color: #1E1B18; }
-.ogc-style-pill.corgi_crit { background: #FFEDD5; border-color: #1E1B18; }
-.ogc-style-pill.tehtaric { background: #DCFCE7; border-color: #1E1B18; }
-.ogc-style-pill-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 900;
-  color: #1E1B18;
-}
-.ogc-style-pill-tag {
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background-color: #1E1B18;
-  border: 1px solid #1E1B18;
-  color: #FFF8EA;
-  white-space: nowrap;
-}
-.ogc-style-pill-desc {
-  font-size: 12px;
-  line-height: 1.48;
-  color: #574B3F;
-  font-weight: 600;
-}
-.ogc-featured-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
-}
-.ogc-featured-item {
-  border-radius: 14px;
-  padding: 11px 10px;
-  background-color: #FFFFFF;
-  border: 2px solid #2A231D;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 5px;
-}
-.ogc-featured-item.ssr {
-  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
-  border: 2px solid #1E1B18;
-}
-.ogc-featured-item.sr {
-  background: linear-gradient(180deg, #FAF5FF 0%, #F3E8FF 100%);
-  border: 2px solid #1E1B18;
-}
-.ogc-featured-ico {
-  font-size: 26px;
-  line-height: 1.1;
-}
-.ogc-featured-badge {
-  font-size: 10.5px;
-  font-weight: 900;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.5px solid #1E1B18;
-}
-.ogc-featured-item.ssr .ogc-featured-badge { background-color: #F59E0B; color: #1E1B18; }
-.ogc-featured-item.sr .ogc-featured-badge { background-color: #7C3AED; color: #FFFFFF; }
-.ogc-featured-name {
-  font-size: 12px;
-  font-weight: 800;
-  color: #1E1B18;
-  line-height: 1.35;
-}
-.ogc-cta-row {
-  display: grid;
-  grid-template-columns: 1fr 1.45fr;
-  gap: 12px;
-}
-.ogc-pull-btn {
-  appearance: none;
-  border-radius: 14px;
-  padding: 13px 16px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border: 2.5px solid #1E1B18;
-  box-shadow: 0 4px 0 #1E1B18;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-.ogc-pull-btn:hover {
-  transform: translateY(-2px);
-}
-.ogc-pull-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #1E1B18;
-}
-.ogc-pull-btn.single {
-  background: #16A34A;
-  color: #FFFFFF;
-}
-.ogc-pull-btn.single:hover {
-  background: #15803D;
-}
-.ogc-pull-btn.ten {
-  background: #F59E0B;
-  color: #1E1B18;
-}
-.ogc-pull-btn.ten:hover {
-  background: #FBBF24;
-}
-.ogc-pull-main {
-  font-size: 15.5px;
-  font-weight: 900;
-}
-.ogc-pull-sub {
-  font-size: 12px;
-  font-weight: 700;
-  opacity: 0.92;
-}
-.ogc-hall-warn {
-  min-height: 18px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #B91C1C;
-  text-align: center;
-}
-.ogc-pool-details {
-  border-radius: 13px;
-  background-color: #F5EBD6;
-  border: 2px solid #2A231D;
-  padding: 10px 14px;
-  font-size: 12.5px;
-  color: #1E1B18;
-}
-.ogc-pool-details summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 800;
-  color: #1E1B18;
-}
-.ogc-pool-details summary::-webkit-details-marker { display: none; }
-.ogc-rate-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 9px;
-}
-.ogc-rate-pill {
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1.5px solid #1E1B18;
-}
-.ogc-rate-pill.ssr { background-color: #FDE68A; color: #1E1B18; }
-.ogc-rate-pill.sr  { background-color: #E9D5FF; color: #4C1D95; }
-.ogc-rate-pill.r   { background-color: #DCFCE7; color: #166534; }
-.ogc-pool-list {
-  margin-top: 9px;
-  font-size: 12px;
-  line-height: 1.58;
-  color: #574B3F;
-  font-weight: 600;
+  background: linear-gradient(90deg, #38BDF8 0%, #A855F7 55%, #FACC15 100%);
+  transition: width 0.3s ease;
 }
 
-/* === Fullscreen World-Tree Cinema Theater (#oasis-gacha-cinema-overlay) === */
+/* Phantom Parade Dark-Teal Rates & Lineup Sub-Modal (frame_007.jpg!) */
+.ogc-pp-rates-drawer {
+  display: none;
+  position: absolute;
+  inset: 52px 24px 18px;
+  z-index: 9;
+  background: linear-gradient(180deg, #0D1B22 0%, #091118 100%);
+  border: 2px solid #475569;
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+  padding: 16px 20px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  color: #E2E8F0;
+}
+.ogc-pp-rates-drawer.open {
+  display: flex;
+}
+.ogc-pp-rates-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.58;
+}
+.ogc-pp-ivory-btn {
+  appearance: none;
+  padding: 8px 28px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #F1ECE1 0%, #D6CEBE 100%);
+  border: 1.5px solid #94A3B8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), inset 0 0 0 1.5px #475569;
+  color: #1E293B;
+  font-family: "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+.ogc-pp-ivory-btn:hover {
+  filter: brightness(1.05);
+}
+
+/* === Fullscreen Phantom Parade Summon Theater (#oasis-gacha-cinema-overlay) === */
 #${CINEMA_OVERLAY_ID} {
   position: fixed;
   inset: 0;
   z-index: 9960;
-  background-color: #0b1614;
+  background-color: #05070E;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "Hiragino Sans", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
   animation: ogcFadeIn 0.16s ease-out;
 }
 .ogc-cinema-stage {
@@ -3795,24 +4508,10 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #0d211d;
+  background-color: #05070E;
   touch-action: none;
   user-select: none;
   cursor: pointer;
-}
-.ogc-cinema-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  background-color: #080d12;
-  z-index: 1;
-}
-.ogc-cinema-video.active {
-  opacity: 1;
 }
 .ogc-cinema-canvas {
   position: absolute;
@@ -3823,44 +4522,22 @@
   z-index: 2;
   pointer-events: none;
 }
-.ogc-letterbox-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 36px;
-  background-color: #090d14;
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.ogc-letterbox-bar.top {
-  top: 0;
-  border-bottom: 1px solid rgba(253, 224, 71, 0.32);
-}
-.ogc-letterbox-bar.bottom {
-  bottom: 0;
-  border-top: 1px solid rgba(253, 224, 71, 0.32);
-}
-.ogc-letterbox-bar.show {
-  opacity: 1;
-}
 .ogc-pull-prompt {
   position: absolute;
   left: 50%;
-  top: 67%;
+  top: 72%;
   transform: translate(-50%, -50%);
   z-index: 5;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  background-color: #162921;
-  border: 2px solid #fde047;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
-  color: #fef08a;
+  gap: 4px;
+  padding: 9px 22px;
+  border-radius: 4px;
+  background: rgba(9, 13, 24, 0.90);
+  border: 1.5px solid #38BDF8;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+  color: #E0F2FE;
   pointer-events: none;
   animation: ogcFloatBob 1.1s ease-in-out infinite;
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -3870,86 +4547,71 @@
   transform: translate(-50%, -35%) scale(0.92);
 }
 .ogc-pull-prompt-main {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 900;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.8px;
 }
 .ogc-pull-prompt-sub {
-  font-size: 11.5px;
-  color: #a7f3d0;
+  font-size: 11px;
+  color: #BAE6FD;
   font-weight: 700;
 }
-/* Sleek Anime Bottom-Left Title Callout Card (Never blocks video center!) */
 .ogc-anime-callout {
   position: absolute;
   left: 28px;
   bottom: 54px;
   z-index: 6;
   max-width: min(440px, 84vw);
-  padding: 13px 18px;
-  border-radius: 16px;
-  background-color: #111824;
-  border: 2px solid #fbbf24;
-  border-left: 6px solid #fde047;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.68);
-  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: rgba(9, 12, 22, 0.92);
+  border: 1.5px solid #A855F7;
+  border-left: 5px solid #38BDF8;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78);
+  color: #FFFFFF;
   opacity: 0;
   transform: translateX(-28px);
   pointer-events: none;
-  transition: opacity 0.32s ease, transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .ogc-anime-callout.show {
   opacity: 1;
   transform: translateX(0);
 }
-.ogc-anime-callout.tier-sr {
-  border-color: #c084fc;
-  border-left-color: #e879f9;
-}
 .ogc-callout-badge {
   display: inline-block;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 900;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background-color: #fde047;
-  color: #1c1002;
-  margin-bottom: 5px;
-}
-.ogc-anime-callout.tier-sr .ogc-callout-badge {
-  background-color: #d8b4fe;
-  color: #2e1065;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #38BDF8, #A855F7);
+  color: #FFFFFF;
+  margin-bottom: 4px;
 }
 .ogc-callout-title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 900;
-  color: #fef08a;
-  letter-spacing: 0.5px;
+  color: #FEF08A;
   line-height: 1.2;
 }
-.ogc-anime-callout.tier-sr .ogc-callout-title {
-  color: #f3e8ff;
-}
 .ogc-callout-sub {
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: #cbd5e1;
-  font-weight: 600;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #CBD5E1;
 }
-/* Bold Comic Reversal Banner (for Corgi Crit headbutt beat!) */
 .ogc-comic-banner {
   position: absolute;
   left: 50%;
-  top: 14%;
+  top: 13%;
   transform: translate(-50%, -18px) scale(0.84) rotate(-2deg);
   z-index: 7;
-  padding: 10px 26px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #f59e0b 0%, #fde047 100%);
-  border: 3px solid #18181b;
-  box-shadow: 0 10px 0 #18181b, 0 18px 36px rgba(0, 0, 0, 0.6);
-  color: #18181b;
-  font-size: 24px;
+  padding: 9px 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+  border: 2px solid #FDE047;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.75);
+  color: #FEF08A;
+  font-size: 22px;
   font-weight: 900;
   letter-spacing: 1px;
   white-space: nowrap;
@@ -3963,27 +4625,27 @@
 }
 .ogc-skip-btn {
   position: fixed;
-  top: 46px;
-  right: 22px;
+  top: 22px;
+  right: 24px;
   z-index: 9970;
   appearance: none;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background-color: #142029;
-  border: 1.5px solid #fde047;
-  color: #fef08a;
-  font-size: 13px;
+  padding: 6px 16px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid #94A3B8;
+  color: #F8FAFC;
+  font-size: 12.5px;
   font-weight: 900;
+  letter-spacing: 1px;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.56);
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
 }
 .ogc-skip-btn:hover {
-  transform: translateY(-1px);
-  background-color: #1f333f;
+  border-color: #FACC15;
+  color: #FEF08A;
 }
 
-/* === Tactile 3D Blind-Box Fruit Card Reveal Stage (Warm Cream + Gold + Bold Black Border) === */
+/* === JJK Phantom Parade ガチャ結果 5×2 Summary Screen (frame_070.jpg!) === */
 .ogc-reveal-stage {
   position: relative;
   width: 100%;
@@ -3992,42 +4654,40 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: radial-gradient(circle at 50% 24%, #FEF3C7 0%, #F5E6C8 55%, #E7D2AC 100%);
-  animation: ogcFadeIn 0.24s ease-out;
+  padding: 16px 20px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.12) 0%, rgba(168, 85, 247, 0.08) 36%, rgba(5, 8, 16, 0.96) 78%),
+    repeating-linear-gradient(-28deg, #070A14 0px, #070A14 38px, #0C1222 39px, #090E1A 76px);
+  animation: ogcFadeIn 0.22s ease-out;
 }
 .ogc-reveal-inner {
-  width: min(980px, 95vw);
-  border-radius: 20px;
-  background-color: #FFF8EA;
-  border: 3px solid #1E1B18;
-  box-shadow: 0 8px 0 #1E1B18, 0 22px 54px rgba(30, 27, 24, 0.30);
-  padding: 0 0 20px;
+  width: min(1040px, 96vw);
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  color: #1E1B18;
-  overflow: hidden;
-}
-.ogc-reveal-inner > *:not(.ogc-reveal-header) {
-  margin-left: 22px;
-  margin-right: 22px;
+  align-items: center;
+  gap: 12px;
+  color: #F8FAFC;
 }
 .ogc-reveal-header {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding: 15px 22px 13px;
-  background-color: #F4E4C1;
-  border-bottom: 2px solid #1E1B18;
 }
-.ogc-reveal-title {
-  margin: 0;
-  font-size: 19px;
+.ogc-pp-result-banner {
+  margin: 0 auto;
+  padding: 7px 46px;
+  background: linear-gradient(90deg, rgba(74, 14, 23, 0) 0%, #580D18 22%, #3F0911 78%, rgba(74, 14, 23, 0) 100%);
+  border-top: 1px solid rgba(248, 113, 113, 0.45);
+  border-bottom: 1.5px solid rgba(239, 68, 68, 0.68);
+  color: #FFFFFF;
+  font-family: "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  font-size: 21px;
   font-weight: 900;
-  color: #1E1B18;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
 .ogc-reveal-meta {
   display: inline-flex;
@@ -4036,66 +4696,65 @@
   flex-wrap: wrap;
 }
 .ogc-meta-chip {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background-color: #FFFFFF;
-  border: 2px solid #2A231D;
-  color: #1E1B18;
+  padding: 4px 11px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid #64748B;
+  color: #F1F5F9;
 }
 .ogc-flip-all-btn {
   appearance: none;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 900;
   padding: 4px 13px;
-  border-radius: 999px;
-  background-color: #F59E0B;
-  border: 2px solid #1E1B18;
-  box-shadow: 0 2px 0 #1E1B18;
-  color: #1E1B18;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #EAB308 0%, #CA8A04 100%);
+  border: 1px solid #FEF08A;
+  color: #1C1002;
   cursor: pointer;
 }
 .ogc-blessing-banner {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 15px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-  border: 2px solid #1E1B18;
-  box-shadow: 0 3px 0 #1E1B18;
-  color: #1E1B18;
-  font-size: 13.5px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, rgba(30, 27, 75, 0.9) 0%, rgba(76, 29, 149, 0.85) 55%, rgba(15, 23, 42, 0.9) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.6);
+  color: #F8FAFC;
+  font-size: 12.5px;
   font-weight: 800;
-  line-height: 1.48;
-  opacity: 0.45;
-  transform: translateY(4px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
 }
 .ogc-blessing-banner.lit {
   opacity: 1;
-  transform: translateY(0);
 }
 .ogc-blessing-tag {
   flex-shrink: 0;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background-color: #1E1B18;
-  color: #FDE68A;
-  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #22D3EE, #E879F9);
+  color: #090D16;
+  font-size: 11px;
   font-weight: 900;
 }
 
-/* 3D Flip Card Grid */
+/* 5×2 Chamfered Phantom Parade Result Card Matrix (frame_070.jpg!) */
 .ogc-cards-grid {
+  width: 100%;
+  max-width: 880px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 11px;
+  gap: 14px 12px;
   perspective: 1100px;
+  margin: 4px auto;
 }
 .ogc-cards-grid.single-mode {
-  grid-template-columns: minmax(220px, 260px);
+  grid-template-columns: minmax(190px, 220px);
   justify-content: center;
 }
 .ogc-card-slot {
@@ -4103,7 +4762,7 @@
   background: transparent;
   border: none;
   padding: 0;
-  height: 194px;
+  height: 158px;
   cursor: pointer;
   perspective: 900px;
   text-align: center;
@@ -4113,14 +4772,15 @@
   position: relative;
   width: 100%;
   height: 100%;
+  z-index: 1;
   transform-style: preserve-3d;
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ogc-card-slot.flipped .ogc-card-inner {
   transform: rotateY(180deg);
 }
 .ogc-card-slot.ssr-buildup .ogc-card-back {
-  box-shadow: 0 0 28px rgba(245, 158, 11, 0.85);
+  box-shadow: 0 0 28px rgba(232, 121, 249, 0.92), 0 0 16px rgba(34, 211, 238, 0.85);
   transform: scale(1.04);
 }
 .ogc-card-face {
@@ -4128,240 +4788,591 @@
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 15px;
-  padding: 12px 9px;
+  border-radius: 6px;
+  padding: 9px 7px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   overflow: hidden;
 }
-/* Sealed World-Tree Blind-Box Fruit Back (Warm Storybook Card) */
 .ogc-card-back {
-  background: linear-gradient(160deg, #F5EBD6 0%, #EBD9B7 100%);
-  border: 2.5px solid #1E1B18;
-  box-shadow: 0 4px 0 #1E1B18;
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  background: linear-gradient(160deg, #1E293B 0%, #0F172A 100%);
+  border: 2px solid #94A3B8;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72);
 }
 .ogc-card-slot.rarity-SSR .ogc-card-back {
-  background: linear-gradient(160deg, #FDE68A 0%, #F59E0B 100%);
-  border: 2.5px solid #1E1B18;
-  box-shadow: 0 4px 0 #1E1B18;
+  background: linear-gradient(145deg, #1E1B4B 0%, #701A75 52%, #0F172A 100%);
+  border: 2.5px solid #67E8F9;
+  box-shadow: 0 0 22px rgba(232, 121, 249, 0.75);
 }
 .ogc-card-slot.rarity-SR .ogc-card-back {
-  background: linear-gradient(160deg, #E9D5FF 0%, #C084FC 100%);
-  border: 2.5px solid #1E1B18;
-  box-shadow: 0 4px 0 #1E1B18;
+  background: linear-gradient(145deg, #422006 0%, #854D0E 55%, #1C1917 100%);
+  border: 2.5px solid #FACC15;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
 }
-.ogc-back-emblem {
-  font-size: 34px;
-  line-height: 1;
-}
-.ogc-back-title {
-  font-size: 12px;
-  font-weight: 900;
-  color: #1E1B18;
-  letter-spacing: 0.3px;
-}
-.ogc-card-slot.rarity-SR .ogc-back-title { color: #1E1B18; }
-.ogc-card-slot.rarity-R .ogc-back-title { color: #1E1B18; }
-.ogc-back-hint {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #574B3F;
-}
+.ogc-back-emblem { font-size: 30px; line-height: 1; }
+.ogc-back-title { font-size: 11.5px; font-weight: 900; color: #F8FAFC; }
+.ogc-back-hint { font-size: 10px; font-weight: 700; color: #94A3B8; }
 
-/* Revealed Card Front (Warm Ivory / Gold / Lavender + Bold Black Border) */
+/* Revealed Card Front: Silver (R), Metallic Gold (SR), Prismatic Holographic Rainbow + NEW (SSR) */
 .ogc-card-front {
   transform: rotateY(180deg);
   justify-content: space-between;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FAF1DE 100%);
-  border: 2.5px solid #2A231D;
-  box-shadow: 0 4px 0 #1E1B18;
-  color: #1E1B18;
+  background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 14%, #1E293B 15%, #0F172A 100%);
+  border: 2.5px solid #CBD5E1;
+  box-shadow: inset 0 0 0 1.5px #475569, 0 8px 18px rgba(0, 0, 0, 0.75);
+  color: #F8FAFC;
+}
+.ogc-card-slot.rarity-SR .ogc-card-front {
+  background: linear-gradient(180deg, #FEF08A 0%, #CA8A04 14%, #2E1F08 15%, #17120A 100%);
+  border: 2.5px solid #FDE047;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.62), inset 0 0 0 1.5px #B45309;
 }
 .ogc-card-slot.rarity-SSR .ogc-card-front {
-  background: linear-gradient(180deg, #FFFBEB 0%, #FDE68A 100%);
-  border: 3px solid #1E1B18;
-  box-shadow: 0 5px 0 #1E1B18, 0 0 22px rgba(245, 158, 11, 0.42);
+  background:
+    linear-gradient(180deg, rgba(19, 14, 38, 0.92) 0%, rgba(36, 16, 68, 0.95) 100%) padding-box,
+    linear-gradient(135deg, #22D3EE 0%, #A855F7 35%, #EC4899 68%, #FDE047 100%) border-box;
+  border: 3px solid transparent;
+  box-shadow: 0 0 26px rgba(34, 211, 238, 0.62), 0 0 34px rgba(236, 72, 153, 0.48);
 }
 .ogc-card-slot.rarity-SSR .ogc-card-front::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.48) 50%, transparent 68%);
-  animation: ogcSheen 2.5s ease-in-out infinite;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.36) 50%, transparent 70%);
+  animation: ogcSheen 2.4s ease-in-out infinite;
   pointer-events: none;
 }
-.ogc-card-slot.rarity-SR .ogc-card-front {
-  background: linear-gradient(180deg, #FAF5FF 0%, #E9D5FF 100%);
-  border: 2.5px solid #1E1B18;
-  box-shadow: 0 4px 0 #1E1B18;
-}
 .ogc-card-slot.selected .ogc-card-front {
-  outline: 3px solid #D97706;
+  outline: 2.5px solid #FACC15;
   outline-offset: 2px;
 }
-.ogc-card-rarity {
-  font-size: 10.5px;
-  font-weight: 900;
-  padding: 2px 9px;
+.ogc-pp-new-badge {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  z-index: 4;
+  padding: 1.5px 8px;
   border-radius: 999px;
-  border: 1.5px solid #1E1B18;
-}
-.ogc-card-slot.rarity-SSR .ogc-card-rarity { background-color: #F59E0B; color: #1E1B18; }
-.ogc-card-slot.rarity-SR  .ogc-card-rarity { background-color: #7C3AED; color: #FFFFFF; }
-.ogc-card-slot.rarity-R   .ogc-card-rarity { background-color: #16A34A; color: #FFFFFF; }
-.ogc-card-ico {
-  font-size: 32px;
-  line-height: 1.1;
-}
-.ogc-card-stars {
-  font-size: 11.5px;
-  letter-spacing: 1px;
-  color: #D97706;
-}
-.ogc-card-slot.rarity-SR .ogc-card-stars { color: #7C3AED; }
-.ogc-card-slot.rarity-R .ogc-card-stars { color: #15803D; }
-.ogc-card-name {
-  font-size: 12px;
+  background: linear-gradient(180deg, #DC2626 0%, #7F1D1D 100%);
+  border: 1.5px solid #FDE047;
+  color: #FFFFFF;
+  font-size: 9.5px;
   font-weight: 900;
-  color: #1E1B18;
-  line-height: 1.28;
+  letter-spacing: 0.6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.ogc-card-slot.flipped .ogc-pp-new-badge {
+  opacity: 1;
+}
+.ogc-card-rarity {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+.ogc-card-slot.rarity-SSR .ogc-card-rarity {
+  background: linear-gradient(90deg, #22D3EE, #E879F9, #FDE047);
+  color: #090D16;
+}
+.ogc-card-slot.rarity-SR .ogc-card-rarity {
+  background: #FACC15;
+  color: #1C1002;
+}
+.ogc-card-slot.rarity-R .ogc-card-rarity {
+  background: #475569;
+  color: #F8FAFC;
+}
+.ogc-card-ico {
+  font-size: 30px;
+  line-height: 1.05;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
+}
+.ogc-card-name {
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.24;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.ogc-card-reward {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #574B3F;
-  line-height: 1.25;
-}
-.ogc-card-slot.rarity-SSR .ogc-card-reward { color: #92400E; }
-.ogc-card-slot.rarity-SR  .ogc-card-reward { color: #6B21A8; }
-.ogc-outfit-tag {
-  display: inline-block;
-  margin-top: 2px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background-color: #FEF3C7;
-  border: 1.5px solid #1E1B18;
-  color: #1E1B18;
-  font-size: 9.5px;
+.ogc-card-qty-bar {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 24px;
+  padding: 1px 7px;
+  background: rgba(5, 8, 15, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #F8FAFC;
+  font-size: 10px;
   font-weight: 900;
+  text-align: right;
+  border-radius: 2px;
 }
-
-.ogc-detail-box {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 13px 16px;
-  border-radius: 14px;
-  background-color: #FFFFFF;
-  border: 2px solid #2A231D;
-}
-.ogc-detail-ico {
-  font-size: 34px;
-  flex-shrink: 0;
-}
-.ogc-detail-name {
-  font-size: 14.5px;
-  font-weight: 900;
-  color: #1E1B18;
-}
-.ogc-detail-desc {
-  margin-top: 3px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #574B3F;
-  line-height: 1.5;
-}
-.ogc-reveal-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.ogc-act-btn {
-  appearance: none;
-  padding: 10px 18px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  font-weight: 900;
-  cursor: pointer;
-  border: 2px solid #1E1B18;
-  box-shadow: 0 3px 0 #1E1B18;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-.ogc-act-btn:hover {
-  transform: translateY(-1px);
-}
-.ogc-act-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #1E1B18;
-}
-.ogc-act-btn.primary {
-  background: #F59E0B;
-  color: #1E1B18;
-}
-.ogc-act-btn.primary:hover {
-  background: #FBBF24;
-}
-.ogc-act-btn.secondary {
-  background-color: #FAF1DE;
-  color: #1E1B18;
-}
-.ogc-act-btn.secondary:hover {
-  background-color: #FEF3C7;
-}
-.ogc-act-btn.confirm {
-  background-color: #16A34A;
-  color: #FFFFFF;
-}
-.ogc-act-btn.confirm:hover {
-  background-color: #15803D;
-}
-
 .ogc-light-pillar {
   position: absolute;
   left: 50%;
-  top: -68px;
+  top: -54px;
   bottom: 0;
-  width: 76%;
+  width: 78%;
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
-  transition: opacity 0.36s ease;
-  border-radius: 999px 999px 14px 14px;
+  transition: opacity 0.34s ease;
+  border-radius: 999px 999px 10px 10px;
 }
-.ogc-card-slot.flipped .ogc-light-pillar {
-  opacity: 1;
-}
+.ogc-card-slot.flipped .ogc-light-pillar { opacity: 1; }
 .ogc-light-pillar.pillar-SSR {
-  background: linear-gradient(180deg, rgba(253, 224, 71, 0) 0%, rgba(250, 204, 21, 0.55) 38%, rgba(245, 158, 11, 0.25) 100%);
-  box-shadow: 0 -18px 34px rgba(250, 204, 21, 0.52);
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0) 0%, rgba(232, 121, 249, 0.52) 42%, rgba(250, 204, 21, 0.28) 100%);
 }
 .ogc-light-pillar.pillar-SR {
-  top: -48px;
-  background: linear-gradient(180deg, rgba(216, 180, 254, 0) 0%, rgba(192, 132, 252, 0.48) 42%, rgba(147, 51, 234, 0.20) 100%);
-  box-shadow: 0 -14px 26px rgba(192, 132, 252, 0.42);
-}
-.ogc-card-inner {
-  z-index: 1;
+  top: -38px;
+  background: linear-gradient(180deg, rgba(253, 224, 71, 0) 0%, rgba(250, 204, 21, 0.45) 48%, rgba(202, 138, 4, 0.18) 100%);
 }
 
+/* 専用ガチャpt Bar + Detail Strip + Dual Phantom Parade Action Plaques (frame_070.jpg!) */
+.ogc-pp-result-ptbar {
+  width: min(560px, 92vw);
+  display: flex;
+  align-items: center;
+  background: rgba(9, 13, 23, 0.92);
+  border: 1px solid #64748B;
+  height: 26px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ogc-pp-result-ptlbl {
+  background: #475569;
+  color: #F8FAFC;
+  padding: 0 18px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+.ogc-pp-result-ptvals {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  padding: 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ogc-detail-box {
+  width: min(880px, 96vw);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 5px;
+  background: rgba(11, 15, 27, 0.90);
+  border: 1px solid rgba(100, 116, 139, 0.55);
+}
+.ogc-detail-ico { font-size: 28px; flex-shrink: 0; }
+.ogc-detail-name { font-size: 13.5px; font-weight: 900; color: #FEF08A; }
+.ogc-detail-desc { margin-top: 2px; font-size: 11.5px; color: #CBD5E1; line-height: 1.42; }
+
+.ogc-reveal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.ogc-act-btn {
+  appearance: none;
+  min-width: 158px;
+  padding: 9px 22px;
+  font-family: "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+.ogc-act-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.07);
+}
+.ogc-act-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+.ogc-act-btn.confirm {
+  background: linear-gradient(180deg, #EFECE1 0%, #CFC7B4 100%);
+  border: 1.5px solid #94A3B8;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px #475569;
+  color: #1E293B;
+}
+.ogc-act-btn.secondary {
+  background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+  border: 1.5px solid #94A3B8;
+  color: #F8FAFC;
+}
+.ogc-act-btn.primary {
+  background: linear-gradient(180deg, #EF4444 0%, #C8251D 55%, #991B1B 100%);
+  border: 1.5px solid #FCA5A5;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.55), inset 0 0 0 1.5px rgba(254, 240, 138, 0.4);
+  color: #FFFFFF;
+}
+.ogc-open-backpack-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #451A03 0%, #B45309 48%, #D97706 100%);
+  border: 1.5px solid #FDE047;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #FFFBEB;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.14s ease;
+}
+.ogc-open-backpack-btn:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.1);
+  box-shadow: 0 0 26px rgba(253, 224, 71, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.ogc-open-backpack-btn.compact {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 4px;
+}
+.ogc-pp-pull-btn.ten {
+  overflow: hidden;
+  animation: ogcTenPulse 2.1s ease-in-out infinite;
+}
+.ogc-pp-pull-btn.ten::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(254, 249, 195, 0.42) 50%, transparent 72%);
+  animation: ogcSheen 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* === AAA One-by-One Single-Card Spotlight Stage (#ogc-single-spotlight-stage) === */
+#ogc-single-spotlight-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 22px;
+  box-sizing: border-box;
+  background: #04050C;
+  color: #F8FAFC;
+  cursor: pointer;
+  user-select: none;
+}
+.ogc-spot-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+.ogc-spot-impact-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+}
+.ogc-spot-impact-flash.burst-SSR {
+  background: radial-gradient(circle at 50% 44%, #FFFFFF 0%, #FDE047 26%, rgba(232, 121, 249, 0.82) 56%, rgba(34, 211, 238, 0.45) 82%, transparent 100%);
+  animation: ogcSpotFlashAnim 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.ogc-spot-impact-flash.burst-SR {
+  background: radial-gradient(circle at 50% 44%, #FAF5FF 0%, rgba(192, 132, 252, 0.85) 42%, rgba(126, 34, 206, 0.35) 78%, transparent 100%);
+  animation: ogcSpotFlashAnim 0.48s ease-out forwards;
+}
+.ogc-spot-impact-flash.burst-R {
+  background: radial-gradient(circle at 50% 44%, rgba(224, 242, 254, 0.72) 0%, rgba(56, 189, 248, 0.28) 52%, transparent 100%);
+  animation: ogcSpotFlashAnim 0.34s ease-out forwards;
+}
+.ogc-spot-top-progress {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.ogc-spot-count-badge {
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: rgba(9, 13, 26, 0.86);
+  border: 1.5px solid rgba(148, 163, 184, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  color: #F8FAFC;
+}
+.ogc-spot-pips {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ogc-spot-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(51, 65, 85, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.ogc-spot-pip.current {
+  transform: scale(1.42);
+}
+.ogc-spot-pip.seen-R {
+  background: #38BDF8;
+  border-color: #BAE6FD;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+}
+.ogc-spot-pip.seen-SR {
+  background: #C084FC;
+  border-color: #F5D0FE;
+  box-shadow: 0 0 12px rgba(192, 132, 252, 0.9);
+}
+.ogc-spot-pip.seen-SSR {
+  background: conic-gradient(from 0deg, #FDE047, #E879F9, #22D3EE, #FDE047);
+  border-color: #FFFFFF;
+  box-shadow: 0 0 16px #FDE047, 0 0 22px rgba(232, 121, 249, 0.9);
+}
+.ogc-spot-center-wrap {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  max-width: min(680px, 95vw);
+}
+.ogc-spot-center-wrap.card-enter {
+  animation: ogcSpotCardBurstIn 0.44s cubic-bezier(0.2, 1.12, 0.32, 1);
+}
+.ogc-spot-tarot-card {
+  position: relative;
+  width: 320px;
+  height: 440px;
+  max-height: min(440px, 54vh);
+  border-radius: 16px;
+  padding: 12px 12px 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
+}
+.ogc-spot-tarot-card.tier-R {
+  background: linear-gradient(165deg, #0F233A 0%, #0B1628 58%, #07101D 100%);
+  border: 2.5px solid #67E8F9;
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.42), inset 0 0 0 2px rgba(186, 230, 253, 0.25), 0 22px 52px rgba(0, 0, 0, 0.85);
+}
+.ogc-spot-tarot-card.tier-SR {
+  background: linear-gradient(165deg, #2E1065 0%, #1E133E 54%, #120B29 100%);
+  border: 3px solid #E9D5FF;
+  box-shadow: 0 0 42px rgba(192, 132, 252, 0.68), 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 0 2px rgba(250, 204, 21, 0.45), 0 24px 58px rgba(0, 0, 0, 0.88);
+}
+.ogc-spot-tarot-card.tier-SSR {
+  background:
+    linear-gradient(165deg, #1E1038 0%, #2D0C3A 48%, #160A28 100%) padding-box,
+    linear-gradient(135deg, #FDE047 0%, #F472B6 28%, #22D3EE 58%, #A855F7 82%, #FDE047 100%) border-box;
+  border: 3.5px solid transparent;
+  box-shadow: 0 0 54px rgba(253, 224, 71, 0.68), 0 0 76px rgba(232, 121, 249, 0.52), 0 26px 64px rgba(0, 0, 0, 0.92);
+}
+.ogc-spot-tarot-card.tier-SSR::after,
+.ogc-spot-tarot-card.tier-SR::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, transparent 26%, rgba(255, 255, 255, 0.34) 49%, transparent 72%);
+  animation: ogcSheen 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.ogc-spot-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+}
+.ogc-spot-rarity-pill {
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.ogc-spot-rarity-pill.tier-SSR {
+  background: linear-gradient(90deg, #FDE047 0%, #F472B6 48%, #22D3EE 100%);
+  color: #090D16;
+  box-shadow: 0 0 16px rgba(253, 224, 71, 0.8);
+}
+.ogc-spot-rarity-pill.tier-SR {
+  background: linear-gradient(90deg, #C084FC 0%, #FDE047 100%);
+  color: #1E1038;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.75);
+}
+.ogc-spot-rarity-pill.tier-R {
+  background: linear-gradient(90deg, #38BDF8 0%, #CBD5E1 100%);
+  color: #081220;
+}
+.ogc-spot-new-tag {
+  padding: 2.5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #EF4444 0%, #991B1B 100%);
+  border: 1.5px solid #FDE047;
+  color: #FEF08A;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+}
+.ogc-spot-art-frame {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  margin: 8px 0;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.16) 0%, rgba(9, 12, 24, 0.94) 100%);
+}
+.ogc-spot-art-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ogc-spot-card-foot {
+  width: 100%;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ogc-spot-card-title {
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.25;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+.ogc-spot-card-sub {
+  font-size: 12px;
+  font-weight: 800;
+  color: #FDE047;
+}
+.ogc-spot-dest-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92) 0%, rgba(49, 46, 129, 0.92) 50%, rgba(15, 23, 42, 0.92) 100%);
+  border: 1.5px solid rgba(103, 232, 249, 0.72);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+  color: #E0F2FE;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
+  max-width: min(640px, 92vw);
+}
+.ogc-spot-controls {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ogc-spot-btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ogc-spot-next-btn {
+  appearance: none;
+  min-width: 196px;
+  padding: 10px 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FDE047 0%, #F59E0B 52%, #EA580C 100%);
+  border: 2px solid #FFFBEB;
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.65), 0 8px 20px rgba(0, 0, 0, 0.75);
+  color: #1C1002;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.ogc-spot-next-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+}
+.ogc-spot-tap-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94A3B8;
+  letter-spacing: 0.6px;
+}
+
+@keyframes ogcTenPulse {
+  0%, 100% { box-shadow: 0 6px 22px rgba(220, 38, 38, 0.55), 0 0 12px rgba(253, 224, 71, 0.35), inset 0 0 0 2px rgba(254, 240, 138, 0.45); }
+  50%      { box-shadow: 0 6px 28px rgba(239, 68, 68, 0.85), 0 0 24px rgba(253, 224, 71, 0.78), inset 0 0 0 2px rgba(255, 255, 255, 0.72); }
+}
+@keyframes ogcSpotFlashAnim {
+  0%   { opacity: 0.96; }
+  100% { opacity: 0; }
+}
+@keyframes ogcSpotCardBurstIn {
+  0%   { opacity: 0; transform: scale(0.72) translateY(28px) rotateY(-24deg); }
+  65%  { opacity: 1; transform: scale(1.03) translateY(-4px) rotateY(4deg); }
+  100% { opacity: 1; transform: scale(1) translateY(0) rotateY(0deg); }
+}
 @keyframes ogcFadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
 @keyframes ogcFloatBob {
   0%, 100% { transform: translate(-50%, -50%); }
-  50%      { transform: translate(-50%, -42%); }
+  50%      { transform: translate(-50%, -44%); }
 }
 @keyframes ogcSheen {
   0%   { transform: translateX(-115%); }
@@ -4369,12 +5380,15 @@
   100% { transform: translateX(135%); }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 960px) {
+  .ogc-pp-shell { height: auto; max-height: 95vh; overflow-y: auto; }
+  .ogc-pp-body { grid-template-columns: 1fr; }
+  .ogc-pp-left-rail { flex-direction: row; overflow-x: auto; padding: 8px; }
+  .ogc-pp-banner-tab { min-width: 170px; }
+  .ogc-pp-banner-tab.active { transform: translateY(-2px); }
+  .ogc-pp-diamond-ptr { display: none !important; }
   .ogc-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ogc-style-pills { grid-template-columns: 1fr; }
-  .ogc-featured-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ogc-cta-row { grid-template-columns: 1fr; }
-  .ogc-comic-banner { font-size: 18px; padding: 8px 16px; }
+  .ogc-spot-tarot-card { width: 280px; height: 376px; }
 }
 `;
     document.head.appendChild(style);
@@ -4386,6 +5400,7 @@
   function executeStandalonePull(count, hallOpts) {
     const lang = getLang();
     const ctx = getPlayerContext();
+    const unlimitedPts = isUnlimitedStarlight();
     const cost = count === 10
       ? (Number(hallOpts && hallOpts.tenCost) || ctx.tenCost || MVP_TEN_COST)
       : (Number(hallOpts && hallOpts.singleCost) || ctx.singleCost || MVP_SINGLE_COST);
@@ -4393,7 +5408,7 @@
       ? Number(hallOpts.points)
       : ctx.points;
 
-    if (currentPoints < cost) {
+    if (!unlimitedPts && currentPoints < cost) {
       return {
         ok: false,
         reason: pickTrilingual(
@@ -4405,13 +5420,19 @@
       };
     }
 
-    let nextPoints = currentPoints - cost;
+    let nextPoints = unlimitedPts ? currentPoints : (currentPoints - cost);
     try {
       const st = global.DioramaState;
-      if (st && typeof st.addPoints === 'function') {
-        st.addPoints(-cost, 'gacha_wish');
+      if (st) {
+        if (typeof st.spendPoints === 'function') {
+          st.spendPoints(cost, 'gacha_wish');
+        } else if (!unlimitedPts && typeof st.addPoints === 'function') {
+          st.addPoints(-cost, 'gacha_wish');
+        }
         const updatedRaw = st.raw || st.state || {};
-        if (Number.isFinite(Number(updatedRaw.points))) nextPoints = Math.max(0, Math.floor(Number(updatedRaw.points)));
+        if (!unlimitedPts && Number.isFinite(Number(updatedRaw.points))) {
+          nextPoints = Math.max(0, Math.floor(Number(updatedRaw.points)));
+        }
       }
     } catch (_) {}
 
@@ -4525,14 +5546,595 @@
       }
     } catch (_) {}
 
+    broadcastGachaRewardsClaimed(pulls);
+    try {
+      Object.defineProperty(pulls, '_oasisBroadcasted', { value: true, enumerable: false });
+    } catch (_) {}
+
     return { ok: true, results: pulls, nextPityCount: pity, nextPoints, pityMax };
   }
 
   // ---------------------------------------------------------------------------
-  // Fullscreen Pure Canvas Shooting-Star & 3D Golden-Card Reveal (`playSummon`)
+  // 60fps Canvas2D Spotlight Backdrop & Custom Illustrated Collector Card Art
+  // ---------------------------------------------------------------------------
+  function startSpotlightBackdropLoop(canvas, getCurItem) {
+    if (!canvas || typeof canvas.getContext !== 'function') return { stop() {} };
+    let ctx = null;
+    try { ctx = canvas.getContext('2d'); } catch (_) {}
+    if (!ctx) return { stop() {} };
+
+    let running = true;
+    let rafId = null;
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    const particles = Array.from({ length: 56 }, (_, i) => ({
+      x: ((i * 67 + 13) % 100) / 100,
+      y: ((i * 43 + 29) % 100) / 100,
+      r: 1.6 + (i % 4) * 1.15,
+      vy: 0.035 + (i % 5) * 0.014,
+      vx: (i % 2 === 0 ? 1 : -1) * (0.012 + (i % 3) * 0.008),
+      rot: i * 0.5,
+      kind: i % 4 === 0 ? 'petal' : 'star',
+    }));
+
+    function frame(nowRaw) {
+      if (!running) return;
+      const now = Number.isFinite(nowRaw) ? nowRaw : Date.now();
+      const t = (now - t0) / 1000;
+      const dpr = clamp(global.devicePixelRatio || 1, 1, 2);
+      const cw = Math.max(320, canvas.clientWidth || global.innerWidth || 1120);
+      const ch = Math.max(240, canvas.clientHeight || global.innerHeight || 680);
+      if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+      }
+
+      const item = (typeof getCurItem === 'function' ? getCurItem() : null) || { rarity: 'R' };
+      const rar = item.rarity || 'R';
+      const cx = cw * 0.5;
+      const cy = ch * 0.45;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1) Deep Cursed-Astral Sanctuary Backdrop
+      const bg = ctx.createRadialGradient(cx, cy, 24, cx, cy, Math.max(cw, ch) * 0.8);
+      if (rar === 'SSR') {
+        bg.addColorStop(0, '#3B1045');
+        bg.addColorStop(0.38, '#1B103A');
+        bg.addColorStop(0.75, '#090919');
+        bg.addColorStop(1, '#03040A');
+      } else if (rar === 'SR') {
+        bg.addColorStop(0, '#2B1254');
+        bg.addColorStop(0.45, '#130D2E');
+        bg.addColorStop(1, '#04060E');
+      } else {
+        bg.addColorStop(0, '#0D2A3F');
+        bg.addColorStop(0.5, '#081526');
+        bg.addColorStop(1, '#03060C');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2) Live 60fps Radial God-Rays
+      const rayCount = rar === 'SSR' ? 32 : (rar === 'SR' ? 24 : 16);
+      ctx.save();
+      ctx.translate(cx, cy);
+      for (let i = 0; i < rayCount; i++) {
+        const ang = (i / rayCount) * Math.PI * 2 + t * (rar === 'SSR' ? 0.22 : 0.12);
+        const spread = rar === 'SSR' ? 0.042 : 0.032;
+        const rOut = Math.max(cw, ch) * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang - spread) * rOut, Math.sin(ang - spread) * rOut);
+        ctx.lineTo(Math.cos(ang + spread) * rOut, Math.sin(ang + spread) * rOut);
+        ctx.closePath();
+        if (rar === 'SSR') {
+          ctx.fillStyle = i % 3 === 0
+            ? 'rgba(253, 224, 71, 0.085)'
+            : (i % 3 === 1 ? 'rgba(232, 121, 249, 0.075)' : 'rgba(34, 211, 238, 0.075)');
+        } else if (rar === 'SR') {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(192, 132, 252, 0.075)' : 'rgba(250, 204, 21, 0.05)';
+        } else {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.055)';
+        }
+        ctx.fill();
+      }
+
+      // Rotating arcane halo rings behind the Tarot card
+      ctx.strokeStyle = rar === 'SSR' ? 'rgba(253, 224, 71, 0.36)' : (rar === 'SR' ? 'rgba(192, 132, 252, 0.32)' : 'rgba(103, 232, 249, 0.24)');
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(cw, ch) * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // SSR Kokusen Lightning Arcs crackling outward!
+      if (rar === 'SSR') {
+        for (let b = 0; b < 5; b++) {
+          const ba = t * 1.9 + (b / 5) * Math.PI * 2;
+          ctx.strokeStyle = b % 2 === 0 ? 'rgba(253, 224, 71, 0.65)' : 'rgba(232, 121, 249, 0.62)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          let rx = Math.cos(ba) * 140;
+          let ry = Math.sin(ba) * 180;
+          ctx.moveTo(rx, ry);
+          for (let s = 1; s <= 4; s++) {
+            const nx = Math.cos(ba + Math.sin(t * 14 + b + s) * 0.14) * (140 + s * 46);
+            const ny = Math.sin(ba + Math.cos(t * 12 + b + s) * 0.14) * (180 + s * 42);
+            ctx.lineTo(nx, ny);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 3) Floating Stardust & Sakura Petals
+      particles.forEach((p, idx) => {
+        const px = ((p.x + Math.sin(t * 1.5 + p.rot) * p.vx * 3) % 1 + 1) % 1 * cw;
+        const py = ((p.y - t * p.vy) % 1 + 1) % 1 * ch;
+        const alpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.6 + p.rot));
+        const col = rar === 'SSR'
+          ? ['#FDE047', '#F472B6', '#67E8F9', '#FFFBEB'][idx % 4]
+          : (rar === 'SR' ? ['#E9D5FF', '#FDE047', '#F472B6'][idx % 3] : ['#67E8F9', '#A7F3D0', '#E0F2FE'][idx % 3]);
+        if (p.kind === 'petal' && rar !== 'R') {
+          drawStylizedLeaf(ctx, px, py, p.r * 3.1, t * 2 + p.rot, col, '#FFFFFF', alpha * 0.85);
+        } else {
+          drawSparkleStar(ctx, px, py, p.r * 2.4, t * 2.2 + p.rot, col, alpha);
+        }
+      });
+
+      ctx.restore();
+      if (typeof global.requestAnimationFrame === 'function') {
+        rafId = global.requestAnimationFrame(frame);
+      }
+    }
+
+    frame((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+    return {
+      stop() {
+        running = false;
+        if (rafId != null && typeof global.cancelAnimationFrame === 'function') {
+          try { global.cancelAnimationFrame(rafId); } catch (_) {}
+        }
+        rafId = null;
+      },
+    };
+  }
+
+  function startSpotlightCardArtLoop(canvas, getCurItem) {
+    if (!canvas || typeof canvas.getContext !== 'function') return { stop() {} };
+    let ctx = null;
+    try { ctx = canvas.getContext('2d'); } catch (_) {}
+    if (!ctx) return { stop() {} };
+
+    let running = true;
+    let rafId = null;
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+
+    function frame(nowRaw) {
+      if (!running) return;
+      const now = Number.isFinite(nowRaw) ? nowRaw : Date.now();
+      const t = (now - t0) / 1000;
+      const dpr = clamp(global.devicePixelRatio || 1, 1, 2);
+      const w = Math.max(220, canvas.clientWidth || 288);
+      const h = Math.max(180, canvas.clientHeight || 268);
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+
+      const item = (typeof getCurItem === 'function' ? getCurItem() : null) || {};
+      const idStr = String(item.outfitId || item.baseId || item.id || '');
+      const rar = item.rarity || 'R';
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Rich inner sanctuary vignette
+      const bg = ctx.createRadialGradient(cx, cy - 12, 12, cx, cy, Math.max(w, h) * 0.72);
+      if (rar === 'SSR') {
+        bg.addColorStop(0, '#4C1D95');
+        bg.addColorStop(0.55, '#1E1B4B');
+        bg.addColorStop(1, '#090914');
+      } else if (rar === 'SR') {
+        bg.addColorStop(0, '#3B0764');
+        bg.addColorStop(0.6, '#171033');
+        bg.addColorStop(1, '#090914');
+      } else {
+        bg.addColorStop(0, '#0F344C');
+        bg.addColorStop(0.65, '#0B192C');
+        bg.addColorStop(1, '#060D18');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Ornate Tarot Corner Filigree & Rotating Sacred Geometry Circle
+      ctx.save();
+      ctx.translate(cx, cy - 6);
+      ctx.rotate(t * 0.35);
+      ctx.strokeStyle = rar === 'SSR' ? 'rgba(253, 224, 71, 0.45)' : (rar === 'SR' ? 'rgba(216, 180, 254, 0.38)' : 'rgba(103, 232, 249, 0.30)');
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(w, h) * 0.38, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * Math.min(w, h) * 0.31, Math.sin(a) * Math.min(w, h) * 0.31);
+        ctx.lineTo(Math.cos(a) * Math.min(w, h) * 0.41, Math.sin(a) * Math.min(w, h) * 0.41);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Custom High-Detail Artwork per Item Kind!
+      if (idStr.includes('outfit_091')) {
+        // 🪽 Six-Wing Golden Seraph Regalia + Radiant Halo + Celestial Robes!
+        ctx.save();
+        ctx.translate(cx, cy + 4);
+        for (let side = -1; side <= 1; side += 2) {
+          for (let wingIdx = 0; wingIdx < 3; wingIdx++) {
+            ctx.save();
+            ctx.scale(side, 1);
+            const flap = Math.sin(t * 2.8 + wingIdx * 0.55) * 0.09;
+            ctx.rotate(-0.48 + wingIdx * 0.36 + flap);
+            const wg = ctx.createLinearGradient(8, 0, 118, -26);
+            wg.addColorStop(0, '#FFFBEB');
+            wg.addColorStop(0.48, '#FDE047');
+            wg.addColorStop(0.85, '#38BDF8');
+            wg.addColorStop(1, 'rgba(168, 85, 247, 0.15)');
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.moveTo(10, -8);
+            ctx.quadraticCurveTo(68, -48, 116 - wingIdx * 11, -18 + wingIdx * 10);
+            ctx.quadraticCurveTo(72, 12, 12, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        // Starlight Crown Halo
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -64 + Math.sin(t * 3) * 3, 28, 7.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        drawSparkleStar(ctx, 0, -78 + Math.sin(t * 3) * 3, 12, t * 1.6, '#FFFBEB', 0.95);
+        // Royal White-Gold Seraph Vestments
+        const rg = ctx.createLinearGradient(0, -44, 0, 68);
+        rg.addColorStop(0, '#FFFBEB');
+        rg.addColorStop(0.45, '#FDE68A');
+        rg.addColorStop(1, '#6D28D9');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(0, -44);
+        ctx.lineTo(36, 62);
+        ctx.lineTo(0, 48);
+        ctx.lineTo(-36, 62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      } else if (idStr.includes('outfit_096')) {
+        // ⚡ Night Sovereign Black-Flash Kokusen Cloak & Crimson Lightning Blades!
+        ctx.save();
+        ctx.translate(cx, cy + 6);
+        const aura = ctx.createRadialGradient(0, -8, 8, 0, -8, 98);
+        aura.addColorStop(0, 'rgba(239, 68, 68, 0.72)');
+        aura.addColorStop(0.55, 'rgba(17, 24, 39, 0.85)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -8, 98, 0, Math.PI * 2);
+        ctx.fill();
+        // Billowing Sovereign Cloak
+        const cg = ctx.createLinearGradient(-48, -52, 48, 68);
+        cg.addColorStop(0, '#09090B');
+        cg.addColorStop(0.6, '#450A0A');
+        cg.addColorStop(1, '#DC2626');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.moveTo(0, -52);
+        ctx.quadraticCurveTo(52, -8, 56 + Math.sin(t * 4) * 6, 64);
+        ctx.lineTo(0, 48);
+        ctx.lineTo(-56 - Math.cos(t * 4) * 6, 64);
+        ctx.quadraticCurveTo(-52, -8, 0, -52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // Crackling Black-Flash (`黒閃`) bolts!
+        for (let b = 0; b < 6; b++) {
+          const ba = t * 3.1 + (b / 6) * Math.PI * 2;
+          ctx.strokeStyle = '#EF4444';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ba) * 18, Math.sin(ba) * 18 - 8);
+          ctx.lineTo(Math.cos(ba + 0.2) * 58, Math.sin(ba + 0.2) * 58 - 10);
+          ctx.lineTo(Math.cos(ba - 0.12) * 96, Math.sin(ba - 0.12) * 86 - 6);
+          ctx.stroke();
+          ctx.strokeStyle = '#09090B';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (idStr.includes('outfit_101')) {
+        // 🗡️ Nine-Heavens Sword Immortal Robe + 6 Orbiting Spirit Flying-Swords & Aurora Ribbons!
+        ctx.save();
+        ctx.translate(cx, cy + 4);
+        // Flowing Aurora Galaxy Silk Ribbon
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.78)';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-78, 22 + Math.sin(t * 3) * 8);
+        ctx.bezierCurveTo(-42, -68, 42, -68, 78, 22 + Math.cos(t * 3) * 8);
+        ctx.stroke();
+        // Immortal Robe
+        const ig = ctx.createLinearGradient(0, -48, 0, 64);
+        ig.addColorStop(0, '#ECFEFF');
+        ig.addColorStop(0.5, '#38BDF8');
+        ig.addColorStop(1, '#1E3A8A');
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.moveTo(0, -46);
+        ctx.lineTo(38, 62);
+        ctx.lineTo(0, 50);
+        ctx.lineTo(-38, 62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        // 6 Orbiting Spirit Swords!
+        for (let s = 0; s < 6; s++) {
+          const sa = (s / 6) * Math.PI * 2 + t * 1.8;
+          const sx = Math.cos(sa) * 78;
+          const sy = Math.sin(sa) * 42 - 6;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(sa + Math.PI * 0.5);
+          ctx.fillStyle = '#67E8F9';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -24);
+          ctx.lineTo(5, 8);
+          ctx.lineTo(0, 14);
+          ctx.lineTo(-5, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FDE047';
+          ctx.fillRect(-8, 6, 16, 3.5);
+          ctx.restore();
+        }
+        ctx.restore();
+      } else if (idStr.includes('outfit_107')) {
+        // 🛸 Cyber Deity Neon Funnel Mecha & Blazing Phoenix Aurora Wings!
+        ctx.save();
+        ctx.translate(cx, cy + 4);
+        for (let side = -1; side <= 1; side += 2) {
+          for (let f = 0; f < 3; f++) {
+            ctx.save();
+            ctx.scale(side, 1);
+            const hoverY = Math.sin(t * 3.4 + f) * 5;
+            ctx.translate(54 + f * 18, -38 + f * 26 + hoverY);
+            ctx.rotate(0.35 + f * 0.12);
+            ctx.fillStyle = f % 2 === 0 ? '#22D3EE' : '#F472B6';
+            ctx.strokeStyle = '#FEF08A';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -16);
+            ctx.lineTo(9, 10);
+            ctx.lineTo(0, 6);
+            ctx.lineTo(-9, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        const mg = ctx.createLinearGradient(0, -48, 0, 62);
+        mg.addColorStop(0, '#22D3EE');
+        mg.addColorStop(0.5, '#7C3AED');
+        mg.addColorStop(1, '#EC4899');
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.moveTo(0, -48);
+        ctx.lineTo(36, -12);
+        ctx.lineTo(28, 60);
+        ctx.lineTo(-28, 60);
+        ctx.lineTo(-36, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      } else if (item.kind === 'legendary_pet_ticket' || idStr.includes('legendary_pet_diy_ticket')) {
+        // 📜 Glowing Arcane Rune Scroll & Code-Soul Seal!
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.sin(t * 2) * 0.04);
+        const sg = ctx.createLinearGradient(-56, -68, 56, 68);
+        sg.addColorStop(0, '#FEF3C7');
+        sg.addColorStop(0.5, '#FDE68A');
+        sg.addColorStop(1, '#F59E0B');
+        ctx.fillStyle = sg;
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        traceRoundRect(ctx, -54, -64, 108, 128, 10);
+        ctx.fill();
+        ctx.stroke();
+        // Scroll Wooden Rollers
+        ctx.fillStyle = '#92400E';
+        ctx.fillRect(-64, -70, 128, 12);
+        ctx.fillRect(-64, 58, 128, 12);
+        // Glowing Purple-Cyan Code Seal
+        ctx.fillStyle = '#581C87';
+        ctx.font = '900 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('soul.forge(SSR)', 0, -34);
+        ctx.fillText('16x16 PIXEL AST', 0, -18);
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath();
+        ctx.arc(0, 18, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFBEB';
+        ctx.font = '900 16px Georgia, serif';
+        ctx.fillText('SR+', 0, 23);
+        ctx.restore();
+      } else if (item.isPhysicalTicket || item.kind === 'lucky_ticket' || idStr.includes('lucky_swag_ticket')) {
+        // 🎁 Holographic Golden VIP Physical Merch Ticket (`OASIS-GIFT`)!
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.12 + Math.sin(t * 2.2) * 0.05);
+        const tg = ctx.createLinearGradient(-96, -48, 96, 48);
+        tg.addColorStop(0, '#FFFBEB');
+        tg.addColorStop(0.35, '#FDE047');
+        tg.addColorStop(0.7, '#F59E0B');
+        tg.addColorStop(1, '#EC4899');
+        ctx.fillStyle = tg;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        traceRoundRect(ctx, -96, -48, 192, 96, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(-86, -38, 172, 76);
+        ctx.fillStyle = '#451A03';
+        ctx.font = '900 12px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('★ VIP MERCH VOUCHER ★', 0, -16);
+        ctx.font = '900 22px "PingFang SC", sans-serif';
+        ctx.fillText('🎁 OASIS-GIFT', 0, 14);
+        ctx.restore();
+      } else if (item.kind === 'pet') {
+        // 🐾 Animated Guardian Companion Beast with Elemental Aura!
+        const auraHex = item.auraHex || (rar === 'SSR' ? '#F59E0B' : (rar === 'SR' ? '#C084FC' : '#38BDF8'));
+        const ag = ctx.createRadialGradient(cx, cy, 8, cx, cy, 88);
+        ag.addColorStop(0, auraHex);
+        ag.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.save();
+        ctx.globalAlpha = 0.45 + 0.15 * Math.sin(t * 3);
+        ctx.fillStyle = ag;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (item.petSpecies === 'capybara') {
+          drawZenCapybaraHero(ctx, cx, cy + 8 + Math.sin(t * 3) * 4, 0.72, {
+            tSec: t, nodAngle: Math.sin(t * 2.5) * 0.06, sheenProgress: (t * 0.7) % 1, yuzuLift: 0.1, yuzuGlow: 0.8, yuzuSplit: 0, grinMode: true,
+          });
+        } else if (item.petSpecies === 'shiba') {
+          drawLobbyCorgiHero(ctx, cx, cy + 12, 0.92, 'happy', t);
+        } else {
+          // Illustrated Chibi Guardian Medallion + Orbiting Elemental Orbs
+          ctx.save();
+          ctx.translate(cx, cy + Math.sin(t * 3.2) * 5);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.strokeStyle = auraHex;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 52, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '56px "Apple Color Emoji", "Segoe UI Emoji", "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.petEmoji || item.icon || '🦊', 0, 4);
+          ctx.restore();
+        }
+        for (let o = 0; o < 4; o++) {
+          const oa = t * 2.2 + (o / 4) * Math.PI * 2;
+          drawSparkleStar(ctx, cx + Math.cos(oa) * 76, cy + Math.sin(oa) * 52, 9, oa, '#FFFBEB', 0.92);
+        }
+      } else {
+        // 👗 / 🎀 Storybook Fashion Boutique Pedestal Showcase!
+        ctx.save();
+        ctx.translate(cx, cy + 44);
+        const pg = ctx.createLinearGradient(-64, 0, 64, 18);
+        pg.addColorStop(0, '#334155');
+        pg.addColorStop(0.5, rar === 'SR' ? '#E9D5FF' : '#BAE6FD');
+        pg.addColorStop(1, '#334155');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 64, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Spotlight cone + floating emblem
+        const spot = ctx.createLinearGradient(cx, 12, cx, cy + 44);
+        spot.addColorStop(0, rar === 'SR' ? 'rgba(232, 121, 249, 0.36)' : 'rgba(103, 232, 249, 0.28)');
+        spot.addColorStop(1, 'rgba(255, 255, 255, 0.03)');
+        ctx.fillStyle = spot;
+        ctx.beginPath();
+        ctx.moveTo(cx - 26, 10);
+        ctx.lineTo(cx + 26, 10);
+        ctx.lineTo(cx + 62, cy + 44);
+        ctx.lineTo(cx - 62, cy + 44);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy - 8 + Math.sin(t * 2.8) * 5);
+        ctx.font = '64px "Apple Color Emoji", "Segoe UI Emoji", "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.icon || '✨', 0, 0);
+        ctx.restore();
+      }
+
+      // Corner star glints
+      drawSparkleStar(ctx, 22, 22, 8, t * 1.8, '#FFFBEB', 0.8);
+      drawSparkleStar(ctx, w - 22, 22, 8, -t * 1.8, '#FFFBEB', 0.8);
+      ctx.restore();
+
+      if (typeof global.requestAnimationFrame === 'function') {
+        rafId = global.requestAnimationFrame(frame);
+      }
+    }
+
+    frame((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+    return {
+      stop() {
+        running = false;
+        if (rafId != null && typeof global.cancelAnimationFrame === 'function') {
+          try { global.cancelAnimationFrame(rafId); } catch (_) {}
+        }
+        rafId = null;
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fullscreen Pure Canvas Shooting-Star, One-by-One Spotlight & Summary Reveal
   // ---------------------------------------------------------------------------
   function closeCinema(invokeOnDone) {
-    if (!activeSession) return;
+    stopGachaPriorityRevealSfxIfActive();
+    if (!activeSession) {
+      if (typeof document !== 'undefined') {
+        const hallBp = document.getElementById('ogc-hall-open-backpack-btn');
+        if (hallBp) hallBp.id = 'ogc-open-backpack-btn';
+      }
+      return;
+    }
     const sess = activeSession;
     activeSession = null;
 
@@ -4541,9 +6143,19 @@
       sess.timers = [];
     }
     if (sess.cinemaCtrl) sess.cinemaCtrl.stop();
+    if (sess.spotBgCtrl) sess.spotBgCtrl.stop();
+    if (sess.spotArtCtrl) sess.spotArtCtrl.stop();
+    if (sess.spotKeyHandler && typeof document !== 'undefined') {
+      try { document.removeEventListener('keydown', sess.spotKeyHandler); } catch (_) {}
+      sess.spotKeyHandler = null;
+    }
     if (sess.audio) sess.audio.stopAll();
     if (sess.overlay && sess.overlay.parentNode) {
       sess.overlay.parentNode.removeChild(sess.overlay);
+    }
+    if (typeof document !== 'undefined') {
+      const hallBp = document.getElementById('ogc-hall-open-backpack-btn');
+      if (hallBp) hallBp.id = 'ogc-open-backpack-btn';
     }
     restoreMapBgmIfIdle();
     if (invokeOnDone && sess.opts && typeof sess.opts.onDone === 'function') {
@@ -4561,6 +6173,15 @@
     const lang = getLang();
     const list = Array.isArray(rawResults) ? rawResults : (rawResults ? [rawResults] : []);
     if (list.length === 0) return null;
+
+    // Broadcast claimed gacha rewards to Backpack when real pull (deduplicated with executeStandalonePull)
+    if (!opts.isDemo && !opts._rewardsBroadcasted && !(Array.isArray(rawResults) && rawResults._oasisBroadcasted)) {
+      broadcastGachaRewardsClaimed(list);
+    }
+
+    // Shift Hall backpack button ID temporarily while Cinema is mounted so #ogc-open-backpack-btn resolves to Cinema's active button
+    const bgHallBpBtn = document.querySelector(`#${HALL_OVERLAY_ID} #ogc-open-backpack-btn`);
+    if (bgHallBpBtn) bgHallBpBtn.id = 'ogc-hall-open-backpack-btn';
 
     const items = list.map((it, idx) => localizeItem(normalizePullItem(it, idx), lang));
     const highest = resolveHighestRarity(items);
@@ -4618,7 +6239,7 @@
       return id;
     }
 
-    // Pure CSS/Canvas theater overlay — ZERO external media files!
+    // Pure CSS/Canvas theater overlay — ZERO external media/gacha/* files!
     const overlay = document.createElement('div');
     overlay.id = CINEMA_OVERLAY_ID;
     overlay.setAttribute('role', 'dialog');
@@ -4655,31 +6276,245 @@
 
     const skipBtn = document.createElement('button');
     skipBtn.type = 'button';
+    skipBtn.id = 'ogc-skip-to-summary-btn';
     skipBtn.className = 'ogc-skip-btn';
-    skipBtn.textContent = pickTrilingual('跳过 ⏭', 'Skip ⏭', 'スキップ ⏭', lang);
+    skipBtn.textContent = pickTrilingual('跳过 ▸▸', 'Skip ▸▸', 'スキップ ▸▸', lang);
 
     overlay.appendChild(stage);
     overlay.appendChild(skipBtn);
     document.body.appendChild(overlay);
 
     const audio = createAudioEngine();
-    let revealed = false;
+    // Phase flow: 'OPENING' -> 'SPOTLIGHT' (1-by-1 reveal) -> 'SUMMARY' (full grid)
+    let stagePhase = 'OPENING';
+    let spotlightIdx = 0;
 
-    function transitionToRevealStage(wasSkipped) {
-      if (revealed) return;
-      revealed = true;
+    function cleanupSpotlightStage() {
+      if (sess.spotBgCtrl) {
+        sess.spotBgCtrl.stop();
+        sess.spotBgCtrl = null;
+      }
+      if (sess.spotArtCtrl) {
+        sess.spotArtCtrl.stop();
+        sess.spotArtCtrl = null;
+      }
+      if (sess.spotKeyHandler && typeof document !== 'undefined') {
+        try { document.removeEventListener('keydown', sess.spotKeyHandler); } catch (_) {}
+        sess.spotKeyHandler = null;
+      }
+      const existingSpot = overlay.querySelector('#ogc-single-spotlight-stage');
+      if (existingSpot && existingSpot.parentNode) existingSpot.parentNode.removeChild(existingSpot);
+    }
+
+    function enterSummaryGridStage(revealAllImmediately) {
+      if (stagePhase === 'SUMMARY') return;
+      stagePhase = 'SUMMARY';
       sessionTimers.forEach(t => clearTimeout(t));
       sessionTimers.length = 0;
       if (sess.cinemaCtrl) sess.cinemaCtrl.stop();
+      cleanupSpotlightStage();
+      stopGachaPriorityRevealSfxIfActive();
       if (skipBtn.parentNode) skipBtn.parentNode.removeChild(skipBtn);
-      stage.remove();
-      renderRevealStage(Boolean(wasSkipped));
+      if (stage.parentNode) stage.remove();
+      renderRevealStage(Boolean(revealAllImmediately));
+    }
+
+    function renderSingleCardSpotlightStage(startIdx = 0) {
+      if (stagePhase === 'SUMMARY' || stagePhase === 'SPOTLIGHT') return;
+      stagePhase = 'SPOTLIGHT';
+      sessionTimers.forEach(t => clearTimeout(t));
+      sessionTimers.length = 0;
+      if (sess.cinemaCtrl) sess.cinemaCtrl.stop();
+      audio.stopAll();
+      if (stage.parentNode) stage.remove();
+
+      skipBtn.textContent = pickTrilingual('跳过全部展示 ▸▸', 'Skip All ▸▸', '一括結果へ ▸▸', lang);
+      spotlightIdx = clamp(startIdx, 0, items.length - 1);
+
+      const spotEl = document.createElement('div');
+      spotEl.id = 'ogc-single-spotlight-stage';
+      spotEl.innerHTML = `
+        <canvas class="ogc-spot-bg-canvas"></canvas>
+        <div class="ogc-spot-impact-flash" id="ogc-spot-flash"></div>
+
+        <div class="ogc-spot-top-progress">
+          <div class="ogc-spot-count-badge" id="ogc-spot-count-badge"></div>
+          <div class="ogc-spot-pips" id="ogc-spot-pips"></div>
+        </div>
+
+        <div class="ogc-spot-center-wrap" id="ogc-spot-center-wrap">
+          <div class="ogc-spot-tarot-card" id="ogc-spot-tarot-card">
+            <div class="ogc-spot-card-top" id="ogc-spot-card-top"></div>
+            <div class="ogc-spot-art-frame">
+              <canvas class="ogc-spot-art-canvas" id="ogc-spot-art-canvas"></canvas>
+            </div>
+            <div class="ogc-spot-card-foot">
+              <div class="ogc-spot-card-title" id="ogc-spot-card-title"></div>
+              <div class="ogc-spot-card-sub" id="ogc-spot-card-sub"></div>
+            </div>
+          </div>
+          <div class="ogc-spot-dest-pill" id="ogc-spot-dest-pill"></div>
+        </div>
+
+        <div class="ogc-spot-controls">
+          <div class="ogc-spot-btn-row" id="ogc-spot-btn-row">
+            <button type="button" class="ogc-spot-next-btn" id="ogc-spot-next-btn"></button>
+          </div>
+          <div class="ogc-spot-tap-hint" id="ogc-spot-tap-hint">${esc(pickTrilingual('轻点屏幕任意处 / 按空格键揭晓下一张 · 右上角可跳过全部展示', 'Click anywhere / Space to advance · Skip All at top-right', '画面タップ / スペースキーで次へ・右上から一括開示可能', lang))}</div>
+        </div>
+      `;
+      overlay.insertBefore(spotEl, skipBtn);
+
+      const bgCvs = spotEl.querySelector('.ogc-spot-bg-canvas');
+      const artCvs = spotEl.querySelector('#ogc-spot-art-canvas');
+      const flashEl = spotEl.querySelector('#ogc-spot-flash');
+      const countBadgeEl = spotEl.querySelector('#ogc-spot-count-badge');
+      const pipsEl = spotEl.querySelector('#ogc-spot-pips');
+      const centerWrapEl = spotEl.querySelector('#ogc-spot-center-wrap');
+      const tarotCardEl = spotEl.querySelector('#ogc-spot-tarot-card');
+      const cardTopEl = spotEl.querySelector('#ogc-spot-card-top');
+      const cardTitleEl = spotEl.querySelector('#ogc-spot-card-title');
+      const cardSubEl = spotEl.querySelector('#ogc-spot-card-sub');
+      const destPillEl = spotEl.querySelector('#ogc-spot-dest-pill');
+      const btnRowEl = spotEl.querySelector('#ogc-spot-btn-row');
+
+      sess.spotBgCtrl = startSpotlightBackdropLoop(bgCvs, () => items[spotlightIdx]);
+      sess.spotArtCtrl = startSpotlightCardArtLoop(artCvs, () => items[spotlightIdx]);
+
+      function showSpotlightCardAt(idx) {
+        spotlightIdx = clamp(idx, 0, items.length - 1);
+        const cur = items[spotlightIdx];
+        if (!cur) return;
+        const rar = cur.rarity || 'R';
+        const isLast = spotlightIdx >= items.length - 1;
+
+        // Play studio-grade R/SR/SSR reveal MP3 + WebAudio harmonic signature!
+        playCardRevealSfx(rar, audio);
+
+        // Chromatic supernova flash on SSR / royal violet flash on SR / cyan glint on R
+        if (flashEl) {
+          flashEl.className = 'ogc-spot-impact-flash';
+          void flashEl.offsetWidth;
+          flashEl.className = `ogc-spot-impact-flash burst-${rar}`;
+        }
+
+        // Crisp Tarot card burst-in animation
+        if (centerWrapEl) {
+          centerWrapEl.classList.remove('card-enter');
+          void centerWrapEl.offsetWidth;
+          centerWrapEl.classList.add('card-enter');
+        }
+
+        if (tarotCardEl) {
+          tarotCardEl.className = `ogc-spot-tarot-card tier-${rar}`;
+        }
+
+        const starsStr = '★'.repeat(cur.stars || (rar === 'SSR' ? 5 : rar === 'SR' ? 4 : 3));
+        if (cardTopEl) {
+          cardTopEl.innerHTML = `
+            <span class="ogc-spot-rarity-pill tier-${esc(rar)}">${esc(starsStr)} ${esc(rar)}</span>
+            ${rar === 'SSR' ? '<span class="ogc-spot-new-tag">NEW!</span>' : `<span style="font-size:11px;font-weight:800;color:#CBD5E1">#${spotlightIdx + 1}</span>`}
+          `;
+        }
+        if (cardTitleEl) {
+          cardTitleEl.textContent = `${cur.icon || '✦'} ${cur.dispName || cur.name}`;
+        }
+        if (cardSubEl) {
+          cardSubEl.textContent = cur.dispReward || cur.rewardText || '';
+        }
+        if (destPillEl) {
+          destPillEl.textContent = getRewardDestinationLabel(cur, lang);
+        }
+        if (countBadgeEl) {
+          countBadgeEl.textContent = pickTrilingual(
+            `✦ 第 ${spotlightIdx + 1} / ${items.length} 张 ✦`,
+            `✦ Card ${spotlightIdx + 1} / ${items.length} ✦`,
+            `✦ ${spotlightIdx + 1} / ${items.length} 枚目 ✦`,
+            lang
+          );
+        }
+        if (pipsEl) {
+          pipsEl.innerHTML = items.map((it, pIdx) => {
+            const seenCls = pIdx <= spotlightIdx ? ` seen-${esc(it.rarity)}` : '';
+            const curCls = pIdx === spotlightIdx ? ' current' : '';
+            return `<span class="ogc-spot-pip${seenCls}${curCls}" title="#${pIdx + 1}"></span>`;
+          }).join('');
+        }
+
+        if (btnRowEl) {
+          const nextLabel = isLast
+            ? pickTrilingual('✦ 查看全部总览 ▸', '✦ View Full Summary ▸', '✦ 結果一覧を見る ▸', lang)
+            : pickTrilingual(`下一张 (${spotlightIdx + 2}/${items.length}) ▸`, `Next Card (${spotlightIdx + 2}/${items.length}) ▸`, `次のカード (${spotlightIdx + 2}/${items.length}) ▸`, lang);
+          const unlimitedPts = isUnlimitedStarlight();
+          const canAgainSingle = (typeof opts.onPullAgainSingle === 'function' || opts.isDemo) && (opts.isDemo || unlimitedPts || points >= singleCost);
+          btnRowEl.innerHTML = `
+            <button type="button" class="ogc-spot-next-btn" id="ogc-spot-next-btn">${esc(nextLabel)}</button>
+            ${isLast && canAgainSingle ? `<button type="button" class="ogc-act-btn secondary" id="ogc-spot-again-btn">${esc(opts.isDemo ? pickTrilingual('🎬 再看一遍', '🎬 Replay', '🎬 もう一度', lang) : pickTrilingual('🔁 再抽一次', '🔁 Pull Again', '🔁 もう一度引く', lang))}</button>` : ''}
+            ${isLast ? `<button type="button" class="ogc-open-backpack-btn" id="ogc-open-backpack-btn" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看已获奖励', '🎒 Open Backpack', '🎒 バッグで報酬を確認', lang))}</button>` : ''}
+          `;
+
+          const nextBtn = btnRowEl.querySelector('#ogc-spot-next-btn');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              advanceSpotlight();
+            });
+          }
+          const againBtn = btnRowEl.querySelector('#ogc-spot-again-btn');
+          if (againBtn) {
+            againBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (opts.isDemo) {
+                playDemoVariant(variant);
+                return;
+              }
+              closeCinema(false);
+              if (typeof opts.onPullAgainSingle === 'function') opts.onPullAgainSingle();
+            });
+          }
+          const bpBtn = btnRowEl.querySelector('#ogc-open-backpack-btn');
+          if (bpBtn) {
+            bpBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              openBackpackFromGacha();
+            });
+          }
+        }
+      }
+
+      function advanceSpotlight() {
+        if (stagePhase !== 'SPOTLIGHT') return;
+        if (spotlightIdx < items.length - 1) {
+          showSpotlightCardAt(spotlightIdx + 1);
+        } else {
+          enterSummaryGridStage(true);
+        }
+      }
+
+      spotEl.addEventListener('click', (ev) => {
+        if (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('button')) return;
+        advanceSpotlight();
+      });
+
+      const onSpotKey = (ev) => {
+        if (stagePhase !== 'SPOTLIGHT') return;
+        if (ev.key === ' ' || ev.key === 'Enter' || ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          advanceSpotlight();
+        }
+      };
+      sess.spotKeyHandler = onSpotKey;
+      document.addEventListener('keydown', onSpotKey);
+
+      showSpotlightCardAt(spotlightIdx);
     }
 
     skipBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       audio.stopAll();
-      transitionToRevealStage(true);
+      stopGachaPriorityRevealSfxIfActive();
+      enterSummaryGridStage(true);
     });
 
     function showCalloutCard() {
@@ -4706,7 +6541,11 @@
         comicBannerEl.classList.add('show');
       },
       onComplete: () => {
-        transitionToRevealStage(false);
+        if (items.length >= 1) {
+          renderSingleCardSpotlightStage(0);
+        } else {
+          enterSummaryGridStage(true);
+        }
       },
     });
 
@@ -4741,6 +6580,9 @@
     const sess = {
       overlay,
       cinemaCtrl,
+      spotBgCtrl: null,
+      spotArtCtrl: null,
+      spotKeyHandler: null,
       audio,
       items,
       opts,
@@ -4748,9 +6590,12 @@
       timers: sessionTimers,
       skip: () => {
         audio.stopAll();
-        transitionToRevealStage(true);
+        stopGachaPriorityRevealSfxIfActive();
+        enterSummaryGridStage(true);
       },
-      isRevealed: () => revealed,
+      isRevealed: () => stagePhase === 'SUMMARY',
+      getStagePhase: () => stagePhase,
+      getSpotlightIndex: () => spotlightIdx,
     };
     activeSession = sess;
 
@@ -4758,49 +6603,56 @@
       const ssrCount = items.filter(it => it.rarity === 'SSR').length;
       const srCount = items.filter(it => it.rarity === 'SR').length;
       const isSingle = items.length === 1;
+      const unlimitedPts = isUnlimitedStarlight();
+      const dispPoints = unlimitedPts ? '∞' : points;
       let selectedIdx = items.findIndex(it => it.rarity === 'SSR');
       if (selectedIdx < 0) selectedIdx = items.findIndex(it => it.rarity === 'SR');
       if (selectedIdx < 0) selectedIdx = 0;
 
       const headline = ssrCount > 0
         ? pickTrilingual(
-            `🎉 ${meta.dispTitle} · 收获 ${ssrCount} 张 5★ 命运金卡！`,
-            `🎉 ${meta.dispTitle} · Pulled ${ssrCount} × 5★ Golden Card!`,
-            `🎉 ${meta.dispTitle}・5★黄金カードを ${ssrCount} 枚獲得！`,
+            `⚡ ${meta.dispTitle} · 收获 ${ssrCount} 张 5★ SSR！`,
+            `⚡ ${meta.dispTitle} · Pulled ${ssrCount} × 5★ SSR!`,
+            `⚡ ${meta.dispTitle}・5★SSRを ${ssrCount} 枚獲得！`,
             lang
           )
         : srCount > 0
           ? pickTrilingual(
-              `🪻 紫兰星辉盛放 · 获得 ${srCount} 件 4★ 限定穿搭/灵宠！`,
-              `🪻 Lavender Starlight · Got ${srCount} × 4★ Outfit / Rare Pet!`,
-              `🪻 ラベンダースター・4★限定衣装/レア霊獣を ${srCount} 個獲得！`,
+              `✦ 咒力闪耀 · 获得 ${srCount} 件 4★ SR 限定穿搭/灵宠！`,
+              `✦ Astral Spark · Got ${srCount} × 4★ SR Outfit / Pet!`,
+              `✦ 呪力煌めく・4★SR限定衣装/霊獣を ${srCount} 個獲得！`,
               lang
             )
           : pickTrilingual(
-              '🌿 星光好礼入袋 · 今日穿搭单品与伙伴已解锁！',
-              '🌿 Starlight Drop Claimed · Cozy Outfit & Companion Unlocked!',
-              '🌿 スターライトギフト獲得・可愛い小物と相棒を解放！',
+              '✦ 星界祈愿完成 · 今日装扮与伙伴补给已入袋！',
+              '✦ Summon Complete · Cozy Outfit & Companion Claimed!',
+              '✦ 召喚完了・コーデ小物と相棒ギフトを獲得！',
               lang
             );
 
       const revealEl = document.createElement('div');
+      revealEl.id = 'ogc-reveal-stage';
       revealEl.className = 'ogc-reveal-stage';
 
       const cardsHtml = items.map((item, idx) => {
-        const starStr = '★'.repeat(item.stars);
-        const backEmoji = item.rarity === 'SSR' ? '🌟' : (item.rarity === 'SR' ? '🪻' : '🌿');
+        const backEmoji = item.rarity === 'SSR' ? '🌈' : (item.rarity === 'SR' ? '✦' : '❖');
         const backTitle = item.rarity === 'SSR'
-          ? pickTrilingual('5★ 命运金卡', '5★ Golden Card', '5★ 黄金カード', lang)
+          ? pickTrilingual('5★ SSR 虹彩咒印', '5★ SSR Prismatic', '5★ SSR 虹彩呪印', lang)
           : (item.rarity === 'SR'
-            ? pickTrilingual('4★ 紫兰星卡', '4★ Star Card', '4★ スターカード', lang)
-            : pickTrilingual('3★ 星光盲盒卡', '3★ Cozy Card', '3★ ギフトカード', lang));
-        const backHint = pickTrilingual('轻点翻开', 'Tap to Flip', 'タップでめくる', lang);
+            ? pickTrilingual('4★ SR 金煌残滓', '4★ SR Golden', '4★ SR 黄金残滓', lang)
+            : pickTrilingual('3★ R 星辉残滓', '3★ R Silver', '3★ R 白銀残滓', lang));
+        const backHint = pickTrilingual('轻点揭晓', 'Tap to Flip', 'タップで開示', lang);
         const pillarHtml = (item.rarity === 'SSR' || item.rarity === 'SR')
           ? `<div class="ogc-light-pillar pillar-${esc(item.rarity)}"></div>`
           : '';
+        const newBadgeHtml = item.rarity === 'SSR'
+          ? `<span class="ogc-pp-new-badge">NEW</span>`
+          : '';
+        const instantFlipCls = fastWave ? ' flipped' : '';
         return `
-          <button type="button" class="ogc-card-slot rarity-${esc(item.rarity)}${idx === selectedIdx ? ' selected' : ''}" data-card-idx="${idx}">
+          <button type="button" class="ogc-card-slot rarity-${esc(item.rarity)}${idx === selectedIdx ? ' selected' : ''}${instantFlipCls}" data-card-idx="${idx}">
             ${pillarHtml}
+            ${newBadgeHtml}
             <div class="ogc-card-inner">
               <div class="ogc-card-face ogc-card-back">
                 <div class="ogc-back-emblem">${backEmoji}</div>
@@ -4810,9 +6662,8 @@
               <div class="ogc-card-face ogc-card-front">
                 <span class="ogc-card-rarity">${esc(item.rarity)} · ${item.stars}★</span>
                 <div class="ogc-card-ico">${esc(item.icon)}</div>
-                <div class="ogc-card-stars">${starStr}</div>
                 <div class="ogc-card-name">${esc(item.dispName || item.name)}</div>
-                <div class="ogc-card-reward">${esc(item.dispReward || item.rewardText)}</div>
+                <span class="ogc-card-qty-bar">×1</span>
               </div>
             </div>
           </button>`;
@@ -4821,43 +6672,56 @@
       const blessingTagLabel = variant === 'capybara'
         ? pickTrilingual('🍊 水豚大仙祝词', '🍊 Capybara Blessing', '🍊 カピバラ仙人の祝福', lang)
         : (variant === 'corgi_crit'
-          ? pickTrilingual('🐶 小度暴击祝词', '🐶 Corgi Crit Blessing', '🐶 シャオドゥの祝福', lang)
+          ? pickTrilingual('🐶 小绿暴击祝词', '🐶 Corgi Crit Blessing', '🐶 シャオドゥの祝福', lang)
           : pickTrilingual('☕ 流星金杯祝词', '☕ Starlight Blessing', '☕ スターライト祝福', lang));
 
       const blessingHtml = firstSsr
-        ? `<div class="ogc-blessing-banner" id="ogc-blessing-banner">
+        ? `<div class="ogc-blessing-banner${fastWave ? ' lit' : ''}" id="ogc-blessing-banner">
              <span class="ogc-blessing-tag">${esc(blessingTagLabel)}</span>
              <span id="ogc-blessing-text">${esc(blessingState.text)}</span>
            </div>`
         : '';
 
       const demoPill = opts.isDemo
-        ? `<span class="ogc-meta-chip" style="background:#FEF3C7;border-color:#1E1B18;color:#92400E">${esc(pickTrilingual('🎬 彩蛋动画试映（不消耗星光）', '🎬 Free Preview (0✨ Spent)', '🎬 演出プレビュー（星光消費なし）', lang))}</span>`
+        ? `<span class="ogc-meta-chip" style="border-color:#FACC15;color:#FEF08A">${esc(pickTrilingual('🎬 试映模式（0✨消耗）', '🎬 Free Preview (0✨)', '🎬 演出試写（0✨）', lang))}</span>`
         : '';
 
       const hasSingleAction = typeof opts.onPullAgainSingle === 'function' || opts.isDemo;
       const hasTenAction = typeof opts.onPullAgainTen === 'function' || opts.isDemo;
+      const singleAgainDisabled = !opts.isDemo && !unlimitedPts && points < singleCost;
+      const tenAgainDisabled = !opts.isDemo && !unlimitedPts && points < tenCost;
+      const prevPityApprox = Math.max(0, pityCount - items.length);
 
       revealEl.innerHTML = `
         <div class="ogc-reveal-inner">
           <div class="ogc-reveal-header">
-            <h2 class="ogc-reveal-title">${esc(headline)}</h2>
             <div class="ogc-reveal-meta">
               ${demoPill}
-              ${!isSingle ? `<button type="button" class="ogc-flip-all-btn" id="ogc-btn-flip-all">${esc(pickTrilingual('⚡ 一键全翻开', '⚡ Flip All', '⚡ すべてめくる', lang))}</button>` : ''}
-              <span class="ogc-meta-chip">${esc(pickTrilingual(`✨ 星光余额：${points}`, `✨ Balance: ${points}`, `✨ 所持星光：${points}`, lang))}</span>
-              <span class="ogc-meta-chip">${esc(pickTrilingual(`🎯 礼券保底：${pityCount} / ${pityMax}`, `🎯 Pity: ${pityCount} / ${pityMax}`, `🎯 天井カウント：${pityCount} / ${pityMax}`, lang))}</span>
+              <span class="ogc-meta-chip">${esc(headline)}</span>
+            </div>
+            <h2 class="ogc-pp-result-banner">${esc(pickTrilingual('召唤结果', 'SUMMON RESULTS', 'ガチャ結果', lang))}</h2>
+            <div class="ogc-reveal-meta">
+              ${!isSingle ? `<button type="button" class="ogc-flip-all-btn" id="ogc-btn-flip-all"${fastWave ? ' style="display:none"' : ''}>${esc(pickTrilingual('⚡ 一键全翻开', '⚡ Flip All', '⚡ すべて開示', lang))}</button>` : ''}
+              <span class="ogc-meta-chip">✦ ${esc(pickTrilingual(`星光：${dispPoints}`, `Starlight: ${dispPoints}`, `所持星光：${dispPoints}`, lang))}</span>
             </div>
           </div>
           ${blessingHtml}
           <div class="ogc-cards-grid${isSingle ? ' single-mode' : ''}" id="ogc-cards-grid">
             ${cardsHtml}
           </div>
+          <div class="ogc-pp-result-ptbar">
+            <span class="ogc-pp-result-ptlbl">${esc(pickTrilingual('専用祈愿pt', 'Gacha Pity Pt', '専用ガチャpt', lang))}</span>
+            <div class="ogc-pp-result-ptvals">
+              <span>${prevPityApprox} ▸ <strong style="color:#FDE047">${pityCount}</strong> / ${pityMax}</span>
+              <span style="color:#94A3B8;font-size:11px">${esc(pickTrilingual('70抽必得5★礼券', '70 Hard Pity', '70連天井', lang))}</span>
+            </div>
+          </div>
           <div class="ogc-detail-box" id="ogc-detail-box"></div>
           <div class="ogc-reveal-actions">
-            ${hasSingleAction ? `<button type="button" class="ogc-act-btn secondary" id="ogc-btn-again-single">${esc(opts.isDemo ? pickTrilingual('🎬 再看一遍演出', '🎬 Replay Preview', '🎬 もう一度見る', lang) : pickTrilingual(`单抽祈愿 (${singleCost}✨)`, `1× Pull (${singleCost}✨)`, `1回祈願 (${singleCost}✨)`, lang))}</button>` : ''}
-            ${hasTenAction && !opts.isDemo ? `<button type="button" class="ogc-act-btn primary" id="ogc-btn-again-ten">${esc(pickTrilingual(`十连祈愿 (${tenCost}✨)`, `10× Pull (${tenCost}✨)`, `10連祈願 (${tenCost}✨)`, lang))}</button>` : ''}
-            <button type="button" class="ogc-act-btn confirm" id="ogc-btn-done">${esc(opts.isDemo ? pickTrilingual('返回祈愿台', 'Back to Gacha', '祈願台へ戻る', lang) : pickTrilingual('开心收下', 'Claim Rewards', '受け取る', lang))}</button>
+            <button type="button" class="ogc-act-btn confirm" id="ogc-btn-done" data-gacha-close="1">${esc(opts.isDemo ? pickTrilingual('返回祈愿台', 'Back to Gacha', 'ガチャTOPへ', lang) : pickTrilingual('返回卡池', 'Back to Banner', 'ガチャTOPへ', lang))}</button>
+            <button type="button" class="ogc-open-backpack-btn" id="ogc-open-backpack-btn" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看已获奖励', '🎒 Open Backpack', '🎒 バッグで報酬を確認', lang))}</button>
+            ${hasSingleAction ? `<button type="button" class="ogc-act-btn secondary" id="ogc-btn-again-single"${singleAgainDisabled ? ' disabled' : ''}>${esc(opts.isDemo ? pickTrilingual('🎬 再看一遍演出', '🎬 Replay Preview', '🎬 もう一度見る', lang) : pickTrilingual(`1回召唤 (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, `1× Summon (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, `1回もう一度引く (${unlimitedPts ? `${singleCost} · ∞` : `${singleCost}✨`})`, lang))}</button>` : ''}
+            ${hasTenAction && !opts.isDemo ? `<button type="button" class="ogc-act-btn primary" id="ogc-btn-again-ten"${tenAgainDisabled ? ' disabled' : ''}>${esc(pickTrilingual(`10回召唤 (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, `10× Summon (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, `10回もう一度引く (${unlimitedPts ? `${tenCost} · ∞` : `${tenCost}✨`})`, lang))}</button>` : ''}
           </div>
         </div>
       `;
@@ -4893,26 +6757,31 @@
         }
       }
 
-      let cursorDelay = fastWave ? 40 : 120;
-      const stepMs = fastWave ? 48 : 110;
-      items.forEach((it, idx) => {
-        if (it.rarity === 'SSR' && !fastWave) {
-          const buildupAt = cursorDelay;
-          scheduleTimer(() => {
-            if (!flippedSet.has(idx) && cardEls[idx]) {
-              cardEls[idx].classList.add('ssr-buildup');
-            }
-          }, buildupAt);
-          cursorDelay += 260;
-          const flipAt = cursorDelay;
-          scheduleTimer(() => flipCardAt(idx, false), flipAt);
-          cursorDelay += 180;
-        } else {
-          const flipAt = cursorDelay;
-          scheduleTimer(() => flipCardAt(idx, fastWave && idx > 0 && it.rarity === 'R'), flipAt);
-          cursorDelay += stepMs;
-        }
-      });
+      if (fastWave) {
+        items.forEach((_, idx) => flippedSet.add(idx));
+        audio.playCardFlipSfx(firstSsr ? 'SSR' : (srCount > 0 ? 'SR' : 'R'), 0.72);
+      } else {
+        let cursorDelay = 105;
+        const stepMs = 95;
+        items.forEach((it, idx) => {
+          if (it.rarity === 'SSR') {
+            const buildupAt = cursorDelay;
+            scheduleTimer(() => {
+              if (!flippedSet.has(idx) && cardEls[idx]) {
+                cardEls[idx].classList.add('ssr-buildup');
+              }
+            }, buildupAt);
+            cursorDelay += 220;
+            const flipAt = cursorDelay;
+            scheduleTimer(() => flipCardAt(idx, false), flipAt);
+            cursorDelay += 160;
+          } else {
+            const flipAt = cursorDelay;
+            scheduleTimer(() => flipCardAt(idx, false), flipAt);
+            cursorDelay += stepMs;
+          }
+        });
+      }
 
       if (flipAllBtn) {
         flipAllBtn.addEventListener('click', () => {
@@ -4925,10 +6794,12 @@
       function renderDetail(idx) {
         const it = items[idx] || items[0];
         if (!it || !detailBox) return;
+        const destStr = getRewardDestinationLabel(it, lang);
         detailBox.innerHTML = `
           <div class="ogc-detail-ico">${esc(it.icon)}</div>
           <div class="ogc-detail-body">
-            <div class="ogc-detail-name">${esc(it.dispName || it.name)} <span style="font-size:12px;color:#B45309;font-weight:800">[${esc(it.rarity)} · ${'★'.repeat(it.stars)} · ${esc(it.dispReward || it.rewardText)}]</span></div>
+            <div class="ogc-detail-name">${esc(it.dispName || it.name)} <span style="font-size:12px;color:#38BDF8;font-weight:800">[${esc(it.rarity)} · ${'★'.repeat(it.stars)} · ${esc(it.dispReward || it.rewardText)}]</span></div>
+            <div style="margin-top:3px;font-size:12px;font-weight:900;color:#67E8F9;">${esc(destStr)}</div>
             <div class="ogc-detail-desc">${esc(it.dispDesc || it.desc)}</div>
           </div>`;
       }
@@ -4950,9 +6821,17 @@
         });
       }
 
+      const btnBackpack = revealEl.querySelector('#ogc-open-backpack-btn');
+      if (btnBackpack) {
+        btnBackpack.addEventListener('click', () => {
+          openBackpackFromGacha();
+        });
+      }
+
       const btnSingle = revealEl.querySelector('#ogc-btn-again-single');
       if (btnSingle) {
         btnSingle.addEventListener('click', () => {
+          if (btnSingle.disabled) return;
           if (opts.isDemo) {
             playDemoVariant(variant);
             return;
@@ -4965,6 +6844,7 @@
       const btnTen = revealEl.querySelector('#ogc-btn-again-ten');
       if (btnTen) {
         btnTen.addEventListener('click', () => {
+          if (btnTen.disabled) return;
           closeCinema(false);
           if (typeof opts.onPullAgainTen === 'function') opts.onPullAgainTen();
         });
@@ -5023,10 +6903,501 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Dedicated Starlight Gacha Modal (`openModal` / `open` / `openHallModal`)
+  // Dedicated JJK Phantom Parade Starlight Gacha Arena (`openModal` / `open` / `openHallModal`)
   // ---------------------------------------------------------------------------
+  function startHallBackdropLoop(canvas, getPoolKey, onPeriodicSync) {
+    if (!canvas || typeof canvas.getContext !== 'function') {
+      return { stop() {} };
+    }
+    let ctx = null;
+    try { ctx = canvas.getContext('2d'); } catch (_) {}
+    if (!ctx) return { stop() {} };
+
+    let running = true;
+    let rafId = null;
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    let lastSyncMs = t0;
+
+    const embers = Array.from({ length: 64 }, (_, i) => ({
+      x: ((i * 73 + 11) % 100) / 100,
+      y: ((i * 41 + 19) % 100) / 100,
+      r: 1.3 + (i % 4) * 1.05,
+      vy: 0.028 + (i % 5) * 0.012,
+      drift: (i % 2 === 0 ? 1 : -1) * (0.012 + (i % 3) * 0.007),
+      hue: ['#FDE047', '#38BDF8', '#E879F9', '#FB7185'][i % 4],
+      phase: i * 0.65,
+      isStar: i % 5 === 0,
+    }));
+
+    function drawHoloSsrPreviewCard(x, y, w, h, rot, titleTxt, iconGlyph, accentHex, tSec) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      // Soft outer rainbow bloom
+      ctx.shadowColor = accentHex;
+      ctx.shadowBlur = 18;
+      const cardBg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      cardBg.addColorStop(0, 'rgba(30, 18, 64, 0.92)');
+      cardBg.addColorStop(0.55, 'rgba(15, 23, 42, 0.94)');
+      cardBg.addColorStop(1, 'rgba(59, 12, 54, 0.92)');
+      ctx.fillStyle = cardBg;
+      ctx.beginPath();
+      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 8);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Prismatic foil border
+      const borderGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      borderGrad.addColorStop(0, '#FDE047');
+      borderGrad.addColorStop(0.35, '#E879F9');
+      borderGrad.addColorStop(0.7, '#22D3EE');
+      borderGrad.addColorStop(1, '#FDE047');
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Inner art glow
+      const innerGlow = ctx.createRadialGradient(0, -4, 4, 0, -4, w * 0.55);
+      innerGlow.addColorStop(0, accentHex);
+      innerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = innerGlow;
+      ctx.beginPath();
+      ctx.arc(0, -4, w * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Top 5★ SSR header
+      ctx.fillStyle = '#FDE047';
+      ctx.font = '900 9px Georgia, serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('★★★★★ SSR', -w / 2 + 7, -h / 2 + 13);
+
+      // Center icon
+      ctx.font = '30px "Apple Color Emoji", "Segoe UI Emoji", "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(iconGlyph, 0, -2);
+
+      // Bottom title bar
+      ctx.fillStyle = 'rgba(5, 8, 18, 0.86)';
+      ctx.fillRect(-w / 2 + 3, h / 2 - 22, w - 6, 18);
+      ctx.fillStyle = '#FFFBEB';
+      ctx.font = '900 9.5px "PingFang SC", sans-serif';
+      ctx.fillText(titleTxt, 0, h / 2 - 12);
+
+      // Live animated diagonal holographic foil sheen sweep
+      ctx.save();
+      ctx.beginPath();
+      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 8);
+      ctx.clip();
+      const sheenX = -w + ((tSec * 0.65) % 1.8) * (w * 1.8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(sheenX, -h);
+      ctx.lineTo(sheenX + 20, -h);
+      ctx.lineTo(sheenX - 28, h);
+      ctx.lineTo(sheenX - 48, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawOrbitingRuneSword(sx, sy, angleRad, scaleAmt, bladeHex) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(angleRad);
+      ctx.scale(scaleAmt, scaleAmt);
+      ctx.shadowColor = bladeHex;
+      ctx.shadowBlur = 14;
+      const bg = ctx.createLinearGradient(0, -34, 0, 16);
+      bg.addColorStop(0, '#FFFFFF');
+      bg.addColorStop(0.45, bladeHex);
+      bg.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(0, -36);
+      ctx.lineTo(6.5, 8);
+      ctx.lineTo(0, 16);
+      ctx.lineTo(-6.5, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      // Golden crossguard
+      ctx.fillStyle = '#FDE047';
+      ctx.fillRect(-11, 6, 22, 4);
+      ctx.restore();
+    }
+
+    function tick(nowRaw) {
+      if (!running) return;
+      const now = Number.isFinite(nowRaw) ? nowRaw : Date.now();
+      if (typeof onPeriodicSync === 'function' && now - lastSyncMs >= 240) {
+        lastSyncMs = now;
+        try { onPeriodicSync(); } catch (_) {}
+      }
+
+      const dpr = clamp((global.devicePixelRatio || 1), 1, 2);
+      const cw = Math.max(320, canvas.clientWidth || 1120);
+      const ch = Math.max(240, canvas.clientHeight || 680);
+      if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const t = (now - t0) / 1000;
+      const poolKey = typeof getPoolKey === 'function' ? getPoolKey() : 'outfits';
+
+      // 1) Deep Cursed-Astral Abyss & Cathedral Spotlight Gradient
+      const cx = cw * 0.43;
+      const cy = ch * 0.48;
+      const bg = ctx.createRadialGradient(cx, cy - 20, 18, cx, cy, Math.max(cw, ch) * 0.82);
+      if (poolKey === 'merch_voucher') {
+        bg.addColorStop(0, '#4A1228');
+        bg.addColorStop(0.38, '#220C2E');
+        bg.addColorStop(1, '#05070E');
+      } else if (poolKey === 'forge_pets') {
+        bg.addColorStop(0, '#13315C');
+        bg.addColorStop(0.42, '#1A103C');
+        bg.addColorStop(1, '#05070E');
+      } else {
+        bg.addColorStop(0, '#2E1660');
+        bg.addColorStop(0.40, '#121536');
+        bg.addColorStop(1, '#05070E');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Volumetric golden-crimson heavenly spotlight cone from top
+      const spotGrad = ctx.createLinearGradient(cx, 0, cx, ch * 0.92);
+      spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.22)');
+      spotGrad.addColorStop(0.48, 'rgba(232, 121, 249, 0.10)');
+      spotGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = spotGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - 88, 0);
+      ctx.lineTo(cx + 88, 0);
+      ctx.lineTo(cx + 275, ch);
+      ctx.lineTo(cx - 275, ch);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2) Rotating Cyan, Gold & Cursed-Magenta Radial God-Rays
+      ctx.save();
+      ctx.translate(cx, cy - 10);
+      for (let i = 0; i < 40; i++) {
+        const ang = (i / 40) * Math.PI * 2 + t * 0.09;
+        const rIn = 52 + (i % 3) * 22;
+        const rOut = Math.max(cw, ch) * 0.78;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * rIn, Math.sin(ang) * rIn);
+        ctx.lineTo(Math.cos(ang + 0.026) * rOut, Math.sin(ang + 0.026) * rOut);
+        ctx.lineTo(Math.cos(ang - 0.026) * rOut, Math.sin(ang - 0.026) * rOut);
+        ctx.closePath();
+        ctx.fillStyle = i % 3 === 0
+          ? 'rgba(253, 224, 71, 0.055)'
+          : (i % 3 === 1 ? 'rgba(56, 189, 248, 0.05)' : 'rgba(232, 121, 249, 0.048)');
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3) Dramatic Diagonal Gold-Foil & Crimson Brush Banner Typography Watermark
+      ctx.save();
+      ctx.translate(cx, cy - 156);
+      ctx.rotate(-0.075);
+      ctx.fillStyle = 'rgba(153, 27, 27, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(-195, -18);
+      ctx.lineTo(205, -22);
+      ctx.lineTo(192, 18);
+      ctx.lineTo(-208, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.font = 'italic 900 18px "Hiragino Mincho ProN", "Songti SC", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FEF08A';
+      ctx.fillText('★ LIMITED PICK UP · 特級星界祈願 ★', 0, -1);
+      ctx.restore();
+
+      // 4) Floating Holographic SSR Collector Preview Cards with Live Foil Sheen!
+      drawHoloSsrPreviewCard(cx - 172, cy - 72 + Math.sin(t * 1.6) * 8, 94, 132, -0.19, '六翼圣辉礼装', '🪽', '#38BDF8', t);
+      drawHoloSsrPreviewCard(cx + 176, cy - 64 + Math.cos(t * 1.5) * 8, 94, 132, 0.18, '黑闪咒力披风', '⚡', '#EF4444', t + 0.6);
+      drawHoloSsrPreviewCard(cx + 162, cy + 98 + Math.sin(t * 1.8 + 1) * 7, 90, 124, -0.11, '传说自制神券', '📜', '#FDE047', t + 1.2);
+      drawHoloSsrPreviewCard(cx - 160, cy + 96 + Math.cos(t * 1.7 + 2) * 7, 90, 124, 0.13, '实物欧皇礼券', '🎁', '#E879F9', t + 1.8);
+
+      // 5) Centerpiece AAA Key-Visual Stage
+      ctx.save();
+      ctx.translate(cx, cy - 6);
+      const pulse = 1 + Math.sin(t * 2.5) * 0.035;
+
+      // Dual Rotating Golden Astrolabe Rings
+      ctx.save();
+      ctx.rotate(t * 0.24);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.62)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([14, 7]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 146 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-t * 0.38);
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.52)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 114 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Back-half of 6 Orbiting Glowing Spirit Rune-Blades (3D depth pass behind hero)
+      for (let s = 0; s < 6; s++) {
+        const ang = (s / 6) * Math.PI * 2 + t * 1.35;
+        if (Math.sin(ang) >= 0) continue;
+        const ox = Math.cos(ang) * 142;
+        const oy = Math.sin(ang) * 46 + 8;
+        drawOrbitingRuneSword(ox, oy, ang + Math.PI * 0.5, 0.78, s % 2 === 0 ? '#67E8F9' : '#E879F9');
+      }
+
+      if (poolKey === 'forge_pets') {
+        // Arcane Code-Soul Summon Altar + Golden Scroll + SSR Companions
+        const sealGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 118);
+        sealGrad.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+        sealGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.35)');
+        sealGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = sealGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 118, 0, Math.PI * 2);
+        ctx.fill();
+
+        const runes = ['async', 'SSR★5', '0x7F', '⚡雷切', 'soul()', '.zip'];
+        ctx.font = '900 12.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#FEF08A';
+        ctx.textAlign = 'center';
+        runes.forEach((rn, idx) => {
+          const a = (idx / runes.length) * Math.PI * 2 - t * 0.62;
+          ctx.fillText(rn, Math.cos(a) * 96, Math.sin(a) * 96);
+        });
+        ctx.font = '64px "PingFang SC", sans-serif';
+        ctx.fillText('📜', 0, -8 + Math.sin(t * 2.6) * 5);
+        ctx.font = '38px "PingFang SC", sans-serif';
+        ctx.fillText('🍊', -64, 42 + Math.cos(t * 2.2) * 5);
+        ctx.fillText('🐶', 64, 42 + Math.sin(t * 2.2) * 5);
+      } else if (poolKey === 'merch_voucher') {
+        // Giant Gleaming Golden VIP Ticket + Crown Aura
+        ctx.save();
+        ctx.rotate(-0.09 + Math.sin(t * 1.9) * 0.04);
+        ctx.shadowColor = '#FACC15';
+        ctx.shadowBlur = 28;
+        const tg = ctx.createLinearGradient(-124, -58, 124, 58);
+        tg.addColorStop(0, '#FFFBEB');
+        tg.addColorStop(0.45, '#FDE047');
+        tg.addColorStop(0.8, '#F59E0B');
+        tg.addColorStop(1, '#EC4899');
+        ctx.fillStyle = tg;
+        ctx.beginPath();
+        traceRoundRect(ctx, -120, -54, 240, 108, 14);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#451A03';
+        ctx.font = '900 15px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('★ OASIS-GIFT · 5★ GRAND VOUCHER ★', 0, -14);
+        ctx.font = '900 28px "PingFang SC", sans-serif';
+        ctx.fillText('🎁 70抽必出实物大奖', 0, 22);
+        ctx.restore();
+      } else {
+        // Flagship 6-Wing Golden Seraph Feathers Unfurling + Sovereign Regalia Centerpiece!
+        for (let side = -1; side <= 1; side += 2) {
+          for (let wTier = 0; wTier < 3; wTier++) {
+            for (let fIdx = 0; fIdx < 5; fIdx++) {
+              ctx.save();
+              ctx.scale(side, 1);
+              const flap = Math.sin(t * 2.6 + wTier * 0.5 + fIdx * 0.14) * 0.085;
+              const baseAng = -0.58 + wTier * 0.36 + fIdx * 0.068 + flap;
+              const len = (158 - wTier * 16 - fIdx * 9) * pulse;
+              ctx.rotate(baseAng);
+              const fg = ctx.createLinearGradient(12, 0, len, -14);
+              fg.addColorStop(0, '#FFFBEB');
+              fg.addColorStop(0.45, '#FDE047');
+              fg.addColorStop(0.82, wTier === 1 ? '#38BDF8' : '#E879F9');
+              fg.addColorStop(1, 'rgba(253, 224, 71, 0.08)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.moveTo(14, -4);
+              ctx.quadraticCurveTo(len * 0.58, -22, len, -4);
+              ctx.quadraticCurveTo(len * 0.56, 8, 14, 4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Blazing Golden Starlight Crown Halo
+        ctx.save();
+        ctx.shadowColor = '#FDE047';
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = '#FFFBEB';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -76 + Math.sin(t * 2.8) * 3, 34, 9, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        drawSparkleStar(ctx, 0, -92 + Math.sin(t * 2.8) * 3, 14, t * 1.8, '#FDE047', 0.98);
+        ctx.restore();
+
+        // Sovereign Regal Cape & Gilded Armor Silhouette
+        const capeGrad = ctx.createLinearGradient(0, -58, 0, 88);
+        capeGrad.addColorStop(0, '#FEF08A');
+        capeGrad.addColorStop(0.24, '#4C1D95');
+        capeGrad.addColorStop(0.68, '#7F1D1D');
+        capeGrad.addColorStop(1, '#DC2626');
+        ctx.fillStyle = capeGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -56);
+        ctx.quadraticCurveTo(46, -18, 62 + Math.sin(t * 3.2) * 5, 84);
+        ctx.lineTo(18, 66);
+        ctx.lineTo(0, 82);
+        ctx.lineTo(-18, 66);
+        ctx.lineTo(-62 - Math.cos(t * 3.2) * 5, 84);
+        ctx.quadraticCurveTo(-46, -18, 0, -56);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Hero Head & Gilded Shoulder Pauldrons
+        ctx.fillStyle = '#FFFBEB';
+        ctx.beginPath();
+        ctx.arc(0, -48, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FDE047';
+        ctx.beginPath();
+        ctx.moveTo(-34, -30);
+        ctx.lineTo(-10, -38);
+        ctx.lineTo(-14, -20);
+        ctx.closePath();
+        ctx.moveTo(34, -30);
+        ctx.lineTo(10, -38);
+        ctx.lineTo(14, -20);
+        ctx.closePath();
+        ctx.fill();
+
+        // Kokusen Crimson-Gold Lightning Arcs
+        for (let k = 0; k < 5; k++) {
+          const ka = t * 2.4 + (k / 5) * Math.PI * 2;
+          ctx.strokeStyle = k % 2 === 0 ? '#EF4444' : '#FDE047';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          const sx = Math.cos(ka) * 38;
+          const sy = Math.sin(ka) * 44;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx * 1.55 + Math.sin(t * 11 + k) * 12, sy * 1.55 - 8);
+          ctx.lineTo(sx * 2.1, sy * 2.05);
+          ctx.stroke();
+        }
+      }
+
+      // Front-half of 6 Orbiting Glowing Spirit Rune-Blades (3D depth pass in front of hero!)
+      for (let s = 0; s < 6; s++) {
+        const ang = (s / 6) * Math.PI * 2 + t * 1.35;
+        if (Math.sin(ang) < 0) continue;
+        const ox = Math.cos(ang) * 142;
+        const oy = Math.sin(ang) * 46 + 8;
+        drawOrbitingRuneSword(ox, oy, ang + Math.PI * 0.5, 1.05, s % 2 === 0 ? '#67E8F9' : '#FDE047');
+      }
+      ctx.restore();
+
+      // 6) Rising Cursed-Astral Bloom Embers & 8-Point Stars
+      embers.forEach((em) => {
+        const py = ((em.y - t * em.vy) % 1 + 1) % 1;
+        const px = ((em.x + Math.sin(t * 1.4 + em.phase) * em.drift) % 1 + 1) % 1;
+        const alpha = 0.38 + 0.52 * Math.abs(Math.sin(t * 2.4 + em.phase));
+        if (em.isStar) {
+          drawSparkleStar(ctx, px * cw, py * ch, em.r * 3.0, t * 2 + em.phase, em.hue, alpha);
+        } else {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = em.hue;
+          ctx.beginPath();
+          ctx.arc(px * cw, py * ch, em.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      if (typeof global.requestAnimationFrame === 'function') {
+        rafId = global.requestAnimationFrame(tick);
+      }
+    }
+
+    tick((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+
+    return {
+      stop() {
+        running = false;
+        if (rafId != null && typeof global.cancelAnimationFrame === 'function') {
+          try { global.cancelAnimationFrame(rafId); } catch (_) {}
+        }
+        rafId = null;
+      },
+    };
+  }
+
+  function resolveLiveHallPoints(opts) {
+    const ctx = getPlayerContext();
+    if (opts && typeof opts === 'object') {
+      const desc = Object.getOwnPropertyDescriptor(opts, 'points');
+      if (desc && typeof desc.get === 'function') {
+        const v = Number(opts.points);
+        if (Number.isFinite(v)) return Math.max(0, Math.floor(v));
+      }
+      if (desc && Number.isFinite(Number(desc.value))) {
+        return Math.max(0, Math.floor(Number(desc.value)));
+      }
+    }
+    return ctx.points;
+  }
+
+  function resolveLiveHallPity(opts) {
+    const ctx = getPlayerContext();
+    if (opts && typeof opts === 'object') {
+      const desc = Object.getOwnPropertyDescriptor(opts, 'pityCount');
+      if (desc && typeof desc.get === 'function') {
+        const v = Number(opts.pityCount);
+        if (Number.isFinite(v)) return Math.max(0, Math.floor(v));
+      }
+      if (desc && Number.isFinite(Number(desc.value))) {
+        return Math.max(0, Math.floor(Number(desc.value)));
+      }
+    }
+    return ctx.pityCount;
+  }
+
   function closeHallModal() {
+    stopGachaPriorityRevealSfxIfActive();
     if (typeof document === 'undefined') return;
+    if (activeHallBgCtrl) {
+      try { activeHallBgCtrl.stop(); } catch (_) {}
+      activeHallBgCtrl = null;
+    }
+    activeHallSyncBalance = null;
     const existing = document.getElementById(HALL_OVERLAY_ID);
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
     activeHallOpts = null;
@@ -5049,131 +7420,252 @@
 
     const lang = getLang();
     const ctx = getPlayerContext();
-    const pityCount = Number.isFinite(Number(opts.pityCount)) ? Number(opts.pityCount) : ctx.pityCount;
+    const unlimitedPts = isUnlimitedStarlight();
+    const pityCount = resolveLiveHallPity(opts);
     const pityMax = Number.isFinite(Number(opts.pityMax)) ? Number(opts.pityMax) : (ctx.pityMax || MVP_PITY_MAX);
-    const points = Number.isFinite(Number(opts.points)) ? Number(opts.points) : ctx.points;
+    const points = resolveLiveHallPoints(opts);
+    const dispPoints = unlimitedPts ? '∞' : points;
     const singleCost = Number(opts.singleCost) || ctx.singleCost || MVP_SINGLE_COST;
     const tenCost = Number(opts.tenCost) || ctx.tenCost || MVP_TEN_COST;
+    const singleDisabled = !unlimitedPts && points < singleCost;
+    const tenDisabled = !unlimitedPts && points < tenCost;
     const remainPity = Math.max(1, pityMax - pityCount);
     const pityPct = clamp((pityCount / Math.max(1, pityMax)) * 100, 0, 100);
     const legendaryTickets = (global.DioramaState && typeof global.DioramaState.getLegendaryPetTickets === 'function')
       ? global.DioramaState.getLegendaryPetTickets()
       : 0;
 
-    const overlay = document.createElement('div');
-    overlay.id = HALL_OVERLAY_ID;
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', pickTrilingual('星光祈愿抽卡台', 'Starlight Gacha Wishing Stage', 'スターライト祈願ガチャ', lang));
+    const POOL_CONFIGS = {
+      outfits: {
+        key: 'outfits',
+        ico: '👑',
+        kicker: pickTrilingual('★ PICK UP 礼装', '★ PICK UP REGALIA', '★ PICK UP 伝説衣装', lang),
+        tabName: pickTrilingual('幻影星装 · 领域展开', 'Astral Regalia Banner', '幻影星装・領域展開', lang),
+        tabFoot: pickTrilingual('5★传说特效时装 UP!', '5★ VFX Outfits UP!', '5★エフェクト衣装UP!', lang),
+        logoKicker: pickTrilingual('★ 幻影夜行 · 限定特选 ★', '★ PHANTOM PARADE PICK UP ★', '★ 幻影夜行・ピックアップ ★', lang),
+        logoMain: pickTrilingual('苍穹神装 · 黑闪领域', 'ASTRAL KOKUSEN REGALIA', '蒼穹神装・黒閃領域', lang),
+        logoSub: 'CURSED ASTRAL GACHA · v33.1',
+        infoText: pickTrilingual(
+          '5★ 传说特效时装（六翼圣辉 / 黑闪披风 / 御剑霓裳 / 赛博浮游炮）穿戴即享全图华丽粒子光环！十连必出 4★SR 以上！',
+          '5★ Legendary VFX Outfits unlock full-map wings, Kokusen lightning & spirit swords! 10× Summon guarantees 4★ SR+!',
+          '5★伝説エフェクト衣装（六翼聖輝・黒閃マント・飛剣仙衣・浮遊砲装甲）ピックアップ！10回で4★SR以上1枠確定！',
+          lang
+        ),
+        items: [SHOWCASE_POOL.SSR[2], SHOWCASE_POOL.SSR[3], SHOWCASE_POOL.SSR[4], SHOWCASE_POOL.SSR[5]],
+      },
+      forge_pets: {
+        key: 'forge_pets',
+        ico: '📜',
+        kicker: pickTrilingual('★ PICK UP 契约', '★ CODE-SOUL CONTRACT', '★ コード霊獣召喚', lang),
+        tabName: pickTrilingual('源码神宠 · 契约召唤', 'Code-Forge Pet Summon', 'コード神獣・契約召喚', lang),
+        tabFoot: pickTrilingual('自制券 & 225战力神宠', 'DIY Ticket & SSR Pets', '自作券＆SSR霊獣', lang),
+        logoKicker: pickTrilingual('★ 源码注入 · 契约降临 ★', '★ SOURCE-CODE CONTRACT ★', '★ ソースコード契約召喚 ★', lang),
+        logoMain: pickTrilingual('传说自制券 · 灵兽降临', 'LEGENDARY PET FORGE', '伝説自作券・霊獣降臨', lang),
+        logoSub: 'SOUL ANVIL & 5★ COMPANIONS',
+        infoText: pickTrilingual(
+          '抽中「📜 传说级宠物自制券」即可上传任意源码文件，100% 锻造 SR/SSR 专属 16×16 像素神宠（与采风加成灵宠共存）！',
+          'Pull the 📜 Legendary Pet DIY Ticket to upload any code file and forge a guaranteed SR/SSR 16×16 pixel companion!',
+          '「📜伝説ペット自作券」で任意のコードからSR/SSR確定ドット霊獣を錬成！探索ボーナス霊獣とも共存可能！',
+          lang
+        ),
+        items: [SHOWCASE_POOL.SSR[0], SHOWCASE_POOL.SSR[6], SHOWCASE_POOL.SSR[7], SHOWCASE_POOL.SR[0]],
+      },
+      merch_voucher: {
+        key: 'merch_voucher',
+        ico: '🎁',
+        kicker: pickTrilingual('★ 70抽硬保底', '★ 70-PULL PITY', '★ 70連天井確定', lang),
+        tabName: pickTrilingual('星光特赏 · 周边礼券', 'Lucky Physical Merch', '星光特賞・実物グッズ券', lang),
+        tabFoot: pickTrilingual('匿名 OASIS-GIFT 礼券', 'Anon Merch Voucher', '匿名 OASIS-GIFT 券', lang),
+        logoKicker: pickTrilingual('★ 零PII匿名兑奖 · 70抽保底 ★', '★ ANONYMOUS MERCH VOUCHER ★', '★ 完全匿名・70連天井確定 ★', lang),
+        logoMain: pickTrilingual('欧皇特赏 · 实物周边礼券', 'LUCKY MERCH VOUCHER', '星光特賞・実物引換券', lang),
+        logoSub: 'OASIS-GIFT-XXXX HARD PITY',
+        infoText: pickTrilingual(
+          `距离 70 抽硬保底必出「🎁 实物周边礼品礼券」还差 ${remainPity} 抽（58 抽起概率递增），自动签发唯一匿名码 OASIS-GIFT-XXXX！`,
+          `${remainPity} pulls until guaranteed 5★ Physical Merch Voucher (soft pity at 58)! Issues anonymous OASIS-GIFT-XXXX code.`,
+          `70連天井の「🎁実物グッズ引換券」確定まであと ${remainPity} 回！匿名コード OASIS-GIFT-XXXX を即時発行！`,
+          lang
+        ),
+        items: [SHOWCASE_POOL.SSR[1], SHOWCASE_POOL.SSR[0], SHOWCASE_POOL.SSR[2], SHOWCASE_POOL.SSR[3]],
+      },
+      standard_all: {
+        key: 'standard_all',
+        ico: '🌳',
+        kicker: pickTrilingual('常驻祈愿池', 'STANDARD BANNER', '恒常ガチャ', lang),
+        tabName: pickTrilingual('世界树 · 万象共鸣', 'World-Tree Resonance', '世界樹・万象ガチャ', lang),
+        tabFoot: pickTrilingual('常驻开放 · 全奖池收录', 'Always Open · All Items', '常設開催・全ラインナップ', lang),
+        logoKicker: pickTrilingual('★ 绿洲世界树 · 常驻祈愿 ★', '★ OASIS WORLD-TREE ★', '★ オアシス世界樹・恒常 ★', lang),
+        logoMain: pickTrilingual('世界树 · 万象星辉祈愿', 'WORLD-TREE RESONANCE', '世界樹・万象星輝ガチャ', lang),
+        logoSub: 'ALL OUTFITS · PETS · VOUCHERS',
+        infoText: pickTrilingual(
+          '完整收录四大 5★ 传说特效神装、📜 传说宠物自制券、🎁 匿名实物周边礼券及全系采风加成灵宠！',
+          'Includes all 4 Legendary VFX Outfits, 📜 Pet DIY Ticket, 🎁 Physical Merch Voucher, and all Raid Bonus Pets!',
+          '4大5★伝説衣装・📜伝説ペット自作券・🎁実物グッズ券・全探索ボーナス霊獣を完全収録！',
+          lang
+        ),
+        items: [SHOWCASE_POOL.SSR[2], SHOWCASE_POOL.SSR[0], SHOWCASE_POOL.SSR[1], SHOWCASE_POOL.SSR[6]],
+      },
+    };
 
-    const featured = [
-      SHOWCASE_POOL.SSR[0],
-      SHOWCASE_POOL.SSR[1],
-      SHOWCASE_POOL.SSR[2],
-      SHOWCASE_POOL.SSR[3],
-    ].map(it => localizeItem(it, lang));
+    if (!POOL_CONFIGS[activeHallPoolKey]) activeHallPoolKey = 'outfits';
+    const currentPool = POOL_CONFIGS[activeHallPoolKey];
+    const localizedPoolItems = currentPool.items.filter(Boolean).map(it => localizeItem(it, lang));
+    const firstHero = localizedPoolItems[0] || localizeItem(SHOWCASE_POOL.SSR[2], lang);
 
     const vCap = localizeVariantMeta(VARIANT_META.capybara, lang);
     const vCor = localizeVariantMeta(VARIANT_META.corgi_crit, lang);
     const vTeh = localizeVariantMeta(VARIANT_META.tehtaric, lang);
 
+    const overlay = document.createElement('div');
+    overlay.id = HALL_OVERLAY_ID;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', pickTrilingual('星界祈愿召唤台', 'Astral Summon Banner', '星界祈願ガチャ', lang));
+
+    const tabsHtml = Object.values(POOL_CONFIGS).map(p => `
+      <button type="button" class="ogc-pp-banner-tab${p.key === activeHallPoolKey ? ' active' : ''}" data-pool="${esc(p.key)}">
+        <span class="ogc-pp-diamond-ptr" aria-hidden="true"></span>
+        <div class="ogc-pp-tab-art">
+          <span class="ogc-pp-tab-ico">${esc(p.ico)}</span>
+          <div class="ogc-pp-tab-titles">
+            <div class="ogc-pp-tab-kicker">${esc(p.kicker)}</div>
+            <div class="ogc-pp-tab-name">${esc(p.tabName)}</div>
+          </div>
+        </div>
+        <div class="ogc-pp-tab-foot">${esc(p.tabFoot)}</div>
+      </button>
+    `).join('');
+
+    const featuredChipsHtml = localizedPoolItems.map((it, idx) => `
+      <button type="button" class="ogc-pp-feat-chip${idx === 0 ? ' active' : ''}" data-feat-idx="${idx}">
+        <span>${esc(it.icon)}</span>
+        <span>${esc(it.dispName)}</span>
+      </button>
+    `).join('');
+
     overlay.innerHTML = `
-      <div class="ogc-hall-card">
-        <div class="ogc-hall-head">
-          <div class="ogc-hall-title-wrap">
-            <div class="ogc-hall-orb">🌠</div>
+      <div class="ogc-pp-shell">
+        <canvas class="ogc-hall-bg-canvas" id="ogc-hall-bg-canvas"></canvas>
+
+        <div class="ogc-pp-topbar">
+          <div class="ogc-pp-title-plaque">
+            <button type="button" class="ogc-pp-back-ico" id="ogc-hall-back-btn" data-gacha-close="1" aria-label="${esc(pickTrilingual('返回', 'Back', '戻る', lang))}">◁</button>
+            <h2 class="ogc-pp-header-txt">${esc(pickTrilingual('祈愿召唤', 'SUMMON', 'ガチャ', lang))}</h2>
+          </div>
+
+          <div class="ogc-pp-head-right">
+            <button type="button" class="ogc-open-backpack-btn compact" id="${activeSession ? 'ogc-hall-open-backpack-btn' : 'ogc-open-backpack-btn'}" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看已获奖励', '🎒 Open Backpack', '🎒 バッグで報酬を確認', lang))}</button>
+            <span class="ogc-balance-pill tickets" id="ogc-hall-tickets" title="${esc(pickTrilingual('点击打开传说宠物源码锻造台', 'Open Legendary Pet Code Forge', '伝説ペットコード鍛造台を開く', lang))}">📜 <span id="ogc-hall-tickets-val">${esc(legendaryTickets)}</span> ${esc(pickTrilingual('自制券', 'DIY', '自作券', lang))}</span>
+            <span class="ogc-balance-pill" id="ogc-hall-points">
+              <span class="ogc-cube-gem" aria-hidden="true">✦</span>
+              <span class="ogc-pts-val${unlimitedPts ? ' unlimited' : ''}" id="ogc-hall-points-val">${esc(dispPoints)}</span>
+            </span>
+            <button type="button" class="ogc-pp-metal-btn" id="ogc-hall-rates-btn">${esc(pickTrilingual('概率详情', 'Drop Rates', 'ガチャ詳細', lang))}</button>
+            <button type="button" class="ogc-close-btn" id="ogc-hall-close" data-gacha-close="1" aria-label="${esc(pickTrilingual('关闭', 'Close', '閉じる', lang))}">✕</button>
+          </div>
+        </div>
+
+        <div class="ogc-pp-body">
+          <div class="ogc-pp-left-rail" role="tablist" aria-label="${esc(pickTrilingual('祈愿卡池切换', 'Banner Pools', 'ガチャ一覧', lang))}">
+            ${tabsHtml}
+          </div>
+
+          <div class="ogc-pp-center-stage">
+            <div class="ogc-pp-hero-caption">
+              <div class="ogc-pp-ssr-nameplate">
+                <span class="ogc-pp-ssr-glyph" id="ogc-pp-hero-rarity">${esc(firstHero.rarity)}</span>
+                <span class="ogc-pp-hero-name" id="ogc-pp-hero-name">${esc(firstHero.icon)} ${esc(firstHero.dispName)}</span>
+              </div>
+              <div class="ogc-pp-featured-strip" id="ogc-pp-featured-strip">
+                ${featuredChipsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="ogc-pp-right-panel">
+            <div class="ogc-pp-logo-block">
+              <span class="ogc-pp-logo-kicker" id="ogc-pp-logo-kicker">${esc(currentPool.logoKicker)}</span>
+              <h3 class="ogc-pp-logo-main" id="ogc-pp-logo-main">${esc(currentPool.logoMain)}</h3>
+              <div class="ogc-pp-logo-sub" id="ogc-pp-logo-sub">${esc(currentPool.logoSub)}</div>
+            </div>
+
+            <div class="ogc-pp-info-box">
+              <div class="ogc-pp-info-text" id="ogc-pp-info-text">${esc(currentPool.infoText)}</div>
+              <button type="button" class="ogc-pp-forge-banner-btn" id="ogc-open-legendary-forge-btn">
+                <span>📜 ${esc(pickTrilingual(`传说源码锻宠台（持有 ${legendaryTickets} 张）`, `Legendary Pet Code Forge (${legendaryTickets})`, `伝説コード霊獣鍛造台（所持 ${legendaryTickets}枚）`, lang))}</span>
+                <span>▸</span>
+              </button>
+              <div class="ogc-pp-preview-strip">
+                <button type="button" class="ogc-pp-preview-pill" data-preview-variant="capybara" title="${esc(vCap.dispSub)}">🎬 ${esc(vCap.dispShort)}</button>
+                <button type="button" class="ogc-pp-preview-pill" data-preview-variant="corgi_crit" title="${esc(vCor.dispSub)}">🎬 ${esc(vCor.dispShort)}</button>
+                <button type="button" class="ogc-pp-preview-pill" data-preview-variant="tehtaric" title="${esc(vTeh.dispSub)}">🎬 ${esc(vTeh.dispShort)}</button>
+              </div>
+            </div>
+
+            <div class="ogc-pp-cta-zone">
+              <div class="ogc-pp-pull-row">
+                <div class="ogc-pp-pull-col">
+                  <button type="button" class="ogc-pp-pull-btn single" id="ogc-hall-pull-single"${singleDisabled ? ' disabled' : ''}>
+                    <span class="ogc-pp-pull-label">${esc(pickTrilingual('1回召唤', '1× Summon', '1回ガチャ', lang))}</span>
+                    <span class="ogc-pp-pull-costbar">
+                      <span class="ogc-cube-gem" aria-hidden="true">✦</span>
+                      <span id="ogc-hall-single-cost-lbl">${esc(unlimitedPts ? `${singleCost} (∞)` : `${singleCost}✨`)}</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="ogc-pp-pull-col">
+                  <div class="ogc-pp-sr-ribbon">${esc(pickTrilingual('必出 4★SR 及以上！', '4★ SR+ Guaranteed!', '4★SR以上確定！', lang))}</div>
+                  <button type="button" class="ogc-pp-pull-btn ten" id="ogc-hall-pull-ten"${tenDisabled ? ' disabled' : ''}>
+                    <span class="ogc-pp-pull-label">${esc(pickTrilingual('10回召唤', '10× Summon', '10回ガチャ', lang))}</span>
+                    <span class="ogc-pp-pull-costbar">
+                      <span class="ogc-cube-gem" aria-hidden="true">✦</span>
+                      <span id="ogc-hall-ten-cost-lbl">${esc(unlimitedPts ? `${tenCost} (∞)` : `${tenCost}✨`)}</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ogc-hall-warn" id="ogc-hall-warn"></div>
+
+              <div class="ogc-pp-pity-strip">
+                <div class="ogc-pp-pity-left">
+                  <div class="ogc-pp-pity-text">
+                    <span>🎯 ${esc(pickTrilingual('専用祈愿pt（70抽礼券保底）', 'Pity Pt (70 Hard Pity)', '専用ガチャpt（70連天井）', lang))}</span>
+                    <span class="ogc-pp-pity-num" id="ogc-hall-pity-num">${pityCount} / ${pityMax}</span>
+                  </div>
+                  <div class="ogc-pity-track">
+                    <div class="ogc-pity-fill" id="ogc-hall-pity-fill" style="width:${pityPct.toFixed(1)}%"></div>
+                  </div>
+                </div>
+                <button type="button" class="ogc-pp-metal-btn" id="ogc-hall-exchange-btn">${esc(pickTrilingual('提供一览', 'Lineup', '提供割合', lang))}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ogc-pp-rates-drawer" id="ogc-pp-rates-drawer" role="region" aria-label="${esc(pickTrilingual('提供概率与完整奖池', 'Drop Rates & Prize Lineup', '提供割合＆ラインナップ', lang))}">
+          <div class="ogc-pp-rates-body">
+            <div style="font-size:16px;font-weight:900;color:#FEF08A;border-bottom:1px solid #475569;padding-bottom:6px;">
+              📜 ${esc(pickTrilingual('星界祈愿提供概率 & 完整奖池公示', 'Astral Summon Drop Rates & Full Lineup', '提供割合＆全ラインナップ詳細', lang))}
+            </div>
             <div>
-              <h2 class="ogc-hall-title">${esc(pickTrilingual('🌠 星界祈愿圣殿 · 传说神装 & 源码自制宠券 & 欧皇礼券', '🌠 Astral Gacha Hall · Legendary Outfits, Pet Forge Ticket & Merch Voucher', '🌠 星界祈願殿・伝説衣装＆コード霊獣自作券＆実物引換券', lang))}</h2>
-              <p class="ogc-hall-sub">${esc(pickTrilingual('🎵 咒术回战·幻影夜行祈愿曲加持 · 60✨ 单抽 / 540✨ 十连（必出4★+） · 👑 四大传说特效时装 · 📜 传说宠物自制券 · 🎁 70抽保底实物礼券', '🎵 JJK Phantom Parade BGM · 60✨ Single / 540✨ 10-Pull · 👑 4 Legendary VFX Outfits · 📜 Legendary Pet DIY Ticket · 🎁 70-Pull Merch Voucher', '🎵 呪術廻戦ファントムパレードBGM・単発60✨ / 10連540✨・👑4大伝説エフェクト衣装・📜伝説ペット自作券・🎁70連グッズ券', lang))}</p>
+              <strong style="color:#67E8F9">■ 5★ SSR（合算 2.0% · 70抽硬保底必出实物礼券）：</strong><br/>
+              ${esc(pickTrilingual('5★ 实物小周边礼券 0.6%（58抽起概率递增，70抽硬保底必出匿名码 OASIS-GIFT-XXXX） · 5★ 传说特效礼装 / 传说自制券 / 5★ 灵宠 1.4%', '5★ Physical Merch Voucher 0.6% (70-pull hard pity) · 5★ Legendary Outfits / DIY Ticket / 5★ Pets 1.4%', '5★ 実物グッズ券 0.6%（70連天井確定）・5★ 伝説衣装 / 自作券 / 5★霊獣 1.4%', lang))}<br/>
+              <span style="color:#CBD5E1">${SHOWCASE_POOL.SSR.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</span>
+            </div>
+            <div>
+              <strong style="color:#FDE047">■ 4★ SR（15.0% · 10回召唤必出1件以上）：</strong><br/>
+              <span style="color:#CBD5E1">${SHOWCASE_POOL.SR.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</span>
+            </div>
+            <div>
+              <strong style="color:#94A3B8">■ 3★ R（83.0%）：</strong><br/>
+              <span style="color:#CBD5E1">${SHOWCASE_POOL.R.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</span>
             </div>
           </div>
-          <div class="ogc-hall-head-right">
-            <span class="ogc-balance-pill" style="background:#F3E8FF;color:#6B21A8" id="ogc-hall-tickets">📜 ${esc(legendaryTickets)} ${esc(pickTrilingual('自制券', 'DIY Ticket', '自作券', lang))}</span>
-            <span class="ogc-balance-pill" id="ogc-hall-points">✨ ${esc(points)} ${esc(pickTrilingual('星光', 'Starlight', '星光', lang))}</span>
-            <button type="button" class="ogc-close-btn" id="ogc-hall-close" aria-label="${esc(pickTrilingual('关闭', 'Close', '閉じる', lang))}">✕</button>
+          <div style="display:flex;justify-content:center;">
+            <button type="button" class="ogc-pp-ivory-btn" id="ogc-hall-rates-close">${esc(pickTrilingual('关闭', 'Close', '閉じる', lang))}</button>
           </div>
         </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:15px;background:linear-gradient(135deg,#F3E8FF 0%,#FEF3C7 100%);border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;">
-          <div style="flex:1;min-width:220px;">
-            <div style="font-size:14px;font-weight:900;color:#1E1B18;">📜 传说级宠物源码锻造台（当前持有自制券：${esc(legendaryTickets)} 张）</div>
-            <div style="font-size:12px;font-weight:700;color:#574B3F;margin-top:2px;">上传任意代码文件（.py/.js/.ts/.go 等）+ 输入任意角色（如「宇智波佐助」），100% 锻造 SR / SSR 专属像素神宠！</div>
-          </div>
-          <button type="button" id="ogc-open-legendary-forge-btn" style="padding:10px 16px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#7C3AED;color:#FFFFFF;font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap;">⚡ 开启传说源码锻宠台</button>
-        </div>
-
-        <div class="ogc-pity-box">
-          <div class="ogc-pity-row">
-            <span class="ogc-pity-label">${esc(pickTrilingual(`🎯 70 抽礼券硬保底计数：${pityCount} / ${pityMax}`, `🎯 70-Pull Lucky Ticket Pity: ${pityCount} / ${pityMax}`, `🎯 70連グッズ券天井カウント：${pityCount} / ${pityMax}`, lang))}</span>
-            <span class="ogc-pity-tip">${esc(remainPity <= 1
-              ? pickTrilingual('🎟️ 下一抽必出 5★ 实物小周边幸运礼券！', '🎟️ Next pull guaranteed 5★ Physical Lucky Ticket!', '🎟️ 次回5★実物ミニグッズ引換券確定！', lang)
-              : pickTrilingual(`距离硬保底必出 5★ 实物小周边礼券还差 ${remainPity} 抽（58抽起概率递增）`, `${remainPity} pulls until guaranteed 5★ Physical Swag Ticket`, `天井確定まであと ${remainPity} 回（58連から確率アップ）`, lang))}</span>
-          </div>
-          <div class="ogc-pity-track">
-            <div class="ogc-pity-fill" style="width:${pityPct.toFixed(1)}%"></div>
-          </div>
-        </div>
-
-        <div class="ogc-style-section">
-          <div class="ogc-sec-head">
-            <span class="ogc-sec-title">${esc(pickTrilingual('🎬 流星金卡 5★ 彩蛋试映（零消耗体验纯手绘动画！）', '🎬 5★ Shooting-Star Cutscene Preview (Free Trial!)', '🎬 5★ 流星ゴールド演出プレビュー（無料体験！）', lang))}</span>
-            <span class="ogc-sec-hint">${esc(pickTrilingual('抽中 5★ 自动轮播三款绿洲专属流星金卡演出', 'Pulling a 5★ plays one of 3 signature Oasis animations', '5★獲得時に3種類のオリジナル演出を再生', lang))}</span>
-          </div>
-          <div class="ogc-style-pills">
-            <button type="button" class="ogc-style-pill capybara" data-preview-variant="capybara">
-              <span class="ogc-style-pill-top"><span>${esc(vCap.dispShort)}</span><span class="ogc-style-pill-tag">${esc(pickTrilingual('试映', 'Preview', '試写', lang))}</span></span>
-              <span class="ogc-style-pill-desc">${esc(vCap.dispSub)}</span>
-            </button>
-            <button type="button" class="ogc-style-pill corgi_crit" data-preview-variant="corgi_crit">
-              <span class="ogc-style-pill-top"><span>${esc(vCor.dispShort)}</span><span class="ogc-style-pill-tag">${esc(pickTrilingual('试映', 'Preview', '試写', lang))}</span></span>
-              <span class="ogc-style-pill-desc">${esc(vCor.dispSub)}</span>
-            </button>
-            <button type="button" class="ogc-style-pill tehtaric" data-preview-variant="tehtaric">
-              <span class="ogc-style-pill-top"><span>${esc(vTeh.dispShort)}</span><span class="ogc-style-pill-tag">${esc(pickTrilingual('试映', 'Preview', '試写', lang))}</span></span>
-              <span class="ogc-style-pill-desc">${esc(vTeh.dispSub)}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="ogc-featured-row">
-          ${featured.map(it => `
-            <div class="ogc-featured-item ${it.rarity === 'SSR' ? 'ssr' : 'sr'}">
-              <div class="ogc-featured-ico">${esc(it.icon)}</div>
-              <div class="ogc-featured-badge">${esc(it.rarity)} · ${'★'.repeat(it.stars)}</div>
-              <div class="ogc-featured-name">${esc(it.dispName)}</div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="ogc-cta-row">
-          <button type="button" class="ogc-pull-btn single" id="ogc-hall-pull-single">
-            <span class="ogc-pull-main">${esc(pickTrilingual(`✨ 单抽祈愿 (${singleCost}✨)`, `✨ 1× Pull (${singleCost}✨)`, `✨ 1回祈願 (${singleCost}✨)`, lang))}</span>
-            <span class="ogc-pull-sub">${esc(pickTrilingual('轻拉金绳 · 首日即可轻松抽萌宠与穿搭', 'Pull the golden cord · Affordable Day-1 fun', '金の縄を引いてコーデやペットをゲット', lang))}</span>
-          </button>
-          <button type="button" class="ogc-pull-btn ten" id="ogc-hall-pull-ten">
-            <span class="ogc-pull-main">${esc(pickTrilingual(`🌠 十连祈愿 (${tenCost}✨ · 必出4★以上)`, `🌠 10× Pull (${tenCost}✨ · 4★+ Guaranteed)`, `🌠 10連祈願 (${tenCost}✨・4★以上確定)`, lang))}</span>
-            <span class="ogc-pull-sub">${esc(pickTrilingual(`九折立省 ${Math.max(0, singleCost * 10 - tenCost)}✨ · 保底计数 +10`, `Save ${Math.max(0, singleCost * 10 - tenCost)}✨ (10% off) · +10 Pity`, `${Math.max(0, singleCost * 10 - tenCost)}✨お得（10%OFF）・天井+10`, lang))}</span>
-          </button>
-        </div>
-
-        <div class="ogc-hall-warn" id="ogc-hall-warn"></div>
-
-        <details class="ogc-pool-details">
-          <summary>
-            <span>${esc(pickTrilingual('📜 概率公示 & 完整星光奖池（穿搭 / 稀有灵宠 / 匿名周边礼券）', '📜 Drop Rates & Full Prize Pool (Outfits / Rare Pets / Lucky Ticket)', '📜 提供割合＆ラインナップ（衣装 / レア霊獣 / グッズ引換券）', lang))}</span>
-            <span style="color:#B45309;font-size:12px;font-weight:800">${esc(pickTrilingual('展开查看 ▾', 'Details ▾', '詳細を見る ▾', lang))}</span>
-          </summary>
-          <div class="ogc-rate-pills">
-            <span class="ogc-rate-pill ssr">${esc(pickTrilingual('5★ 实物小周边礼券 0.6%（70抽 = 4,200✨ 硬保底必出） · 5★ 灵宠/礼装 1.4%', '5★ Physical Swag Ticket 0.6% (70-pull = 4,200✨ hard pity) · 5★ Pet/Outfit 1.4%', '5★ 実物ミニグッズ券 0.6%（70連=4,200✨天井確定）・5★ 霊獣/衣装 1.4%', lang))}</span>
-            <span class="ogc-rate-pill sr">${esc(pickTrilingual('4★ 限定穿搭 & 稀有灵宠 15.0%（十连必出）', '4★ Cute Outfits & Rare Pets 15.0% (10-pull guaranteed)', '4★ 限定衣装＆レア霊獣 15.0%（10連確定）', lang))}</span>
-            <span class="ogc-rate-pill r">${esc(pickTrilingual('3★ 萌趣配饰 / 伙伴 / 建材 83.0%', '3★ Accessories / Companion / Materials 83.0%', '3★ 小物 / 相棒ペット / 素材 83.0%', lang))}</span>
-          </div>
-          <div class="ogc-pool-list">
-            <div><strong style="color:#92400E">5★ SSR：</strong>${SHOWCASE_POOL.SSR.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</div>
-            <div style="margin-top:4px"><strong style="color:#6B21A8">4★ SR：</strong>${SHOWCASE_POOL.SR.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</div>
-            <div style="margin-top:4px"><strong style="color:#166534">3★ R：</strong>${SHOWCASE_POOL.R.map(x => `${esc(x.icon)} ${esc(localizeItem(x, lang).dispName)}`).join(' · ')}</div>
-          </div>
-        </details>
       </div>
     `;
 
@@ -5184,18 +7676,140 @@
       if (warnEl) warnEl.textContent = msg || '';
     }
 
+    const btnSingle = overlay.querySelector('#ogc-hall-pull-single');
+    const btnTen = overlay.querySelector('#ogc-hall-pull-ten');
+    const ptsValEl = overlay.querySelector('#ogc-hall-points-val');
+    const singleCostLblEl = overlay.querySelector('#ogc-hall-single-cost-lbl');
+    const tenCostLblEl = overlay.querySelector('#ogc-hall-ten-cost-lbl');
+    const ticketsValEl = overlay.querySelector('#ogc-hall-tickets-val');
+    const pityNumEl = overlay.querySelector('#ogc-hall-pity-num');
+    const pityFillEl = overlay.querySelector('#ogc-hall-pity-fill');
+
+    function syncLiveHallState() {
+      const liveUnlimited = isUnlimitedStarlight();
+      const livePts = resolveLiveHallPoints(activeHallOpts || opts);
+      const livePity = resolveLiveHallPity(activeHallOpts || opts);
+      const liveDisp = liveUnlimited ? '∞' : String(livePts);
+      if (ptsValEl) {
+        if (ptsValEl.textContent !== liveDisp) ptsValEl.textContent = liveDisp;
+        ptsValEl.classList.toggle('unlimited', liveUnlimited);
+      }
+      if (singleCostLblEl) {
+        singleCostLblEl.textContent = liveUnlimited ? `${singleCost} (∞)` : `${singleCost}✨`;
+      }
+      if (tenCostLblEl) {
+        tenCostLblEl.textContent = liveUnlimited ? `${tenCost} (∞)` : `${tenCost}✨`;
+      }
+      if (btnSingle) btnSingle.disabled = !liveUnlimited && livePts < singleCost;
+      if (btnTen) btnTen.disabled = !liveUnlimited && livePts < tenCost;
+      if (pityNumEl) pityNumEl.textContent = `${livePity} / ${pityMax}`;
+      if (pityFillEl) {
+        const pct = clamp((livePity / Math.max(1, pityMax)) * 100, 0, 100);
+        pityFillEl.style.width = `${pct.toFixed(1)}%`;
+      }
+      if (ticketsValEl && global.DioramaState && typeof global.DioramaState.getLegendaryPetTickets === 'function') {
+        ticketsValEl.textContent = String(global.DioramaState.getLegendaryPetTickets());
+      }
+    }
+    activeHallSyncBalance = syncLiveHallState;
+
+    const bgCanvas = overlay.querySelector('#ogc-hall-bg-canvas');
+    activeHallBgCtrl = startHallBackdropLoop(bgCanvas, () => activeHallPoolKey, syncLiveHallState);
+
     overlay.addEventListener('click', (ev) => {
       if (ev.target === overlay) closeHallModal();
     });
 
     const closeBtn = overlay.querySelector('#ogc-hall-close');
+    const backBtn = overlay.querySelector('#ogc-hall-back-btn');
+    const hallBackpackBtn = overlay.querySelector('.ogc-open-backpack-btn');
     if (closeBtn) closeBtn.addEventListener('click', closeHallModal);
+    if (backBtn) backBtn.addEventListener('click', closeHallModal);
+    if (hallBackpackBtn) {
+      hallBackpackBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openBackpackFromGacha();
+      });
+    }
+
+    // Rates & Lineup Drawer toggles
+    const ratesDrawer = overlay.querySelector('#ogc-pp-rates-drawer');
+    const ratesOpenBtn = overlay.querySelector('#ogc-hall-rates-btn');
+    const exchangeBtn = overlay.querySelector('#ogc-hall-exchange-btn');
+    const ratesCloseBtn = overlay.querySelector('#ogc-hall-rates-close');
+    if (ratesOpenBtn && ratesDrawer) {
+      ratesOpenBtn.addEventListener('click', () => ratesDrawer.classList.toggle('open'));
+    }
+    if (exchangeBtn && ratesDrawer) {
+      exchangeBtn.addEventListener('click', () => ratesDrawer.classList.add('open'));
+    }
+    if (ratesCloseBtn && ratesDrawer) {
+      ratesCloseBtn.addEventListener('click', () => ratesDrawer.classList.remove('open'));
+    }
+
+    // Left Rail Pool Tab Switching + Center Featured Item Switching
+    const heroRarityEl = overlay.querySelector('#ogc-pp-hero-rarity');
+    const heroNameEl = overlay.querySelector('#ogc-pp-hero-name');
+    const featStripEl = overlay.querySelector('#ogc-pp-featured-strip');
+    const logoKickerEl = overlay.querySelector('#ogc-pp-logo-kicker');
+    const logoMainEl = overlay.querySelector('#ogc-pp-logo-main');
+    const logoSubEl = overlay.querySelector('#ogc-pp-logo-sub');
+    const infoTextEl = overlay.querySelector('#ogc-pp-info-text');
+
+    function bindFeaturedChipClicks(itemsForPool) {
+      if (!featStripEl) return;
+      featStripEl.querySelectorAll('.ogc-pp-feat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const idx = parseInt(chip.getAttribute('data-feat-idx'), 10) || 0;
+          const picked = itemsForPool[idx] || itemsForPool[0];
+          if (!picked) return;
+          featStripEl.querySelectorAll('.ogc-pp-feat-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          if (heroRarityEl) heroRarityEl.textContent = picked.rarity;
+          if (heroNameEl) heroNameEl.textContent = `${picked.icon} ${picked.dispName}`;
+        });
+      });
+    }
+    bindFeaturedChipClicks(localizedPoolItems);
+
+    overlay.querySelectorAll('.ogc-pp-banner-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        const nextKey = tabBtn.getAttribute('data-pool');
+        const cfg = POOL_CONFIGS[nextKey];
+        if (!cfg) return;
+        activeHallPoolKey = nextKey;
+        overlay.querySelectorAll('.ogc-pp-banner-tab').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-pool') === nextKey);
+        });
+        if (logoKickerEl) logoKickerEl.textContent = cfg.logoKicker;
+        if (logoMainEl) logoMainEl.textContent = cfg.logoMain;
+        if (logoSubEl) logoSubEl.textContent = cfg.logoSub;
+        if (infoTextEl) infoTextEl.textContent = cfg.infoText;
+        const poolItems = cfg.items.filter(Boolean).map(it => localizeItem(it, lang));
+        const topIt = poolItems[0];
+        if (topIt) {
+          if (heroRarityEl) heroRarityEl.textContent = topIt.rarity;
+          if (heroNameEl) heroNameEl.textContent = `${topIt.icon} ${topIt.dispName}`;
+        }
+        if (featStripEl) {
+          featStripEl.innerHTML = poolItems.map((it, idx) => `
+            <button type="button" class="ogc-pp-feat-chip${idx === 0 ? ' active' : ''}" data-feat-idx="${idx}">
+              <span>${esc(it.icon)}</span>
+              <span>${esc(it.dispName)}</span>
+            </button>
+          `).join('');
+          bindFeaturedChipClicks(poolItems);
+        }
+      });
+    });
 
     const openForgeBtn = overlay.querySelector('#ogc-open-legendary-forge-btn');
+    const topTicketsPill = overlay.querySelector('#ogc-hall-tickets');
     if (openForgeBtn) {
-      openForgeBtn.addEventListener('click', () => {
-        openLegendaryPetForgeModal();
-      });
+      openForgeBtn.addEventListener('click', () => openLegendaryPetForgeModal());
+    }
+    if (topTicketsPill) {
+      topTicketsPill.addEventListener('click', () => openLegendaryPetForgeModal());
     }
 
     overlay.querySelectorAll('[data-preview-variant]').forEach(btn => {
@@ -5207,43 +7821,62 @@
 
     function triggerPull(count) {
       showWarn('');
+      syncLiveHallState();
       const customFn = count === 10
         ? (opts.onPullTen || opts.onPullAgainTen)
         : (opts.onPullSingle || opts.onPullAgainSingle);
 
       if (typeof customFn === 'function') {
         customFn(count);
+        syncLiveHallState();
         return;
       }
 
       const res = executeStandalonePull(count, opts);
       if (!res.ok) {
         showWarn(res.reason);
+        syncLiveHallState();
         return;
       }
 
-      const updatedOpts = {
-        ...opts,
+      // Only mutate explicit static overrides when DioramaState is absent
+      const staticOverrideDesc = opts && Object.getOwnPropertyDescriptor(opts, 'points');
+      if (!global.DioramaState && staticOverrideDesc && Number.isFinite(Number(staticOverrideDesc.value))) {
+        opts = { ...opts, points: res.nextPoints, pityCount: res.nextPityCount, pityMax: res.pityMax };
+        activeHallOpts = opts;
+      }
+      syncLiveHallState();
+
+      const summonOpts = {
         points: res.nextPoints,
         pityCount: res.nextPityCount,
         pityMax: res.pityMax,
+        singleCost,
+        tenCost,
         onPullAgainSingle: () => triggerPull(1),
         onPullAgainTen: () => triggerPull(10),
         onDone: () => {
           if (typeof opts.onDone === 'function') opts.onDone(res.results);
           if (document.getElementById(HALL_OVERLAY_ID)) {
-            openHallModal({ ...opts, points: res.nextPoints, pityCount: res.nextPityCount, pityMax: res.pityMax });
+            openHallModal(activeHallOpts || opts);
           }
         },
       };
-      activeHallOpts = { ...opts, points: res.nextPoints, pityCount: res.nextPityCount, pityMax: res.pityMax };
-      playSummon(res.results, updatedOpts);
+      playSummon(res.results, summonOpts);
     }
 
-    const btnSingle = overlay.querySelector('#ogc-hall-pull-single');
-    const btnTen = overlay.querySelector('#ogc-hall-pull-ten');
-    if (btnSingle) btnSingle.addEventListener('click', () => triggerPull(1));
-    if (btnTen) btnTen.addEventListener('click', () => triggerPull(10));
+    if (btnSingle) {
+      btnSingle.addEventListener('click', () => {
+        if (btnSingle.disabled) return;
+        triggerPull(1);
+      });
+    }
+    if (btnTen) {
+      btnTen.addEventListener('click', () => {
+        if (btnTen.disabled) return;
+        triggerPull(10);
+      });
+    }
 
     return overlay;
   }
@@ -5288,11 +7921,191 @@
     return { identifiers: fnMatches, langTag, locCount: Math.max(1, src.split(/\r?\n/).length) };
   }
 
+  function extractCleanPetPromptName(rawInput, fallbackFileName) {
+    if (global.DioramaAI && typeof global.DioramaAI.extractCleanCharacterOrPetName === 'function') {
+      try {
+        const cleaned = global.DioramaAI.extractCleanCharacterOrPetName(rawInput, fallbackFileName);
+        if (cleaned && String(cleaned).trim()) return String(cleaned).trim();
+      } catch (_) {}
+    }
+    const base = String(rawInput || fallbackFileName || '').trim();
+    const stripped = base
+      .replace(/\.(zip|tar|gz|py|js|ts|tsx|jsx|go|java|rs|cpp|c|md|json|txt)$/gi, '')
+      .replace(/[-_](main|master|dev|v\d+(?:\.\d+)*|release|final|bundle|archive|src)$/gi, '')
+      .replace(/[_\s]+/g, ' ')
+      .trim();
+    return stripped.slice(0, 28) || '星界源码神宠';
+  }
+
+  async function extractZipBundleFallbackLocal(file) {
+    let ab = null;
+    if (file && typeof file.arrayBuffer === 'function') {
+      ab = await file.arrayBuffer();
+    } else if (typeof FileReader === 'function') {
+      ab = await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+        r.readAsArrayBuffer(file);
+      });
+    }
+    if (!ab || !ab.byteLength) return null;
+
+    const u8 = new Uint8Array(ab);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const dec = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }) : null;
+    const len = u8.length;
+    const entries = [];
+    const localOffsets = new Map();
+
+    // Scan Local File Headers + Central Directory
+    let pos = 0;
+    while (pos + 30 <= len && entries.length < 120) {
+      if (dv.getUint32(pos, true) !== 0x04034b50) {
+        pos += 1;
+        while (pos + 4 <= len && (u8[pos] !== 0x50 || u8[pos + 1] !== 0x4b || u8[pos + 2] !== 0x03 || u8[pos + 3] !== 0x04)) pos += 1;
+        continue;
+      }
+      const method = dv.getUint16(pos + 8, true);
+      const compSize = dv.getUint32(pos + 18, true);
+      const nameLen = dv.getUint16(pos + 26, true);
+      const extraLen = dv.getUint16(pos + 28, true);
+      const dataStart = pos + 30 + nameLen + extraLen;
+      if (pos + 30 + nameLen > len) break;
+      const entryName = dec ? dec.decode(u8.subarray(pos + 30, pos + 30 + nameLen)) : '';
+      if (entryName && !entryName.endsWith('/') && !entryName.startsWith('__MACOSX/') && !/(^|\/)\.DS_Store$/i.test(entryName)) {
+        entries.push(entryName);
+        localOffsets.set(entryName, { method, compSize, dataStart });
+      }
+      pos = compSize > 0 && dataStart + compSize <= len ? dataStart + compSize : dataStart + 1;
+    }
+
+    let cpos = Math.max(0, len - Math.min(len, 262144));
+    while (cpos + 46 <= len) {
+      if (u8[cpos] === 0x50 && u8[cpos + 1] === 0x4b && u8[cpos + 2] === 0x01 && u8[cpos + 3] === 0x02) {
+        const method = dv.getUint16(cpos + 10, true);
+        const compSize = dv.getUint32(cpos + 20, true);
+        const nameLen = dv.getUint16(cpos + 28, true);
+        const extraLen = dv.getUint16(cpos + 30, true);
+        const commentLen = dv.getUint16(cpos + 32, true);
+        const localHdrOffset = dv.getUint32(cpos + 42, true);
+        if (cpos + 46 + nameLen <= len) {
+          const entryName = dec ? dec.decode(u8.subarray(cpos + 46, cpos + 46 + nameLen)) : '';
+          if (entryName && !entryName.endsWith('/') && !entryName.startsWith('__MACOSX/') && !/(^|\/)\.DS_Store$/i.test(entryName)) {
+            if (!entries.includes(entryName)) entries.push(entryName);
+            if (localHdrOffset + 30 <= len && dv.getUint32(localHdrOffset, true) === 0x04034b50) {
+              const lNameLen = dv.getUint16(localHdrOffset + 26, true);
+              const lExtraLen = dv.getUint16(localHdrOffset + 28, true);
+              localOffsets.set(entryName, { method, compSize, dataStart: localHdrOffset + 30 + lNameLen + lExtraLen });
+            }
+          }
+        }
+        cpos += 46 + nameLen + extraLen + commentLen;
+      } else {
+        cpos += 1;
+      }
+    }
+
+    const decompressBytes = async (entryName, maxBytes = 65536) => {
+      const info = localOffsets.get(entryName);
+      if (!info || info.compSize <= 0 || info.compSize > 524288 || info.dataStart + info.compSize > len) return null;
+      const slice = u8.subarray(info.dataStart, info.dataStart + info.compSize);
+      if (info.method === 0) return slice.subarray(0, maxBytes);
+      if (info.method === 8 && typeof DecompressionStream === 'function' && typeof Response === 'function') {
+        try {
+          const stream = new Blob([slice]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          const out = await new Response(stream).arrayBuffer();
+          return new Uint8Array(out).subarray(0, maxBytes);
+        } catch (_) {}
+      }
+      return null;
+    };
+
+    const bytesToB64 = (bytes) => {
+      if (!bytes || !bytes.length) return '';
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 4096) {
+        bin += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, Math.min(bytes.length, i + 4096))));
+      }
+      if (typeof btoa === 'function') return btoa(bin);
+      if (typeof Buffer !== 'undefined') return Buffer.from(bytes).toString('base64');
+      return '';
+    };
+
+    const codeCandidates = entries
+      .filter(n => /\.(py|js|ts|tsx|jsx|go|java|rs|cpp|c|md|json|txt)$/i.test(n) && !/node_modules|package-lock/i.test(n))
+      .slice(0, 6);
+    const files = [];
+    for (let i = 0; i < codeCandidates.length; i++) {
+      const bytes = await decompressBytes(codeCandidates[i], 24576);
+      if (bytes && bytes.length && dec) {
+        const txt = dec.decode(bytes).replace(/\u0000/g, '').trim();
+        if (txt) files.push({ path: codeCandidates[i], text: txt.slice(0, 2200) });
+      }
+    }
+
+    const imgCandidates = entries.filter(n => /\.(png|webp|gif|jpe?g|svg)$/i.test(n)).slice(0, 3);
+    const spriteDataUrls = [];
+    for (let i = 0; i < imgCandidates.length; i++) {
+      const bytes = await decompressBytes(imgCandidates[i], 98304);
+      if (!bytes || !bytes.length) continue;
+      const extM = imgCandidates[i].toLowerCase().match(/\.(png|webp|gif|jpe?g|svg)$/);
+      const ext = extM ? extM[1] : 'png';
+      const mime = ext === 'svg' ? 'image/svg+xml' : (ext === 'webp' ? 'image/webp' : (ext === 'gif' ? 'image/gif' : (ext.startsWith('jp') ? 'image/jpeg' : 'image/png')));
+      const b64 = bytesToB64(bytes);
+      if (b64) spriteDataUrls.push(`data:${mime};base64,${b64}`);
+    }
+
+    const headerSummary = `# 📦 ZIP 源码压缩包解析摘要：《${file.name || 'bundle.zip'}》 (共 ${entries.length} 个文件，已提取 ${files.length} 个核心源码文件)`;
+    const codeSections = files.map((f, idx) => `# --- [${idx + 1}] ${f.path} ---\n${f.text}`).join('\n\n');
+    const combinedCode = `${headerSummary}\n# 目录清单: ${entries.slice(0, 24).join(', ')}\n\n${codeSections}`.slice(0, 6400);
+
+    return {
+      ok: files.length > 0 || entries.length > 0,
+      entries,
+      files,
+      spriteDataUrls,
+      summary: headerSummary,
+      codeText: combinedCode,
+      suggestedName: extractCleanPetPromptName('', file.name),
+    };
+  }
+
+  async function extractZipSourceBundleSafe(file) {
+    if (global.DioramaAI && typeof global.DioramaAI.extractZipSourceBundle === 'function') {
+      try {
+        const res = await global.DioramaAI.extractZipSourceBundle(file);
+        if (res && typeof res === 'object') {
+          const textOut = String(
+            res.combinedCode || res.codeText || res.archiveDigest || res.summaryAndCode || res.snippet || ''
+          ).trim();
+          const summaryHdr = res.summary ? `# ${String(res.summary).replace(/\r?\n/g, ' ')}\n` : '';
+          if (textOut || (Array.isArray(res.files) && res.files.length > 0)) {
+            const fromFiles = !textOut && Array.isArray(res.files)
+              ? res.files.map((it, idx) => `# --- [${idx + 1}] ${it.path || it.name || 'src'} ---\n${it.text || it.content || ''}`).join('\n\n')
+              : textOut;
+            return {
+              ok: true,
+              codeText: `${summaryHdr}${fromFiles}`.trim().slice(0, 6400),
+              spriteDataUrls: Array.isArray(res.spriteDataUrls) ? res.spriteDataUrls : [],
+              suggestedName: res.suggestedName || res.characterName || extractCleanPetPromptName('', file && file.name),
+              fileCount: Number(res.fileCount || (res.files && res.files.length) || (res.entries && res.entries.length) || 1),
+            };
+          }
+        }
+      } catch (_) {}
+    }
+    return extractZipBundleFallbackLocal(file);
+  }
+
   async function forgePetFromSourceCodeBridge(params = {}) {
     const codeText = String(params.codeText || '').trim();
     const fileName = String(params.fileName || 'custom_soul.py').trim();
-    const promptText = String(params.promptText || '宇智波佐助 · 轮回眼须佐能乎雷切').trim();
+    const rawPrompt = String(params.promptText || '').trim();
+    const cleanedHeroName = extractCleanPetPromptName(rawPrompt, fileName);
+    const promptText = rawPrompt || cleanedHeroName || '宇智波佐助 · 轮回眼须佐能乎雷切';
     const useLegendaryTicket = Boolean(params.useLegendaryTicket);
+    const inputSprites = Array.isArray(params.spriteDataUrls) ? params.spriteDataUrls.filter(Boolean).slice(0, 4) : [];
     const pg = (global.OasisModules && global.OasisModules.PetGardenAI) || null;
 
     let aiResult = null;
@@ -5302,6 +8115,8 @@
           codeText,
           fileName,
           promptText,
+          cleanedCharacterName: cleanedHeroName,
+          spriteDataUrls: inputSprites,
           useLegendaryTicket,
           lang: getLang(),
         });
@@ -5322,7 +8137,7 @@
 
     const soul = extractCodeSoulIdentifiers(codeText, fileName);
     const iconic = pg && typeof pg.resolveRecognizablePetVisuals === 'function'
-      ? pg.resolveRecognizablePetVisuals({ name: promptText, promptPreview: promptText })
+      ? pg.resolveRecognizablePetVisuals({ name: promptText, promptPreview: `${promptText} ${codeText.slice(0, 240)}` })
       : null;
 
     let cleanName = String((aiResult && aiResult.name) || '').trim();
@@ -5330,7 +8145,7 @@
       if (/(佐助|sasuke)/i.test(promptText)) cleanName = '宇智波佐助';
       else if (/(鸣人|naruto)/i.test(promptText)) cleanName = '漩涡鸣人';
       else {
-        cleanName = promptText.split(/[·\s,，。!！:：-]+/)[0].slice(0, 14) || '星界源码神宠';
+        cleanName = extractCleanPetPromptName(promptText, fileName).split(/[·\s,，。!！:：-]+/)[0].slice(0, 14) || '星界源码神宠';
       }
     }
 
@@ -5358,12 +8173,16 @@
 
     let syn = null;
     if (!iconic && global.DioramaAI && typeof global.DioramaAI.synthesizeCompositionalPixelPet === 'function') {
-      try { syn = global.DioramaAI.synthesizeCompositionalPixelPet(promptText); } catch (_) {}
+      try { syn = global.DioramaAI.synthesizeCompositionalPixelPet(`${promptText} ${soul.identifiers.join(' ')}`); } catch (_) {}
     }
 
     const pixelGrid16x16 = (iconic && iconic.pixelGrid16x16)
       ? iconic.pixelGrid16x16
       : (aiGrid && aiGrid.length >= 8 ? aiGrid : null);
+
+    const mergedSpriteDataUrls = (Array.isArray(aiResult && aiResult.spriteDataUrls) && aiResult.spriteDataUrls.length > 0)
+      ? aiResult.spriteDataUrls.slice(0, 4)
+      : inputSprites;
 
     const rawForged = {
       ...(syn || {}),
@@ -5388,6 +8207,7 @@
       battleCry: String((aiResult && aiResult.battleCry) || `「以《${fileName}》源码之名，${cleanName}参上！」`).slice(0, 64),
       promptPreview: promptText.slice(0, 100),
       codeFileName: fileName,
+      spriteDataUrls: mergedSpriteDataUrls,
       palette: (iconic && iconic.palette) || (syn && syn.palette) || undefined,
       pixelFrames: (iconic && iconic.frames) || (syn && syn.pixelFrames) || undefined,
       visualSpec: Object.assign(
@@ -5396,6 +8216,7 @@
         {
           archetype: (iconic && iconic.archetypeKey) || (aiResult?.visualSpec?.archetype) || 'custom_code_soul',
           ...(pixelGrid16x16 ? { pixelGrid16x16 } : {}),
+          ...(mergedSpriteDataUrls.length > 0 ? { spriteDataUrls: mergedSpriteDataUrls } : {}),
         }
       ),
     };
@@ -5406,10 +8227,14 @@
     sanitized.rarity = finalRarity;
     sanitized.level = 1;
     sanitized.directAdoption = false;
+    if (mergedSpriteDataUrls.length > 0 && (!Array.isArray(sanitized.spriteDataUrls) || sanitized.spriteDataUrls.length === 0)) {
+      sanitized.spriteDataUrls = mergedSpriteDataUrls;
+    }
     return sanitized;
   }
 
   function closeLegendaryPetForgeModal() {
+    stopGachaPriorityRevealSfxIfActive();
     if (forgePreviewAnimTimer) {
       clearInterval(forgePreviewAnimTimer);
       forgePreviewAnimTimer = null;
@@ -5468,23 +8293,23 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${showClaimBtn ? `<button type="button" id="ogc-claim-starter-ticket-btn" style="padding:6px 12px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FDE68A;color:#92400E;font-size:12.5px;font-weight:900;cursor:pointer;">🎁 领新版本体验自制券 ×1</button>` : ''}
-            <button type="button" id="ogc-forge-close-btn" style="padding:6px 13px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FAF0DC;color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">✕ 关闭</button>
+            <button type="button" id="ogc-forge-close-btn" data-gacha-close="1" style="padding:6px 13px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FAF0DC;color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">✕ 关闭</button>
           </div>
         </div>
 
         <div style="padding:11px 14px;border-radius:14px;background:linear-gradient(135deg,#EDE9FE 0%,#FEF3C7 100%);border:2px solid #1E1B18;font-size:12.5px;font-weight:800;color:#1E1B18;line-height:1.5;margin-bottom:14px;">
-          ✨ <strong>保底法则</strong>：消耗 1 张「📜 传说级宠物自制券」，上传任意源代码文件（<code>.py/.js/.ts/.go/.java/.cpp/.md/.zip</code>）或粘贴代码，并输入任意角色/神兽设定（如：<strong>宇智波佐助 · 轮回眼须佐能乎雷切</strong>），AI 将解析代码灵魂并 <strong>100% 锻造出 SR 或 SSR</strong> 专属 16×16 像素神宠！
+          ✨ <strong>保底法则</strong>：消耗 1 张「📜 传说级宠物自制券」，支持上传 <strong><code>.zip</code> 源码压缩包</strong> 或任意代码文件（<code>.py/.js/.ts/.tsx/.go/.java/.rs/.cpp/.c/.md/.json/.txt</code>），并输入任意角色/神兽设定（如：<strong>宇智波佐助 · 轮回眼须佐能乎雷切</strong>），AI 将自动解包核心源码并 <strong>100% 锻造出 SR 或 SSR</strong> 专属神宠形象！
         </div>
 
         <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start;">
           <div style="display:flex;flex-direction:column;gap:11px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:16px;padding:14px 16px;">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                <label for="ogc-forge-code-file" style="font-size:13px;font-weight:900;color:#1E1B18;">① 上传源代码文件或粘贴代码片段</label>
+                <label for="ogc-forge-code-file" style="font-size:13px;font-weight:900;color:#1E1B18;">① 上传 .zip 源码压缩包 / 代码文件或粘贴代码</label>
                 <button type="button" id="ogc-forge-sample-code-btn" style="padding:3px 9px;border-radius:8px;border:1.5px solid #1E1B18;background:#DBEAFE;color:#1E3A8A;font-size:11.5px;font-weight:900;cursor:pointer;">⚡ 一键填入示例源码</button>
               </div>
-              <input id="ogc-forge-code-file" type="file" accept=".py,.js,.ts,.tsx,.jsx,.go,.java,.cpp,.c,.rs,.md,.json,.txt,.zip" style="width:100%;font-size:12px;font-weight:700;margin-bottom:7px;" />
-              <textarea id="ogc-forge-code-text" rows="5" placeholder="在此粘贴你的 Python / JS / TS / Go / C++ 源码，或点击上方上传代码文件…" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;color:#1E1B18;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;resize:vertical;outline:none;">${esc(opts.initialCode || SAMPLE_SASUKE_CODE)}</textarea>
+              <input id="ogc-forge-code-file" type="file" accept=".zip,.py,.js,.ts,.tsx,.go,.java,.rs,.cpp,.c,.md,.json,.txt" style="width:100%;font-size:12px;font-weight:700;margin-bottom:7px;" />
+              <textarea id="ogc-forge-code-text" rows="5" placeholder="在此粘贴你的源码，或点击上方直接上传 .zip 压缩包 / 代码文件（自动解析真实源码与贴图）…" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;color:#1E1B18;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;resize:vertical;outline:none;">${esc(opts.initialCode || SAMPLE_SASUKE_CODE)}</textarea>
             </div>
 
             <div>
@@ -5505,9 +8330,10 @@
           </div>
 
           <div style="display:flex;flex-direction:column;align-items:center;gap:10px;background:#FFFDF7;border:2.5px solid #1E1B18;border-radius:16px;padding:16px 14px;text-align:center;">
-            <div style="font-size:13px;font-weight:900;color:#1E1B18;">🔮 16×16 像素神宠实时预览台</div>
+            <div style="font-size:13px;font-weight:900;color:#1E1B18;">🔮 16×16 像素 / 自带贴图实时预览台</div>
             <div style="width:116px;height:116px;border-radius:18px;background:radial-gradient(circle,#2E1065 0%,#0F172A 100%);border:3px solid #1E1B18;box-shadow:0 4px 0 #1E1B18;display:flex;align-items:center;justify-content:center;position:relative;">
               <canvas id="ogc-forge-preview-canvas" width="64" height="64" style="width:88px;height:88px;image-rendering:pixelated;"></canvas>
+              <img id="ogc-forge-preview-sprite-img" alt="Pet Sprite" style="display:none;width:88px;height:88px;object-fit:contain;image-rendering:pixelated;" />
               <span id="ogc-forge-preview-rarity" style="position:absolute;top:-9px;right:-9px;padding:2px 9px;border-radius:999px;background:#FDE68A;border:2px solid #1E1B18;color:#92400E;font-size:11.5px;font-weight:900;">保底 SR/SSR</span>
             </div>
             <div id="ogc-forge-preview-name" style="font-size:16px;font-weight:900;color:#1E1B18;">等待源码注入灵魂…</div>
@@ -5532,6 +8358,7 @@
     const statusEl = overlay.querySelector('#ogc-forge-status-msg');
     const ticketPill = overlay.querySelector('#ogc-forge-ticket-pill');
     const previewCvs = overlay.querySelector('#ogc-forge-preview-canvas');
+    const previewSpriteImg = overlay.querySelector('#ogc-forge-preview-sprite-img');
     const previewRarity = overlay.querySelector('#ogc-forge-preview-rarity');
     const previewName = overlay.querySelector('#ogc-forge-preview-name');
     const previewStats = overlay.querySelector('#ogc-forge-preview-stats');
@@ -5541,11 +8368,24 @@
     bindImeStopPropagation(promptInput);
 
     let uploadedFileName = 'uchiha_lightning_engine.py';
+    let uploadedSpriteDataUrls = [];
+    let userEditedPrompt = Boolean(opts.initialPrompt);
     let activePreviewPet = { name: promptInput.value, promptPreview: promptInput.value, rarity: 'SSR', level: 1 };
 
     const startPreviewLoop = (petToDraw) => {
       activePreviewPet = petToDraw;
       if (forgePreviewAnimTimer) clearInterval(forgePreviewAnimTimer);
+      const firstSpriteUrl = petToDraw && Array.isArray(petToDraw.spriteDataUrls) && petToDraw.spriteDataUrls[0]
+        ? String(petToDraw.spriteDataUrls[0])
+        : '';
+      if (firstSpriteUrl && previewSpriteImg) {
+        previewSpriteImg.src = firstSpriteUrl;
+        previewSpriteImg.style.display = 'block';
+        if (previewCvs) previewCvs.style.display = 'none';
+        return;
+      }
+      if (previewSpriteImg) previewSpriteImg.style.display = 'none';
+      if (previewCvs) previewCvs.style.display = 'block';
       let tick = 0;
       if (pg && typeof pg.drawPixelPetToCanvas === 'function' && previewCvs) {
         pg.drawPixelPetToCanvas(previewCvs, activePreviewPet, 0, false);
@@ -5598,9 +8438,11 @@
       sampleBtn.addEventListener('click', () => {
         codeArea.value = SAMPLE_SASUKE_CODE;
         uploadedFileName = 'uchiha_lightning_engine.py';
+        uploadedSpriteDataUrls = [];
+        startPreviewLoop({ name: promptInput ? promptInput.value : '宇智波佐助', promptPreview: promptInput ? promptInput.value : '宇智波佐助', rarity: 'SSR', level: 1 });
         if (statusEl) {
           statusEl.style.color = '#0369A1';
-          statusEl.textContent = '⚡ 已填入示例 Python 源码，可随时替换为你自己的项目代码！';
+          statusEl.textContent = '⚡ 已填入示例 Python 源码，可随时替换为你自己的项目代码或 .zip 压缩包！';
         }
       });
     }
@@ -5610,7 +8452,39 @@
         const f = fileInput.files && fileInput.files[0];
         if (!f) return;
         uploadedFileName = f.name || 'uploaded_code.txt';
+        uploadedSpriteDataUrls = [];
+        const isZip = /\.zip$/i.test(uploadedFileName) || String(f.type || '').includes('zip');
         try {
+          if (isZip) {
+            if (statusEl) {
+              statusEl.style.color = '#6B21A8';
+              statusEl.textContent = `📦 正在解包解析《${uploadedFileName}》中的核心源码与贴图…`;
+            }
+            const bundle = await extractZipSourceBundleSafe(f);
+            const extractedCode = String((bundle && bundle.codeText) || '').trim();
+            uploadedSpriteDataUrls = Array.isArray(bundle && bundle.spriteDataUrls) ? bundle.spriteDataUrls : [];
+            if (codeArea) {
+              codeArea.value = extractedCode || `# 📦 源码压缩包: ${uploadedFileName}\n# Size: ${f.size || 0} bytes`;
+            }
+            const cleanSuggested = extractCleanPetPromptName(bundle && bundle.suggestedName, uploadedFileName);
+            if (promptInput && !userEditedPrompt && cleanSuggested) {
+              promptInput.value = cleanSuggested;
+            }
+            startPreviewLoop({
+              name: (promptInput && promptInput.value) || cleanSuggested,
+              promptPreview: `${(promptInput && promptInput.value) || ''} ${extractedCode.slice(0, 200)}`,
+              rarity: 'SSR',
+              level: 1,
+              spriteDataUrls: uploadedSpriteDataUrls,
+            });
+            if (statusEl) {
+              statusEl.style.color = '#15803D';
+              const spriteNote = uploadedSpriteDataUrls.length > 0 ? `，并提取 ${uploadedSpriteDataUrls.length} 张自带形象贴图` : '';
+              statusEl.textContent = `📦 已成功解析压缩包《${uploadedFileName}》（提取真实源码 ${Math.max(1, extractedCode.length)} 字符${spriteNote}）！`;
+            }
+            return;
+          }
+
           let rawText = '';
           if (typeof f.text === 'function') {
             rawText = await f.text();
@@ -5623,7 +8497,7 @@
             });
           }
           const cleaned = String(rawText || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]+/g, ' ').slice(0, 6000);
-          if (codeArea) codeArea.value = cleaned || `# Uploaded archive: ${uploadedFileName}\n# Size: ${f.size || 0} bytes`;
+          if (codeArea) codeArea.value = cleaned || `# Uploaded source: ${uploadedFileName}\n# Size: ${f.size || 0} bytes`;
           if (statusEl) {
             statusEl.style.color = '#15803D';
             statusEl.textContent = `📂 已载入源码文件《${uploadedFileName}》（${Math.max(1, cleaned.length)} 字符）！`;
@@ -5635,15 +8509,17 @@
     overlay.querySelectorAll('[data-forge-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-forge-preset') || '';
+        userEditedPrompt = true;
         if (promptInput) promptInput.value = val;
-        startPreviewLoop({ name: val, promptPreview: val, rarity: 'SSR', level: 1 });
+        startPreviewLoop({ name: val, promptPreview: val, rarity: 'SSR', level: 1, spriteDataUrls: uploadedSpriteDataUrls });
       });
     });
 
     if (promptInput) {
       promptInput.addEventListener('input', () => {
+        userEditedPrompt = true;
         const val = promptInput.value.trim() || '星界神宠';
-        startPreviewLoop({ name: val, promptPreview: val, rarity: 'SSR', level: 1 });
+        startPreviewLoop({ name: val, promptPreview: val, rarity: 'SSR', level: 1, spriteDataUrls: uploadedSpriteDataUrls });
       });
     }
 
@@ -5685,10 +8561,14 @@
         }
 
         try {
+          const cleanedPrompt = (global.DioramaAI && typeof global.DioramaAI.extractCleanCharacterOrPetName === 'function')
+            ? (global.DioramaAI.extractCleanCharacterOrPetName(promptVal, uploadedFileName) || promptVal)
+            : promptVal;
           const forgedPet = await forgePetFromSourceCodeBridge({
             codeText: codeVal,
             fileName: uploadedFileName,
-            promptText: promptVal,
+            promptText: promptVal.includes('·') ? promptVal : cleanedPrompt,
+            spriteDataUrls: uploadedSpriteDataUrls,
             useLegendaryTicket: true,
           });
 
@@ -5785,6 +8665,31 @@
           closeHallModal();
         }
       });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (activeSession && activeSession.audio) {
+            try { activeSession.audio.stopAll(); } catch (_) {}
+          }
+          stopGachaSummonBgmCleanly();
+        }
+      });
+      if (global.DioramaState && typeof global.DioramaState.on === 'function') {
+        global.DioramaState.on('map:changed', () => {
+          const ds = global.DioramaState;
+          const nextMap = String((ds && ds.state && ds.state.currentMap) || 'studio').trim().toLowerCase();
+          if (nextMap !== 'gacha_hall') {
+            if (activeSession) closeCinema(false);
+            if (document.getElementById(LEGENDARY_FORGE_OVERLAY_ID)) closeLegendaryPetForgeModal();
+            if (document.getElementById(HALL_OVERLAY_ID)) closeHallModal();
+            stopGachaSummonBgmCleanly();
+          }
+        });
+        global.DioramaState.on('economy:points', () => {
+          if (typeof activeHallSyncBalance === 'function') {
+            try { activeHallSyncBalance(); } catch (_) {}
+          }
+        });
+      }
       const onLangSwitch = () => {
         if (document.getElementById(HALL_OVERLAY_ID)) {
           refreshOpenHallModal();
@@ -5799,16 +8704,24 @@
   }
 
   const GachaCinema = {
-    VERSION: '33.0.0-jjk-astral-cinema-legendary-forge',
+    VERSION: '33.1.0-jjk-phantom-parade-cinema',
     SINGLE_COST: MVP_SINGLE_COST,
     TEN_COST: MVP_TEN_COST,
     PITY_MAX: MVP_PITY_MAX,
     VARIANT_META,
     SHOWCASE_POOL,
     JJK_GACHA_BGM_SRC,
+    GACHA_SUMMON_BGM_SRC,
+    GACHA_REVEAL_SFX,
     init,
     playSummon,
     playDemoVariant,
+    playCardRevealSfx,
+    stopGachaPriorityRevealSfxIfActive,
+    getRewardDestinationLabel,
+    openBackpackFromGacha,
+    executeStandalonePull,
+    isStarlightUnlimited: isUnlimitedStarlight,
     openModal: openHallModal,
     open: openHallModal,
     openHallModal,

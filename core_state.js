@@ -48,6 +48,28 @@
       .replace(/'/g, '&#39;');
   }
 
+  // Req 3: Strict Hostname-Isolated Unlimited Starlight (Surge Showcase = true, cloud_sync Intranet = ALWAYS false)
+  const UNLIMITED_STARLIGHT_HOST_ALLOWLIST = new Set([
+    'oasis-worldtree-v33.surge.sh',
+    'oasis-worldtree-v33-1.surge.sh',
+    'oasis-worldtree.surge.sh',
+    'localhost',
+    '127.0.0.1',
+  ]);
+
+  function isStarlightUnlimited(locOpt) {
+    const loc = locOpt || global.__OASIS_TEST_LOCATION_OVERRIDE__ || global.location || null;
+    if (!loc || typeof loc !== 'object') return false;
+    const proto = String(loc.protocol || '').toLowerCase();
+    const host = String(loc.hostname || '').trim().toLowerCase();
+    if (host === 'oasis-studio.example' || host.endsWith('.oasis-studio.example')) return false;
+    if (!host && proto === 'file:') return true;
+    if (global.__OASIS_DISABLE_LOCALHOST_UNLIMITED__ === true && (host === 'localhost' || host === '127.0.0.1')) {
+      return false;
+    }
+    return UNLIMITED_STARLIGHT_HOST_ALLOWLIST.has(host);
+  }
+
   // Official Singapore MOM 2026 Gazetted Public Holidays
   const SG_HOLIDAYS_2026 = [
     { date: '2026-01-01', zh: "元旦 New Year's Day", en: "New Year's Day" },
@@ -245,14 +267,147 @@
   // v32.6 Rebalanced Economy: Initial 30✨ · Passive +4/h (capped at 24✨) · Gacha 60✨/540✨ · Physical Merch 880✨~8,800✨
   const STORE_TIERS = Object.freeze([
     Object.freeze({ id: 'daily',     label: '日常轻享',   desc: '趣味道具与精品咖啡/贴纸轻享礼（880✨ 起兑实物）' }),
-    Object.freeze({ id: 'monthly',   label: '精选周边',   desc: '定制护腕桌垫、星光萌宠保温随行杯与主题礼盒（1,680 ~ 4,200✨）' }),
+    Object.freeze({ id: 'monthly',   label: '精选周边',   desc: '定制护腕桌垫、绿洲萌熊保温随行杯与主题礼盒（1,680 ~ 4,200✨）' }),
     Object.freeze({ id: 'half_year', label: '季度数码礼', desc: '联名双肩包、静音机械键盘与旗舰降噪耳机（5,800 ~ 8,800✨）' }),
     Object.freeze({ id: 'annual',    label: '季度重磅大奖', desc: '护脊套装、充电假与高额星享礼卡（9,800 ~ 12,800✨）' }),
   ]);
 
   const DEFAULT_STORE_GOODS = Object.freeze([
+    // === Category: 'tickets' — 📜 传说 SR/SSR 宠物自制券 ===
+    Object.freeze({
+      id: 'g_legendary_pet_ticket_1',
+      category: 'tickets',
+      grantType: 'legendary_pet_ticket',
+      grantCount: 1,
+      rarity: 'SSR',
+      tier: 'daily',
+      tierLabel: '传说灵宠契约',
+      icon: '📜',
+      name: '📜 传说级 SR/SSR 宠物自制券 ×1',
+      cost: 320,
+      estDays: 8,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '🌱 零门槛皇室契约 · 100% 保底 SR/SSR 神宠',
+      badge: 'SSR 契约宝券',
+      codePrefix: 'OASIS',
+      venueHint: '兑换后立即存入背包与灵宠中心，上传 .zip 源码或输入角色名 100% 锻造 SR/SSR 像素神宠！',
+      desc: '100% 保底锻造 SR 或 SSR 传说像素神宠！支持上传 .zip 源码包或输入任意角色设定！',
+    }),
+    Object.freeze({
+      id: 'g_legendary_pet_ticket_3',
+      category: 'tickets',
+      grantType: 'legendary_pet_ticket',
+      grantCount: 3,
+      rarity: 'SSR',
+      tier: 'daily',
+      tierLabel: '传说灵宠契约',
+      icon: '📜',
+      name: '📜 皇室契约匣 · 传说宠物自制券 ×3',
+      cost: 880,
+      estDays: 22,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '👑 皇室三连超值契约匣 · 直领 3 张传说自制券',
+      badge: '🔥 超值三连匣',
+      codePrefix: 'OASIS',
+      venueHint: '直领 3 张传说级 SR/SSR 宠物自制券，立即存入星光珍藏背包！',
+      desc: '超值三连契约宝匣！直领 3 张传说级宠物自制券，打造你的专属 SSR 神宠编队！',
+    }),
+
+    // === Category: 'outfits' — 👑 传说特效时装（穿戴自带全图流光羽翼/飞剑光环！） ===
+    Object.freeze({
+      id: 'g_ssr_outfit_091',
+      category: 'outfits',
+      grantType: 'legendary_outfit',
+      outfitId: 'outfit_091',
+      rarity: 'SSR',
+      tier: 'daily',
+      tierLabel: '5★ 传说神装',
+      icon: '🪽',
+      name: '🪽 苍穹星神 · 六翼圣辉传说礼装',
+      cost: 680,
+      estDays: 18,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '👑 5★ 皇室典藏特效神装 · 全图六翼圣辉',
+      badge: '5★ 传说神装',
+      codePrefix: 'OASIS',
+      venueHint: '兑换后永久解锁 5★ 神装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 皇室典藏神装！穿戴后在全地图绽放舒展六翼圣辉羽翼与黄金星冕光环！',
+    }),
+    Object.freeze({
+      id: 'g_ssr_outfit_096',
+      category: 'outfits',
+      grantType: 'legendary_outfit',
+      outfitId: 'outfit_096',
+      rarity: 'SSR',
+      tier: 'daily',
+      tierLabel: '5★ 传说神装',
+      icon: '⚔️',
+      name: '⚔️ 九天剑仙 · 御剑流光传说礼装',
+      cost: 680,
+      estDays: 18,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '👑 5★ 东方剑仙典藏神装 · 流光飞剑环身',
+      badge: '5★ 传说神装',
+      codePrefix: 'OASIS',
+      venueHint: '兑换后永久解锁 5★ 御剑礼装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 东方剑仙典藏神装！周身环绕流光飞剑阵与青莲剑气特效！',
+    }),
+    Object.freeze({
+      id: 'g_ssr_outfit_101',
+      category: 'outfits',
+      grantType: 'legendary_outfit',
+      outfitId: 'outfit_101',
+      rarity: 'SSR',
+      tier: 'daily',
+      tierLabel: '5★ 传说神装',
+      icon: '🌌',
+      name: '🌌 银河星冕 · 极光幻翼传说礼装',
+      cost: 760,
+      estDays: 20,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '👑 5★ 星界皇室礼装 · 极光蝶翼与星尘拖尾',
+      badge: '5★ 传说神装',
+      codePrefix: 'OASIS',
+      venueHint: '兑换后永久解锁 5★ 极光幻翼神装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 星界皇室礼装！自带璀璨极光蝶翼与星尘拖尾！',
+    }),
+    Object.freeze({
+      id: 'g_ssr_outfit_107',
+      category: 'outfits',
+      grantType: 'legendary_outfit',
+      outfitId: 'outfit_107',
+      rarity: 'SSR',
+      tier: 'daily',
+      tierLabel: '5★ 传说神装',
+      icon: '🔥',
+      name: '🔥 炽金凰羽 · 不灭曜光传说礼装',
+      cost: 820,
+      estDays: 22,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '👑 5★ 殿堂至臻神装 · 金焰凰羽环身',
+      badge: '5★ 至臻神装',
+      codePrefix: 'OASIS',
+      venueHint: '兑换后永久解锁 5★ 炽金凰羽神装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 殿堂至臻神装！金焰凰羽环身，工区与广场回头率 100%！',
+    }),
+
+    // === Virtual Utility Props & Physical Gifts ===
     Object.freeze({
       id: 'g_potion',
+      category: 'physical',
+      grantType: 'potion',
       tier: 'daily',
       tierLabel: '日常轻享',
       icon: '🧪',
@@ -264,12 +419,14 @@
       actionReq: 0,
       actionReqLabel: '🌱 1阶·新芽 · 虚拟趣味道具',
       badge: '虚拟道具',
-      codePrefix: 'ANON-OASIS',
-      venueHint: '兑换后立即收入随身百宝箱，按 [P] 键随时喝下启用替身',
+      codePrefix: 'ANON-GPD',
+      venueHint: '兑换后立即收入随身背包，按 [P] 键随时喝下启用替身',
       desc: '留假替身在工位乖乖敲键盘，真身隐身溜去后花园或基地吹风',
     }),
     Object.freeze({
       id: 'g_boost',
+      category: 'physical',
+      grantType: 'boost',
       tier: 'daily',
       tierLabel: '日常轻享',
       icon: '⚡',
@@ -281,16 +438,17 @@
       actionReq: 0,
       actionReqLabel: '🌱 1阶·新芽 · 虚拟趣味道具',
       badge: '虚拟道具',
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '兑换后立即为本部门 Skill 基地已建房子结算 2 小时星光产出',
       desc: '给基地小楼拧紧发条，立刻收一波小楼微光产出',
     }),
     Object.freeze({
       id: 'g_grab',
+      category: 'physical',
       tier: 'daily',
       tierLabel: '实物轻享',
       icon: '☕',
-      name: '精品咖啡 / 星光萌宠文创贴纸礼券',
+      name: '瑞幸/星巴克咖啡饮品券',
       cost: 880,
       estDays: 24,
       levelReq: 'L1',
@@ -299,11 +457,30 @@
       actionReqLabel: '🌱 1阶·新芽 · 稳步参与约 3–4 周可兑',
       badge: '轻享实物券',
       codePrefix: 'OASIS',
-      venueHint: '线下凭唯一匿名兑换码找行政/BP 领取精品咖啡券或星光萌宠贴纸周边，不问姓名工号！',
-      desc: '精品现磨咖啡或星光萌宠限定文创贴纸礼券，坚持日常互动约 3–4 周轻松拿下',
+      venueHint: '线下凭唯一匿名兑换码找行政/BP 领取瑞幸/星巴克咖啡饮品券或限定文创周边，不问姓名工号！',
+      desc: '瑞幸/星巴克精品现磨咖啡饮品礼券，坚持日常互动约 3–4 周轻松拿下',
+    }),
+    Object.freeze({
+      id: 'g_nanyang_tea',
+      category: 'physical',
+      tier: 'daily',
+      tierLabel: '实物轻享',
+      icon: '🧋',
+      name: '南洋下午茶点心礼券',
+      cost: 960,
+      estDays: 25,
+      levelReq: 'L1',
+      badgeReqLabel: '🌱 1阶·新芽',
+      actionReq: 0,
+      actionReqLabel: '🌱 1阶·新芽 · 稳步参与约 3–4 周可兑',
+      badge: '暖心下午茶',
+      codePrefix: 'OASIS',
+      venueHint: '线下凭唯一匿名兑换码找行政/BP 领取南洋下午茶与点心礼券，全程不问姓名工号！',
+      desc: '香醇南洋拉茶配手工斑兰糕点心礼券，下午茶时光元气拉满',
     }),
     Object.freeze({
       id: 'g_flex_late',
+      category: 'physical',
       tier: 'daily',
       tierLabel: '日常轻享',
       icon: '🌤️',
@@ -315,16 +492,17 @@
       actionReq: 0,
       actionReqLabel: '🌱 1阶·新芽 · 稳步参与约 3–4 周可兑',
       badge: '暖心弹性',
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '遇早高峰大雨或前一晚发版，凭匿名安心卡号免请假安心弹性晚到 1 小时',
       desc: '遇早高峰大雨别淋湿赶路，凭卡免请假安心弹性晚到 1 小时',
     }),
     Object.freeze({
       id: 'g_desk_mat',
+      category: 'physical',
       tier: 'monthly',
       tierLabel: '精选周边',
       icon: '🖱️',
-      name: '绿洲定制大号护腕桌垫',
+      name: '桌搭超大护腕鼠标垫',
       cost: 1680,
       estDays: 42,
       levelReq: 'L1',
@@ -334,14 +512,15 @@
       badge: '工位实物好礼',
       codePrefix: 'OASIS',
       venueHint: '线下凭此码找行政/BP 领奖，全程不问姓名工号！',
-      desc: '防滑包边超大号暖色绘本风桌垫，凭唯一兑换码线下找行政/BP 领取实物',
+      desc: '防滑包边超大号暖色绘本风护腕桌垫，凭唯一兑换码线下找行政/BP 领取实物',
     }),
     Object.freeze({
       id: 'g_tumbler',
+      category: 'physical',
       tier: 'monthly',
       tierLabel: '精选周边',
       icon: '🥤',
-      name: '星光萌宠双层不锈钢保温随行杯',
+      name: '双层不锈钢保温随行杯',
       cost: 2280,
       estDays: 58,
       levelReq: 'L1',
@@ -351,10 +530,11 @@
       badge: '热门实物周边',
       codePrefix: 'OASIS',
       venueHint: '线下凭此码找行政/BP 领奖，全程不问姓名工号！',
-      desc: '316不锈钢长效保温随行杯，持续参与共建约 2 个月即可凭唯一兑换码找行政/BP 领实物',
+      desc: '316双层不锈钢长效保温随行杯，持续参与共建约 2 个月即可凭唯一兑换码找行政/BP 领实物',
     }),
     Object.freeze({
       id: 'g_yakun',
+      category: 'physical',
       tier: 'monthly',
       tierLabel: '精选周边',
       icon: '🎁',
@@ -372,10 +552,11 @@
     }),
     Object.freeze({
       id: 'g_bear',
+      category: 'physical',
       tier: 'monthly',
       tierLabel: '精选周边',
       icon: '🐻',
-      name: '星光萌宠限定手办盲盒 / 周边礼盒',
+      name: '绿洲萌熊限定手办盲盒 / 周边礼盒',
       cost: 4200,
       estDays: 105,
       levelReq: 'L2',
@@ -384,11 +565,12 @@
       actionReqLabel: '需累计 4 次真实发声或原创 Skill 共创（🌟 2阶·巧匠）',
       badge: '品牌限定款',
       codePrefix: 'OASIS',
-      venueHint: '凭唯一匿名兑换码找行政/BP 免登记领取星光萌宠限定手办礼盒',
-      desc: '限量定制款星光萌宠工位手办与文创礼盒，匿名核销码免查实名直领',
+      venueHint: '凭唯一匿名兑换码找行政/BP 免登记领取绿洲萌熊限定手办礼盒',
+      desc: '限量定制款绿洲萌熊工位手办与文创礼盒，匿名核销码免查实名直领',
     }),
     Object.freeze({
       id: 'g_spa',
+      category: 'physical',
       tier: 'half_year',
       tierLabel: '季度数码礼',
       icon: '🎒',
@@ -400,16 +582,17 @@
       actionReq: 5,
       actionReqLabel: '需累计 5 次真实发声或原创 Skill 共创（🌟 2阶·巧匠）',
       badge: '联名爆款',
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭匿名核销码在周边小程序自选机能电脑双肩包或重磅卫衣礼盒包邮到家',
       desc: '通勤防泼水电脑双肩包与高克重联名卫衣二选一，匿名领奖不记工号',
     }),
     Object.freeze({
       id: 'g_xm6',
+      category: 'physical',
       tier: 'half_year',
       tierLabel: '季度数码礼',
       icon: '⌨️',
-      name: '客制化静音机械键盘',
+      name: '无线客制化机械键盘',
       cost: 8800,
       estDays: 180,
       levelReq: 'L2',
@@ -418,15 +601,16 @@
       actionReqLabel: '需累计 6 次真实发声或原创 Skill 共创（🌟 2阶·巧匠）',
       badge: '🔥 旗舰外设礼',
       codePrefix: 'OASIS',
-      venueHint: '凭唯一匿名兑换码找行政/BP 领取客制化静音机械键盘',
+      venueHint: '凭唯一匿名兑换码找行政/BP 领取无线客制化机械键盘',
       desc: '轻音顺滑轴体搭配定制键帽，敲代码与写 Skill 手感拉满',
     }),
     Object.freeze({
       id: 'g_dji_pocket4',
+      category: 'physical',
       tier: 'half_year',
       tierLabel: '季度数码礼',
       icon: '🎧',
-      name: '旗舰主动降噪头戴耳机',
+      name: '旗舰头戴式降噪耳机',
       cost: 8800,
       estDays: 180,
       levelReq: 'L2',
@@ -435,11 +619,12 @@
       actionReqLabel: '需累计 6 次真实发声或原创 Skill 共创（🌟 2阶·巧匠）',
       badge: '🔥 旗舰数码礼',
       codePrefix: 'OASIS',
-      venueHint: '凭唯一匿名兑换码直领旗舰主动降噪头戴耳机（支持寄送自填地址）',
+      venueHint: '凭唯一匿名兑换码直领旗舰头戴式降噪耳机（支持寄送自填地址）',
       desc: '开放工区一键开启静谧专注结界，长期持续沉淀好工具即可匿名抱回家',
     }),
     Object.freeze({
       id: 'g_herman_miller',
+      category: 'physical',
       tier: 'annual',
       tierLabel: '季度重磅大奖',
       icon: '🪑',
@@ -451,12 +636,13 @@
       actionReq: 8,
       actionReqLabel: '需累计 8 次真实发声与作品共创（👑 3阶·宗师）',
       badge: '护腰护颈重器',
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭匿名核销码兑换办公护脊腰靠套装或合作门店肩颈理疗次卡',
       desc: '久坐不累的护脊装备与专业肩颈放松组合，守护每一天健康高效状态',
     }),
     Object.freeze({
       id: 'g_nordic_trip',
+      category: 'physical',
       tier: 'annual',
       tierLabel: '季度重磅大奖',
       icon: '🌴',
@@ -468,12 +654,13 @@
       actionReq: 10,
       actionReqLabel: '需累计 10 次真实发声与作品共创（👑 3阶·宗师）',
       badge: '👑 人气充电假',
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭匿名核销码兑换半天带薪充电假额度，避开排期高峰安心休息充能',
       desc: '挑一个阳光明媚的下午安心放空充能，致敬踏实分享的共创伙伴',
     }),
     Object.freeze({
       id: 'g_swiss_trip',
+      category: 'physical',
       tier: 'annual',
       tierLabel: '季度重磅大奖',
       icon: '🎉',
@@ -485,7 +672,7 @@
       actionReq: 12,
       actionReqLabel: '需累计 12 次真实发声与作品共创（👑 3阶·宗师）',
       badge: '👑 季度重磅大奖',
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭匿名核销码兑换高额通用星享礼卡或小队下午茶欢聚基金券',
       desc: '共创巅峰礼遇！高额通用礼卡或与并肩作战的小伙伴共赴一场欢聚',
     }),
@@ -579,7 +766,7 @@
         actionReq,
         actionReqLabel: existing ? existing.actionReqLabel : (actionReq > 0 ? `需累计 ${actionReq} 次共创分享` : '零门槛随心兑'),
         badge: String(ov.badge || ov.tierLabel || (existing && existing.badge) || '官方实时上架'),
-        codePrefix: 'ANON-OASIS',
+        codePrefix: 'ANON-GPD',
         venueHint: String(ov.venueHint || (existing && existing.venueHint) || '凭一次性匿名核销码至品牌礼柜或周边台免登记领奖，绝不反查实名'),
         desc: String(ov.desc || (existing && existing.desc) || `BP 实时配置礼遇 · 一次性匿名核销码免实名领奖${rmbNote}`),
         remainingStock: Number.isFinite(Number(ov.remainingStock)) ? Math.max(0, Math.floor(Number(ov.remainingStock))) : undefined,
@@ -658,27 +845,27 @@
 
   const STORE_GOODS = DEFAULT_STORE_GOODS;
 
-  // 22 Authentic Oasis Studio / Singapore Coworker Profiles (1:1 aligned with `scene_engine.js` indices 0..21, Wardrobe Outfits & Pizza Team Badges)
+  // 22 Authentic oasis / Singapore Coworker Profiles (1:1 aligned with `scene_engine.js` indices 0..21, Wardrobe Outfits & Pizza Team Badges)
   const COWORKER_LEVEL_ROTATION = Object.freeze(['L2', 'L2', 'L2', 'L1', 'L3', 'L2']);
   const COWORKER_PROFILES = Object.freeze([
-    { idx: 0,  num: '089', species: '水豚阿呆',   alias: '阿呆',   anonName: '匿名水豚 #089',   role: 'Architect',       trueDept: '绿洲数创 · 搜索策略架构组',     trueDeptShort: '绿洲搜索架构组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_003', outfitName: '极客冲锋战袍',     bio: '工位常备两杯冰美式，接口慢 10 毫秒都要追查到底的稳重派', foodFav: '亚坤咖椰吐司配冰美式' },
+    { idx: 0,  num: '089', species: '水豚阿呆',   alias: '阿呆',   anonName: '匿名水豚 #089',   role: 'Architect',       trueDept: '绿洲国际 GPD · 搜索策略架构组',     trueDeptShort: 'GPD 搜索架构组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_003', outfitName: '极客冲锋战袍',     bio: '工位常备两杯冰美式，接口慢 10 毫秒都要追查到底的稳重派', foodFav: '亚坤咖椰吐司配冰美式' },
     { idx: 1,  num: '512', species: '三花猫小橘', alias: '小橘',   anonName: '匿名三花猫 #512', role: 'Business Driver', trueDept: '商业化增长 · 东南亚大客户运营组',   trueDeptShort: '东南亚商业增长组', portrait: 'sprites/portrait_broker.webp',  outfitId: 'outfit_004', outfitName: '白领摩卡西装',     bio: '中英双语无缝切换，催合同和排期从来温柔又准时',         foodFav: '少糖珍奶配斑兰蛋糕' },
-    { idx: 2,  num: '607', species: '柴犬旺财',   alias: '旺财',   anonName: '匿名柴犬 #607',   role: 'Product Builder', trueDept: 'AI 原生应用 · 智能工作台产品组',    trueDeptShort: 'AI 原生产品组',    portrait: 'sprites/portrait_barista.webp', outfitId: 'outfit_001', outfitName: '星海蓝连帽卫衣',   bio: '最爱研究省事的 AI 提问词，立志每天六点半准时合上电脑',   foodFav: '天天海南鸡饭加鸡腿' },
+    { idx: 2,  num: '607', species: '柴犬旺财',   alias: '旺财',   anonName: '匿名柴犬 #607',   role: 'Product Builder', trueDept: 'AI 原生应用 · 智能工作台产品组',    trueDeptShort: 'AI 原生产品组',    portrait: 'sprites/portrait_barista.webp', outfitId: 'outfit_001', outfitName: '绿洲萌熊蓝连帽卫衣',   bio: '最爱研究省事的 AI 提问词，立志每天六点半准时合上电脑',   foodFav: '天天海南鸡饭加鸡腿' },
     { idx: 3,  num: '315', species: '小熊猫团子', alias: '团子',   anonName: '匿名小熊猫 #315', role: 'Business Driver', trueDept: '新加坡研发中心 · 本地生态合作组',   trueDeptShort: 'SG 本地生态组',    portrait: 'sprites/portrait_artisan.webp', outfitId: 'outfit_038', outfitName: '娘惹刺绣礼服',     bio: '番茄钟重度爱好者，最懂新加坡本地客户的沟通小习惯',     foodFav: '南洋热拉茶配牛油果吐司' },
-    { idx: 4,  num: '204', species: '水獭阿泽',   alias: '阿泽',   anonName: '匿名水獭 #204',   role: 'Product Builder', trueDept: '绿洲数创 · 效率工程平台组',     trueDeptShort: '绿洲效率平台组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_007', outfitName: '松弛感针织套装',   bio: '能发一页拍板卡解决的事，绝不拉大家晚上九点开语音会',   foodFav: '霸王茶姬伯牙绝弦' },
+    { idx: 4,  num: '204', species: '水獭阿泽',   alias: '阿泽',   anonName: '匿名水獭 #204',   role: 'Product Builder', trueDept: '绿洲国际 GPD · 效率工程平台组',     trueDeptShort: 'GPD 效率平台组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_007', outfitName: '松弛感针织套装',   bio: '能发一页拍板卡解决的事，绝不拉大家晚上九点开语音会',   foodFav: '霸王茶姬伯牙绝弦' },
     { idx: 5,  num: '418', species: '水豚慢吞吞', alias: '慢吞吞', anonName: '匿名水豚 #418',   role: 'Architect',       trueDept: '多模态基础架构 · 模型推理加速组',   trueDeptShort: '多模态推理组',     portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_055', outfitName: '星辰守望大法师袍', bio: '说话慢条斯理，但修起线上疑难杂症比谁都快',             foodFav: '松发肉骨茶配油条' },
     { idx: 6,  num: '731', species: '三花猫咪咪', alias: '咪咪',   anonName: '匿名三花猫 #731', role: 'Product Builder', trueDept: '海外内容生态 · 增长实验产品组',     trueDeptShort: '海外增长产品组',   portrait: 'sprites/portrait_broker.webp',  outfitId: 'outfit_019', outfitName: '青玉流云汉服',     bio: '每天十一点半准时纠结午饭吃啥的大厅美食活地图',         foodFav: '叻沙米粉加鱼饼' },
     { idx: 7,  num: '146', species: '柴犬小黄',   alias: '小黄',   anonName: '匿名柴犬 #146',   role: 'Architect',       trueDept: '云原生底座 · 高可用稳定性保障组',   trueDeptShort: '云原生稳定性组',   portrait: 'sprites/portrait_barista.webp', outfitId: 'outfit_058', outfitName: '蒸汽黄铜飞行服',   bio: '发版前的定海神针，最喜欢看监控面板全绿',               foodFav: '双倍浓缩冰拿铁' },
     { idx: 8,  num: '829', species: '小熊猫果果', alias: '果果',   anonName: '匿名小熊猫 #829', role: 'Product Builder', trueDept: '智能体应用 · 对话交互体验组',       trueDeptShort: '对话智能体组',     portrait: 'sprites/portrait_artisan.webp', outfitId: 'outfit_074', outfitName: '霸王茶姬奶茶装',   bio: '每天第一个拆早安盲盒的幸运星，拆出彩蛋就分大家零食',   foodFav: '杨枝甘露冰沙' },
     { idx: 9,  num: '903', species: '水獭圆圆',   alias: '圆圆',   anonName: '匿名水獭 #903',   role: 'Architect',       trueDept: '新加坡研发中心 · 跨国清结算工程组', trueDeptShort: 'SG 清结算工程组',  portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_037', outfitName: '鱼尾狮海风花衬衫', bio: '对时区与小数点极其较真，私下其实是个热心肠养生达人',   foodFav: '薏米水配娘惹糕' },
-    { idx: 10, num: '256', species: '水豚波波',   alias: '波波',   anonName: '匿名水豚 #256',   role: 'Business Driver', trueDept: '绿洲数创 · 亚太渠道拓展组',     trueDeptShort: '绿洲亚太渠道组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_040', outfitName: '圣淘沙阳光冲浪装', bio: '出差新加坡和雅加达的常客，熟门熟路超会避坑',           foodFav: '沙爹烤串配椰子水' },
-    { idx: 11, num: '394', species: '三花猫花花', alias: '花花',   anonName: '匿名三花猫 #394', role: 'Architect',       trueDept: '数据智能与隐私安全合规工程组',       trueDeptShort: '隐私安全工程组',   portrait: 'sprites/portrait_broker.webp',  outfitId: 'outfit_024', outfitName: '牡丹刺绣旗袍',     bio: '专治各种接口漏打码，攒积分目标直指星光萌宠定制机械键盘',   foodFav: '茉莉奶绿三分糖' },
+    { idx: 10, num: '256', species: '水豚波波',   alias: '波波',   anonName: '匿名水豚 #256',   role: 'Business Driver', trueDept: '绿洲国际 GPD · 亚太渠道拓展组',     trueDeptShort: 'GPD 亚太渠道组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_040', outfitName: '圣淘沙阳光冲浪装', bio: '出差新加坡和雅加达的常客，熟门熟路超会避坑',           foodFav: '沙爹烤串配椰子水' },
+    { idx: 11, num: '394', species: '三花猫花花', alias: '花花',   anonName: '匿名三花猫 #394', role: 'Architect',       trueDept: '数据智能与隐私安全合规工程组',       trueDeptShort: '隐私安全工程组',   portrait: 'sprites/portrait_broker.webp',  outfitId: 'outfit_024', outfitName: '牡丹刺绣旗袍',     bio: '专治各种接口漏打码，攒积分目标直指绿洲萌熊定制机械键盘',   foodFav: '茉莉奶绿三分糖' },
     { idx: 12, num: '571', species: '柴犬阿柴',   alias: '阿柴',   anonName: '匿名柴犬 #571',   role: 'Product Builder', trueDept: '新加坡研发中心 · 智能体平台组',     trueDeptShort: 'SG 智能体平台组',  portrait: 'sprites/portrait_barista.webp', outfitId: 'outfit_006', outfitName: '工装背带潮服',     bio: '东门小院盖房研究专家，哪两栋房子挨着多赚钱门儿清',     foodFav: '咖喱卜配冰柠檬茶' },
     { idx: 13, num: '662', species: '小熊猫栗子', alias: '栗子',   anonName: '匿名小熊猫 #662', role: 'Business Driver', trueDept: '跨国组织发展 · 新加坡运营支持组',   trueDeptShort: 'SG 运营支持组',    portrait: 'sprites/portrait_artisan.webp', outfitId: 'outfit_041', outfitName: '樟宜机长制服',     bio: '新同学落户狮城的贴心活字典，签证租房问TA准没错',       foodFav: '燕麦拿铁配可颂' },
     { idx: 14, num: '708', species: '水豚阿噗',   alias: '阿噗',   anonName: '匿名水豚 #708',   role: 'Product Builder', trueDept: '团队IM智能协同 · 效率工具产品组',     trueDeptShort: '智能协同产品组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_073', outfitName: '大白鹅充气玩偶服', bio: '群里吵成一锅粥时，总能三十秒甩出一张清爽结论表',       foodFav: '生椰拿铁少冰' },
     { idx: 15, num: '185', species: '三花猫年糕', alias: '年糕',   anonName: '匿名三花猫 #185', role: 'Architect',       trueDept: '前端体验工程 · 创意互动图形组',     trueDeptShort: '前端图形互动组',   portrait: 'sprites/portrait_broker.webp',  outfitId: 'outfit_005', outfitName: '画家贝雷帽针织衫', bio: '手绘插画与丝滑动画发烧友，每小时必站起来伸个懒腰',     foodFav: '草莓抹茶大福' },
     { idx: 16, num: '440', species: '柴犬豆丁',   alias: '豆丁',   anonName: '匿名柴犬 #440',   role: 'Business Driver', trueDept: '商业化增长 · 东南亚多语种本地化组', trueDeptShort: '东南亚本地化组',   portrait: 'sprites/portrait_barista.webp', outfitId: 'outfit_039', outfitName: '亚坤咖椰大师围裙', bio: '一眼能揪出英文与马来文按钮翻译别扭之处的细节控',       foodFav: '冰美禄恐龙杯' },
-    { idx: 17, num: '952', species: '小熊猫松果', alias: '松果',   anonName: '匿名小熊猫 #952', role: 'Architect',       trueDept: '绿洲数创 · 风控与反作弊算法组', trueDeptShort: '绿洲风控算法组',   portrait: 'sprites/portrait_artisan.webp', outfitId: 'outfit_022', outfitName: '江湖侠客斗笠披风', bio: '平时安静戴耳机敲代码，一聊起防羊毛党两眼放光',         foodFav: '黑芝麻糊配烤吐司' },
+    { idx: 17, num: '952', species: '小熊猫松果', alias: '松果',   anonName: '匿名小熊猫 #952', role: 'Architect',       trueDept: '绿洲国际 GPD · 风控与反作弊算法组', trueDeptShort: 'GPD 风控算法组',   portrait: 'sprites/portrait_artisan.webp', outfitId: 'outfit_022', outfitName: '江湖侠客斗笠披风', bio: '平时安静戴耳机敲代码，一聊起防羊毛党两眼放光',         foodFav: '黑芝麻糊配烤吐司' },
     { idx: 18, num: '337', species: '水獭星泡',   alias: '星泡',   anonName: '匿名水獭 #337',   role: 'Product Builder', trueDept: '搜索创新业务 · 海外垂类产品组',     trueDeptShort: '海外垂类产品组',   portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_057', outfitName: '森林精灵叶脉斗篷', bio: '每天必去北门给大树浇水打卡的护林积极分子',             foodFav: '百香果双响炮' },
     { idx: 19, num: '619', species: '水豚橘子',   alias: '橘子',   anonName: '匿名水豚 #619',   role: 'Architect',       trueDept: '推荐引擎架构 · 实时流计算组',       trueDeptShort: '实时流计算组',     portrait: 'sprites/portrait_otter.webp',   outfitId: 'outfit_002', outfitName: '经典红蓝格子战袍', bio: '最喜欢揭外组贴的小悬赏，顺手帮人调通代码超有成就感',   foodFav: '鲜榨甘蔗柠檬汁' },
     { idx: 20, num: '804', species: '三花猫布丁', alias: '布丁',   anonName: '匿名三花猫 #804', role: 'Business Driver', trueDept: '海外商业变现 · 广告投放策略组',     trueDeptShort: '海外广告策略组',   portrait: 'sprites/portrait_broker.webp',  outfitId: 'outfit_020', outfitName: '锦鲤贺岁唐装',     bio: '东门基地游走商人换物达人，手里经常攒着富余好料',       foodFav: '焦糖布丁奶茶' },
@@ -924,7 +1111,7 @@
       roleShort: 'Architect',
       icon: '🏗️',
       deptId: 'dept_search',
-      deptName: '绿洲搜索策略架构组',
+      deptName: 'GPD 搜索策略架构组',
       author: '水豚阿呆 #089',
       title: '跨国多 Agent 慢查询定位与超时熔断 Error Flow 架构蓝图',
       desc: '将跨海高并发检索转化为多 Agent 分级兜底系统，响应 P99 降低 42%，支持 C Club 与搜索垂类一键接入复用。',
@@ -974,8 +1161,8 @@
       deptId: 'dept_growth',
       deptName: 'MeFree 商业化增长组',
       author: '三花猫小橘 #512',
-      title: '东南亚新机会 ROI 三问压测沙盘与 Global Product Division 60% 底盘复用匹配卡',
-      desc: '立项前自动测算留存转化阈值并匹配 绿洲现成支付/账号/合规底座，过滤 70% 低价值伪需求，3 人小队 5 天冷启动。',
+      title: '东南亚新机会 ROI 三问压测沙盘与 GPD 60% 底盘复用匹配卡',
+      desc: '立项前自动测算留存转化阈值并匹配 GPD 现成支付/账号/合规底座，过滤 70% 低价值伪需求，3 人小队 5 天冷启动。',
       guardrailNote: 'Error Flow 护栏：强制绑定止损北极星指标与双周复盘阈值，防止无效排期空转',
       reuses: 78,
     }),
@@ -1157,7 +1344,7 @@
       minActions: 15,
       maxActions: 999999,
       icon: '👑',
-      descZh: '沉淀跨部门拿来即用的精品 Skill 作品，荣登 Top Skill 榜单带动兄弟团队一起提效',
+      descZh: '沉淀跨部门拿来即用的精品 Skill 作品，荣登 GPD Top Skill 榜单带动兄弟团队一起提效',
       note: PIZZA_MATURITY_NOTE,
     }),
   ]);
@@ -1278,7 +1465,7 @@
       deptName: '狮城本地化合规组',
       author: '小熊猫团子 #315',
       title: '东南亚本地合作推进与多产品底座复用匹配器',
-      desc: '自动生成地道新加坡双语推进邮件，并匹配 Global Product Division 60% 稳健底盘可复用模块，3–5人小队极速冷启动。',
+      desc: '自动生成地道新加坡双语推进邮件，并匹配 GPD 60% 稳健底盘可复用模块，3–5人小队极速冷启动。',
       reuses: 129,
     }),
   ]);
@@ -1347,7 +1534,7 @@
       estMinutes: '2 分钟',
       titleZh: '③ 给下载/偷到的 Skill 人工打分 (+8✨)',
       titleEn: '③ Rate a Downloaded/Raided Skill (+8✨)',
-      hintZh: '去本部门 Skill 基地或 Top Skill 试用顺手工具，并给出真实人工评分',
+      hintZh: '去本部门 Skill 基地或 GPD Top Skill 试用顺手工具，并给出真实人工评分',
       targetMap: 'workshop',
       targetKind: 'merchant',
       climateKind: 'ai_share',
@@ -1697,7 +1884,7 @@
     ) || DEPARTMENTS_11[0];
   }
 
-  // 6 Distinct Signed Oasis Studio/Singapore Department Theme Gardens (v4.0 `neighbor` Archipelago)
+  // 6 Distinct Signed oasis/Singapore Department Theme Gardens (v4.0 `neighbor` Archipelago)
   const DEFAULT_NEIGHBOR_OVERFLOW_SPOTS = Object.freeze([
     { id: 'n1', spotIdx: 0, x: 0.482, y: 0.335 },
     { id: 'n2', spotIdx: 1, x: 0.325, y: 0.475 },
@@ -2055,10 +2242,10 @@
       id: 'studio',
       bg: 'maps/map_studio.webp?v=24.3',
       icon: '🏢',
-      shortZh: '全球产品研发中心工区 / 我的工区',
-      shortEn: 'Global Product Division Workspace / My Workspace',
-      titleZh: '全球产品研发中心工区 / 我的工区 · 专属工位与好友互动',
-      titleEn: 'Global Product Division Workspace / My Workspace · Desk & Friends',
+      shortZh: '全球产品事业群工区 / 我的工区',
+      shortEn: 'GPD Workspace / My Workspace',
+      titleZh: '全球产品事业群工区 / 我的工区 · 专属工位与好友互动',
+      titleEn: 'GPD Workspace / My Workspace · Desk & Friends',
       subtitleZh: '鼠标直接点击即可交互 · 挂今日头顶状态 (+10✨) · 走出大门直通绿洲中央广场与四国后花园',
       subtitleEn: 'Click Directly to Interact · Overhead Status (+10✨) · Exit to Plaza & Courtyards',
       kopitiamBar: { x: 0.760, y: 0.355, r: 0.085, steamOrigin: { x: 0.758, y: 0.205 }, labelZh: '🎁 星光兑换 · 唯一兑换码换实物', labelEn: '🎁 Starlight Rewards' },
@@ -2089,8 +2276,8 @@
           y: 0.178,
           r: 0.068,
           targetSpawn: { x: 0.500, y: 0.760 },
-          labelZh: '🏆 东北门 · Top Skill',
-          labelEn: '🏆 NE Gate · Top Skill',
+          labelZh: '🏆 东北门 · GPD Top Skill',
+          labelEn: '🏆 NE Gate · GPD Top Skill',
           color: '#38bdf8',
           vfx: 'holo_arch',
         },
@@ -2144,8 +2331,8 @@
       shortEn: 'Central Plaza',
       titleZh: '绿洲中央广场 · 四大功能枢纽',
       titleEn: 'Oasis Central Plaza · 4-Hub Commons',
-      subtitleZh: '宽敞明亮的绿洲中央枢纽 · 直通世界树、Top Skill、本部门 Skill 基地与星光兑换',
-      subtitleEn: 'Spacious Central Hub · World Tree, Top Skill, Skill Base & Starlight Rewards',
+      subtitleZh: '宽敞明亮的绿洲中央枢纽 · 直通世界树、GPD Top Skill、本部门 Skill 基地与星光兑换',
+      subtitleEn: 'Spacious Central Hub · World Tree, GPD Top Skill, Skill Base & Starlight Rewards',
       defaultSpawn: { x: 0.22, y: 0.52 },
       walkBounds: { minX: 0.06, maxX: 0.94, minY: 0.16, maxY: 0.90 },
       portals: [
@@ -2157,7 +2344,7 @@
           y: 0.520,
           r: 0.070,
           targetSpawn: { x: 0.860, y: 0.525 },
-          labelZh: '🏢 西门 · 回全球产品研发中心工区 / 我的工区',
+          labelZh: '🏢 西门 · 回全球产品事业群工区 / 我的工区',
           labelEn: '🏢 West Gate · Back to My Workspace',
           color: '#38bdf8',
           vfx: 'return_arch',
@@ -2183,8 +2370,8 @@
           y: 0.220,
           r: 0.070,
           targetSpawn: { x: 0.500, y: 0.760 },
-          labelZh: '🏆 东北门 · Top Skill',
-          labelEn: '🏆 NE Gate · Top Skill',
+          labelZh: '🏆 东北门 · GPD Top Skill',
+          labelEn: '🏆 NE Gate · GPD Top Skill',
           color: '#38bdf8',
           vfx: 'holo_arch',
         },
@@ -2208,9 +2395,9 @@
           x: 0.500,
           y: 0.885,
           r: 0.070,
-          targetSpawn: { x: 0.500, y: 0.680 },
-          labelZh: '🎁 南门 · 星光兑换（唯一兑换码换实物）',
-          labelEn: '🎁 South Gate · Starlight Rewards',
+          targetSpawn: { x: 0.500, y: 0.760 },
+          labelZh: '👑 南门 · 皇室星辉兑奖圣殿（实物·神宠券·传说神装）',
+          labelEn: '👑 South Gate · Royal Starlight Treasury',
           color: '#fbbf24',
           vfx: 'royal_carpet',
         },
@@ -2253,10 +2440,10 @@
       id: 'gallery',
       bg: 'maps/map_gallery.webp',
       icon: '🏆',
-      shortZh: 'Top Skill',
-      shortEn: 'Top Skill',
-      titleZh: 'Top Skill · 同事真实试用榜单',
-      titleEn: 'Top Skill · Peer-Rated Hall',
+      shortZh: 'GPD Top Skill',
+      shortEn: 'GPD Top Skill',
+      titleZh: 'GPD Top Skill · 同事真实试用榜单',
+      titleEn: 'GPD Top Skill · Peer-Rated Hall',
       subtitleZh: '按同事下载试用后的人工打分排榜 · 一键下载试用好工具',
       subtitleEn: 'Peer-Rated Top Skills · 1-Click Download & Try',
       curatorPos: { x: 0.500, y: 0.305, standPos: { x: 0.500, y: 0.395 }, r: 0.105, portrait: 'sprites/portrait_curator.webp', labelZh: '🦊 银狐首席鉴赏官 · 维克多（严选拍卖 & 典藏评鉴）', labelEn: '🦊 Chief AI Curator Victor (Auction & Appraisal)' },
@@ -2289,28 +2476,33 @@
 
     palace: {
       id: 'palace',
-      bg: 'maps/map_palace.webp',
-      icon: '🎁',
+      bg: 'maps/map_palace.webp?v=33.1',
+      worldScale: 2.0,
+      worldWidth: 2752,
+      worldHeight: 1536,
+      icon: '👑',
       shortZh: '星光兑换',
-      shortEn: 'Starlight Rewards',
-      titleZh: '星光兑换 · 唯一兑换码换实物',
-      titleEn: 'Starlight Rewards · Unique Claim Codes',
-      subtitleZh: '用星光直兑公司实物周边好礼 · 线下凭 OASIS 唯一兑换码找行政/BP 领奖，全程不问姓名工号',
-      subtitleEn: 'Redeem Real Company Gifts with Unique Anonymous OASIS Claim Codes',
-      conciergePos: { x: 0.500, y: 0.355, standPos: { x: 0.500, y: 0.435 }, r: 0.105 },
-      defaultSpawn: { x: 0.500, y: 0.680 },
-      walkBounds: { minX: 0.18, maxX: 0.82, minY: 0.38, maxY: 0.88 },
+      shortEn: 'Royal Starlight Treasury',
+      titleZh: '👑 皇室星辉兑奖圣殿 · 实物豪礼与传说臻品',
+      titleEn: '👑 Royal Starlight Treasury · Gifts, Pet Scrolls & Legendary Outfits',
+      subtitleZh: '2.0x 超大皇室珍宝殿堂 · 可兑现实实物豪礼、📜 传说级 SR/SSR 宠物自制券与 👑 5★ 全图特效神装',
+      subtitleEn: 'Grand Royal Treasury Hall · Redeem Physical Gifts, Legendary SR/SSR Pet Scrolls & 5★ Outfits',
+      conciergePos: { x: 0.500, y: 0.300, standPos: { x: 0.500, y: 0.375 }, r: 0.115 },
+      legendaryOutfitsPos: { x: 0.200, y: 0.480, standPos: { x: 0.265, y: 0.525 }, r: 0.110 },
+      petScrollVaultPos: { x: 0.800, y: 0.480, standPos: { x: 0.735, y: 0.525 }, r: 0.110 },
+      defaultSpawn: { x: 0.500, y: 0.760 },
+      walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 },
       portals: [
         {
-          id: 'portal_palace_to_studio',
-          to: 'studio',
+          id: 'portal_palace_to_plaza',
+          to: 'plaza',
           dir: 'S',
           x: 0.500,
-          y: 0.865,
-          r: 0.078,
-          targetSpawn: { x: 0.500, y: 0.785 },
-          labelZh: '🚪 南门拱门 · 回办公大厅',
-          labelEn: '🚪 Arch · Back to Hall',
+          y: 0.900,
+          r: 0.082,
+          targetSpawn: { x: 0.500, y: 0.660 },
+          labelZh: '🏛️ 返回绿洲中央广场',
+          labelEn: '🏛️ Back to Oasis Central Plaza',
           color: '#fbbf24',
           vfx: 'return_arch',
         },
@@ -3909,7 +4101,7 @@
           icon: '🎁',
           name: '市场品牌定制保温杯 / 帆布袋',
           cost: 130,
-          code: 'ANON-OASIS-8829-4K7M',
+          code: 'ANON-GPD-8829-4K7M',
           note: ANON_VOUCHER_NOTE,
           anonNote: ANON_VOUCHER_NOTE,
           unlinkable: true,
@@ -3921,9 +4113,9 @@
         },
       ],
 
-      // 3. Cute Corgi Guide Puppy (`🐶 领路小犬·小度`), Daily Goals & Office Friends
+      // 3. Cute Corgi Guide Puppy (`🐶 领路小犬·小绿`), Daily Goals & Office Friends
       petGuide: {
-        name: '小度',
+        name: '小绿',
         greetedOnce: false,
         leadingTo: null,
       },
@@ -4203,7 +4395,7 @@
       ],
       dilemmaFeedback: {},
       tourIdx: -1,
-      liveLog: `🐶 欢迎上班！你的座位是【${pickedDesk.code}】，桌上放着闪闪发光的【🎁早安盲盒】，领路小犬小度也摇着尾巴来接你啦！`,
+      liveLog: `🐶 欢迎上班！你的座位是【${pickedDesk.code}】，桌上放着闪闪发光的【🎁早安盲盒】，领路小犬小绿也摇着尾巴来接你啦！`,
     };
   }
 
@@ -4290,14 +4482,14 @@
     'treeBottlenecks', 'upvotedBottleneckIds', 'dailyBottleneckVoteDate', 'dailyBottleneckVoteCount', 'dailyRootCauseDate',
   ];
 
-  // Auto-cleanse legacy pet name (\u8c46\u5305 -> 小度) & block prototype pollution keys (__proto__ / constructor / prototype)
+  // Auto-cleanse legacy pet name (\u8c46\u5305 -> 小绿) & block prototype pollution keys (__proto__ / constructor / prototype)
   const LEGACY_PET_RE = /\u8c46\u5305/g;
   const DANGEROUS_PROTO_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
   function sanitizeLegacyPetNameDeep(val, depth = 0) {
     if (depth > 9) return null;
     if (typeof val === 'string') {
-      return val.replace(/\u0000/g, '').replace(LEGACY_PET_RE, '小度');
+      return val.replace(/\u0000/g, '').replace(LEGACY_PET_RE, '小绿');
     }
     if (Array.isArray(val)) return val.slice(0, 200).map(item => sanitizeLegacyPetNameDeep(item, depth + 1));
     if (val && typeof val === 'object') {
@@ -5282,7 +5474,7 @@
     const raw = safeStorageGet(STORAGE_KEY);
     if (raw) {
       try {
-        const cleanedRaw = raw.replace(LEGACY_PET_RE, '小度');
+        const cleanedRaw = raw.replace(LEGACY_PET_RE, '小绿');
         if (cleanedRaw !== raw) {
           safeStorageSet(STORAGE_KEY, cleanedRaw);
         }
@@ -5623,8 +5815,9 @@
     const needWood = FRIEND_TOKEN_COST.wood * n;
     const needLeaf = FRIEND_TOKEN_COST.leaf * n;
     const needPts  = FRIEND_TOKEN_COST.points * n;
+    const unlimitedPts = isStarlightUnlimited();
 
-    if ((rawState.mats.wood || 0) < needWood || (rawState.mats.leaf || 0) < needLeaf || (rawState.points || 0) < needPts) {
+    if ((rawState.mats.wood || 0) < needWood || (rawState.mats.leaf || 0) < needLeaf || (!unlimitedPts && (rawState.points || 0) < needPts)) {
       const msg = `⚠️ 材料不够啦！兑换 ${n} 枚【🤝 同心信物】需要 🪵木头×${needWood} + 🍃新鲜叶子×${needLeaf} + ✨积分×${needPts}。`;
       setLiveLog(msg);
       emit('friend:craftFailed', {
@@ -5646,7 +5839,7 @@
     batch(st => {
       st.mats.wood = Math.max(0, st.mats.wood - needWood);
       st.mats.leaf = Math.max(0, st.mats.leaf - needLeaf);
-      st.points = Math.max(0, st.points - needPts);
+      if (!unlimitedPts) st.points = Math.max(0, st.points - needPts);
       st.friendTokens = (st.friendTokens || 0) + n;
     });
 
@@ -5775,7 +5968,7 @@
       stateTag === 'idle' ? '☕ 端着热拉茶小憩中' : '💻 坐在工位敲键盘中';
 
     let outfitId = base.outfitId || 'outfit_001';
-    let outfitName = base.outfitName || '星海蓝连帽卫衣';
+    let outfitName = base.outfitName || '绿洲萌熊蓝连帽卫衣';
     try {
       if (global.DioramaWardrobe && typeof global.DioramaWardrobe.getCoworkerOutfit === 'function') {
         const wOut = global.DioramaWardrobe.getCoworkerOutfit(cwId);
@@ -5928,7 +6121,7 @@
     Object.freeze({ id: 'praise_cheer',       label: '夸奖鼓励',     re: /厉害|棒|牛|赞|夸|谢谢|感谢|靠谱|辛苦|加油|贴心|比心|太强了|给力/i }),
     Object.freeze({ id: 'bazaar_workshop',    label: '盖房夜市换物', re: /小院|盖房|升级|鲁班|积分|福利券|夜市|换物|砍价|木头|紫水晶|图纸|替身药水/i }),
     Object.freeze({ id: 'tree_lighthouse',    label: '大树与灯塔',   re: /大树|水镜|浇水|花雨|茶话会|银杏|灯塔|海风|老爷爷|海螺|悄悄话|烦心事/i }),
-    Object.freeze({ id: 'pet_xiaodu',         label: '萌犬小度盲盒', re: /小度|小狗|柯基|修勾|摇尾巴|盲盒|早安签|上上签|打卡/i }),
+    Object.freeze({ id: 'pet_xiaodu',         label: '萌犬小绿盲盒', re: /小绿|小狗|柯基|修勾|摇尾巴|盲盒|早安签|上上签|打卡/i }),
     Object.freeze({ id: 'greeting_daily',     label: '早晚问候闲聊', re: /早|早安|晚安|下午好|中午好|你好|嗨|哈喽|在吗|部门|哪个组|hello|hi|hey/i }),
   ]);
 
@@ -6004,12 +6197,12 @@
         `我刚去东门小院收了一波积分！${persona.giftTip}，攒够积分咱们一起兑下午茶免单券～`,
       ],
       tree_lighthouse: [
-        `北门水镜大树开茶话会洒下银杏和樱花雨的时候超治愈，小度还会绕着大树转圈跳舞呢！累了也可以去西门灯塔找老爷爷聊聊～`,
+        `北门水镜大树开茶话会洒下银杏和樱花雨的时候超治愈，小绿还会绕着大树转圈跳舞呢！累了也可以去西门灯塔找老爷爷聊聊～`,
         `西门海边灯塔的海风特别温柔，捡起沙滩回音海螺听一句匿名暖心话，整个人都松快下来啦。`,
       ],
       pet_xiaodu: [
-        `刚看见领路小犬小度摇着圆滚滚的屁股路过我【${profile.deskCode}】工位！今天拆早安盲盒抽到好签没？`,
-        `小度超乖的！每次去北门看大树它都跑在最前面带路，简直是咱们大厅的快乐源泉～`,
+        `刚看见领路小犬小绿摇着圆滚滚的屁股路过我【${profile.deskCode}】工位！今天拆早安盲盒抽到好签没？`,
+        `小绿超乖的！每次去北门看大树它都跑在最前面带路，简直是咱们大厅的快乐源泉～`,
       ],
       greeting_daily: [
         `嗨嗨我在【${profile.deskCode}】呢！我在【${shortDept}】${persona.quirk}，看到你发来「${snippet}」立马切屏回你啦～`,
@@ -6384,7 +6577,7 @@
     return { ok: true, rewardPoints: 10, rewardAmber: 1, rewardPotion: 1, status: nextStatus };
   }
 
-  // --- Corgi Guide Puppy (`🐶 领路小犬·小度`) Helpers ---
+  // --- Corgi Guide Puppy (`🐶 领路小犬·小绿`) Helpers ---
   function markPetGreeted() {
     if (!rawState.petGuide) return;
     stateProxy.petGuide.greetedOnce = true;
@@ -6405,7 +6598,7 @@
       str = String(msg);
     }
     if (!str || /^\[object\s+[A-Za-z]+\]$/.test(str)) return;
-    stateProxy.liveLog = str.replace(LEGACY_PET_RE, '小度');
+    stateProxy.liveLog = str.replace(LEGACY_PET_RE, '小绿');
     emit('log:push', { text: stateProxy.liveLog });
   }
 
@@ -6735,6 +6928,16 @@
     if (!Number.isFinite(delta)) return false;
 
     let effectiveDelta = Math.round(delta);
+    if (effectiveDelta < 0 && isStarlightUnlimited()) {
+      emit('economy:points', {
+        delta: 0,
+        total: rawState.points,
+        unlimited: true,
+        totalStarlightEarned: rawState.totalStarlightEarned,
+        source: VALID_POINT_SOURCES.has(source) ? source : 'other',
+      });
+      return true;
+    }
     if (effectiveDelta > 0 && !inStateHydrationOrModeGuard) {
       const capCheck = applyDailyCapForSource(effectiveDelta, source);
       effectiveDelta = capCheck.allowed;
@@ -6779,6 +6982,23 @@
     }
     emit('economy:points', { delta: effectiveDelta, total: next, totalStarlightEarned: rawState.totalStarlightEarned, source: VALID_POINT_SOURCES.has(source) ? source : 'other' });
     return true;
+  }
+
+  function spendPoints(cost, source = 'store_redeem') {
+    const amt = Math.max(0, Math.round(Number(cost) || 0));
+    if (amt <= 0) return true;
+    if (isStarlightUnlimited()) {
+      emit('economy:points', {
+        delta: 0,
+        total: rawState.points,
+        unlimited: true,
+        totalStarlightEarned: rawState.totalStarlightEarned,
+        source: VALID_POINT_SOURCES.has(source) ? source : 'other',
+      });
+      return true;
+    }
+    if ((rawState.points || 0) < amt) return false;
+    return addPoints(-amt, source);
   }
 
   function updateMats(patch) {
@@ -7366,12 +7586,15 @@
     const presets = (w.presets && typeof w.presets === 'object' && !Array.isArray(w.presets))
       ? { ...w.presets }
       : {};
+    const eqId = normalizeOutfitId(w.equippedOutfitId || 'outfit_001');
     return {
       avatarSpecies: resolveAvatarSpeciesId(rawState.avatarSpecies) || 'otter',
-      equippedOutfitId: normalizeOutfitId(w.equippedOutfitId || 'outfit_001'),
+      equippedOutfitId: eqId,
+      equippedId: eqId,
       mode: w.mode || 'set',
       customParts: { ...(w.customParts || {}) },
       unlockedOutfits: unlocked,
+      unlockedIds: [...unlocked],
       unlockedCount: unlocked.length,
       totalCount: TOTAL_OUTFITS,
       favoriteIds: favArr,
@@ -7438,11 +7661,12 @@
       return { ok: true, alreadyUnlocked: true, outfitId: cid };
     }
     const costPts = opts.free ? 0 : Math.max(0, Math.floor(Number(opts.costPts ?? 120)));
-    if (costPts > 0 && (rawState.points || 0) < costPts) {
+    const unlimitedPts = isStarlightUnlimited();
+    if (costPts > 0 && !unlimitedPts && (rawState.points || 0) < costPts) {
       return { ok: false, reason: 'insufficient_points', needPoints: costPts, outfitId: cid };
     }
     batch(st => {
-      if (costPts > 0) st.points = Math.max(0, st.points - costPts);
+      if (costPts > 0 && !unlimitedPts) st.points = Math.max(0, st.points - costPts);
       if (!Array.isArray(st.wardrobe.unlockedOutfits)) {
         st.wardrobe.unlockedOutfits = buildDefaultUnlockedOutfits();
       }
@@ -7458,7 +7682,9 @@
     const py = rawState.playerPos ? rawState.playerPos.y : 0.5;
     emit('vfx:burst', { x: px, y: Math.max(0.16, py - 0.05), kind: 'fireworks', color: '#fde047', text: `🎉 解锁新衣 ${cid.replace('outfit_', '#')}!` });
     emit('wardrobe:unlocked', { outfitId: cid, costPts, wardrobe: getWardrobeState() });
-    emit('wardrobe:changed', { outfitId: cid, wardrobe: getWardrobeState() });
+    if (opts.source !== 'starlight_gacha' || opts.autoEquip) {
+      emit('wardrobe:changed', { outfitId: cid, wardrobe: getWardrobeState() });
+    }
     return { ok: true, outfitId: cid, costPts, unlockedCount: rawState.wardrobe.unlockedOutfits.length };
   }
 
@@ -8081,7 +8307,7 @@
   function addVoucher(itemOrGood = {}) {
     const { ymd, hm } = getSgtDateInfo();
     const rawCode = typeof itemOrGood.code === 'string' ? itemOrGood.code.trim() : '';
-    const resolvedCode = /^ANON-OASIS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(rawCode)
+    const resolvedCode = /^ANON-GPD-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(rawCode)
       ? rawCode
       : (rawCode && itemOrGood.preserveCustomCode === true ? rawCode : generateAnonVoucherCode());
     const baseDesc = String(itemOrGood.desc || itemOrGood.venueHint || '').trim();
@@ -8159,10 +8385,11 @@
     const requiredLevel = normalizePizzaLevel(good.levelReq) || 'L1';
     const requiredBadgeMeta = getBadgeMetaForTier(requiredLevel);
     const requiredBadgeLabel = requiredBadgeMeta.badgeLabel;
-    const pointsOk = currentPoints >= cost;
+    const unlimitedPts = isStarlightUnlimited();
+    const pointsOk = unlimitedPts || currentPoints >= cost;
     const actionsOk = currentActions >= requiredActions;
     const levelOk = (PIZZA_LEVEL_RANK[currentLevel] || 1) >= (PIZZA_LEVEL_RANK[requiredLevel] || 1);
-    const missingPoints = Math.max(0, cost - currentPoints);
+    const missingPoints = unlimitedPts ? 0 : Math.max(0, cost - currentPoints);
     const missingActions = Math.max(0, requiredActions - currentActions);
     const ok = pointsOk && actionsOk && levelOk;
 
@@ -8172,7 +8399,7 @@
     } else if (!pointsOk) {
       reasonZh = `星光积分还差 ✨${missingPoints}（当前 ${currentPoints}/${cost}✨）`;
     } else if (!levelOk) {
-      reasonZh = `需解锁【${requiredBadgeLabel}】（当前 ${currentBadgeLabel} · 可上传原创 Skill 或登上 Top Skill 解锁）`;
+      reasonZh = `需解锁【${requiredBadgeLabel}】（当前 ${currentBadgeLabel} · 可上传原创 Skill 或登上 GPD Top Skill 解锁）`;
     } else if (!actionsOk) {
       reasonZh = `积分已够，还需累计 ${missingActions} 次真实发声或 Skill 资产共创（当前 ${currentActions}/${requiredActions} 次 · 去世界树留言或去本部门 Skill 基地分享 Skill 即可达标）`;
     }
@@ -8216,8 +8443,9 @@
     const hourlyRate = calcHourlyRate();
     const currentPoints = Math.max(0, Math.floor(Number(rawState.points) || 0));
     const cost = Math.max(1, Math.floor(Number(good.cost) || 1));
-    const remainingPoints = Math.max(0, cost - currentPoints);
-    const progressPct = currentPoints >= cost
+    const unlimitedPts = isStarlightUnlimited();
+    const remainingPoints = unlimitedPts ? 0 : Math.max(0, cost - currentPoints);
+    const progressPct = (unlimitedPts || currentPoints >= cost)
       ? 100
       : Math.min(100, Math.max(0, Number(((currentPoints / cost) * 100).toFixed(1))));
     const estDaysLeft = remainingPoints <= 0 ? 0 : Math.ceil(remainingPoints / dailyAvg);
@@ -8308,6 +8536,126 @@
     }
     emit('voucher:updated', { voucher: { ...found }, wallet: getVoucherWallet() });
     return { ok: true, voucher: { ...found }, wallet: getVoucherWallet() };
+  }
+
+  function redeemPalaceStoreGood(goodId, opts = {}) {
+    const resolvedId = (goodId && typeof goodId === 'object')
+      ? String(goodId.id || goodId.goodId || '').trim()
+      : String(goodId ?? '').trim();
+    const liveGoods = getLiveStoreGoods();
+    const item = liveGoods.find(g => g && g.id === resolvedId) || DEFAULT_STORE_GOODS.find(g => g && g.id === resolvedId) || null;
+    if (!item) {
+      return { ok: false, reason: 'invalid_good_id', message: '未找到对应的皇室兑奖商品' };
+    }
+    const cost = Math.max(0, Math.floor(Number(item.cost) || 0));
+    const unlimitedPts = isStarlightUnlimited();
+    const curPts = Math.max(0, Math.floor(Number(rawState.points) || 0));
+    if (!unlimitedPts && curPts < cost) {
+      return {
+        ok: false,
+        reason: 'insufficient_points',
+        requiredPoints: cost,
+        lackPoints: cost - curPts,
+        message: `星光余额不足（需 ✨${cost}，当前 ✨${curPts}）`,
+      };
+    }
+
+    if (item.grantType === 'legendary_outfit' && item.outfitId && isOutfitUnlocked(item.outfitId)) {
+      if (opts.autoEquip !== false) {
+        equipOutfit(item.outfitId);
+      }
+      return {
+        ok: true,
+        alreadyOwned: true,
+        goodId: item.id,
+        grantType: 'legendary_outfit',
+        outfitId: item.outfitId,
+        cost: 0,
+      };
+    }
+
+    if (cost > 0 && !unlimitedPts) {
+      spendPoints(cost, 'palace_store_redeem');
+    }
+
+    if (item.grantType === 'legendary_pet_ticket') {
+      const count = Math.max(1, Math.floor(Number(item.grantCount) || 1));
+      const nextTickets = addLegendaryPetTicket(count);
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_ticket_${Date.now()}`,
+            kind: 'ticket',
+            rarity: 'SSR',
+            icon: item.icon || '📜',
+            name: item.name,
+            count,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+      emit('economy:redeemed', { goodId: item.id, grantType: 'legendary_pet_ticket', grantCount: count, tickets: nextTickets, cost });
+      return { ok: true, goodId: item.id, grantType: 'legendary_pet_ticket', grantCount: count, tickets: nextTickets, cost };
+    }
+
+    if (item.grantType === 'legendary_outfit' && item.outfitId) {
+      const unlocked = unlockOutfit(item.outfitId, {
+        free: true,
+        autoEquip: opts.autoEquip === true,
+        source: 'palace_store',
+      });
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_outfit_${item.outfitId}_${Date.now()}`,
+            kind: 'outfit',
+            rarity: 'SSR',
+            icon: item.icon || '👑',
+            name: item.name,
+            outfitId: item.outfitId,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+      emit('economy:redeemed', { goodId: item.id, grantType: 'legendary_outfit', outfitId: item.outfitId, cost });
+      return { ok: true, goodId: item.id, grantType: 'legendary_outfit', outfitId: item.outfitId, unlocked, cost };
+    }
+
+    if (item.id === 'g_potion' || item.grantType === 'potion') {
+      batch(st => { st.potions = Math.max(0, Number(st.potions) || 0) + 1; });
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_potion_${Date.now()}`,
+            kind: 'prop',
+            rarity: 'R',
+            icon: '🧪',
+            name: item.name,
+            count: 1,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+      emit('economy:redeemed', { goodId: item.id, grantType: 'potion', potions: rawState.potions, cost });
+      return { ok: true, goodId: item.id, grantType: 'potion', potions: rawState.potions, cost };
+    }
+
+    const vRes = addVoucher(item);
+    try {
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function' && vRes && vRes.voucher) {
+        global.OasisBackpackUI.recordRewardDrop({
+          id: `drop_voucher_${vRes.voucher.code}`,
+          kind: 'voucher',
+          rarity: item.cost >= 5000 ? 'SSR' : (item.cost >= 1500 ? 'SR' : 'S'),
+          icon: item.icon || '🎁',
+          name: item.name,
+          code: vRes.voucher.code,
+          source: 'palace',
+        });
+      }
+    } catch (_) {}
+    emit('economy:redeemed', { goodId: item.id, grantType: 'physical_voucher', voucher: vRes.voucher, cost });
+    return { ok: true, goodId: item.id, grantType: 'physical_voucher', voucher: vRes.voucher, code: vRes.voucher.code, cost };
   }
 
   // =========================================================================
@@ -8584,7 +8932,8 @@
     }
 
     const costPts = isFree ? 0 : Math.max(0, Math.floor(Number(opts.costPts ?? 65)));
-    if (!isFree && (rawState.points || 0) < costPts) {
+    const unlimitedPts = isStarlightUnlimited();
+    if (!isFree && !unlimitedPts && (rawState.points || 0) < costPts) {
       const msg = `⚠️ 小院积分不够 ${costPts}✨ 哦！每日首抽免费，额外再抽每次需要 ${costPts}✨ 积分。`;
       setLiveLog(msg);
       return { ok: false, reason: 'insufficient_points', needPoints: costPts, isFree: false, message: msg };
@@ -8601,7 +8950,7 @@
     } catch (_) {}
 
     batch(st => {
-      if (costPts > 0) st.points = Math.max(0, st.points - costPts);
+      if (costPts > 0 && !unlimitedPts) st.points = Math.max(0, st.points - costPts);
       if (isFree) st.wardrobe.gachaFreeDate = ymd;
       st.wardrobe.gachaCount = (st.wardrobe.gachaCount || 0) + 1;
       if (!st.wardrobe.unlockedOutfits.includes(pickedId)) {
@@ -9779,7 +10128,7 @@
     };
     const retMap = {
       stay_grow: '安心在现团队深耕，盼疏通具体协作堵点',
-      internal_transfer: '希望尝试 绿洲内部跨产品活水复用（C Club / 输入法 / MeFree 等）',
+      internal_transfer: '希望尝试 GPD 内部跨产品活水复用（C Club / 输入法 / MeFree 等）',
       exhausted_watch: '近期心气消耗较大，亟需 1v1 温和减负与边界对齐',
     };
 
@@ -10384,17 +10733,18 @@
     const { ymd } = getSgtDateInfo();
     const firstToday = (rawState.dailyPetForgeDate || '') !== ymd;
 
+    const canGrantFirstForgeBonus = firstToday && !opts.silent && !opts.fromGacha;
     batch(st => {
       st.customAiPet = sanitized;
       const prevRoster = Array.isArray(st.petRoster) ? st.petRoster.filter(p => p && p.id !== sanitized.id) : [];
       st.petRoster = [sanitized, ...prevRoster].slice(0, 24);
-      if (firstToday) {
+      if (canGrantFirstForgeBonus) {
         st.dailyPetForgeDate = ymd;
       }
     });
     safeStorageSet(PET_ROSTER_KEY, JSON.stringify(rawState.petRoster));
 
-    const rewardPoints = firstToday ? 25 : 0;
+    const rewardPoints = canGrantFirstForgeBonus ? 25 : 0;
     if (rewardPoints > 0) {
       addPoints(25, 'custom_pet_forge');
     }
@@ -11948,7 +12298,7 @@
       const actionRes = recordClimateValueAction('ai_share', { source: 'gallery_sold', exhibitId: newExhibit.id, qualityScore, silent: true });
       saveNow();
 
-      const msg = `👑 推荐成功！《${cleanTitle}》已进入【Top Skill】候选展位（待同事下载试用后人工打分），解锁【${unlockedBadge.badgeTitleZh}】！`;
+      const msg = `👑 推荐成功！《${cleanTitle}》已进入【GPD Top Skill】候选展位（待同事下载试用后人工打分），解锁【${unlockedBadge.badgeTitleZh}】！`;
 
       if (!opts.silent) {
         setLiveLog(msg);
@@ -11957,7 +12307,7 @@
           y: Math.max(0.18, curatorPos.y - 0.05),
           kind: 'fireworks',
           color: '#fbbf24',
-          text: `👑 进入 Top Skill 展位!`,
+          text: `👑 进入 GPD Top Skill 展位!`,
         });
       }
 
@@ -12068,7 +12418,7 @@
     saveNow();
 
     const curatorPos = (MAPS.gallery && MAPS.gallery.curatorPos) || { x: 0.500, y: 0.305 };
-    const msg = `🏆 已下载【Top Skill】精选《${targetEx.title}》！（试用后欢迎人工打分，每日首次 +8✨）`;
+    const msg = `🏆 已下载【GPD Top Skill】精选《${targetEx.title}》！（试用后欢迎人工打分，每日首次 +8✨）`;
     if (!opts.silent) {
       setLiveLog(msg);
       emit('vfx:burst', {
@@ -12096,7 +12446,7 @@
     return res;
   }
 
-  // Canonical Global Product Division 235-Person Org Tree with <7-Person Pizza Capability Teams (PCTs) Strictly Auto-Merged
+  // Canonical GPD 235-Person Org Tree with <7-Person Pizza Capability Teams (PCTs) Strictly Auto-Merged
   const PRIVACY_MERGE_RULE_TEXT = '<7人小团队已自动向上合并展示，前台绝对匿名';
   const RAW_GBU_CLIMATE_TEAMS = Object.freeze([
     // Parent 1: AI 原生应用与智能体研发部 (34 + 4 + 5 + 4 = 47)
@@ -12105,8 +12455,8 @@
     Object.freeze({ id: 'pct_mefree', name: 'MeFree PCT', headcount: 5, parentId: 'dept_agent' }),
     Object.freeze({ id: 'pct_voice_ime', name: '纯语音输入法 PCT', headcount: 4, parentId: 'dept_agent' }),
 
-    // Parent 2: 绿洲搜索与推荐策略架构部 (42 + 5 + 4 = 51)
-    Object.freeze({ id: 'dept_search', name: '绿洲搜索与推荐策略架构部', headcount: 42, parentId: null, vitality: 91, cultureGap: '-2.1%', moraleGap: '-1.8%', confidenceGap: '-2.4%' }),
+    // Parent 2: GPD 搜索与推荐策略架构部 (42 + 5 + 4 = 51)
+    Object.freeze({ id: 'dept_search', name: 'GPD 搜索与推荐策略架构部', headcount: 42, parentId: null, vitality: 91, cultureGap: '-2.1%', moraleGap: '-1.8%', confidenceGap: '-2.4%' }),
     Object.freeze({ id: 'pct_cross_recall', name: '跨语种语义召回 PCT', headcount: 5, parentId: 'dept_search' }),
     Object.freeze({ id: 'pct_rt_risk', name: '实时风控反作弊 PCT', headcount: 4, parentId: 'dept_search' }),
 
@@ -12172,8 +12522,8 @@
       buckets.set('dept_gbu_all', {
         id: 'dept_gbu_all',
         deptId: 'dept_gbu_all',
-        name: '绿洲联合大部门',
-        deptName: '绿洲联合大部门',
+        name: 'GPD 联合大部门',
+        deptName: 'GPD 联合大部门',
         baseHeadcount: 0,
         headcount: 0,
         mergedSmallTeamsCount: 0,
@@ -12620,6 +12970,8 @@
     INITIAL_STARLIGHT: 30,
     PASSIVE_HOURLY_RATE_BASE: 4,
     PASSIVE_PENDING_MAX: 24,
+    UNLIMITED_STARLIGHT_HOST_ALLOWLIST,
+    isStarlightUnlimited,
     get starlight() { return stateProxy.points; },
     get STUDIO_DESKS() { return STUDIO_DESKS; },
     get WORKSHOP_PADS() { return WORKSHOP_PADS; },
@@ -12653,6 +13005,7 @@
     getVisibleTreeSummary,
     setLiveLog,
     addPoints,
+    spendPoints,
     updateMats,
     switchMap,
     setCurrentMap: switchMap,
@@ -12673,7 +13026,7 @@
     toggleFocus,
     tickSimulation,
 
-    // v3.0 Daily Morning Blindbox, 3-Minute Goals & Corgi Guide Puppy (`小度`) API
+    // v3.0 Daily Morning Blindbox, 3-Minute Goals & Corgi Guide Puppy (`小绿`) API
     getDailyStatus,
     openDailyBlindbox,
     completeDailyTask,
@@ -12737,6 +13090,7 @@
     checkStoreGoodEligibility,
     estimateStoreGoalProgress,
     setPinnedStoreGoal,
+    redeemPalaceStoreGood,
 
     // v7.0 Gold Master Cross-Device Save Backup & Restore API
     exportSaveBackupJson,

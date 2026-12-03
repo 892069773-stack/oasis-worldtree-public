@@ -15,7 +15,7 @@
  * 4. 🔥 AI 灵宠工坊（6款双帧 16x16 像素灵宠 + 捏造型微调 + .zip 源码包导入导出 + 240点公平天平）：
  *    内置贪吃奶龙、氪星超人、赛博大肥鱼、闪电柴犬、星盾卡皮巴拉、全息银狐，支持改名/换光环/切步态与导出 .zip。
  * 5. 👑 南门商城与老墨阶梯成长（1阶·新芽 → 2阶·巧匠 → 3阶·宗师）：
- *    全界面大白话零黑话，仅留「品牌周边兑换」与「我的匿名兑换码（ANON-OASIS-XXXX 免实名领奖）」两栏。
+ *    全界面大白话零黑话，仅留「品牌周边兑换」与「我的匿名兑换码（ANON-GPD-XXXX 免实名领奖）」两栏。
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -27,6 +27,11 @@
   function getState() {
     const ds = getDS();
     return ds ? ds.state : null;
+  }
+
+  function isUnlimitedStarlight() {
+    const ds = getDS();
+    return Boolean(ds && typeof ds.isStarlightUnlimited === 'function' && ds.isStarlightUnlimited());
   }
 
   function esc(str) {
@@ -42,7 +47,7 @@
 
   // Gently scrub any leftover legacy terms from old saved snapshots (escaped so raw source stays 100% clean)
   const LEGACY_REPLACEMENTS = [
-    [new RegExp('\\u8c46\\u5305', 'g'), '小度'],
+    [new RegExp('\\u8c46\\u5305', 'g'), '小绿'],
     [new RegExp('\\u96f6\\u8eab\\u4efd|\\u96f6\\u5de5\\u53f7', 'g'), '不记名'],
     [new RegExp('\\u7075\\u6728\\u82af', 'g'), '木头'],
     [new RegExp('\\u7fe0\\u7389\\u53f6', 'g'), '新鲜叶子'],
@@ -232,6 +237,137 @@
         letter-spacing: 0.08em;
         color: #92400E;
         user-select: all;
+      }
+      /* === v33.1 Noble Royal-Navy, Warm Ivory & Brushed-Gold Palace Store === */
+      .oasis-royal-palace-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: radial-gradient(circle at 50% 24%, rgba(30, 41, 59, 0.78) 0%, rgba(10, 15, 29, 0.88) 100%);
+      }
+      .oasis-royal-palace-modal {
+        width: min(1020px, 96vw);
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #0F172A 0%, #172554 140px, #FFFDF7 140px, #FFF8EA 100%);
+        border: 3px solid #D4AF37;
+        box-shadow: 0 0 0 2px #1E1B18, 0 18px 54px rgba(10, 15, 29, 0.65), inset 0 1px 0 rgba(254, 240, 138, 0.55);
+        overflow: hidden;
+        color: #1E1B18;
+      }
+      .oasis-royal-palace-header {
+        padding: 16px 22px 14px;
+        background: linear-gradient(135deg, #0B132B 0%, #172554 55%, #1E1B4B 100%);
+        border-bottom: 2.5px solid #D4AF37;
+        color: #FFFBEB;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .oasis-royal-palace-body {
+        padding: 16px 20px 20px;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #FFFDF7 0%, #FFF8EA 100%);
+        flex: 1;
+      }
+      .royal-cat-tabs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 6px;
+        border-radius: 14px;
+        background: #0F172A;
+        border: 2px solid #D4AF37;
+      }
+      .royal-cat-tab {
+        appearance: none;
+        padding: 7px 14px;
+        border-radius: 10px;
+        border: 1.5px solid transparent;
+        background: transparent;
+        color: #E2E8F0;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.16s ease;
+      }
+      .royal-cat-tab:hover {
+        color: #FEF08A;
+        background: rgba(212, 175, 55, 0.16);
+      }
+      .royal-cat-tab.active {
+        background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+        border-color: #FEF9C3;
+        color: #1E1B18;
+        box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+      }
+      .royal-store-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+        gap: 12px;
+      }
+      .royal-good-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 9px;
+        padding: 14px 15px;
+        border-radius: 16px;
+        background: #FFFFFF;
+        border: 2.2px solid #CBD5E1;
+        box-shadow: 0 4px 0 rgba(15, 23, 42, 0.12);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+      .royal-good-card:hover {
+        transform: translateY(-2px);
+        border-color: #D4AF37;
+        box-shadow: 0 6px 16px rgba(212, 175, 55, 0.25);
+      }
+      .royal-good-card.cat-tickets {
+        background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+        border: 2.4px solid #D97706;
+        box-shadow: 0 4px 0 #92400E, 0 0 18px rgba(245, 158, 11, 0.18);
+      }
+      .royal-good-card.cat-outfits {
+        background: linear-gradient(180deg, #FAF5FF 0%, #FFFBEB 100%);
+        border: 2.4px solid #9333EA;
+        box-shadow: 0 4px 0 #581C87, 0 0 18px rgba(168, 85, 247, 0.18);
+      }
+      .royal-good-card.cat-physical {
+        background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 100%);
+        border: 2.2px solid #1E293B;
+        box-shadow: 0 4px 0 #1E293B;
+      }
+      .royal-bag-jump-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+        border: 2px solid #1E1B18;
+        box-shadow: 0 3px 0 #1E1B18;
+        color: #1E1B18;
+        font-size: 12.5px;
+        font-weight: 900;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .royal-bag-jump-btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
       }
       .econ-stepper {
         display: flex;
@@ -2741,7 +2877,7 @@
     Object.freeze({
       id: 'g_tumbler',
       icon: '🥤',
-      name: '星光萌宠双层不锈钢保温随行杯',
+      name: '绿洲萌熊双层不锈钢保温随行杯',
       originalCost: 2280,
       subsidy: 30,
       codePrefix: 'OASIS',
@@ -2821,8 +2957,8 @@
       tierTagCls: 'blue',
       daysEst: 58,
       icon: '🥤',
-      name: '星光萌宠双层不锈钢保温随行杯',
-      goalLabel: '星光萌宠保温随行杯',
+      name: '绿洲萌熊双层不锈钢保温随行杯',
+      goalLabel: '绿洲萌熊保温随行杯',
       cost: 2280,
       stock: 35,
       codePrefix: 'OASIS',
@@ -2855,13 +2991,13 @@
       tierTagCls: 'blue',
       daysEst: 95,
       icon: '🐻',
-      name: '星光萌宠限定工位手办盲盒',
-      goalLabel: '星光萌宠限定手办',
+      name: '绿洲萌熊限定工位手办盲盒',
+      goalLabel: '绿洲萌熊限定手办',
       cost: 4200,
       stock: 20,
       codePrefix: 'OASIS',
       venueHint: '线下凭此码找行政/BP 领奖，全程不问姓名工号！',
-      desc: '限量定制星光萌宠工位手办与文创礼盒，线下凭码找行政/BP 领实物',
+      desc: '限量定制绿洲萌熊工位手办与文创礼盒，线下凭码找行政/BP 领实物',
     }),
     Object.freeze({
       id: 'g_spa',
@@ -2989,7 +3125,7 @@
       name: '绿洲限定贴纸包 / 雨天弹性安心卡',
       goalLabel: '限定贴纸/弹性安心卡',
       cost: 880,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名卡号免请假领取限定贴纸包或雨天弹性晚到 1 小时安心卡',
       desc: '遇早高峰大雨别淋湿赶路，凭匿名卡免请假安心弹性晚到 1 小时或领限定贴纸！',
     }),
@@ -3018,8 +3154,8 @@
       tierTagCls: 'blue',
       daysEst: 58,
       icon: '🥤',
-      name: '星光萌宠双层不锈钢保温随行杯',
-      goalLabel: '星光萌宠保温随行杯',
+      name: '绿洲萌熊双层不锈钢保温随行杯',
+      goalLabel: '绿洲萌熊保温随行杯',
       cost: 2280,
       codePrefix: 'OASIS',
       venueHint: '线下凭此码找行政/BP 领奖，全程不问姓名工号！',
@@ -3037,7 +3173,7 @@
       name: '办公区能量零食 / 限定贴纸礼券',
       goalLabel: '能量零食贴纸礼券',
       cost: 880,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至办公区品牌自助礼柜领取一份元气零食或限定贴纸包',
       desc: '坚果冻干小点心与限定贴纸包精选礼盒，给下午的灵感续满电量！',
     }),
@@ -3053,7 +3189,7 @@
       name: '定制主题周边礼盒',
       goalLabel: '定制主题周边礼盒',
       cost: 3600,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至品牌自助礼柜扫码免登记领取定制主题周边礼盒',
       desc: '高颜值定制主题周边礼盒套装，凭匿名码自助直领！',
     }),
@@ -3066,12 +3202,12 @@
       tierTagCls: 'blue',
       daysEst: 95,
       icon: '🐻',
-      name: '星光萌宠限定手办盲盒 / 周边礼盒',
-      goalLabel: '星光萌宠限定手办礼盒',
+      name: '绿洲萌熊限定手办盲盒 / 周边礼盒',
+      goalLabel: '绿洲萌熊限定手办礼盒',
       cost: 4200,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至行政前台或品牌周边台免登记领取限定手办礼盒',
-      desc: '限量定制款星光萌宠工位手办与文创礼盒，凭匿名码免实名直领！',
+      desc: '限量定制款绿洲萌熊工位手办与文创礼盒，凭匿名码免实名直领！',
     }),
     Object.freeze({
       id: 'g_spa',
@@ -3085,7 +3221,7 @@
       name: '品牌联名机能双肩包 / 卫衣礼盒',
       goalLabel: '联名机能双肩包/卫衣',
       cost: 5800,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至周边小程序自选机能电脑双肩包或卫衣礼盒包邮到家',
       desc: '通勤防泼水电脑双肩包与高克重联名卫衣二选一，匿名领奖不记工号！',
     }),
@@ -3101,7 +3237,7 @@
       name: '客制化静音机械键盘',
       goalLabel: '客制化静音机械键盘',
       cost: 8800,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至行政前台或品牌周边台免登记抱走静音机械键盘礼盒',
       desc: '手感软弹静音的客制化无线机械键盘，敲代码写 Skill 手感拉满！',
     }),
@@ -3117,7 +3253,7 @@
       name: '旗舰主动降噪头戴耳机',
       goalLabel: '旗舰主动降噪耳机',
       cost: 8800,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至福利小程序直领旗舰降噪耳机，与匿名账号物理隔离',
       desc: '开放工区一键开启静谧专注结界，持续沉淀好工具即可匿名抱回家！',
     }),
@@ -3133,7 +3269,7 @@
       name: '办公护脊套装 / 肩颈舒缓理疗卡',
       goalLabel: '办公护脊套装/理疗卡',
       cost: 9800,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码兑换办公护脊腰靠套装或肩颈舒缓理疗次卡',
       desc: '久坐不累的护脊装备与专业肩颈放松组合，守护每一天健康高效状态！',
     }),
@@ -3149,7 +3285,7 @@
       name: '半天带薪充电假体验卡',
       goalLabel: '半天带薪充电假体验卡',
       cost: 10800,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码兑换半天带薪充电假额度，避开排期高峰安心休息充能',
       desc: '挑一个阳光明媚的下午安心放空充能，致敬踏实分享的季度共创伙伴！',
     }),
@@ -3165,7 +3301,7 @@
       name: '高额星享礼卡 / 团队欢聚基金券',
       goalLabel: '高额星享礼卡/欢聚基金',
       cost: 12800,
-      codePrefix: 'ANON-OASIS',
+      codePrefix: 'ANON-GPD',
       venueHint: '凭一次性匿名兑换码至周边台兑换高额通用星享礼卡或小队欢聚基金券',
       desc: '季度共创巅峰礼遇！高额通用礼卡或与并肩作战的小伙伴共赴一场欢聚！',
     }),
@@ -3201,7 +3337,7 @@
     const clean = raw
       .replace(/（[^）]*）/g, '')
       .replace(/\([^)]*\)/g, '')
-      .replace(/^绿洲数创工作室/, '')
+      .replace(/^绿洲/, '')
       .replace(/^国际化/, '')
       .replace(/^市场/, '')
       .replace(/旗舰主动降噪头戴耳机/, '旗舰降噪耳机')
@@ -3216,7 +3352,7 @@
       .replace(/恶劣天气弹性晚到安心卡/, '弹性晚到安心卡')
       .replace(/办公区能量零食盲盒券/, '能量零食盲盒券')
       .replace(/品牌年度旗舰数码大礼包/, '旗舰数码大礼包')
-      .replace(/星光萌宠客制化静音机械键盘/, '客制化静音键盘')
+      .replace(/绿洲萌熊客制化静音机械键盘/, '客制化静音键盘')
       .replace(/品牌客制化静音机械键盘/, '客制化静音键盘')
       .replace(/现磨办公咖啡券/, '现磨咖啡券')
       .replace(/鲜萃轻乳茶饮券/, '鲜萃轻乳茶券')
@@ -3312,24 +3448,62 @@
   function isBlockedBeverageVoucher(g) {
     if (!g || typeof g !== 'object') return false;
     const id = String(g.id || '').toLowerCase();
-    const name = String(g.name || g.title || g.goalLabel || '');
-    return id === 'g_chagee' || id === 'g_coffee' || /下午茶券|咖啡券|鲜奶茶免单/.test(name);
+    return id === 'g_chagee' || id === 'g_coffee';
+  }
+
+  function resolveStoreGoodCategory(g) {
+    if (!g || typeof g !== 'object') return 'physical';
+    const rawCat = String(g.category || '').trim().toLowerCase();
+    if (rawCat === 'tickets' || rawCat === 'ticket' || g.grantType === 'legendary_pet_ticket') return 'tickets';
+    if (rawCat === 'outfits' || rawCat === 'outfit' || g.grantType === 'legendary_outfit') return 'outfits';
+    return 'physical';
   }
 
   function getStoreGoods() {
+    const ds = getDS();
+    const coreGoods = (ds && typeof ds.getLiveStoreGoods === 'function')
+      ? ds.getLiveStoreGoods()
+      : (Array.isArray(ds && ds.STORE_GOODS) ? ds.STORE_GOODS : []);
+
     if (global.OASIS_MVP_MODE) {
       const mvpSrc = (Array.isArray(runtime.mvpRewardsCatalog) && runtime.mvpRewardsCatalog.length > 0)
         ? runtime.mvpRewardsCatalog
         : MVP_PHYSICAL_REWARDS_FALLBACK;
-      return mvpSrc
-        .filter(g => g && g.id && !isBlockedBeverageVoucher(g))
+      const mergedMap = new Map();
+      // 1. Seed all core goods (including Royal Tickets, 5★ Legendary Outfits, Coffee & Nanyang Tea, Tumbler, Keyboards, ANC)
+      coreGoods.forEach(cg => {
+        if (!cg || !cg.id || cg.id === 'friend_token' || cg.id === 'g_token' || isBlockedBeverageVoucher(cg)) return;
+        mergedMap.set(String(cg.id), Object.assign({}, cg));
+      });
+      // 2. Overlay live server / MVP physical catalog metadata (stock, updated titles/costs)
+      mvpSrc.forEach(mg => {
+        if (!mg || !mg.id || isBlockedBeverageVoucher(mg)) return;
+        const prev = mergedMap.get(String(mg.id)) || {};
+        mergedMap.set(String(mg.id), Object.assign({}, prev, mg, {
+          category: resolveStoreGoodCategory(prev.category ? prev : mg),
+          grantType: prev.grantType || mg.grantType,
+          grantCount: prev.grantCount || mg.grantCount,
+          outfitId: prev.outfitId || mg.outfitId,
+          rarity: prev.rarity || mg.rarity,
+        }));
+      });
+
+      const catRank = { tickets: 1, outfits: 2, physical: 3 };
+      return Array.from(mergedMap.values())
         .map(g => {
-          const floorCost = REBALANCED_STORE_FLOORS[String(g.id)] || 0;
+          const category = resolveStoreGoodCategory(g);
+          const isVirtualPrestige = category === 'tickets' || category === 'outfits' || g.id === 'g_potion' || g.id === 'g_boost';
+          const floorCost = isVirtualPrestige ? 0 : (REBALANCED_STORE_FLOORS[String(g.id)] || 0);
           const rawCost = Math.max(1, Math.floor(Number(g.cost ?? g.starlightCost ?? g.points ?? g.price ?? 880)));
           const cost = Math.max(floorCost, rawCost);
-          const tier = normalizeStoreTier(g.tier || g.category, cost, 'daily');
+          const tier = normalizeStoreTier(g.tier, cost, 'daily');
           return Object.assign({}, g, {
             id: String(g.id),
+            category,
+            grantType: g.grantType || (category === 'tickets' ? 'legendary_pet_ticket' : (category === 'outfits' ? 'legendary_outfit' : 'physical_voucher')),
+            grantCount: g.grantCount ? Math.max(1, Math.floor(Number(g.grantCount))) : undefined,
+            outfitId: g.outfitId || undefined,
+            rarity: g.rarity || (category === 'tickets' || category === 'outfits' || cost >= 5000 ? 'SSR' : (cost >= 1500 ? 'SR' : 'R')),
             icon: g.icon || g.emoji || '🎁',
             name: String(g.name || g.title || g.id),
             goalLabel: String(g.goalLabel || g.name || g.title || g.id),
@@ -3337,7 +3511,7 @@
             tier,
             actionReq: 0,
             requiredLevel: 'L1',
-            tierBadge: g.tierBadge || g.badge || '实物好礼',
+            tierBadge: g.tierBadge || g.badge || (category === 'tickets' ? 'SSR 契约券' : (category === 'outfits' ? '5★ 传说神装' : '实物豪礼')),
             tierTagCls: g.tierTagCls || defaultTierTagCls(tier),
             daysEst: Math.max(1, Math.round(cost / 200)),
             codePrefix: 'OASIS',
@@ -3346,11 +3520,15 @@
             desc: g.desc || g.description || '线下凭 OASIS 唯一兑换码找行政/BP 领奖，全程不问姓名工号！',
           });
         })
-        .sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+        .sort((a, b) => {
+          const ca = catRank[a.category] || 9;
+          const cb = catRank[b.category] || 9;
+          if (ca !== cb) return ca - cb;
+          return (Number(a.cost) || 0) - (Number(b.cost) || 0);
+        });
     }
 
-    const ds = getDS();
-    const rawList = Array.isArray(ds && ds.STORE_GOODS) ? ds.STORE_GOODS : [];
+    const rawList = coreGoods;
     const byId = new Map();
 
     if (rawList.length > 0) {
@@ -4944,6 +5122,70 @@
         ]),
       ]),
     }),
+    terminator: Object.freeze({
+      key: 'terminator',
+      name: '终结者 T-800',
+      species: 'terminator',
+      emoji: '🤖',
+      spriteKey: 'char_shiba',
+      auraHex: '#ef4444',
+      movementStyle: 'hero_hover',
+      vfxStyle: 'laser_cape',
+      gaitLabel: '🤖 红眼激光',
+      stats: Object.freeze({ speed: 80, guard: 92, loot: 68 }),
+      skillName: '🔫 终结激光·天网护盾',
+      skillDesc: '铬金机械骨骼与猩红战术激光眼全天候锁定果圃，硬核合金装甲抵御一切偷菜突袭！',
+      battleCry: 'I\'ll be back! 终结者 T-800 战术红眼已锁定，星光果圃绝对安全！',
+      palette: Object.freeze({
+        K: '#0f172a',
+        M: '#cbd5e1',
+        S: '#94a3b8',
+        D: '#334155',
+        R: '#ef4444',
+        L: '#fca5a5',
+        W: '#f8fafc',
+        G: '#475569',
+        O: '#f97316',
+      }),
+      pixelFrames: Object.freeze([
+        Object.freeze([
+          '....KKKKKKKK....',
+          '...KMMMMMMMMK...',
+          '..KMSSSSSSSSMK..',
+          '..KMSKKKKKKSMK..',
+          '..KMKRLKKMWKMK..',
+          '..KMKKKKKKKKMK..',
+          '...KSMWWWWMSK...',
+          '..KKDDDDDDDDKK..',
+          '.KDDKGGGGGGKDDK.',
+          '.KDDKGMSSMGKDDGO',
+          '.KK.KDDDDDDK.GGO',
+          '....KDDKKDDK....',
+          '....KSS..SSK....',
+          '...KKKK..KKKK...',
+          '................',
+          '................',
+        ]),
+        Object.freeze([
+          '...KKKKKKKK.....',
+          '..KMMMMMMMMK....',
+          '.KMSSSSSSSSMK...',
+          '.KMSKKKKKKSMK...',
+          '.KMKRLKKMWKMK.R.',
+          '.KMKKKKKKKKMK...',
+          '..KSMWWWWMSK....',
+          '.KKDDDDDDDDKK.O.',
+          'KDDKGGGGGGKDDGOO',
+          'KDDKGMSSMGKDDGG.',
+          'KK.KDDDDDDK..K..',
+          '...KDDK.KDDK....',
+          '...KSS...SSK....',
+          '..KKKK...KKKK...',
+          '................',
+          '................',
+        ]),
+      ]),
+    }),
   });
 
   const PET_FORGE_CHIPS = Object.freeze(
@@ -5042,7 +5284,12 @@
     lastGalleryNotice: '',
     localGalleryExhibits: [],
     reusedGalleryIds: new Set(),
-    forgeActiveTab: 'pet_forge', // 'pet_forge' | 'classic'
+    forgeActiveTab: 'pet_forge', // 'pet_forge' | 'char_studio' | 'classic'
+    forgeUseLegendaryTicket: false,
+    forgeLoadedCodeBundle: null,
+    forgeLoadedFileMeta: null,
+    charStudioDraft: '',
+    storeCategoryFilter: 'all', // 'all' | 'physical' | 'tickets' | 'outfits'
     petForgeDraft: '',
     petForgeLoading: false,
     customAiPet: null,
@@ -6327,7 +6574,8 @@
     }
 
     const n = Math.max(1, Math.min(9, Math.floor(Number(qty) || 1)));
-    if ((st.mats.wood || 0) < n || (st.mats.leaf || 0) < n || (st.points || 0) < 25 * n) {
+    const unlimitedPts = isUnlimitedStarlight();
+    if ((st.mats.wood || 0) < n || (st.mats.leaf || 0) < n || (!unlimitedPts && (st.points || 0) < 25 * n)) {
       playSfx('error');
       const failMsg = `⚠️ 兑换材料还差一点！制作 ${n} 枚【🤝 同心信物】需要 🪵${n} + 🍃${n} + ✨${25 * n} 积分（当前：🪵${st.mats.wood} · 🍃${st.mats.leaf} · ✨${Math.floor(st.points || 0)}）。`;
       runtime.lastWorkshopNotice = failMsg;
@@ -6341,7 +6589,10 @@
     if (!ds.updateMats({ wood: -n, leaf: -n })) {
       return { ok: false, reason: 'insufficient_mats', message: '木头或新鲜叶子不够哦' };
     }
-    ds.addPoints(-25 * n, 'store_redeem');
+    if (!unlimitedPts) {
+      if (typeof ds.spendPoints === 'function') ds.spendPoints(25 * n, 'store_redeem');
+      else ds.addPoints(-25 * n, 'store_redeem');
+    }
     ds.batch(s => {
       s.friendTokens = Math.max(0, Math.floor(s.friendTokens || 0)) + n;
     });
@@ -6386,15 +6637,18 @@
 
   function renderModalStarlightBadgeHtml(stOpt) {
     const st = stOpt || getState();
+    const unlimited = isUnlimitedStarlight();
     const pts = Math.max(0, Math.floor(Number(st && st.points) || 0));
-    return `<span class="econ-metric-pts" data-econ-starlight-live="1" style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#3b2606;border:1px solid #f59e0b;color:#fef08a;font-size:12px;font-weight:800;white-space:nowrap">✦ 当前星光：${formatPointsNum(pts)} ✨</span>`;
+    const disp = unlimited ? '∞' : `${formatPointsNum(pts)} ✨`;
+    return `<span class="econ-metric-pts" data-econ-starlight-live="1" style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#3b2606;border:1px solid #f59e0b;color:#fef08a;font-size:12px;font-weight:800;white-space:nowrap">✦ 当前星光：${disp}</span>`;
   }
 
   function refreshAllLiveStarlightBadges() {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     const st = getState();
+    const unlimited = isUnlimitedStarlight();
     const pts = Math.max(0, Math.floor(Number(st && st.points) || 0));
-    const txt = `✦ 当前星光：${formatPointsNum(pts)} ✨`;
+    const txt = unlimited ? '✦ 当前星光：∞' : `✦ 当前星光：${formatPointsNum(pts)} ✨`;
     document.querySelectorAll('[data-econ-starlight-live]').forEach(el => {
       el.textContent = txt;
     });
@@ -6666,7 +6920,7 @@
       if (Array.isArray(runtime.remoteShelfWorks)) existingWorks.push(...runtime.remoteShelfWorks);
     } catch (_) {}
 
-    // 1. Primary check via DioramaAI.verifySkillUploadOriginality (3-gram Jaccard + OasisCloudSDK)
+    // 1. Primary check via DioramaAI.verifySkillUploadOriginality (3-gram Jaccard + PopSDK)
     if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginality === 'function') {
       try {
         const aiCheck = await global.DioramaAI.verifySkillUploadOriginality(candidate, existingWorks);
@@ -6914,7 +7168,7 @@
 
   function canUseOasisApi() {
     if (typeof global.fetch !== 'function') return false;
-    if (global.location && (global.location.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(global.location.hostname || ''))) return false;
+    if (global.location && global.location.protocol === 'file:') return false;
     const lc = global.OasisModules && global.OasisModules.LiveCoop;
     if (lc && typeof lc.canUseBackendApi === 'function') return lc.canUseBackendApi();
     return true;
@@ -8836,20 +9090,39 @@
 
     if (normTarget === 'forge') {
       const bundleSpec = parsePetBundleFromFileMeta(fileMeta);
+      const combinedSourceCode = String(
+        fileMeta.combinedCode ||
+        fileMeta.rawFullText ||
+        fileMeta.archiveDigest ||
+        fileMeta.snippet ||
+        ''
+      ).trim();
       const petDraft = bundleSpec
         ? `📦 源码包《${fileMeta.name}》· ${bundleSpec.emoji || '🐾'}${bundleSpec.name || baseName}${bundleSpec.pixelFrames ? ` (${bundleSpec.pixelFrames.length}帧像素源码)` : ''}${bundleSpec.spriteDataUrls && bundleSpec.spriteDataUrls.length ? ` (${bundleSpec.spriteDataUrls.length}张自带贴图)` : ''}`
-        : (smart.extractedDesc || fileMeta.snippet || `${baseName} · 守护星光田与跨组串门采风加成`).slice(0, 320);
+        : (runtime.petForgeDraft && !String(runtime.petForgeDraft).startsWith('📦')
+            ? runtime.petForgeDraft
+            : (fileMeta.detectedTheme ? `${fileMeta.detectedTheme}` : baseName).slice(0, 60));
       runtime.petForgeDraft = petDraft;
       runtime.forgeLoadedFileMeta = fileMeta;
       runtime.forgeLoadedBundleSpec = bundleSpec || null;
+      runtime.forgeLoadedCodeBundle = {
+        fileName: fileMeta.name,
+        fileCount: entryCount || (Array.isArray(fileMeta.unpackedFiles) ? fileMeta.unpackedFiles.length : 1),
+        combinedCode: combinedSourceCode,
+        detectedTheme: fileMeta.detectedTheme || '',
+        summary: fileMeta.bundleSummary || entryPreview,
+      };
       playSfx('choice');
-      pushLog(`📥 灵宠工坊已读取源码包：${fileMeta.name} (${fileMeta.sizeKb} KB)${entryPreview}`);
+      pushLog(`📥 灵宠工坊已解析源码包：${fileMeta.name} (${fileMeta.sizeKb} KB)${entryPreview}`);
       pruneAndRefreshContainers('forge', { force: true });
       if (opts.autoAppraise !== false && !runtime.petForgeLoading && !global.__DIORAMA_DISABLE_AUTO_APPRAISE__) {
         forgeCustomAiPetAction({
           promptOrCode: petDraft,
+          codeText: combinedSourceCode,
+          fileName: fileMeta.name,
           bundleSpec,
           fileMeta,
+          useLegendaryTicket: Boolean(runtime.forgeUseLegendaryTicket),
         });
       }
       return fileMeta;
@@ -8967,7 +9240,7 @@
         unpackedFiles: Array.isArray(extraMeta.unpackedFiles) ? extraMeta.unpackedFiles : [],
         spriteDataUrls: Array.isArray(extraMeta.spriteDataUrls) ? extraMeta.spriteDataUrls : [],
         archiveDigest: String(archiveDigest || safeSnippet || '').slice(0, 5200),
-        syncTarget: 'Oasis-Skill-AssetPool',
+        syncTarget: 'iAgent-GPD-AssetPool',
         loadedAt: nowSgtTimeStr(),
       };
       return applyLoadedPackageMeta(normTarget, fileMeta, opts);
@@ -8981,15 +9254,61 @@
       });
     }
 
-    if (isZipLike && typeof file.arrayBuffer === 'function' && sizeBytes > 0 && sizeBytes <= 25 * 1024 * 1024) {
-      file.arrayBuffer()
-        .then(buf => inspectZipBufferSafe(buf))
-        .then(zipInfo => finishWithSnippet(zipInfo.snippet || '', zipInfo.entries || [], zipInfo.archiveDigest || '', {
-          unpackedFiles: zipInfo.unpackedFiles || [],
-          spriteDataUrls: zipInfo.spriteDataUrls || [],
-        }))
-        .catch(() => finishWithSnippet('', [], ''));
-      return { pending: true, name: fileName, sizeKb };
+    if (isZipLike && sizeBytes > 0 && sizeBytes <= 25 * 1024 * 1024) {
+      if (normTarget === 'forge' && global.DioramaAI && typeof global.DioramaAI.extractZipSourceBundle === 'function') {
+        Promise.resolve(global.DioramaAI.extractZipSourceBundle(file))
+          .then(async aiBundle => {
+            let zipInfo = { snippet: '', entries: [], archiveDigest: '', unpackedFiles: [], spriteDataUrls: [] };
+            if (typeof file.arrayBuffer === 'function') {
+              try { zipInfo = await inspectZipBufferSafe(await file.arrayBuffer()); } catch (_) {}
+            }
+            const combined = (aiBundle && aiBundle.ok && aiBundle.combinedCode)
+              ? String(aiBundle.combinedCode)
+              : String(zipInfo.archiveDigest || zipInfo.snippet || '');
+            const names = (aiBundle && Array.isArray(aiBundle.fileNames) && aiBundle.fileNames.length > 0)
+              ? aiBundle.fileNames
+              : (zipInfo.entries || []);
+            return finishWithSnippet(
+              combined.slice(0, 1600) || zipInfo.snippet || '',
+              names,
+              combined || zipInfo.archiveDigest || '',
+              {
+                rawFullText: combined,
+                combinedCode: combined,
+                detectedTheme: (aiBundle && aiBundle.detectedTheme) || '',
+                bundleSummary: (aiBundle && aiBundle.summary) || '',
+                unpackedFiles: zipInfo.unpackedFiles || [],
+                spriteDataUrls: zipInfo.spriteDataUrls || [],
+              }
+            );
+          })
+          .catch(() => {
+            if (typeof file.arrayBuffer === 'function') {
+              file.arrayBuffer()
+                .then(buf => inspectZipBufferSafe(buf))
+                .then(zipInfo => finishWithSnippet(zipInfo.snippet || '', zipInfo.entries || [], zipInfo.archiveDigest || '', {
+                  rawFullText: zipInfo.archiveDigest || zipInfo.snippet || '',
+                  unpackedFiles: zipInfo.unpackedFiles || [],
+                  spriteDataUrls: zipInfo.spriteDataUrls || [],
+                }))
+                .catch(() => finishWithSnippet('', [], ''));
+            } else {
+              finishWithSnippet('', [], '');
+            }
+          });
+        return { pending: true, name: fileName, sizeKb };
+      }
+      if (typeof file.arrayBuffer === 'function') {
+        file.arrayBuffer()
+          .then(buf => inspectZipBufferSafe(buf))
+          .then(zipInfo => finishWithSnippet(zipInfo.snippet || '', zipInfo.entries || [], zipInfo.archiveDigest || '', {
+            rawFullText: zipInfo.archiveDigest || zipInfo.snippet || '',
+            unpackedFiles: zipInfo.unpackedFiles || [],
+            spriteDataUrls: zipInfo.spriteDataUrls || [],
+          }))
+          .catch(() => finishWithSnippet('', [], ''));
+        return { pending: true, name: fileName, sizeKb };
+      }
     }
 
     const isDirectImage = ['png', 'webp', 'gif', 'jpg', 'jpeg', 'svg'].includes(ext);
@@ -9134,7 +9453,7 @@
           unpackedFiles,
           snippet,
           archiveDigest: digestParts.join('\n\n').slice(0, 5200),
-          syncTarget: 'Oasis-Skill-AssetPool',
+          syncTarget: 'iAgent-GPD-AssetPool',
           loadedAt: nowSgtTimeStr(),
         }, opts);
       }
@@ -9173,7 +9492,7 @@
         unpackedFiles,
         snippet,
         archiveDigest: digestParts.join('\n\n').slice(0, 5200),
-        syncTarget: 'Oasis-Skill-AssetPool',
+        syncTarget: 'iAgent-GPD-AssetPool',
         loadedAt: nowSgtTimeStr(),
       }, opts);
     }
@@ -9268,9 +9587,9 @@
       } catch (_) {}
     }
     return {
-      badgeZh: '🏢 组织级 AI 网关接入（gpt-4o-mini）',
-      detailZh: '当前演示接入 AI Gateway（gpt-4o-mini）；正式上线统一切换为【部门/组织级企业公共 AI 网关账号】，严禁绑定个人账号或消耗员工个人额度。',
-      model: 'gpt-4o-mini',
+      badgeZh: '🏢 组织级 AI 网关接入（gpt-6.1-sol）',
+      detailZh: '当前演示接入 AI Gateway（gpt-6.1-sol）；正式上线统一切换为【部门/组织级企业公共 AI 网关账号】，严禁绑定个人账号或消耗员工个人额度。',
+      model: 'gpt-6.1-sol',
       lastSource: 'oasis-domain-engine',
     };
   }
@@ -9386,12 +9705,13 @@
     };
   }
 
-  const PET_LEAD_CONV_RE = /^(?:(?:请问|麻烦|帮我|给我|我想|我要|想要|能不能|可以|求|请|来|整|搞|弄|造|召唤|领养|孵化|锻造|生成|捏|画|定制|做|养|换)+(?:一个|一只|一条|一头|一位|一匹|一架|一台|一尾|个|只|条|头|位|匹|架|台)?|(?:一个|一只|一条|一头|一位|一匹|一架|一台|一尾)|(?:超帅的|超酷的|可爱的|软萌的|威风的|霸气的|会喷火的|会飞的|发光的|无敌的|厉害的|超级|迷你|小小|专属|帅气的|呆萌的|奶凶的))\s*/u;
-  const PET_LEAD_QUANT_RE = /^(?:个|只|条|头|位|匹|尾)(?=.{2,})\s*/u;
+  const PET_LEAD_CONV_RE = /^(?:(?:请问|麻烦|帮我|给我|给咱|我想|我要|想要|想做|想弄|想搞|想养|我想要|我想做|我想弄|我想搞|帮我弄|帮我做|帮我造|帮我生成|帮我召唤|能不能|可以|求|请|来|要|整|搞|弄|造|召唤|领养|孵化|锻造|生成|捏|画|定制|做|养|换)+(?:一个|一只|一条|一头|一位|一匹|一架|一台|一尾|一名|一尊|个|只|条|头|位|匹|架|台|名|尊)?|(?:一个|一只|一条|一头|一位|一匹|一架|一台|一尾|一名|一尊)|(?:超帅的|超酷的|可爱的|软萌的|威风的|霸气的|会喷火的|会飞的|发光的|无敌的|厉害的|超级|迷你|小小|专属的|专属|帅气的|呆萌的|奶凶的))\s*/u;
+  const PET_LEAD_QUANT_RE = /^(?:个|只|条|头|位|匹|尾|架|台|名|尊)(?=.{2,})\s*/u;
   const PET_LEAD_QUOTE_RE = /^[「『"'“‘【（(\s]+/u;
   const PET_TRAIL_PUNCT_RE = /[！!。，,？?～~…·、；;：:"'“”‘’「」『』（）()【】\[\]\s吧呀啊啦呢噢哦喔嘛呗哟]+$/u;
-  const PET_RAW_CONV_PREFIX_RE = /^(?:请问|麻烦|帮我|给我|我想|我要|想要|来个|来只|来条|来头|来一|整个|整只|搞个|搞只|弄个|造个|造只|召唤|领养|生成|打造|孵化|锻造|名叫|叫作|叫做|名字叫|名字是|起名叫|取名叫|名为|一只|一个)/u;
+  const PET_RAW_CONV_PREFIX_RE = /^(?:请问|麻烦|帮我|给我|我想要|我想|我要|想要|要个|要只|来个|来只|来条|来头|来一|整个|整只|搞个|搞只|弄个|做个|造个|造只|召唤|领养|生成|打造|孵化|锻造|名叫|叫作|叫做|名字叫|名字是|起名叫|取名叫|名为|一只|一个)/u;
   const PET_AQUATIC_HINT_RE = /(?:鱼|河豚|大肥鱼|海绵|章鱼|鲨鱼|水母|龟|海豚|鲸|螃蟹|虾|puffer|fish|shark)/i;
+  const PET_TERMINATOR_HINT_RE = /(?:终结者|t-?800|t-?1000|terminator|州长|阿诺|天网|skynet|机械战警|robocop|cyborg)/i;
   const PET_HASH_FALLBACK_KEYS = Object.freeze([
     'nailong',
     'monkey_king',
@@ -9402,13 +9722,9 @@
     'holo_fox',
   ]);
 
-  function extractCleanPetNameFromPrompt(rawPrompt, fallbackName = '贪吃奶龙') {
+  function cleanLocalCharacterOrPetName(rawInput, fallbackName = '贪吃奶龙') {
     const fb = String(fallbackName || '贪吃奶龙').trim().slice(0, 18) || '贪吃奶龙';
-    const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
-    if (petAI && typeof petAI.extractCleanPetNameFromPrompt === 'function') {
-      return petAI.extractCleanPetNameFromPrompt(rawPrompt, fb);
-    }
-    let s = String(rawPrompt ?? '').trim();
+    let s = String(rawInput ?? '').trim();
     if (!s || s.startsWith('{') || s.startsWith('📦')) return fb;
     const quotedNamed = s.match(/(?:名叫|叫作|叫做|名字叫|名字是|起名叫|取名叫|名为|命名为)\s*[「『"'“【]\s*([^」』"'”】\r\n]{1,14}?)\s*[」』"'”】]/u);
     if (quotedNamed && quotedNamed[1] && quotedNamed[1].trim()) {
@@ -9421,7 +9737,7 @@
     const firstClause = s.split(/[，,。·:：;；!！?？\r\n]/)[0].trim();
     if (firstClause) s = firstClause;
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       const prev = s;
       s = s.replace(PET_LEAD_CONV_RE, '').trim();
       s = s.replace(PET_LEAD_QUANT_RE, '').trim();
@@ -9433,8 +9749,31 @@
       if (s === prev) break;
     }
 
-    if (!s || s.length > 14) return fb;
+    if (/^(?:终结者|terminator)$/i.test(s)) {
+      return '终结者 T-800';
+    }
+    if (!s || s.length > 16) return fb;
     return s.slice(0, 16);
+  }
+
+  function extractCleanPetNameFromPrompt(rawPrompt, fallbackName = '贪吃奶龙') {
+    const fb = String(fallbackName || '贪吃奶龙').trim().slice(0, 18) || '贪吃奶龙';
+    if (global.DioramaAI && typeof global.DioramaAI.extractCleanCharacterOrPetName === 'function') {
+      try {
+        const peerCleaned = global.DioramaAI.extractCleanCharacterOrPetName(rawPrompt, fb);
+        if (peerCleaned && typeof peerCleaned === 'string' && peerCleaned.trim()) {
+          return cleanLocalCharacterOrPetName(peerCleaned, fb);
+        }
+      } catch (_) {}
+    }
+    const localCleaned = cleanLocalCharacterOrPetName(rawPrompt, '');
+    if (localCleaned) return localCleaned;
+    const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
+    if (petAI && typeof petAI.extractCleanPetNameFromPrompt === 'function') {
+      const pgCleaned = petAI.extractCleanPetNameFromPrompt(rawPrompt, fb);
+      return cleanLocalCharacterOrPetName(pgCleaned, fb);
+    }
+    return fb;
   }
 
   function findBuiltinPixelPetByHint(hintStr) {
@@ -9446,6 +9785,7 @@
     const exactBySpecies = Object.values(BUILTIN_PIXEL_PETS).find(p => p.species === s || p.key === s);
     if (exactBySpecies) return exactBySpecies;
 
+    if (PET_TERMINATOR_HINT_RE.test(s)) return BUILTIN_PIXEL_PETS.terminator;
     if (/(悟空|大圣|孙行者|美猴王|猴子|猴哥|石猴|金箍棒|齐天|monkey|wukong)/i.test(s)) return BUILTIN_PIXEL_PETS.monkey_king;
     if (/(奥特曼|迪迦|赛罗|泰罗|泽塔|光之巨人|m78|凹凸曼|ultraman|tiga)/i.test(s)) return BUILTIN_PIXEL_PETS.ultraman;
     if (/(奶龙|nailong|小黄龙|贪吃奶龙)/i.test(s)) return BUILTIN_PIXEL_PETS.nailong;
@@ -9453,7 +9793,7 @@
     if (/(神龙|青龙|白龙|冰龙|东方龙|黑龙|雷龙|苍龙|金龙|应龙|shenlong|loong)/i.test(s)) return BUILTIN_PIXEL_PETS.shenlong;
     if (/(皮卡丘|电鼠|雷丘|皮卡|pika|闪电鼠)/i.test(s)) return BUILTIN_PIXEL_PETS.pikachu;
     if (/(熊猫|胖达|国宝|花花|panda)/i.test(s)) return BUILTIN_PIXEL_PETS.panda;
-    if (/(棕熊|小熊|暖阳熊|蜂蜜熊|星光萌宠|熊崽|泰迪|bear|teddy)/i.test(s)) return BUILTIN_PIXEL_PETS.brown_bear_pet;
+    if (/(棕熊|小熊|暖阳熊|蜂蜜熊|绿洲萌熊|熊崽|泰迪|bear|teddy)/i.test(s)) return BUILTIN_PIXEL_PETS.brown_bear_pet;
     if (/(高达|机甲|机器人|钢铁侠|变形金刚|赛博机兵|eva|初号机|擎天柱|大黄蜂|gundam|robot|mecha)/i.test(s)) return BUILTIN_PIXEL_PETS.mecha;
     if (/(超人|superman|氪星|披风|蜘蛛侠|蝙蝠侠)/i.test(s)) return BUILTIN_PIXEL_PETS.superman;
     if (/(虎|老虎|白虎|小脑斧|虎崽|tiger)/i.test(s)) return BUILTIN_PIXEL_PETS.tiger_pet;
@@ -10056,7 +10396,7 @@
     const roleMeta = getPizzaRoleMeta(raw.roleId || raw.role || raw.pizzaRole || raw.roleShort || 'Architect');
     const compactRoleTag = formatCompactRoleTag(roleMeta.id);
     const title = humanize(raw.title || raw.name || '殿堂典藏 AI 组织资产');
-    const deptName = humanize(raw.deptName || raw.dept || raw.department || '绿洲跨产品 Pizza 小队');
+    const deptName = humanize(raw.deptName || raw.dept || raw.department || 'GPD 跨产品 Pizza 小队');
     const author = stripPhoneNumbers(humanize(raw.author || raw.creator || raw.anonId || '工位伙伴'), '工位伙伴');
     const auctionPrice = Math.max(140, Math.floor(Number(raw.auctionPrice ?? raw.price ?? raw.soldPrice ?? raw.bidPrice ?? 220) || 220));
     const soldBadge = String(raw.soldBadge || '👑 殿堂典藏 · 已售');
@@ -10087,7 +10427,7 @@
       roleBadge: roleMeta.badge,
       compactRoleTag,
       roleTagCls: roleMeta.tagCls,
-      deptName: stripPhoneNumbers(deptName, '绿洲跨产品小队'),
+      deptName: stripPhoneNumbers(deptName, 'GPD 跨产品小队'),
       author,
       title: stripPhoneNumbers(title, '殿堂典藏 AI 组织资产'),
       auctionPrice,
@@ -10621,7 +10961,7 @@
     const rewardNote = awardedUploadPts > 0 ? `，获得原创分享礼 +${awardedUploadPts}✨` : '（本周原创上传星光奖励已满 2 次）';
     const plantNote = plantedPlot ? `，已种入本部门 Skill 基地【${plantedPlot.padIdx + 1}号田】` : '';
     const summaryMsg = galVerdict && galVerdict.accepted
-      ? `✅ 上架成功！《${cleanTitle}》已上架（待下载试用后人工打分）${plantNote}${rewardNote}，并同步至【Top Skill】候选池！`
+      ? `✅ 上架成功！《${cleanTitle}》已上架（待下载试用后人工打分）${plantNote}${rewardNote}，并同步至【GPD Top Skill】候选池！`
       : `✅ 上架成功！《${cleanTitle}》已上架（待下载试用后人工打分）${plantNote}${rewardNote}，展示在「最新上传」货架！`;
     runtime.lastBazaarNotice = summaryMsg;
     pushLog(summaryMsg);
@@ -11041,6 +11381,7 @@
   }
 
   async function forgeCustomAiPetAction(optsOrPrompt) {
+    const ds = getDS();
     const st = getState();
     const isObjInput = Boolean(optsOrPrompt && typeof optsOrPrompt === 'object');
     const rawInput = isObjInput
@@ -11054,8 +11395,31 @@
       || inlineSpec
       || (String(rawInput || '').startsWith('📦 源码包') ? runtime.forgeLoadedBundleSpec : null);
 
-    const cleanPrompt = String(rawInput || '').trim().slice(0, 400)
-      || PET_FORGE_CHIPS[0].prompt;
+    const rawTrimmed = String(rawInput || '').trim().slice(0, 400);
+    const strippedForForge = rawTrimmed && !rawTrimmed.startsWith('{') && !rawTrimmed.startsWith('📦')
+      ? extractCleanPetNameFromPrompt(rawTrimmed, rawTrimmed)
+      : rawTrimmed;
+    const cleanPrompt = rawTrimmed || PET_FORGE_CHIPS[0].prompt;
+    const uploadedCodeText = String(
+      (isObjInput && optsOrPrompt.codeText) ||
+      (runtime.forgeLoadedCodeBundle && runtime.forgeLoadedCodeBundle.combinedCode) ||
+      (runtime.forgeLoadedFileMeta && (runtime.forgeLoadedFileMeta.combinedCode || runtime.forgeLoadedFileMeta.rawFullText || runtime.forgeLoadedFileMeta.archiveDigest)) ||
+      ''
+    ).trim();
+    const uploadedFileName = String(
+      (isObjInput && optsOrPrompt.fileName) ||
+      (runtime.forgeLoadedCodeBundle && runtime.forgeLoadedCodeBundle.fileName) ||
+      (runtime.forgeLoadedFileMeta && runtime.forgeLoadedFileMeta.name) ||
+      'diy_forge.txt'
+    ).trim();
+
+    const wantTicket = Boolean(
+      (isObjInput && optsOrPrompt.useLegendaryTicket) || runtime.forgeUseLegendaryTicket
+    );
+    let consumedTicket = false;
+    if (wantTicket && ds && typeof ds.getLegendaryPetTickets === 'function' && ds.getLegendaryPetTickets() > 0) {
+      consumedTicket = Boolean(ds.consumeLegendaryPetTicket && ds.consumeLegendaryPetTicket());
+    }
 
     runtime.petForgeLoading = true;
     runtime.lastPetForgeNotice = '';
@@ -11069,47 +11433,74 @@
       const pg = global.OasisModules && global.OasisModules.PetGardenAI;
       if (isDirectAdopt && pg && typeof pg.adoptDefaultPet === 'function') {
         petRes = pg.adoptDefaultPet({
-          name: (bundleSpec && bundleSpec.name) || cleanPrompt.slice(0, 14),
+          name: (bundleSpec && bundleSpec.name) || extractCleanPetNameFromPrompt(cleanPrompt, '元气柴犬'),
           emoji: (bundleSpec && bundleSpec.emoji) || '🐕',
           prompt: cleanPrompt,
           skillName: bundleSpec && bundleSpec.skillName,
         });
       } else {
-        petRes = await safeForgeCustomAiPet({
-          promptOrCode: cleanPrompt,
-          bundleSpec: bundleSpec || null,
-          roleId: toGatewayRoleId(st && (st.pizzaRole || st.myRole)),
-          deptName: resolveMyHomeDeptFarmSafe().deptName || '本部门 Skill 基地',
-        });
+        const isTerminatorReq = PET_TERMINATOR_HINT_RE.test(cleanPrompt) || PET_TERMINATOR_HINT_RE.test(uploadedFileName);
+        if (isTerminatorReq && !bundleSpec) {
+          petRes = await safeForgeCustomAiPet({
+            promptOrCode: strippedForForge || '终结者 T-800',
+            bundleSpec: BUILTIN_PIXEL_PETS.terminator,
+            roleId: toGatewayRoleId(st && (st.pizzaRole || st.myRole)),
+            deptName: resolveMyHomeDeptFarmSafe().deptName || '本部门 Skill 基地',
+          });
+          petRes.name = extractCleanPetNameFromPrompt(cleanPrompt, '终结者 T-800');
+          petRes.emoji = '🤖';
+          petRes.species = 'terminator';
+        } else {
+          petRes = await safeForgeCustomAiPet({
+            promptOrCode: strippedForForge || cleanPrompt,
+            bundleSpec: bundleSpec || null,
+            roleId: toGatewayRoleId(st && (st.pizzaRole || st.myRole)),
+            deptName: resolveMyHomeDeptFarmSafe().deptName || '本部门 Skill 基地',
+          });
+        }
         if (isDirectAdopt) {
           petRes = Object.assign({}, petRes, { rarity: 'C', level: 1, exp: 0, directAdoption: true });
         } else {
-          // Normal DIY AI Pet Forge rolls C (36%), B (30%), A (20%), S (10%), SR (4%)!
           let codeRarity = null;
           if (global.DioramaAI && typeof global.DioramaAI.forgeCustomPetFromCode === 'function') {
             try {
               const codeRes = await global.DioramaAI.forgeCustomPetFromCode({
-                codeText: cleanPrompt,
-                fileName: 'diy_forge.txt',
-                promptText: cleanPrompt,
-                useLegendaryTicket: false,
+                codeText: uploadedCodeText || cleanPrompt,
+                fileName: uploadedFileName,
+                promptText: strippedForForge || cleanPrompt,
+                useLegendaryTicket: consumedTicket,
               });
               if (codeRes && typeof codeRes === 'object') {
                 codeRarity = String(codeRes.rarity || '').toUpperCase();
                 if (codeRes.visualSpec) petRes.visualSpec = codeRes.visualSpec;
-                if (Array.isArray(codeRes.skills) && codeRes.skills.length) petRes.skills = codeRes.skills;
+                if (Array.isArray(codeRes.skills) && codeRes.skills.length) {
+                  petRes.skills = codeRes.skills;
+                  if (codeRes.skills[0] && codeRes.skills[0].name && !isTerminatorReq) {
+                    petRes.skillName = codeRes.skills[0].name;
+                  }
+                }
                 if (codeRes.personaPrompt) petRes.personaPrompt = codeRes.personaPrompt;
+                if (codeRes.title) petRes.title = codeRes.title;
+                if (!isTerminatorReq && !bundleSpec) {
+                  if (codeRes.name) petRes.name = extractCleanPetNameFromPrompt(codeRes.name, petRes.name);
+                  if (codeRes.emoji) petRes.emoji = codeRes.emoji;
+                  if (codeRes.palette && Object.keys(codeRes.palette).length > 0) petRes.palette = codeRes.palette;
+                  if (Array.isArray(codeRes.pixelFrames) && codeRes.pixelFrames.length > 0) petRes.pixelFrames = codeRes.pixelFrames;
+                  if (Array.isArray(codeRes.spriteDataUrls) && codeRes.spriteDataUrls.length > 0) petRes.spriteDataUrls = codeRes.spriteDataUrls;
+                }
               }
             } catch (_) {}
           }
-          const validNormal = ['C', 'B', 'A', 'S', 'SR'];
-          const rolledRarity = validNormal.includes(codeRarity)
+          const validAllowed = consumedTicket ? ['SR', 'SSR'] : ['C', 'B', 'A', 'S', 'SR'];
+          const rolledRarity = validAllowed.includes(codeRarity)
             ? codeRarity
-            : (pg && typeof pg.rollNormalDiyPetRarity === 'function' ? pg.rollNormalDiyPetRarity(cleanPrompt.length) : 'B');
+            : (consumedTicket ? 'SSR' : (pg && typeof pg.rollNormalDiyPetRarity === 'function' ? pg.rollNormalDiyPetRarity((uploadedCodeText || cleanPrompt).length) : 'B'));
           petRes = Object.assign({}, petRes, {
+            name: extractCleanPetNameFromPrompt(petRes.name || strippedForForge, isTerminatorReq ? '终结者 T-800' : '星枢灵狐'),
             rarity: rolledRarity,
             level: Number(petRes.level) || 1,
             directAdoption: false,
+            bundleSourceName: uploadedCodeText ? uploadedFileName : (petRes.bundleSourceName || ''),
           });
         }
       }
@@ -11119,12 +11510,31 @@
       } else if (st && st.customAiPet && typeof st.customAiPet === 'object') {
         petRes = st.customAiPet;
       }
+      if (ds && typeof ds.addPetToRoster === 'function') {
+        try { ds.addPetToRoster(petRes); } catch (_) {}
+      }
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_pet_${petRes.id || Date.now()}`,
+            kind: 'pet',
+            rarity: petRes.rarity || 'B',
+            icon: petRes.emoji || '🐾',
+            name: `${petRes.name} [${petRes.rarity || 'B'}]`,
+            petId: petRes.id,
+            source: consumedTicket ? 'legendary_forge' : 'workshop_forge',
+          });
+        }
+      } catch (_) {}
     } finally {
       runtime.petForgeLoading = false;
     }
 
     runtime.petForgeDraft = '';
     runtime.forgeLoadedBundleSpec = null;
+    runtime.forgeLoadedCodeBundle = null;
+    runtime.forgeLoadedFileMeta = null;
+    if (consumedTicket) runtime.forgeUseLegendaryTicket = false;
     markDaily('workshop_or_social');
     playSfx('reward');
     spawnFloat(0.48, 0.45, `🔥 灵宠降临【${petRes.emoji}${petRes.name}】!`, petRes.auraHex || '#38bdf8');
@@ -11999,10 +12409,11 @@
     const gid = getPinnedStoreGoalIdPure(goods);
     const item = goods.find(g => g && g.id === gid) || pickPrimaryGoalGood(goods) || goods[0];
     const elig = getStoreGoodEligibility(item);
+    const unlimitedPts = isUnlimitedStarlight();
     const pts = Math.max(0, Math.floor((st && st.points) || 0));
     const cost = Math.max(1, Number((item && item.cost) || 24000));
-    const lackPoints = Math.max(0, cost - pts);
-    const progressPct = Math.min(100, Math.max(0, Math.floor((pts / cost) * 100)));
+    const lackPoints = unlimitedPts ? 0 : Math.max(0, cost - pts);
+    const progressPct = unlimitedPts ? 100 : Math.min(100, Math.max(0, Math.floor((pts / cost) * 100)));
     const remainingDays = lackPoints > 0 ? Math.max(1, Math.ceil(lackPoints / 300)) : 0;
     const cleanName = item ? sanitizeVisibleBadgeText(humanize(item.name)) : '旗舰主动降噪耳机';
     const cleanGoalLabel = item ? sanitizeVisibleBadgeText(humanize(item.goalLabel || item.name)) : '旗舰主动降噪耳机';
@@ -12028,7 +12439,7 @@
       currentBadgeKey: elig.currentBadgeKey,
       currentLevelLabel: elig.currentLevelLabel,
       levelOk: elig.levelOk,
-      ready: pts >= cost && elig.actionMet && elig.levelOk,
+      ready: (unlimitedPts || pts >= cost) && elig.actionMet && elig.levelOk,
       summary: lackPoints > 0 || !elig.actionMet || !elig.levelOk
         ? `🎯 当前心愿：${icon} ${cleanGoalLabel}（✨星光 ${formatPointsNum(pts)}/${formatPointsNum(cost)} · 🏅徽章 ${elig.currentLevelLabel} / 需 ${elig.requiredLevelLabel} · 🎯共建动作 ${elig.currentActions}/${elig.requiredActions} 次）`
         : `🎯 当前心愿：${icon} ${cleanGoalLabel}（星光、成长徽章与共建动作全部达标，可凭一次性匿名码立即兑换！）`,
@@ -12114,8 +12525,9 @@
     const finalCost = Math.max(10, originalCost - subsidy);
     const cleanName = sanitizeVisibleBadgeText(humanize(rawFeat.name));
     const cleanDesc = sanitizeVisibleBadgeText(humanize(rawFeat.desc || '全员暖心补贴立减 30✨，凭一次性匿名兑换码自助领奖！'));
-    const cleanVenueHint = sanitizeVisibleBadgeText(humanize(rawFeat.venueHint || '凭一次性匿名兑换码（ANON-OASIS-XXXX）至市场品牌自助礼柜或小程序领奖，绝不反查实名'));
+    const cleanVenueHint = sanitizeVisibleBadgeText(humanize(rawFeat.venueHint || '凭一次性匿名兑换码（ANON-GPD-XXXX）至市场品牌自助礼柜或小程序领奖，绝不反查实名'));
     const pts = Math.floor((st && st.points) || 0);
+    const unlimitedPts = isUnlimitedStarlight();
     const summary = `🌟 今日暖心福利补贴款：【${rawFeat.icon || '☕'} ${cleanName}】原价 ✨${originalCost}，全员不限量立减 ${subsidy}✨，特惠仅需 ✨${finalCost}！`;
     return attachSafeStringify({
       id: rawFeat.id,
@@ -12127,7 +12539,7 @@
       title: cleanName,
       desc: cleanDesc,
       venueHint: cleanVenueHint,
-      codePrefix: rawFeat.codePrefix || 'ANON-OASIS',
+      codePrefix: rawFeat.codePrefix || 'ANON-GPD',
       originalCost,
       baseCost: originalCost,
       subsidy,
@@ -12135,7 +12547,7 @@
       cost: finalCost,
       finalCost,
       unlimited: true,
-      canAfford: pts >= finalCost,
+      canAfford: unlimitedPts || pts >= finalCost,
       playerPoints: pts,
       summary,
       message: summary,
@@ -12148,52 +12560,125 @@
     return redeemStoreItem(feat.id);
   }
 
-  function showRedeemCodeModal(voucher) {
-    if (typeof document === 'undefined' || !document.body || !voucher) return;
-    ensureEconomyStyles();
+  function showRoyalRedeemCelebrationModal(payload = {}) {
+    if (typeof document === 'undefined' || !document.body) return;
+    ensureCozyEconomyStyles();
     const existing = document.getElementById('oasis-redeem-code-modal');
     if (existing) existing.remove();
 
-    const codeStr = String(voucher.code || makeAnonymousClaimCode());
+    const kind = payload.grantType || 'physical_voucher';
+    const item = payload.item || {};
+    const voucher = payload.voucher || null;
+    const codeStr = voucher ? String(voucher.code || makeAnonymousClaimCode()) : '';
+
     const modal = document.createElement('div');
     modal.id = 'oasis-redeem-code-modal';
     modal.className = 'oasis-redeem-modal-backdrop';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', '你的唯一兑换码凭证');
-    modal.innerHTML = `
-      <div class="oasis-redeem-modal-card" onclick="event.stopPropagation()">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:2px dashed rgba(30,27,24,0.22)">
-          <b style="font-size:17px;color:#1E1B18">🎟️ 你的唯一兑换码凭证</b>
-          <button type="button" class="econ-chip-btn" id="oasis-redeem-close-x">收起 ×</button>
+    modal.setAttribute('aria-label', '皇室星辉圣殿兑换贺礼');
+
+    let bodyInner = '';
+    if (kind === 'legendary_pet_ticket') {
+      const cnt = Math.max(1, Number(payload.grantCount) || 1);
+      const totalNow = Number(payload.tickets) || cnt;
+      bodyInner = `
+        <div style="font-size:46px;line-height:1">📜✨</div>
+        <div style="font-size:18px;font-weight:900;color:#FEF08A">${esc(item.name || `传说级 SR/SSR 宠物自制券 ×${cnt}`)}</div>
+        <div style="padding:12px 14px;border-radius:14px;background:rgba(254,243,199,0.14);border:1.5px solid #F59E0B;color:#FDE68A;font-size:13px;font-weight:800;line-height:1.55">
+          👑 已入库 <b>+${cnt} 张</b>传说契约券（当前共持有 <b>×${totalNow}</b>）！<br>支持上传任意 <code>.zip</code> 源码包或输入角色名，100% 保底锻造 <b>SR / SSR</b> 传说像素神宠！
         </div>
-        <div style="font-size:40px;line-height:1">${esc(voucher.icon || '🎁')}</div>
-        <div style="font-size:17px;font-weight:900;color:#1E1B18">${esc(voucher.name || '绿洲实物好礼')}</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="royal-bag-jump-btn" id="oasis-celeb-go-forge-btn">🔮 立即去源码锻造神宠</button>
+          <button type="button" class="econ-chip-btn" id="oasis-celeb-open-bag-btn" style="background:#FFF8EA;color:#1E1B18;border:2px solid #D4AF37;font-weight:900;padding:8px 16px">🎒 打开背包查看</button>
+        </div>
+      `;
+    } else if (kind === 'legendary_outfit') {
+      const outfitId = String(payload.outfitId || item.outfitId || 'outfit_091');
+      bodyInner = `
+        <div style="font-size:46px;line-height:1">${esc(item.icon || '👑')}✨</div>
+        <div style="font-size:18px;font-weight:900;color:#FEF08A">${esc(item.name || '5★ 皇室传说特效神装')}</div>
+        <div style="padding:12px 14px;border-radius:14px;background:rgba(168,85,247,0.20);border:1.5px solid #E879F9;color:#FAE8FF;font-size:13px;font-weight:800;line-height:1.55">
+          👑 永久解锁 5★ 皇室典藏神装（<code>${esc(outfitId)}</code>）！穿戴后在全地图自带璀璨流光羽翼/飞剑光环特效！
+        </div>
+        <div id="oasis-celeb-equip-status" style="font-size:12.5px;font-weight:900;color:#86EFAC;min-height:18px"></div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:2px">
+          <button type="button" class="royal-bag-jump-btn" id="oasis-celeb-equip-outfit-btn" data-outfit-id="${esc(outfitId)}">✨ 立即穿戴神装</button>
+          <button type="button" class="econ-chip-btn" id="oasis-celeb-open-bag-btn" style="background:#FFF8EA;color:#1E1B18;border:2px solid #D4AF37;font-weight:900;padding:8px 16px">🎒 打开背包查看</button>
+        </div>
+      `;
+    } else {
+      bodyInner = `
+        <div style="font-size:42px;line-height:1">${esc((voucher && voucher.icon) || item.icon || '🎁')}</div>
+        <div style="font-size:17.5px;font-weight:900;color:#FEF08A">${esc((voucher && voucher.name) || item.name || '绿洲实物好礼')}</div>
         <div class="oasis-redeem-code-box" id="oasis-redeem-code-text">${esc(codeStr)}</div>
-        <div style="padding:10px 12px;border-radius:12px;background:#DCFCE7;border:2px solid #166534;color:#14532D;font-size:13px;font-weight:800;line-height:1.5">
-          🔒 线下凭此码找行政/BP 领奖，全程不问姓名工号！
+        <div style="padding:10px 12px;border-radius:12px;background:#DCFCE7;border:2px solid #166534;color:#14532D;font-size:12.5px;font-weight:800;line-height:1.5">
+          🔒 唯一匿名兑换码已存入背包 · 线下凭此码找行政/BP 领奖，全程不问姓名工号！
         </div>
-        <div id="oasis-redeem-copy-status" style="font-size:12px;font-weight:800;color:#166534;min-height:16px"></div>
+        <div id="oasis-redeem-copy-status" style="font-size:12px;font-weight:800;color:#86EFAC;min-height:16px"></div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <button type="button" class="econ-upload-cta-primary" id="oasis-redeem-copy-btn" style="padding:10px 20px;font-size:14px">📋 一键复制兑换码</button>
-          <button type="button" class="econ-chip-btn" id="oasis-redeem-done-btn" style="padding:10px 16px;font-size:13.5px">收好凭证</button>
+          <button type="button" class="royal-bag-jump-btn" id="oasis-redeem-copy-btn">📋 一键复制兑换码</button>
+          <button type="button" class="econ-chip-btn" id="oasis-celeb-open-bag-btn" style="background:#FFF8EA;color:#1E1B18;border:2px solid #D4AF37;font-weight:900;padding:8px 15px">🎒 在背包复制兑换码</button>
         </div>
+      `;
+    }
+
+    modal.innerHTML = `
+      <div class="oasis-redeem-modal-card" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#0F172A 0%,#172554 55%,#1E1B4B 100%);border:3px solid #D4AF37;color:#FFFBEB;box-shadow:0 0 0 2px #1E1B18,0 20px 50px rgba(0,0,0,0.65)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1.5px dashed rgba(212,175,55,0.45)">
+          <b style="font-size:16.5px;color:#FDE68A">👑 皇室星辉兑奖圣殿 · 兑换成功</b>
+          <button type="button" class="econ-chip-btn" id="oasis-redeem-close-x" style="background:rgba(255,255,255,0.12);color:#FFFBEB;border-color:rgba(212,175,55,0.5)">收起 ×</button>
+        </div>
+        ${bodyInner}
       </div>
     `;
+
     const closeModal = () => { modal.remove(); };
     modal.addEventListener('click', closeModal);
     document.body.appendChild(modal);
     document.getElementById('oasis-redeem-close-x')?.addEventListener('click', closeModal);
-    document.getElementById('oasis-redeem-done-btn')?.addEventListener('click', closeModal);
     document.getElementById('oasis-redeem-copy-btn')?.addEventListener('click', () => {
       safeCopy(codeStr);
       playSfx('choice');
       const stEl = document.getElementById('oasis-redeem-copy-status');
       if (stEl) stEl.textContent = `✅ 已复制兑换码 ${codeStr}！`;
     });
+    document.getElementById('oasis-celeb-equip-outfit-btn')?.addEventListener('click', ev => {
+      const oid = ev.currentTarget.getAttribute('data-outfit-id') || 'outfit_091';
+      const ds = getDS();
+      if (ds && typeof ds.equipOutfit === 'function') ds.equipOutfit(oid);
+      if (global.DioramaWardrobe && typeof global.DioramaWardrobe.equipOutfit === 'function') {
+        try { global.DioramaWardrobe.equipOutfit(oid, { force: true }); } catch (_) {}
+      }
+      playSfx('reward');
+      const stEl = document.getElementById('oasis-celeb-equip-status');
+      if (stEl) stEl.textContent = '✨ 已穿戴该 5★ 传说神装！走出圣殿即可展现流光羽翼/飞剑光环！';
+      pruneAndRefreshContainers('store', { force: true });
+    });
+    document.getElementById('oasis-celeb-go-forge-btn')?.addEventListener('click', () => {
+      closeModal();
+      closeGachaStoreModal();
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openPetHub === 'function') {
+        global.OasisBackpackUI.openPetHub('forge', { useLegendaryTicket: true });
+      } else if (global.OasisModules && global.OasisModules.GachaCinema && typeof global.OasisModules.GachaCinema.openLegendaryPetForgeModal === 'function') {
+        global.OasisModules.GachaCinema.openLegendaryPetForgeModal();
+      }
+    });
+    document.getElementById('oasis-celeb-open-bag-btn')?.addEventListener('click', () => {
+      closeModal();
+      closeGachaStoreModal();
+      const targetTab = kind === 'legendary_outfit' ? 'outfits' : 'vouchers';
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openBackpack === 'function') {
+        global.OasisBackpackUI.openBackpack(targetTab);
+      }
+    });
   }
 
-  async function redeemMvpPhysicalReward(goodId) {
+  function showRedeemCodeModal(voucher) {
+    return showRoyalRedeemCelebrationModal({ grantType: 'physical_voucher', voucher, item: voucher });
+  }
+
+  function redeemMvpPhysicalReward(goodId) {
     const ds = getDS();
     const st = getState();
     if (!ds || !st) return attachSafeStringify({ ok: false, reason: 'no_state', message: '状态未就绪' });
@@ -12202,22 +12687,36 @@
     const goods = getStoreGoods();
     const item = goods.find(g => g.id === resolvedId);
     if (!item) {
-      return attachSafeStringify({ ok: false, reason: 'invalid_good', message: '星光兑换清单中没有这件实物好礼哦' });
+      return attachSafeStringify({ ok: false, reason: 'invalid_good', message: '皇室星辉兑奖圣殿中没有这件臻品哦' });
     }
 
     const cleanItemName = sanitizeVisibleBadgeText(humanize(item.name));
     const effectiveCost = Math.max(1, Math.floor(Number(item.cost) || 400));
     const curPts = Math.max(0, Math.floor(Number(st.points) || 0));
+    const unlimitedPts = isUnlimitedStarlight();
+    const category = resolveStoreGoodCategory(item);
+
+    // Already owned check for 5★ Legendary Outfits
+    if ((category === 'outfits' || item.grantType === 'legendary_outfit') && item.outfitId && typeof ds.isOutfitUnlocked === 'function' && ds.isOutfitUnlocked(item.outfitId)) {
+      if (typeof ds.equipOutfit === 'function') ds.equipOutfit(item.outfitId);
+      playSfx('reward');
+      const msg = `✨ 你已拥有【${cleanItemName}】，已为你立即穿戴上身！`;
+      runtime.lastStoreNotice = msg;
+      pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
+      return attachSafeStringify({ ok: true, alreadyOwned: true, goodId: item.id, outfitId: item.outfitId, message: msg });
+    }
 
     if (item.stock !== undefined && item.stock <= 0) {
       playSfx('error');
-      const msg = `⚠️ 【${cleanItemName}】本批库存已兑完，挑一件其他实物好礼吧～`;
+      const msg = `⚠️ 【${cleanItemName}】本批库存已兑完，挑一件其他好礼吧～`;
       runtime.lastStoreNotice = msg;
       pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
       return attachSafeStringify({ ok: false, reason: 'out_of_stock', message: msg });
     }
 
-    if (curPts < effectiveCost) {
+    if (!unlimitedPts && curPts < effectiveCost) {
       playSfx('error');
       const lack = effectiveCost - curPts;
       const msg = `⚠️ 星光余额还差 ✨${formatPointsNum(lack)}！兑换【${cleanItemName}】需 ✨${formatPointsNum(effectiveCost)}（当前 ✨${formatPointsNum(curPts)}），去世界树留言或去本部门 Skill 基地上传 Skill 就能快速攒满！`;
@@ -12227,14 +12726,228 @@
         try { global.DioramaUI.showWhisper(msg); } catch (_) {}
       }
       pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
       return attachSafeStringify({ ok: false, reason: 'insufficient_points', requiredPoints: effectiveCost, lackPoints: lack, message: msg });
+    }
+
+    // 1. Virtual Prestige Grant: 📜 Legendary SR/SSR Pet DIY Ticket
+    if (category === 'tickets' || item.grantType === 'legendary_pet_ticket') {
+      if (!unlimitedPts) {
+        if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'palace_ticket_redeem');
+        else ds.addPoints(-effectiveCost, 'palace_ticket_redeem');
+      }
+      const grantCount = Math.max(1, Math.floor(Number(item.grantCount) || 1));
+      const nextTickets = (typeof ds.addLegendaryPetTicket === 'function')
+        ? ds.addLegendaryPetTicket(grantCount)
+        : grantCount;
+      markDaily('workshop_or_social');
+      playSfx('success');
+      spawnFloat(0.50, 0.34, `📜 +${grantCount} 传说宠物自制券!`, '#FACC15');
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_ticket_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            kind: 'ticket',
+            rarity: 'SSR',
+            icon: item.icon || '📜',
+            name: cleanItemName,
+            count: grantCount,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+      const msg = `🎉 兑换成功！获得【${cleanItemName}】（当前共持有 📜×${nextTickets} 张传说自制券）！`;
+      runtime.lastStoreNotice = msg;
+      pushLog(msg);
+      ds.emit('economy:redeemed', { goodId: item.id, grantType: 'legendary_pet_ticket', grantCount, tickets: nextTickets, cost: effectiveCost });
+      pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
+      showRoyalRedeemCelebrationModal({ grantType: 'legendary_pet_ticket', item, grantCount, tickets: nextTickets });
+      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'legendary_pet_ticket', grantCount, tickets: nextTickets, cost: effectiveCost, message: msg });
+    }
+
+    // 2. Virtual Prestige Grant: 👑 5★ Legendary Outfit
+    if ((category === 'outfits' || item.grantType === 'legendary_outfit') && item.outfitId) {
+      if (!unlimitedPts) {
+        if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'palace_outfit_redeem');
+        else ds.addPoints(-effectiveCost, 'palace_outfit_redeem');
+      }
+      if (typeof ds.unlockOutfit === 'function') {
+        ds.unlockOutfit(item.outfitId, { free: true, autoEquip: true, source: 'palace_store' });
+      }
+      markDaily('workshop_or_social');
+      playSfx('success');
+      spawnFloat(0.20, 0.44, `👑 解锁5★传说神装!`, '#E879F9');
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_outfit_${item.outfitId}_${Date.now()}`,
+            kind: 'outfit',
+            rarity: 'SSR',
+            icon: item.icon || '👑',
+            name: cleanItemName,
+            outfitId: item.outfitId,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+      const msg = `👑 兑换成功！永久解锁并穿戴 5★ 传说神装【${cleanItemName}】，已收入星光珍藏背包！`;
+      runtime.lastStoreNotice = msg;
+      pushLog(msg);
+      ds.emit('economy:redeemed', { goodId: item.id, grantType: 'legendary_outfit', outfitId: item.outfitId, cost: effectiveCost });
+      pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
+      showRoyalRedeemCelebrationModal({ grantType: 'legendary_outfit', item, outfitId: item.outfitId });
+      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'legendary_outfit', outfitId: item.outfitId, cost: effectiveCost, message: msg });
+    }
+
+    // 3. Utility Props (`g_potion` / `g_boost`)
+    if (resolvedId === 'g_potion' || item.grantType === 'potion') {
+      if (!unlimitedPts) {
+        if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'store_redeem');
+        else ds.addPoints(-effectiveCost, 'store_redeem');
+      }
+      st.potions = (st.potions || 0) + 1;
+      playSfx('astral');
+      spawnFloat(0.50, 0.34, '+1 🧪摸鱼替身药水!', '#c4b5fd');
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_potion_${Date.now()}`,
+            kind: 'prop',
+            rarity: 'R',
+            icon: '🧪',
+            name: cleanItemName,
+            count: 1,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+      const msg = `🧪 兑换成功！已收入随身背包（当前持有 🧪×${st.potions} 瓶）！`;
+      runtime.lastStoreNotice = msg;
+      pushLog(msg);
+      ds.emit('economy:redeemed', { goodId: item.id, grantType: 'potion', cost: effectiveCost });
+      pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
+      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'potion', potions: st.potions, cost: effectiveCost, message: msg });
+    }
+
+    if (resolvedId === 'g_boost' || item.grantType === 'boost') {
+      const curRate = ds.calcHourlyRate();
+      if (curRate <= 0) {
+        playSfx('error');
+        const msg = '⚠️ 本部门基地还没盖小工坊呢！先去盖至少 1 栋房子再来拧加速发条吧。';
+        runtime.lastStoreNotice = msg;
+        pruneAndRefreshContainers('store', { force: true });
+        refreshRoyalPalaceModalIfOpen();
+        return attachSafeStringify({ ok: false, reason: 'no_buildings', message: msg });
+      }
+      if (!unlimitedPts) {
+        if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'store_redeem');
+        else ds.addPoints(-effectiveCost, 'store_redeem');
+      }
+      const yieldBoost = Math.min(120, Math.max(75, curRate));
+      ds.addPoints(yieldBoost, 'store_boost');
+      playSfx('reward');
+      const msg = `⚡ 小院加速发条生效！立即收获 +${yieldBoost}✨！`;
+      runtime.lastStoreNotice = msg;
+      pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
+      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'boost', cost: effectiveCost, message: msg });
+    }
+
+    // 4. Real-World Physical Gift -> Unique Anonymous OASIS-XXXX-XXXX Claim Code
+    const finalizePhysicalVoucher = (serverCode = '') => {
+      runtime.redeemPendingId = '';
+      runtime.storeActionGateBlock = null;
+      dismissActionGateToast();
+
+      if (!unlimitedPts) {
+        if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'store_redeem');
+        else ds.addPoints(-effectiveCost, 'store_redeem');
+      }
+      markDaily('workshop_or_social');
+
+      const code = serverCode || makeAnonymousClaimCode();
+      const venueHint = '线下凭此码找行政/BP 领奖，全程不问姓名工号！';
+      let voucher = {
+        id: 'v_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        goodId: item.id,
+        tier: item.tier || 'daily',
+        icon: item.icon || '🎁',
+        name: cleanItemName,
+        cost: effectiveCost,
+        originalCost: effectiveCost,
+        subsidyApplied: 0,
+        code,
+        anonymousClaim: true,
+        unlinkableClaimCode: true,
+        ts: `${nowSgtYmdStr()} ${nowSgtTimeStr()}`,
+        used: false,
+        usedAt: '',
+        desc: venueHint,
+        venueHint,
+      };
+
+      let storedViaCore = false;
+      if (typeof ds.addVoucherToWallet === 'function') {
+        try {
+          const added = ds.addVoucherToWallet(voucher);
+          if (added && added.voucher) {
+            voucher = Object.assign({}, voucher, added.voucher, { code });
+            storedViaCore = true;
+          }
+        } catch (_) {}
+      }
+      if (!storedViaCore) {
+        ds.batch(s => {
+          if (!Array.isArray(s.voucherWallet)) s.voucherWallet = [];
+          if (!s.voucherWallet.some(x => x && (x.id === voucher.id || x.code === voucher.code))) {
+            s.voucherWallet.unshift(Object.assign({}, voucher));
+            if (s.voucherWallet.length > 48) s.voucherWallet.length = 48;
+          }
+        });
+      }
+      runtime.redeemedVouchers.unshift(voucher);
+      if (runtime.redeemedVouchers.length > 48) runtime.redeemedVouchers.length = 48;
+
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            id: `drop_voucher_${code}`,
+            kind: 'voucher',
+            rarity: effectiveCost >= 5000 ? 'SSR' : (effectiveCost >= 1500 ? 'SR' : 'S'),
+            icon: item.icon || '🎁',
+            name: cleanItemName,
+            code,
+            source: 'palace',
+          });
+        }
+      } catch (_) {}
+
+      tryUnlockAchievement('kopitiam_vip');
+      playSfx('success');
+      spawnFloat(0.50, 0.34, `🎟️ 已生成唯一兑换码 ${item.icon}!`, '#6ee7b7');
+      const msg = `🎉 兑换成功！【${item.icon} ${cleanItemName}】唯一兑换码：${code}（线下凭此码找行政/BP 领奖，全程不问姓名工号！）`;
+      runtime.lastStoreNotice = msg;
+      pushLog(msg);
+      ds.emit('economy:redeemed', { goodId: item.id, cost: effectiveCost, voucher });
+      pruneAndRefreshContainers('store', { force: true });
+      refreshRoyalPalaceModalIfOpen();
+      showRoyalRedeemCelebrationModal({ grantType: 'physical_voucher', voucher, item });
+      return attachSafeStringify({ ok: true, goodId: item.id, cost: effectiveCost, code, voucher, summary: msg, message: msg });
+    };
+
+    if (!canUseOasisApi()) {
+      return finalizePhysicalVoucher('');
     }
 
     runtime.redeemPendingId = resolvedId;
     pruneAndRefreshContainers('store', { force: true });
+    refreshRoyalPalaceModalIfOpen();
 
-    let serverCode = '';
-    if (canUseOasisApi()) {
+    return (async () => {
+      let serverCode = '';
       try {
         const res = await global.fetch(oasisApiUrl('/api/oasis/rewards/redeem'), {
           method: 'POST',
@@ -12246,7 +12959,7 @@
             goodId: item.id,
             title: cleanItemName,
             cost: effectiveCost,
-            currentPoints: curPts,
+            currentPoints: unlimitedPts ? Math.max(curPts, effectiveCost) : curPts,
           }),
         });
         let data = null;
@@ -12257,6 +12970,7 @@
           const errMsg = String(data.message || data.error || '⚠️ 兑换未通过校验，请确认星光余额与库存。');
           runtime.lastStoreNotice = errMsg;
           pruneAndRefreshContainers('store', { force: true });
+          refreshRoyalPalaceModalIfOpen();
           return attachSafeStringify({ ok: false, reason: data.error || 'server_rejected', message: errMsg });
         }
         if (res.ok && data) {
@@ -12266,68 +12980,8 @@
           }
         }
       } catch (_) {}
-    }
-
-    runtime.redeemPendingId = '';
-    runtime.storeActionGateBlock = null;
-    dismissActionGateToast();
-
-    ds.addPoints(-effectiveCost, 'store_redeem');
-    markDaily('workshop_or_social');
-
-    const code = serverCode || makeAnonymousClaimCode();
-    const venueHint = '线下凭此码找行政/BP 领奖，全程不问姓名工号！';
-    let voucher = {
-      id: 'v_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-      goodId: item.id,
-      tier: item.tier || 'daily',
-      icon: item.icon || '🎁',
-      name: cleanItemName,
-      cost: effectiveCost,
-      originalCost: effectiveCost,
-      subsidyApplied: 0,
-      code,
-      anonymousClaim: true,
-      unlinkableClaimCode: true,
-      ts: `${nowSgtYmdStr()} ${nowSgtTimeStr()}`,
-      used: false,
-      usedAt: '',
-      desc: venueHint,
-      venueHint,
-    };
-
-    let storedViaCore = false;
-    if (typeof ds.addVoucherToWallet === 'function') {
-      try {
-        const added = ds.addVoucherToWallet(voucher);
-        if (added && added.voucher) {
-          voucher = Object.assign({}, voucher, added.voucher, { code });
-          storedViaCore = true;
-        }
-      } catch (_) {}
-    }
-    if (!storedViaCore) {
-      ds.batch(s => {
-        if (!Array.isArray(s.voucherWallet)) s.voucherWallet = [];
-        if (!s.voucherWallet.some(x => x && (x.id === voucher.id || x.code === voucher.code))) {
-          s.voucherWallet.unshift(Object.assign({}, voucher));
-          if (s.voucherWallet.length > 48) s.voucherWallet.length = 48;
-        }
-      });
-    }
-    runtime.redeemedVouchers.unshift(voucher);
-    if (runtime.redeemedVouchers.length > 48) runtime.redeemedVouchers.length = 48;
-
-    tryUnlockAchievement('kopitiam_vip');
-    playSfx('success');
-    spawnFloat(0.78, 0.24, `🎟️ 已生成唯一兑换码 ${item.icon}!`, '#6ee7b7');
-    const msg = `🎉 兑换成功！【${item.icon} ${cleanItemName}】唯一兑换码：${code}（线下凭此码找行政/BP 领奖，全程不问姓名工号！）`;
-    runtime.lastStoreNotice = msg;
-    pushLog(msg);
-    ds.emit('economy:redeemed', { goodId: item.id, cost: effectiveCost, voucher });
-    pruneAndRefreshContainers('store', { force: true });
-    showRedeemCodeModal(voucher);
-    return attachSafeStringify({ ok: true, goodId: item.id, cost: effectiveCost, code, voucher, summary: msg, message: msg });
+      return finalizePhysicalVoucher(serverCode);
+    })();
   }
 
   function redeemStoreItem(goodId) {
@@ -12346,6 +13000,14 @@
     const goods = getStoreGoods();
     const item = goods.find(g => g.id === resolvedId);
     if (!item) return attachSafeStringify({ ok: false, reason: 'invalid_good', message: '皇家星光珍宝殿没有这件奖品哦' });
+    if (
+      item.category === 'tickets' ||
+      item.category === 'outfits' ||
+      item.grantType === 'legendary_pet_ticket' ||
+      item.grantType === 'legendary_outfit'
+    ) {
+      return redeemMvpPhysicalReward(resolvedId);
+    }
 
     const isFeaturedToday = resolvedId === featured.id;
     const effectiveCost = isFeaturedToday ? featured.finalCost : item.cost;
@@ -12449,7 +13111,8 @@
     }
 
     const curPts = Math.floor(st.points || 0);
-    if (curPts < effectiveCost) {
+    const unlimitedPts = isUnlimitedStarlight();
+    if (!unlimitedPts && curPts < effectiveCost) {
       playSfx('error');
       const lack = effectiveCost - curPts;
       const estDays = Math.max(1, Math.ceil(lack / 300));
@@ -12470,7 +13133,8 @@
     dismissActionGateToast();
 
     // Strictly deduct ONLY Workshop-earned ✨ points — NEVER touch World Tree materials!
-    ds.addPoints(-effectiveCost, 'store_redeem');
+    if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'store_redeem');
+    else if (!unlimitedPts) ds.addPoints(-effectiveCost, 'store_redeem');
     markDaily('workshop_or_social');
 
     let msg = '';
@@ -12502,7 +13166,7 @@
         || (rotMeta && rotMeta.venueHint)
         || (canonMeta && canonMeta.venueHint)
         || item.desc
-        || '凭一次性匿名兑换码（ANON-OASIS-XXXX）至市场品牌自助礼柜或小程序领奖，与匿名账号物理隔离，绝不反查实名'
+        || '凭一次性匿名兑换码（ANON-GPD-XXXX）至市场品牌自助礼柜或小程序领奖，与匿名账号物理隔离，绝不反查实名'
       ));
       const code = makeAnonymousClaimCode();
       voucher = {
@@ -15088,7 +15752,7 @@
       const needsBlueprint = Boolean(upCost && upCost.blueprint > 0 && safeMats.blueprint < upCost.blueprint);
       const refundWood = b && b.cost.wood > 0 ? Math.max(1, Math.floor(b.cost.wood / 2)) : 0;
       const refundLeaf = b && b.cost.leaf > 0 ? Math.max(1, Math.floor(b.cost.leaf / 2)) : 0;
-      const canCraftToken = safeMats.wood >= 1 && safeMats.leaf >= 1 && (st.points || 0) >= 25;
+      const canCraftToken = safeMats.wood >= 1 && safeMats.leaf >= 1 && (isUnlimitedStarlight() || (st.points || 0) >= 25);
       const curTokens = Math.floor(st.friendTokens || 0);
 
       detailHtml = `
@@ -15146,35 +15810,47 @@
     `;
   }
 
-  // 7B. Clean 2-Tab AI Pet Forge (`🔥 AI 灵宠工坊`) + Material Synthesis (`⚗️ 建材合成`)
+  // 7B. Clean 3-Tab Workshop Alchemy (`🤖 AI 灵宠锻造` | `⏳ 1小时角色定制` | `🪨 建材合成` — Zero Clutter!)
   function buildForgePanelHtml(opts = {}) {
+    const ds = getDS();
     const st = getState();
     if (!st) return '<div class="econ-slate-box">🔥 AI 灵宠工坊加载中…</div>';
 
     const rawForgeTab = String(opts.forgeTab || opts.tab || opts.subTab || runtime.forgeActiveTab || 'pet_forge').trim().toLowerCase();
-    const activeForgeTab = (rawForgeTab === 'classic' || rawForgeTab === 'transmute' || rawForgeTab === 'materials') ? 'classic' : 'pet_forge';
+    const activeForgeTab = (rawForgeTab === 'classic' || rawForgeTab === 'transmute' || rawForgeTab === 'materials')
+      ? 'classic'
+      : ((rawForgeTab === 'char_studio' || rawForgeTab === 'studio' || rawForgeTab === '1h') ? 'char_studio' : 'pet_forge');
 
     const backBtn = opts.fromPadIdx !== undefined
-      ? `<button type="button" class="econ-chip-btn" data-econ-action="switch-pad-subview" data-subview="pad" data-pad-idx="${Number(opts.fromPadIdx) || 0}">← 返回木台</button>`
+      ? `<button type="button" class="econ-chip-btn" data-econ-action="switch-pad-subview" data-subview="pad" data-pad-idx="${Number(opts.fromPadIdx) || 0}">← 返回地块</button>`
       : '';
 
     const safeMats = safeMatsObj(st);
     const builtKiosk = hasBuiltFriendKiosk();
-    const canCraftToken = builtKiosk && safeMats.wood >= 1 && safeMats.leaf >= 1 && (st.points || 0) >= 25;
+    const canCraftToken = builtKiosk && safeMats.wood >= 1 && safeMats.leaf >= 1 && (isUnlimitedStarlight() || (st.points || 0) >= 25);
     const curTokens = Math.floor(st.friendTokens || 0);
-    const gov = getGovernanceNoticeSafe();
     const activePet = getActiveCustomAiPet();
+    const ticketCount = (ds && typeof ds.getLegendaryPetTickets === 'function') ? ds.getLegendaryPetTickets() : 0;
 
+    // Clean, single-row uncluttered top bar: ONLY 3 crisp tabs + Starlight badge + optional Pet Hub link!
     const topBarHtml = `
       <div class="econ-aaa-topbar">
-        <div class="econ-seg-tabs" role="tablist" aria-label="AI 灵宠工坊与建材合成">
+        <div class="econ-seg-tabs" role="tablist" aria-label="小院炼金炉三大极简分类">
           <button type="button"
                   class="econ-seg-tab ${activeForgeTab === 'pet_forge' ? 'active' : ''}"
                   data-econ-action="forge-switch-tab"
                   data-forge-tab="pet_forge"
-                  data-tab="ai_pet"
+                  data-tab="pet_forge"
                   ${opts.fromPadIdx !== undefined ? `data-from-pad="${Number(opts.fromPadIdx) || 0}"` : ''}>
-            🔥 AI 灵宠工坊
+            🤖 AI 灵宠锻造
+          </button>
+          <button type="button"
+                  class="econ-seg-tab ${activeForgeTab === 'char_studio' ? 'active' : ''}"
+                  data-econ-action="forge-switch-tab"
+                  data-forge-tab="char_studio"
+                  data-tab="char_studio"
+                  ${opts.fromPadIdx !== undefined ? `data-from-pad="${Number(opts.fromPadIdx) || 0}"` : ''}>
+            ⏳ 1小时角色定制
           </button>
           <button type="button"
                   class="econ-seg-tab ${activeForgeTab === 'classic' ? 'active' : ''}"
@@ -15182,25 +15858,85 @@
                   data-forge-tab="classic"
                   data-tab="materials"
                   ${opts.fromPadIdx !== undefined ? `data-from-pad="${Number(opts.fromPadIdx) || 0}"` : ''}>
-            ⚗️ 建材合成
+            🪨 建材合成
           </button>
         </div>
         <div class="econ-topbar-metrics">
-          ${global.OASIS_MVP_MODE ? '' : `<button type="button" class="econ-creative-cta" data-econ-action="open-pet-fusion" title="双宠融合孵蛋 · 用日常材料与好友宠物合成限定灵宠蛋！">🥚 双宠融合孵蛋</button>`}
-          <button type="button" class="econ-creative-cta fashion" data-econ-action="open-ai-fashion" title="AI 服装与动漫角色工坊 · 自由定制穿在身上的专属穿搭与角色！">👗 AI 服装/动漫角色工坊</button>
-          ${activePet ? `<button type="button" class="econ-cta-gold" style="padding:4px 10px;font-size:11.5px" data-econ-action="open-pet-dashboard">🐾 灵宠看板</button>` : ''}
-          <button type="button" class="econ-chip-btn active" style="padding:4px 9px;font-size:11.5px" data-econ-action="open-wandering-merchant">
-            🏪 传作品升阶提上限
-          </button>
-          ${activeForgeTab === 'classic'
-            ? `<span>🪵${safeMats.wood} · 🍃${safeMats.leaf} · 💧${safeMats.dew} · 💎${safeMats.amber} · 📜${safeMats.blueprint}</span>`
-            : ''
-          }
           ${renderModalStarlightBadgeHtml(st)}
+          <button type="button" class="econ-cta-gold" style="padding:4px 11px;font-size:11.5px" data-econ-action="open-pet-dashboard">
+            🦊 灵宠中心
+          </button>
           ${backBtn}
         </div>
       </div>
     `;
+
+    if (activeForgeTab === 'char_studio') {
+      const studio = global.OasisAiCharStudio;
+      const orders = (studio && typeof studio.getOrders === 'function') ? studio.getOrders() : [];
+      const equippedAv = (studio && typeof studio.getEquippedPlayerAvatar === 'function') ? studio.getEquippedPlayerAvatar() : null;
+      const nowMs = Date.now();
+      const fmtLeft = ms => {
+        const sec = Math.max(0, Math.ceil(ms / 1000));
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `00:${m}:${s}`;
+      };
+      return `
+        <div class="econ-slot-wrap">
+          ${topBarHtml}
+          <div class="econ-slate-box" style="gap:10px;background:#FFFDF7;border:2px solid #1E1B18">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div>
+                <b style="font-size:14px;color:#1E1B18">⏳ 1小时 AI 角色与神宠深度定制委托</b>
+                <div style="font-size:12px;color:#574B3F;margin-top:2px">输入任何动漫/电影/游戏设定（如：终结者 T-800 / 宇智波佐助 / 钢铁侠），AI 精雕双帧像素人物，出炉后可直接变身人物外观或设为随行灵宠！</div>
+              </div>
+              ${equippedAv ? `<button type="button" class="econ-chip-btn" data-econ-action="forge-clear-avatar-1h">🔄 恢复默认萌宠外观（当前：${esc(equippedAv.name)}）</button>` : ''}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
+              <input class="inp"
+                     data-econ-field="char-studio-prompt"
+                     value="${esc(runtime.charStudioDraft || '')}"
+                     placeholder="例如：终结者 T-800 / 宇智波佐助 / 六翼星神骑士 / 赛博剑仙…"
+                     style="width:100%;border-radius:10px;padding:8px 12px;font-size:12.5px">
+              <button type="button" class="econ-upload-cta-primary" data-econ-action="forge-start-1h-commission">
+                ➕ 发起 1 小时定制委托
+              </button>
+            </div>
+            ${orders.length === 0 ? `
+              <div style="padding:14px;border-radius:12px;background:#FAF1DE;border:1.5px dashed #78695B;font-size:12.5px;color:#574B3F;text-align:center">
+                暂无进行中的定制委托 · 输入上方角色设定即可开启专属像素形象锻造（也可点击右上角 🦊 灵宠按钮随时查看进度）！
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto">
+                ${orders.map(ord => {
+                  const leftMs = Math.max(0, (Number(ord.readyAtMs) || 0) - nowMs);
+                  const isReady = ord.status === 'ready' || ord.status === 'claimed' || leftMs <= 0;
+                  const thumbUrl = Array.isArray(ord.spriteDataUrls) && ord.spriteDataUrls[0] ? ord.spriteDataUrls[0] : '';
+                  return `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#FFFFFF;border:2px solid #1E1B18">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                        ${thumbUrl ? `<img src="${esc(thumbUrl)}" alt="${esc(ord.targetName)}" style="width:44px;height:44px;image-rendering:pixelated;border-radius:10px;background:#0F172A;border:1.5px solid #F59E0B;padding:3px">` : `<span style="width:44px;height:44px;border-radius:10px;background:#0F172A;color:#FACC15;display:inline-flex;align-items:center;justify-content:center;font-size:20px">🎨</span>`}
+                        <div style="min-width:0">
+                          <div style="font-weight:900;font-size:13px;color:#1E1B18">${esc(ord.targetName || '专属定制角色')} <span style="font-size:11px;padding:1px 7px;border-radius:999px;background:#FEF3C7;border:1px solid #D97706;color:#92400E">${esc(ord.rarity || 'SSR')}</span></div>
+                          <div style="font-size:11.5px;color:#574B3F;margin-top:2px">${isReady ? '✅ 已精雕出炉 · 可立即变身人物外观或设为灵宠！' : `⏳ 深度像素绘制中 · 剩余 ${fmtLeft(leftMs)}`}</div>
+                        </div>
+                      </div>
+                      <div style="display:inline-flex;gap:6px;flex-wrap:wrap">
+                        ${!isReady ? `<button type="button" class="econ-cta-gold" style="padding:5px 11px;font-size:11.5px" data-econ-action="forge-accel-1h" data-order-id="${esc(ord.id)}">⚡ 星光加速立即出炉</button>` : `
+                          <button type="button" class="econ-upload-cta-primary" style="padding:5px 11px;font-size:11.5px" data-econ-action="forge-claim-avatar-1h" data-order-id="${esc(ord.id)}">✨ 变身为该人物外观</button>
+                          <button type="button" class="econ-cta-gold" style="padding:5px 11px;font-size:11.5px" data-econ-action="forge-claim-pet-1h" data-order-id="${esc(ord.id)}">🐾 设为随行灵宠</button>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
 
     if (activeForgeTab === 'pet_forge') {
       const safeAura = activePet && /^#[0-9a-f]{6}$/i.test(String(activePet.auraHex || ''))
@@ -15211,7 +15947,7 @@
         if (!pet) return '';
         const borderCol = (pet.auraHex && /^#[0-9a-f]{6}$/i.test(pet.auraHex)) ? pet.auraHex : safeAura;
         if (Array.isArray(pet.spriteDataUrls) && pet.spriteDataUrls.length > 0) {
-          return `<img src="${esc(pet.spriteDataUrls[0])}" alt="${esc(pet.name)}" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;border-radius:9px;background:rgba(15,23,42,0.82);border:1px solid ${borderCol};padding:2px;flex-shrink:0">`;
+          return `<img src="${esc(pet.spriteDataUrls[0])}" alt="${esc(pet.name)}" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;image-rendering:pixelated;border-radius:9px;background:#0F172A;border:1.5px solid ${borderCol};padding:2px;flex-shrink:0">`;
         }
         const fallbackArt = findBuiltinPixelPetByHint(`${pet.species || ''} ${pet.name || ''}`);
         const rows = (Array.isArray(pet.pixelFrames) && pet.pixelFrames.length > 0) ? pet.pixelFrames[0] : fallbackArt.pixelFrames[0];
@@ -15232,257 +15968,125 @@
             }
           }
           if (rects.length > 0) {
-            return `<svg viewBox="0 0 ${w} ${h}" width="${sizePx}" height="${sizePx}" shape-rendering="crispEdges" style="border-radius:9px;background:rgba(15,23,42,0.82);border:1px solid ${borderCol};padding:3px;flex-shrink:0">${rects.join('')}</svg>`;
+            return `<svg viewBox="0 0 ${w} ${h}" width="${sizePx}" height="${sizePx}" shape-rendering="crispEdges" style="border-radius:9px;background:#0F172A;border:1.5px solid ${borderCol};padding:3px;flex-shrink:0">${rects.join('')}</svg>`;
           }
         }
-        return `<span style="font-size:24px;line-height:1;width:${sizePx}px;height:${sizePx}px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(15,23,42,0.82);border:1px solid ${borderCol};flex-shrink:0">${esc(pet.emoji || '🐲')}</span>`;
+        return `<span style="font-size:24px;line-height:1;width:${sizePx}px;height:${sizePx}px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#0F172A;border:1.5px solid ${borderCol};flex-shrink:0">${esc(pet.emoji || '🐲')}</span>`;
       };
 
-      const shieldNow = isNeighborShieldActive();
-      const inNeighborMap = Boolean(st.currentMap === 'neighbor');
-      const curNeighborDept = inNeighborMap ? getActiveNeighborDept() : null;
+      const allDeptsForRaid = getAllNeighborDepts();
+      const unraidedCount = allDeptsForRaid.filter(d => d && !d.stolen).length;
+      const loadedCodeMeta = runtime.forgeLoadedCodeBundle;
+      const useTicketOn = Boolean(runtime.forgeUseLegendaryTicket && ticketCount > 0);
 
-      const quotaInfo = getPetGuardQuotaSummarySafe();
-      const quotaCapNum = Math.max(5, Number(quotaInfo.dailyGuardCap) || 5);
-      const quotaUsedNum = Math.max(0, Math.min(quotaCapNum, Number(quotaInfo.dailyGuardedToday ?? quotaInfo.dailyGuardedStarlight) || 0));
-      const quotaPct = Math.max(0, Math.min(100, Math.round((quotaUsedNum / quotaCapNum) * 100)));
-      const vitHrs = Number.isFinite(Number(quotaInfo.vitalityHoursLeft)) ? Number(quotaInfo.vitalityHoursLeft).toFixed(1) : '24.0';
-      const vitActive = quotaInfo.vitalityActive !== false && Number(vitHrs) > 0;
-      const quotaBarHtml = `
-        <div class="econ-quota-bar" data-pet-guard-level="${quotaInfo.level || 1}" data-pet-guard-cap="${quotaCapNum}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <b style="font-size:11.5px;color:#fde68a">🛡️ 每日守护星光额度：${esc(quotaInfo.levelTitle || 'Lv.1 萌宠')} · 今日已守护 ${quotaUsedNum}/${quotaCapNum}✨</b>
-              <span style="font-size:10.5px;color:#94a3b8">（Lv.1:5✨ → Lv.2(≥2件):10✨ → Lv.3(≥4件):15✨ → Lv.4(≥6件):20✨）</span>
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:11px;font-weight:700;color:${vitActive ? '#6ee7b7' : '#fca5a5'}">
-                ${vitActive ? `⚡ 守护灵力剩余 ${vitHrs}h` : '💤 灵宠打盹休眠中（喂灵粮或传作品即刻唤醒）'}
-              </span>
-              <button type="button" class="econ-chip-btn active" style="padding:2px 8px;font-size:10.5px" data-econ-action="pet-feed-vitality">
-                🍙 喂口灵粮续满24h
-              </button>
-              ${activePet ? `<button type="button" class="econ-chip-btn active" style="padding:2px 8px;font-size:10.5px" data-econ-action="open-pet-dashboard">🐾 灵宠看板</button>` : ''}
-            </div>
-          </div>
-          <div class="econ-tier-track" style="height:6px">
-            <div class="econ-tier-fill" style="width:${quotaPct}%"></div>
-          </div>
-          <div style="font-size:10.5px;color:${quotaUsedNum >= quotaCapNum ? '#fde68a' : '#cbd5e1'}">
-            ${quotaUsedNum >= quotaCapNum
-              ? `🛡️ 今日守护额度已满 (${quotaCapNum}/${quotaCapNum}✨) · 传新作品升阶提上限`
-              : (quotaInfo.nextLevelUploadsNeeded > 0
-                  ? `🌱 已累计上传 ${quotaInfo.uploadedCount || 0} 件作品，再向老墨上传 ${quotaInfo.nextLevelUploadsNeeded} 件即可升阶提升每日守护星光上限！`
-                  : '👑 已解锁最高 Lv.4 宗师神宠每日 20✨ 满额星光守护！')}
-          </div>
-          <div style="font-size:10.5px;color:#fde68a;margin-top:2px">🐾 每位同事同时带 1 只看田灵宠，新召唤灵宠将直接继承你的守护等级继续看田！</div>
-        </div>
-      `;
-
-      const activePetCardHtml = activePet ? (() => {
-        const sp = Number(activePet.speedStat) || 80;
-        const gd = Number(activePet.guardStat) || 80;
-        const lt = Number(activePet.lootStat) || (240 - sp - gd);
-        const tot = sp + gd + lt;
-        const specialtyTags = [];
-        if (sp >= 81) specialtyTags.push('⚡高敏轻巧互动');
-        if (gd >= 81) specialtyTags.push('🛡️稳当守护星光田');
-        if (lt >= 81) specialtyTags.push('🍀采风多带💧露水');
-        const curDuty = activePet.dutyMode === 'guard_only' ? 'guard_only' : 'guard_and_steal';
-        const allDeptsForRaid = getAllNeighborDepts();
-        const unraidedCount = allDeptsForRaid.filter(d => d && !d.stolen).length;
-        return `
-        <div class="econ-pet-card" data-active-pet="${esc(activePet.id || activePet.name)}" style="border-left-color:${safeAura};flex-direction:column;align-items:stretch;gap:8px">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1 1 320px">
-              ${renderMiniPetThumbHtml(activePet, 44)}
-              <div style="min-width:0;flex:1">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <b style="font-size:13px;color:#f8fafc">${esc(activePet.emoji || '🐾')} ${esc(activePet.name)}</b>
-                  <span style="font-size:11px;color:#fde68a">「${esc(activePet.skillName || '星泡护园盾')}」</span>
-                  <span style="font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(16,185,129,0.2);color:#6ee7b7">🏡 驻守本部门工坊（不进大厅粘人）</span>
-                  ${activePet.bundleSourceName ? `<span style="font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(56,189,248,0.18);color:#7dd3fc">📦 ${esc(activePet.bundleSourceName)}</span>` : ''}
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px">
-                  <span class="econ-pet-stats">⚖️天平 ${tot}/240 · ⚡敏${sp} · 🛡️守${gd} · 🍀巧${lt} · 🛡️巡园护宝+${Number(activePet.gardenShieldPct) || 45}% · ✨采风加成+${Number(activePet.raidBonusPct) || 25}%</span>
-                  ${specialtyTags.length > 0 ? `<span style="font-size:10.5px;color:#6ee7b7;font-weight:700">${specialtyTags.join(' · ')}</span>` : ''}
-                  ${activePet.balanceAdjusted ? `<span style="font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(245,158,11,0.2);color:#fcd34d">⚖️ 已校准至240点公平天平</span>` : ''}
-                </div>
+      const compactActivePetHtml = activePet ? `
+        <div class="econ-slate-box" data-active-pet="${esc(activePet.id || activePet.name)}" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#FFFDF7;border:2px solid #1E1B18">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            ${renderMiniPetThumbHtml(activePet, 46)}
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <b style="font-size:13.5px;color:#1E1B18">${esc(activePet.emoji || '🐾')} ${esc(activePet.name)}</b>
+                <span style="font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;background:#FEF3C7;border:1.5px solid #1E1B18;color:#92400E">${esc(activePet.rarity || 'C')} · Lv.${activePet.level || 1}</span>
+                <span style="font-size:11.5px;color:#574B3F;font-weight:700">「${esc(activePet.skillName || '护园星盾')}」</span>
+              </div>
+              <div style="font-size:11.5px;color:#574B3F;margin-top:2px">
+                ⚖️ ⚡敏${Number(activePet.speedStat) || 80} · 🛡️守${Number(activePet.guardStat) || 80} · 🍀巧${Number(activePet.lootStat) || 80}
+                ${activePet.bundleSourceName ? ` · 📦 源码：<b>${esc(activePet.bundleSourceName)}</b>` : ''}
               </div>
             </div>
-            <div style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0">
-              <button type="button" class="econ-btn-redeem" style="padding:4px 10px;font-size:11px" data-econ-action="pet-export-zip" title="把当前灵宠的 16x16 像素画与属性打包下载到本机二次修改">
-                💾 导出当前灵宠源码包 (.zip)
-              </button>
-              <button type="button"
-                      class="${unraidedCount > 0 ? 'econ-cta-gold' : 'econ-chip-btn'}"
-                      style="padding:4px 11px;font-size:11.5px"
-                      data-econ-action="pet-dispatch-steal"
-                      data-dept-id="auto"
-                      ${unraidedCount === 0 ? 'disabled' : ''}>
-                ${unraidedCount > 0 ? `🚀 派它串门采风（剩${unraidedCount}/${allDeptsForRaid.length}展台）` : `✓ 今日${allDeptsForRaid.length}展台已采风`}
-              </button>
-            </div>
           </div>
-
-          ${quotaBarHtml}
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;border-radius:10px;background:rgba(15,23,42,0.58);border:1px solid rgba(56,189,248,0.2)">
-            <div style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap">
-              <span style="font-size:11px;font-weight:700;color:#bae6fd">🏡 灵宠职责：</span>
-              <button type="button"
-                      class="econ-chip-btn ${curDuty === 'guard_and_steal' ? 'active' : ''}"
-                      style="padding:3px 9px;font-size:11px"
-                      data-econ-action="pet-set-duty"
-                      data-duty="guard_and_steal">
-                🔄 守护星光田 + 自动跨部串门采风
-              </button>
-              <button type="button"
-                      class="econ-chip-btn ${curDuty === 'guard_only' ? 'active' : ''}"
-                      style="padding:3px 9px;font-size:11px"
-                      data-econ-action="pet-set-duty"
-                      data-duty="guard_only">
-                🛡️ 专心守护星光田
-              </button>
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap">
-              <span style="font-size:10.5px;color:#94a3b8">点名派去采风：</span>
-              ${allDeptsForRaid.map(dp => {
-                const rawShort = dp.shortLabel
-                  ? String(dp.shortLabel).replace(dp.flag || '', '').trim()
-                  : String(dp.deptName || '');
-                const shortName = rawShort
-                  .replace(/^(?:海外·)/, '')
-                  .replace(/(?:与标准|工程|体验|平台)?(?:组|展台|大区)$/, '')
-                  .trim() || rawShort;
-                return `
-                  <button type="button"
-                          class="econ-chip-btn ${dp.stolen ? '' : 'active'}"
-                          style="padding:2.5px 7px;font-size:10.5px;${dp.stolen ? 'opacity:0.55' : ''}"
-                          data-econ-action="pet-dispatch-steal"
-                          data-dept-id="${esc(dp.id)}"
-                          ${dp.stolen ? 'disabled' : ''}
-                          title="${dp.stolen ? `今日已去【${esc(dp.deptName)}】采风领过星光` : `派【${esc(activePet.name)}】跑出花拱门去【${esc(dp.deptName)}】串门采风`}">
-                    ${esc(dp.flag)}${esc(shortName)}${dp.stolen ? '✓' : '🐾'}
-                  </button>
-                `;
-              }).join('')}
-            </div>
+          <div style="display:inline-flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="econ-chip-btn" data-econ-action="pet-feed-vitality">🍙 喂灵粮</button>
+            <button type="button" class="econ-btn-redeem" style="padding:5px 10px;font-size:11.5px" data-econ-action="pet-export-zip">💾 导出 .zip</button>
+            <button type="button"
+                    class="${unraidedCount > 0 ? 'econ-cta-gold' : 'econ-chip-btn'}"
+                    style="padding:5px 11px;font-size:11.5px"
+                    data-econ-action="pet-dispatch-steal"
+                    data-dept-id="auto"
+                    ${unraidedCount === 0 ? 'disabled' : ''}>
+              ${unraidedCount > 0 ? `⚔️ 派去采风 (${unraidedCount})` : '✓ 今日已采风'}
+            </button>
           </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed rgba(148,163,184,0.18)">
-            <div style="display:inline-flex;align-items:center;gap:5px">
-              <input class="inp"
-                     data-econ-field="pet-tweak-name"
-                     value="${esc(activePet.name)}"
-                     maxlength="16"
-                     placeholder="给灵宠改个名字…"
-                     style="width:128px;padding:3.5px 8px;border-radius:7px;font-size:11.5px">
-              <button type="button" class="econ-chip-btn active" data-econ-action="pet-save-tweak">✏️ 改名</button>
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:5px">
-              <span style="font-size:11px;color:#94a3b8">光环：</span>
-              ${PET_AURA_SWATCHES.map(sw => `
-                <button type="button"
-                        class="econ-swatch-btn ${safeAura.toLowerCase() === sw.hex.toLowerCase() ? 'active' : ''}"
-                        style="background:${sw.hex}"
-                        data-econ-action="pet-tweak-aura"
-                        data-aura="${sw.hex}"
-                        title="切换${esc(sw.label)}光环 (${sw.hex})"></button>
-              `).join('')}
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap">
-              ${PET_GAIT_PRESETS.map(gp => {
-                const isCurGait = activePet.movementStyle === gp.movementStyle && activePet.vfxStyle === gp.vfxStyle;
-                return `
-                  <button type="button"
-                          class="econ-chip-btn ${isCurGait ? 'active' : ''}"
-                          style="padding:2.5px 7px;font-size:10.5px"
-                          data-econ-action="pet-tweak-gait"
-                          data-move="${esc(gp.movementStyle)}"
-                          data-vfx="${esc(gp.vfxStyle)}">
-                    ${esc(gp.label)}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>`;
-      })() : `
-        <div class="econ-pet-card" style="border-left-color:#38bdf8;flex-direction:column;align-items:stretch;gap:7px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:12px;color:#e2e8f0">🥚 尚未领养工坊灵宠 · 点下方 19 款手绘像素灵宠<b>一键领养</b>，或输入任意脑洞召唤！</span>
-            <span style="font-size:11px;color:#94a3b8">⚖️ 240点公平天平 · 守护星光田 &amp; 11部门串门采风</span>
-          </div>
-          ${quotaBarHtml}
         </div>
-      `;
+      ` : '';
 
       return `
         <div class="econ-slot-wrap">
           ${topBarHtml}
-          ${activePetCardHtml}
-          <div class="econ-slate-box econ-upload-dropcard" data-econ-file-drop="forge">
-            <div class="econ-drop-overlay" aria-hidden="true">📥 松手即可拆包复现你的灵宠源码 (.zip / pet_config.json / 贴图)</div>
-            <div class="econ-subrow">
-              <b style="font-size:12px;color:#fef3c7">🐾 19 款手绘 16×16 双帧像素灵宠 · 一键领养或脑洞召唤</b>
-              <label class="econ-drop-compact" style="padding:3.5px 9px;font-size:11px" title="支持上传导出的灵宠 .zip 压缩包或自定义 pet_config.json">
-                <input type="file"
-                       accept=".zip,.json,.js,.py,.md,.yaml,.yml,.txt,.png,.webp,.svg"
-                       data-econ-file-upload="forge"
-                       style="display:none">
-                <span>📦 上传本机灵宠包 (.zip)</span>
-              </label>
+          ${compactActivePetHtml}
+
+          <!-- Step 1: Clean AI & .zip Source Code Pet Forge Box -->
+          <div class="econ-slate-box econ-upload-dropcard" data-econ-file-drop="forge" style="gap:10px;background:#FFFDF7;border:2px solid #1E1B18">
+            <div class="econ-drop-overlay" aria-hidden="true">📥 松手即可解析源码压缩包 (.zip) 生成对应形象灵宠！</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div>
+                <b style="font-size:13.5px;color:#1E1B18">🔮 输入角色设定 或 上传 .zip 清晰源码包锻造专属灵宠</b>
+                <div style="font-size:11.5px;color:#574B3F;margin-top:1px">自动剥离口语前缀（说「我想要个终结者」精准生成 🤖 终结者 T-800），上传 .zip 自动提取真实代码特征生成形象与技能！</div>
+              </div>
+              <div style="display:inline-flex;gap:7px;align-items:center;flex-wrap:wrap">
+                <button type="button"
+                        class="econ-chip-btn ${useTicketOn ? 'active' : ''}"
+                        style="padding:5px 10px;font-size:11.5px;${useTicketOn ? 'background:#FEF3C7;border-color:#D97706;color:#92400E;font-weight:900' : ''}"
+                        data-econ-action="forge-toggle-legendary-ticket"
+                        title="开启后消耗 1 张传说级宠物自制券，100% 保底产出 SR / SSR 神宠！">
+                  📜 ${useTicketOn ? '✓ 已启用传说券 (100% SR/SSR)' : `用传说自制券 (持有 ×${ticketCount})`}
+                </button>
+                <label class="econ-drop-compact" style="padding:5px 11px;font-size:11.5px;cursor:pointer">
+                  <input type="file"
+                         accept=".zip,.json,.js,.ts,.py,.go,.rs,.java,.md,.yaml,.yml,.txt,.png,.webp,.svg"
+                         data-econ-file-upload="forge"
+                         style="display:none">
+                  <span>📦 上传 .zip / 源码文件</span>
+                </label>
+              </div>
             </div>
-            <div class="econ-pet-preset-grid">
-              ${PET_FORGE_CHIPS.map(ch => {
-                const isSelected = Boolean(activePet && activePet.species === ch.bundleSpec.species && activePet.name === ch.name);
-                return `
-                  <button type="button"
-                          class="econ-pet-preset-card ${isSelected ? 'active' : ''}"
-                          data-econ-action="pet-adopt-preset"
-                          data-chip-key="${esc(ch.key)}"
-                          title="一键领养【${esc(ch.name)}】（${esc(ch.skillName)}）">
-                    ${renderMiniPetThumbHtml(ch.bundleSpec, 34)}
-                    <div style="min-width:0;flex:1">
-                      <div style="font-size:11.5px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.emoji)} ${esc(ch.name)}</div>
-                      <div style="font-size:10px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.gaitLabel)} · 领养</div>
-                    </div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-            <div style="display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center">
+
+            ${loadedCodeMeta ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border-radius:10px;background:#ECFDF5;border:1.5px solid #16A34A;font-size:12px;color:#14532D;font-weight:800">
+                <span>📦 已解析源码包《${esc(loadedCodeMeta.fileName)}》（共 ${loadedCodeMeta.fileCount} 个文件${loadedCodeMeta.detectedTheme ? ` · 识别主题：${esc(loadedCodeMeta.detectedTheme)}` : ''}）</span>
+                <span style="font-size:11px;color:#15803D">点右侧按钮立即融合源码锻造 →</span>
+              </div>
+            ` : ''}
+
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
               <input class="inp"
                      data-econ-field="pet-forge-prompt"
                      value="${esc(runtime.petForgeDraft)}"
-                     placeholder="输入任意脑洞召唤专属灵宠（如：我要个孙悟空 / 奥特曼 / 小火龙 / 皮卡丘）…"
-                     style="width:100%;border-radius:9px;padding:6px 10px;font-size:12px">
+                     placeholder="例如：终结者 T-800 / 宇智波佐助 / 钢铁侠 / 孙悟空 / 贪吃奶龙…"
+                     style="width:100%;border-radius:10px;padding:8px 12px;font-size:12.5px">
               <button type="button"
                       class="econ-cta-gold"
+                      style="padding:8px 16px;font-size:13px;font-weight:900"
                       data-econ-action="forge-ai-pet"
                       ${runtime.petForgeLoading ? 'disabled' : ''}>
-                ${runtime.petForgeLoading ? '⏳ 召唤中…' : '🔥 脑洞召唤'}
+                ${runtime.petForgeLoading ? '⏳ 锻造中…' : (useTicketOn ? '📜 传说保底锻造' : '🔥 立即锻造灵宠')}
               </button>
             </div>
-            <div class="econ-gov-foot">⚖️ 品质阶梯（C/B/A/S/SR/SSR）：免费领养默认 <b>C级 Lv.1</b>；普通脑洞/源码召唤随机出 <b>C~SR</b>；使用「📜 传说级宠物自制券」保底 <b>SR/SSR</b>！培养升至 <b>Lv.3 C级 (260 CP)</b> 即可稳赢 Lv.1 SR (195 CP)！</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px">
-              <span style="font-size:11.5px;color:#e9d5ff">📜 拥有传说自制券？可上传任意代码生成宇智波佐助等 SR/SSR 神宠！</span>
-              <button type="button" class="econ-chip-btn active" style="background:#7c3aed;border-color:#c084fc;color:#fff" data-econ-action="open-legendary-pet-forge">📜 开启传说源码锻宠台</button>
-            </div>
-            ${activePet ? `
-              <div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#111a2b;border:1px solid rgba(125,211,252,0.35)">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap">
-                  <b style="font-size:12px;color:#bae6fd">💬 和我的灵宠聊天（AI）· ${esc(activePet.emoji || '🐾')} ${esc(activePet.name)} [${esc(activePet.rarity || 'C')}·Lv.${activePet.level || 1}]</b>
-                </div>
-                ${runtime.lastPetChatReply ? `<div style="font-size:12px;color:#fef3c7;padding:6px 9px;border-radius:8px;background:#1e293b;margin-bottom:6px">${esc(runtime.lastPetChatReply)}</div>` : ''}
-                <div style="display:grid;grid-template-columns:1fr auto;gap:6px">
-                  <input class="inp" data-econ-field="pet-ai-chat-inp" placeholder="和 ${esc(activePet.name)} 聊两句吧（支持中文输入法回车发送）…" style="width:100%;border-radius:8px;padding:5px 9px;font-size:12px">
-                  <button type="button" class="econ-cta-gold" style="padding:5px 12px;font-size:11.5px" data-econ-action="pet-ai-chat-send">发送</button>
-                </div>
+
+            <!-- Compact Preset Strip (Collapsible / Tidy) -->
+            <details>
+              <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#574B3F;user-select:none">🐾 或从内置 ${PET_FORGE_CHIPS.length} 款手绘 16×16 像素萌宠一键领养（含 🤖 终结者 T-800 · 默认 C级 Lv.1）▾</summary>
+              <div class="econ-pet-preset-grid" style="margin-top:8px">
+                ${PET_FORGE_CHIPS.map(ch => {
+                  const isSelected = Boolean(activePet && activePet.species === ch.bundleSpec.species && activePet.name === ch.name);
+                  return `
+                    <button type="button"
+                            class="econ-pet-preset-card ${isSelected ? 'active' : ''}"
+                            data-econ-action="pet-adopt-preset"
+                            data-chip-key="${esc(ch.key)}"
+                            title="一键领养【${esc(ch.name)}】（${esc(ch.skillName)}）">
+                      ${renderMiniPetThumbHtml(ch.bundleSpec, 34)}
+                      <div style="min-width:0;flex:1">
+                        <div style="font-size:11.5px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.emoji)} ${esc(ch.name)}</div>
+                        <div style="font-size:10px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.gaitLabel)} · 免费领养</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
               </div>
-            ` : ''}
-            ${runtime.lastPetForgeNotice ? `<div style="font-size:11.5px;color:#6ee7b7">${esc(runtime.lastPetForgeNotice)}</div>` : ''}
+            </details>
+
+            ${runtime.lastPetForgeNotice ? `<div style="font-size:12px;font-weight:800;color:#15803D;padding:7px 10px;border-radius:9px;background:#DCFCE7;border:1.5px solid #16A34A">${esc(runtime.lastPetForgeNotice)}</div>` : ''}
           </div>
         </div>
       `;
@@ -15510,7 +16114,11 @@
     return `
       <div class="econ-slot-wrap">
         ${topBarHtml}
-        <div class="econ-slate-box">
+        <div class="econ-slate-box" style="gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 11px;border-radius:10px;background:#FAF1DE;border:1.5px solid #2A231D;font-size:12px;font-weight:800;color:#1E1B18">
+            <span>🪨 当前背包五种建材库存</span>
+            <span>🪵木头 ${safeMats.wood} · 🍃绿叶 ${safeMats.leaf} · 💧露水 ${safeMats.dew} · 💎紫水晶 ${safeMats.amber} · 📜图纸 ${safeMats.blueprint}</span>
+          </div>
           <div class="order-list" style="gap:7px">
             ${friendKioskRowHtml}
             ${Object.values(ALCHEMY_RECIPES).map(rec => {
@@ -15544,7 +16152,7 @@
     const safeMats = safeMatsObj(st);
     const built = hasBuiltFriendKiosk();
     const curTokens = Math.floor(st.friendTokens || 0);
-    const canCraft = built && safeMats.wood >= 1 && safeMats.leaf >= 1 && (st.points || 0) >= 25;
+    const canCraft = built && safeMats.wood >= 1 && safeMats.leaf >= 1 && (isUnlimitedStarlight() || (st.points || 0) >= 25);
     const padIdx = typeof opts.padIdx === 'number' ? opts.padIdx : findFirstEmptyPadIdx();
 
     if (!built) {
@@ -15895,10 +16503,10 @@
           <div class="econ-upload-ok-green">
             <span style="min-width:0;flex:1">
               ✅ <b>《${esc(lastAppraisal.title)}》</b>已成功上架最新货架（⏳ 待下载试用后人工打分${plotTag}）
-              ${gv && gv.accepted ? `· 🏆 推荐进入 Top Skill` : ''}
+              ${gv && gv.accepted ? `· 🏆 推荐进入 GPD Top Skill` : ''}
             </span>
             <div style="display:inline-flex;gap:6px;align-items:center">
-              <button type="button" class="econ-chip-btn active" data-econ-action="jump-to-gallery" data-gallery-tab="${gv && gv.accepted ? 'exhibits' : 'auction'}">🏆 看 Top Skill →</button>
+              <button type="button" class="econ-chip-btn active" data-econ-action="jump-to-gallery" data-gallery-tab="${gv && gv.accepted ? 'exhibits' : 'auction'}">🏆 看 GPD Top Skill →</button>
               <button type="button" class="econ-inline-toast-close" data-econ-action="dismiss-appraisal-banner" title="收起提示">✕</button>
             </div>
           </div>
@@ -16616,7 +17224,9 @@
     const gState = getStarlightGachaStateSafe();
     const remPity = Math.max(0, cfg.pityMax - gState.pityCount);
     const st = getState();
+    const unlimitedPts = isUnlimitedStarlight();
     const curPts = Math.max(0, Math.floor((st && st.points) || 0));
+    const curPtsDisp = unlimitedPts ? '∞' : formatPointsNum(curPts);
 
     const overlay = document.createElement('div');
     overlay.id = 'oasis-gacha-stage-overlay';
@@ -16637,7 +17247,7 @@
           <div>
             <div style="font-size:17px;font-weight:900;color:#1E1B18">${esc(headline)}</div>
             <div style="font-size:12.5px;color:#574B3F;font-weight:700;margin-top:3px">
-              当前余额 <b style="color:#B45309">✨ ${formatPointsNum(curPts)}</b> · 距下次 80 抽必出不重复 SSR 还差 <b style="color:#15803D">${remPity} 抽</b>（${gState.pityCount}/${cfg.pityMax}）
+              当前余额 <b style="color:#B45309">✨ ${curPtsDisp}</b> · 距下次 80 抽必出不重复 SSR 还差 <b style="color:#15803D">${remPity} 抽</b>（${gState.pityCount}/${cfg.pityMax}）
             </div>
           </div>
           <button type="button" class="econ-chip-btn" data-gacha-overlay-act="close">收起 ✕</button>
@@ -16654,8 +17264,8 @@
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:2px solid #1E1B18">
           <div style="display:inline-flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="econ-gacha-btn-single" style="padding:7px 14px;font-size:12px" data-gacha-overlay-act="pull1" ${curPts < cfg.singleCost ? 'disabled' : ''}>✨ 再来单抽 (${cfg.singleCost}✨)</button>
-            <button type="button" class="econ-gacha-btn-ten" style="padding:7px 16px;font-size:12.5px" data-gacha-overlay-act="pull10" ${curPts < cfg.tenCost ? 'disabled' : ''}>🌟 再来十连 (${cfg.tenCost}✨)</button>
+            <button type="button" class="econ-gacha-btn-single" style="padding:7px 14px;font-size:12px" data-gacha-overlay-act="pull1" ${!unlimitedPts && curPts < cfg.singleCost ? 'disabled' : ''}>✨ 再来单抽 (${cfg.singleCost}✨)</button>
+            <button type="button" class="econ-gacha-btn-ten" style="padding:7px 16px;font-size:12.5px" data-gacha-overlay-act="pull10" ${!unlimitedPts && curPts < cfg.tenCost ? 'disabled' : ''}>🌟 再来十连 (${cfg.tenCost}✨)</button>
           </div>
           <div style="display:inline-flex;gap:8px;align-items:center">
             <button type="button" class="econ-chip-btn active" data-gacha-overlay-act="goto-vouchers">🎫 去卡包查看匿名码</button>
@@ -16728,8 +17338,9 @@
     const cfg = getStarlightGachaConfig();
     const cost = count === 10 ? cfg.tenCost : cfg.singleCost;
     const curPts = Math.max(0, Math.floor(st.points || 0));
+    const unlimitedPts = isUnlimitedStarlight();
 
-    if (curPts < cost) {
+    if (!unlimitedPts && curPts < cost) {
       playSfx('error');
       const lack = cost - curPts;
       const msg = `⚠️ 星光余额不足！${count === 10 ? '十连抽' : '单抽'}需要 ✨${cost}，还差 ✨${lack}（原创上传 +35✨ · 每日状态/世界树各 +10✨）！`;
@@ -16742,7 +17353,8 @@
     }
 
     showGachaHallInlineWarning('');
-    ds.addPoints(-cost, 'gacha_pull');
+    if (typeof ds.spendPoints === 'function') ds.spendPoints(cost, 'gacha_pull');
+    else if (!unlimitedPts) ds.addPoints(-cost, 'gacha_pull');
 
     const prevGacha = getStarlightGachaStateSafe();
     let pity = prevGacha.pityCount;
@@ -16931,7 +17543,9 @@
   function buildGachaTabHtml(st) {
     const cfg = getStarlightGachaConfig();
     const gState = getStarlightGachaStateSafe();
+    const unlimitedPts = isUnlimitedStarlight();
     const curPts = Math.max(0, Math.floor((st && st.points) || 0));
+    const curPtsDisp = unlimitedPts ? '∞' : formatPointsNum(curPts);
     const remPity = Math.max(0, cfg.pityMax - gState.pityCount);
     const pityPct = Math.min(100, Math.max(0, Math.round((gState.pityCount / Math.max(1, cfg.pityMax)) * 100)));
     const history = Array.isArray(gState.history) ? gState.history : [];
@@ -16944,7 +17558,7 @@
             <div style="font-size:12px;color:#cbd5e1;margin-top:3px">所有中奖实物券自动生成匿名核销码存入卡包，绝不记名反查</div>
           </div>
           <div style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <span class="econ-metric-pts" style="font-size:14px">当前星光：✨ ${formatPointsNum(curPts)}</span>
+            <span class="econ-metric-pts" style="font-size:14px">当前星光：✨ ${curPtsDisp}</span>
             <span class="tag violet">累计 ${gState.totalPulls} 抽 · 已出 SSR ${gState.grandPrizeWon} 次</span>
           </div>
         </div>
@@ -16964,14 +17578,14 @@
                   class="econ-gacha-btn-single"
                   data-econ-action="gacha-pull"
                   data-count="1"
-                  ${curPts < cfg.singleCost ? 'disabled' : ''}>
+                  ${!unlimitedPts && curPts < cfg.singleCost ? 'disabled' : ''}>
             ✨ 单抽 (${cfg.singleCost}✨)
           </button>
           <button type="button"
                   class="econ-gacha-btn-ten"
                   data-econ-action="gacha-pull"
                   data-count="10"
-                  ${curPts < cfg.tenCost ? 'disabled' : ''}>
+                  ${!unlimitedPts && curPts < cfg.tenCost ? 'disabled' : ''}>
             🌟 十连抽 (${cfg.tenCost}✨ · 省 ${Math.max(0, cfg.singleCost * 10 - cfg.tenCost)}✨)
           </button>
           <button type="button"
@@ -16990,7 +17604,7 @@
         </div>
         <div class="econ-gacha-odds-card sr">
           <b style="color:#6B21A8">💜 4★ SR 品牌周边 & 6款限定服装 · ${(cfg.srRate * 100).toFixed(1)}%</b>
-          <div style="color:#574B3F;margin-top:3px">十连必出至少 1 件：6 款星穹限定高定服装（直入衣橱！）、定制护腕桌垫、保温随行杯与星光萌宠手办</div>
+          <div style="color:#574B3F;margin-top:3px">十连必出至少 1 件：6 款星穹限定高定服装（直入衣橱！）、定制护腕桌垫、保温随行杯与绿洲萌熊手办</div>
         </div>
         <div class="econ-gacha-odds-card r">
           <b style="color:#1D4ED8">💙 3★ R 星光返还与互动好礼 · ${(cfg.rRate * 100).toFixed(1)}%</b>
@@ -17022,181 +17636,140 @@
   function buildStorePanelHtml(opts = {}) {
     const ds = getDS();
     const st = getState();
-    if (!ds || !st) return '<div class="econ-slate-box">🎁 星光兑换加载中…</div>';
+    if (!ds || !st) return '<div class="econ-slate-box">👑 皇室星辉兑奖圣殿加载中…</div>';
 
     if (global.OASIS_MVP_MODE) {
       syncMvpRewardsCatalog(false);
     }
 
-    const rawTab = String(opts.tab || opts.subTab || 'goods').trim().toLowerCase();
+    const rawTab = String(opts.category || opts.tab || opts.subTab || runtime.storeCategoryFilter || 'all').trim().toLowerCase();
     const allowGacha = !global.OASIS_MVP_MODE;
-    const tab = (allowGacha && (rawTab === 'gacha' || rawTab === 'wish' || rawTab === 'draw'))
-      ? 'gacha'
-      : ((rawTab === 'wallet' || rawTab === 'vouchers' || rawTab === 'codes') ? 'vouchers' : 'goods');
+    let activeCat = 'all';
+    if (allowGacha && (rawTab === 'gacha' || rawTab === 'wish' || rawTab === 'draw')) activeCat = 'gacha';
+    else if (rawTab === 'wallet' || rawTab === 'vouchers' || rawTab === 'codes') activeCat = 'vouchers';
+    else if (rawTab === 'physical' || rawTab === 'goods' || rawTab === 'merch') activeCat = 'physical';
+    else if (rawTab === 'tickets' || rawTab === 'ticket' || rawTab === 'scrolls') activeCat = 'tickets';
+    else if (rawTab === 'outfits' || rawTab === 'outfit' || rawTab === 'fashion') activeCat = 'outfits';
+    runtime.storeCategoryFilter = activeCat;
+
     const goods = getStoreGoods();
     const featured = getTodayFeaturedVoucher();
-    const primaryFlagship = pickPrimaryGoalGood(goods);
+    const unlimitedPts = isUnlimitedStarlight();
     const pts = Math.max(0, Math.floor(st.points || 0));
-    const tierProg = getTierProgressSafe();
+    const ptsDisp = unlimitedPts ? '∞' : formatPointsNum(pts);
     const cd = getBoostCooldownLeftSec();
     const rate = ds.calcHourlyRate();
     const walletList = getVoucherWallet();
     const unusedCount = walletList.filter(v => !v.used).length;
-    const gCfg = getStarlightGachaConfig();
+    const ticketCount = typeof ds.getLegendaryPetTickets === 'function' ? ds.getLegendaryPetTickets() : 0;
 
     const topBarHtml = `
-      <div class="econ-aaa-topbar">
-        <div class="econ-seg-tabs" role="tablist" aria-label="星光兑换分栏">
+      <div class="econ-aaa-topbar" style="padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#0B132B 0%,#172554 60%,#1E1B4B 100%);border:2px solid #D4AF37;color:#FFFBEB">
+        <div class="royal-cat-tabs" role="tablist" aria-label="皇室星辉兑奖圣殿四大臻品分类" style="border:none;background:transparent;padding:0">
           <button type="button"
-                  class="econ-seg-tab ${tab === 'goods' ? 'active' : ''}"
-                  data-econ-action="store-tab"
-                  data-tab="goods">
-            🎁 实物好礼兑换
+                  class="royal-cat-tab ${activeCat === 'all' ? 'active' : ''}"
+                  data-econ-action="store-category-tab"
+                  data-category="all">
+            🌟 全部臻品
           </button>
-          ${allowGacha ? `
-            <button type="button"
-                    class="econ-seg-tab ${tab === 'gacha' ? 'active' : ''}"
-                    data-econ-action="store-tab"
-                    data-tab="gacha">
-              🎰 星光祈愿（十连/${gCfg.pityMax}保底）
-            </button>
-          ` : ''}
           <button type="button"
-                  class="econ-seg-tab ${tab === 'vouchers' ? 'active' : ''}"
-                  data-econ-action="store-tab"
-                  data-tab="vouchers">
-            🎟️ 我的兑换码 (${walletList.length})
+                  class="royal-cat-tab ${activeCat === 'physical' ? 'active' : ''}"
+                  data-econ-action="store-category-tab"
+                  data-category="physical">
+            🎁 现实实物豪礼
+          </button>
+          <button type="button"
+                  class="royal-cat-tab ${activeCat === 'tickets' ? 'active' : ''}"
+                  data-econ-action="store-category-tab"
+                  data-category="tickets">
+            📜 传说宠物自制券
+          </button>
+          <button type="button"
+                  class="royal-cat-tab ${activeCat === 'outfits' ? 'active' : ''}"
+                  data-econ-action="store-category-tab"
+                  data-category="outfits">
+            👑 传说特效时装
+          </button>
+          <button type="button"
+                  class="royal-cat-tab ${activeCat === 'vouchers' ? 'active' : ''}"
+                  data-econ-action="store-category-tab"
+                  data-category="vouchers">
+            🎟️ 兑换码 (${walletList.length})
           </button>
         </div>
-        <div class="econ-topbar-metrics">
-          ${renderModalStarlightBadgeHtml(st)}
-          <span class="econ-metric-dot">·</span>
-          <span class="econ-anon-pill"
-                data-anon-claim-shield="1"
-                title="线下凭 OASIS-XXXX-XXXX 唯一兑换码找行政/BP 领奖，全程不问姓名工号！">
-            🔒 唯一兑换码换实物 · 全程不问姓名工号
+        <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="padding:4px 11px;border-radius:999px;background:rgba(250,204,21,0.16);border:1.5px solid #FACC15;color:#FEF08A;font-size:12.5px;font-weight:900">
+            ✨ 星光 ${esc(ptsDisp)} · 📜×${ticketCount}
           </span>
+          <button type="button" class="royal-bag-jump-btn" data-econ-action="open-oasis-backpack">
+            🎒 打开我的背包
+          </button>
         </div>
       </div>
     `;
 
     let content = '';
-    if (tab === 'gacha') {
+    if (activeCat === 'gacha') {
       content = buildGachaTabHtml(st);
-    } else if (tab === 'goods') {
-      const rawTier = opts.tier || opts.tierFilter || runtime.storeTierFilter || 'all';
-      const activeTier = normalizeStoreTierFilter(rawTier);
-      const shownGoods = activeTier === 'all'
-        ? goods
-        : (activeTier === 'premium'
-            ? goods.filter(g => g.tier === 'half_year' || g.tier === 'annual')
-            : goods.filter(g => g.tier === activeTier));
+    } else if (activeCat !== 'vouchers') {
+      const shownGoods = goods.filter(g => {
+        const cat = resolveStoreGoodCategory(g);
+        if (activeCat === 'all') return true;
+        return cat === activeCat;
+      });
 
-      const pinnedGoalId = getPinnedStoreGoalIdPure(goods);
-      const goalItem = goods.find(g => g.id === pinnedGoalId) || primaryFlagship || goods[0];
-      const goalCost = goalItem.id === featured.id ? featured.finalCost : goalItem.cost;
-      const goalElig = getStoreGoodEligibility(goalItem);
-      const goalPct = Math.min(100, Math.max(0, Math.floor((pts / Math.max(1, goalCost)) * 100)));
-      const shortGoalName = shortStoreTitle(goalItem);
-
-      const categoryAndGoalRowHtml = `
-        <div class="econ-subrow">
-          <div class="econ-filter-group" role="tablist" aria-label="按奖励分类筛选">
-            ${STORE_TIERS.map(t => `
-              <button type="button"
-                      class="econ-filter-pill ${activeTier === t.id ? 'active' : ''}"
-                      data-econ-action="store-tier-filter"
-                      data-tier="${esc(t.id)}">
-                ${esc(t.label)}
-              </button>
-            `).join('')}
-          </div>
-          <div class="econ-goal-inline"
-               data-goal-id="${esc(goalItem.id)}"
-               data-goal-pct="${goalPct}"
-               data-goal-badge="${esc(goalElig.currentBadgeKey)}/${esc(goalElig.requiredBadgeKey)}"
-               data-goal-actions="${goalElig.currentActions}/${goalElig.requiredActions}"
-               title="星光 ${formatPointsNum(pts)}/${formatPointsNum(goalCost)} · ${esc(requiredTierTagText(goalElig.requiredLevel))}${goalElig.requiredActions > 0 ? ` + ${goalElig.requiredActions}次共建分享` : ''}">
-            🎯 心愿：<b>${esc(shortGoalName)}</b> ${goalPct}% · ${esc(requiredTierTagText(goalElig.requiredLevel))}
-          </div>
-        </div>
-      `;
-
-      const gateBlock = runtime.storeActionGateBlock;
-      const gateReqMeta = gateBlock ? getPizzaLevelMeta(gateBlock.requiredLevel || 'L2') : null;
-      const inlineNoticeText = !gateBlock && runtime.lastStoreNotice ? sanitizeVisibleBadgeText(runtime.lastStoreNotice) : '';
-      const inlineGateToastHtml = gateBlock ? `
-        <div class="econ-inline-toast" data-action-gate-blocked="${esc(gateBlock.goodId)}">
-          <span style="min-width:0;flex:1">
-            🔒 兑换「<b>${esc(shortStoreTitle({ name: gateBlock.goodName }))}</b>」需达到 ${esc(gateReqMeta.badge)}${gateBlock.lackActions > 0 ? ` · 还差 ${Number(gateBlock.lackActions)} 次共建分享` : ''}
-          </span>
-          <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0">
-            <button type="button"
-                    class="econ-cta-gold"
-                    style="padding:3.5px 10px;font-size:11px"
-                    data-econ-action="jump-east-merchant-appraise"
-                    data-req-badge="${esc(gateReqMeta.badgeKey)}">
-              🐪 找东门老墨升级 →
-            </button>
-            <button type="button" class="econ-inline-toast-close" data-econ-action="dismiss-store-gate" title="关闭提示">✕</button>
-          </div>
-        </div>
-      ` : (inlineNoticeText ? `
-        <div class="econ-inline-toast" data-store-notice="1">
-          <span style="min-width:0;flex:1">${esc(inlineNoticeText)}</span>
+      const inlineNoticeText = runtime.lastStoreNotice ? sanitizeVisibleBadgeText(runtime.lastStoreNotice) : '';
+      const inlineToastHtml = inlineNoticeText ? `
+        <div class="econ-inline-toast" data-store-notice="1" style="background:#FFFBEB;border:2px solid #D4AF37;color:#1E1B18">
+          <span style="min-width:0;flex:1;font-weight:800">${esc(inlineNoticeText)}</span>
           <button type="button" class="econ-inline-toast-close" data-econ-action="dismiss-store-notice" title="关闭提示">✕</button>
         </div>
-      ` : '');
+      ` : '';
 
       const gridCardsHtml = shownGoods.map(g => {
+        const cat = resolveStoreGoodCategory(g);
         const isBoost = g.id === 'g_boost';
         const isFeatRow = !global.OASIS_MVP_MODE && g.id === featured.id;
         const effCost = isFeatRow ? featured.finalCost : g.cost;
-        const elig = global.OASIS_MVP_MODE
-          ? { levelOk: true, actionMet: true, requiredLevel: 'L1', requiredBadgeKey: 'L1', requiredActions: 0, currentActions: 0, lackActions: 0 }
-          : getStoreGoodEligibility(g);
-        const isPinned = pinnedGoalId === g.id;
         const fullGoodName = sanitizeVisibleBadgeText(humanize(g.name));
-        const cardTitle = shortStoreTitle(g);
-        const tierReqTag = global.OASIS_MVP_MODE
-          ? (g.stock !== undefined ? `余 ${g.stock} 件` : '实物好礼')
-          : requiredTierTagText(elig.requiredLevel);
-        const cardSub = global.OASIS_MVP_MODE
-          ? `${tierReqTag} · ${g.desc || '线下凭唯一兑换码找行政/BP 领奖'}`
-          : `${tierReqTag} · ${shortStoreSubtitle(g, isFeatRow)}`;
+        const isOutfitOwned = Boolean(cat === 'outfits' && g.outfitId && typeof ds.isOutfitUnlocked === 'function' && ds.isOutfitUnlocked(g.outfitId));
+        const isEquippedNow = Boolean(isOutfitOwned && st.wardrobe && st.wardrobe.equippedOutfitId === g.outfitId);
+
+        let rarityPill = '';
+        if (cat === 'tickets') {
+          rarityPill = '<span style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#FACC15);color:#1E1B18;border:1.5px solid #1E1B18">📜 SSR 保底契约</span>';
+        } else if (cat === 'outfits') {
+          rarityPill = '<span style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#9333EA,#EC4899);color:#FFFFFF;border:1.5px solid #1E1B18">👑 5★ 全图流光神装</span>';
+        } else {
+          const stkTxt = g.stock !== undefined ? `余 ${g.stock} 件` : (g.badge || '匿名实物奖');
+          rarityPill = `<span style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:#0F172A;color:#FDE68A;border:1.5px solid #D4AF37">🎁 ${esc(stkTxt)}</span>`;
+        }
 
         let btnHtml = '';
         if (runtime.redeemPendingId === g.id) {
           btnHtml = `<button type="button" class="econ-btn-muted" disabled>⏳ 兑换中…</button>`;
-        } else if (g.stock !== undefined && g.stock <= 0) {
-          btnHtml = `<button type="button" class="econ-btn-muted" disabled>已兑完</button>`;
-        } else if (!elig.levelOk || !elig.actionMet) {
-          const lockLabel = !elig.levelOk
-            ? compactBadgeLockText(elig.requiredLevel)
-            : `🔒 差${elig.lackActions}次分享`;
-          const lockTip = `${tierReqTag}${elig.requiredActions > 0 ? ` + ${elig.requiredActions}次共建分享` : ''} · 点击前往东门老墨升级`;
+        } else if (isOutfitOwned) {
           btnHtml = `
             <button type="button"
-                    class="econ-btn-lock"
-                    data-econ-action="store-redeem"
-                    data-good-id="${esc(g.id)}"
-                    title="${esc(lockTip)}">
-              ${esc(lockLabel)}
+                    class="${isEquippedNow ? 'econ-chip-btn active' : 'royal-bag-jump-btn'}"
+                    style="padding:5px 12px;font-size:12px"
+                    data-econ-action="equip-palace-outfit"
+                    data-outfit-id="${esc(g.outfitId)}">
+              ${isEquippedNow ? '✓ 已穿戴神装' : '✨ 立即穿戴'}
             </button>
           `;
+        } else if (g.stock !== undefined && g.stock <= 0) {
+          btnHtml = `<button type="button" class="econ-btn-muted" disabled>已兑完</button>`;
         } else if (isBoost && (cd > 0 || rate <= 0)) {
-          btnHtml = `
-            <button type="button" class="econ-btn-muted" data-econ-action="store-redeem" data-good-id="${esc(g.id)}" disabled>
-              ${cd > 0 ? `冷却 ${cd}s` : '需先盖工坊'}
-            </button>
-          `;
-        } else if (pts >= effCost) {
+          btnHtml = `<button type="button" class="econ-btn-muted" disabled>${cd > 0 ? `冷却 ${cd}s` : '需先盖工坊'}</button>`;
+        } else if (unlimitedPts || pts >= effCost) {
           btnHtml = `
             <button type="button"
                     class="econ-btn-redeem"
+                    style="background:linear-gradient(135deg,#FDE68A 0%,#F59E0B 100%);color:#1E1B18;border:2px solid #1E1B18;font-weight:900;box-shadow:0 2px 0 #1E1B18"
                     data-econ-action="store-redeem"
                     data-good-id="${esc(g.id)}">
-              🎁 立即兑换
+              👑 立即兑换
             </button>
           `;
         } else {
@@ -17206,34 +17779,24 @@
                     data-econ-action="store-redeem"
                     data-good-id="${esc(g.id)}"
                     title="还差 ✨${formatPointsNum(effCost - pts)}">
-              星光不足
+              差 ✨${formatPointsNum(effCost - pts)}
             </button>
           `;
         }
 
         return `
-          <div class="econ-store-card ${isFeatRow ? 'featured' : ''}"
-               data-good-card="${esc(g.id)}"
-               data-good-tier="${esc(g.tier || 'daily')}"
-               data-req-badge="${esc(elig.requiredBadgeKey)}"
-               data-level-ok="${elig.levelOk ? '1' : '0'}"
-               data-action-req="${elig.requiredActions}"
-               data-action-cur="${elig.currentActions}">
-            <div class="econ-card-head">
-              <span class="econ-card-emoji">${esc(g.icon)}</span>
-              <span class="econ-card-title" title="${esc(fullGoodName)}">${esc(cardTitle)}</span>
-              <button type="button"
-                      class="econ-card-pin ${isPinned ? 'pinned' : ''}"
-                      data-econ-action="store-pin-goal"
-                      data-good-id="${esc(g.id)}"
-                      title="${isPinned ? '当前心愿目标' : '设为心愿目标'}">
-                📌
-              </button>
+          <div class="royal-good-card cat-${esc(cat)}" data-good-card="${esc(g.id)}" data-good-category="${esc(cat)}">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+                <span style="font-size:26px;line-height:1">${esc(g.icon)}</span>
+                ${rarityPill}
+              </div>
+              <div style="font-size:14px;font-weight:900;color:#0F172A;line-height:1.35">${esc(fullGoodName)}</div>
+              <div style="font-size:11.5px;color:#475569;margin-top:5px;line-height:1.45">${esc(g.desc || '线下凭 OASIS 唯一匿名兑换码找行政/BP 领奖，全程不问姓名工号')}</div>
             </div>
-            <div class="econ-card-sub" title="${esc(cardSub)}">${esc(cardSub)}</div>
-            <div class="econ-card-foot">
-              <span class="econ-store-price" title="${isFeatRow ? `原价 ✨${formatPointsNum(featured.originalCost)}，今日补贴 -30✨` : `需要 ✨${formatPointsNum(effCost)}`}">
-                ✨ ${formatPointsNum(effCost)}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1.5px dashed rgba(15,23,42,0.14)">
+              <span style="font-size:15px;font-weight:900;color:#B45309">
+                ✨ ${isOutfitOwned ? '已典藏' : formatPointsNum(effCost)}
               </span>
               ${btnHtml}
             </div>
@@ -17241,32 +17804,14 @@
         `;
       }).join('');
 
-      const myCodesQuickStripHtml = walletList.length > 0 ? `
-        <div style="margin-top:6px;padding:10px 13px;border-radius:14px;background:#FFF8EA;border:2.5px solid #1E1B18;box-shadow:3px 3px 0 #1E1B18;display:flex;flex-direction:column;gap:7px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <b style="font-size:13px;color:#1E1B18">🎟️ 我的兑换码（已生成 ${walletList.length} 枚 · 线下找行政/BP 领奖不问姓名工号）</b>
-            <button type="button" class="econ-chip-btn" data-econ-action="store-tab" data-tab="vouchers">查看全部 →</button>
-          </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap">
-            ${walletList.slice(0, 3).map(v => `
-              <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:#FFFFFF;border:2px solid #1E1B18">
-                <span>${esc(v.icon || '🎁')}</span>
-                <b style="font-size:12px;color:#1E1B18">${esc(shortStoreTitle(v))}</b>
-                <code class="econ-voucher-code" style="font-size:11.5px">${esc(v.code)}</code>
-                <button type="button" class="econ-chip-btn" style="padding:2px 8px;font-size:11px" data-econ-action="copy-voucher" data-code="${esc(v.code)}">复制</button>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      ` : '';
-
       content = `
-        ${categoryAndGoalRowHtml}
-        ${inlineGateToastHtml}
-        <div class="econ-store-grid">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 13px;border-radius:12px;background:#FEF3C7;border:2px solid #D4AF37;font-size:12px;font-weight:800;color:#78350F">
+          <span>👑 <b>皇室星辉臻品承诺：</b>现实礼品发放唯一匿名码（<code>OASIS-XXXX-XXXX</code>）免实名领奖；传说自制券与 5★ 神装兑换即刻入背包！</span>
+        </div>
+        ${inlineToastHtml}
+        <div class="royal-store-grid">
           ${gridCardsHtml}
         </div>
-        ${myCodesQuickStripHtml}
       `;
     } else {
       const vFilter = runtime.voucherFilter || 'all';
@@ -17286,16 +17831,16 @@
             <button type="button" class="econ-filter-pill ${vFilter === 'unused' ? 'active' : ''}" data-econ-action="voucher-filter" data-vfilter="unused">待领取 (${unusedCount})</button>
             <button type="button" class="econ-filter-pill ${vFilter === 'used' ? 'active' : ''}" data-econ-action="voucher-filter" data-vfilter="used">已领取 (${usedCount})</button>
           </div>
-          <span style="font-size:12px;color:#166534;font-weight:800">🎟️ 唯一兑换码 · 线下领实物</span>
+          <button type="button" class="royal-bag-jump-btn" data-econ-action="open-oasis-backpack">🎒 在背包查看全部凭证</button>
         </div>
         ${walletList.length === 0
           ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;background:#FFF8EA;border:2.5px solid #1E1B18">
                <span style="font-size:13px;color:#574B3F;font-weight:700">暂未兑换实物好礼，挑一件心仪周边即可生成唯一兑换码（OASIS-XXXX-XXXX）！</span>
-               <button type="button" class="econ-btn-redeem" data-econ-action="store-tab" data-tab="goods">🎁 去挑好礼</button>
+               <button type="button" class="econ-btn-redeem" data-econ-action="store-category-tab" data-category="physical">🎁 去挑实物豪礼</button>
              </div>`
           : (shownVouchers.length === 0
               ? `<div style="padding:14px 16px;border-radius:14px;background:#FFF8EA;border:2px solid #1E1B18"><span style="font-size:13px;color:#574B3F;font-weight:700">当前筛选下暂无兑换码。</span></div>`
-              : `<div class="order-list" style="max-height:245px;overflow-y:auto;padding-right:2px;gap:8px">
+              : `<div class="order-list" style="max-height:290px;overflow-y:auto;padding-right:2px;gap:8px">
                    ${shownVouchers.map(v => {
                      const vid = v.id || v.code;
                      const isUsed = Boolean(v.used);
@@ -17323,14 +17868,82 @@
       `;
     }
 
-    const showBottomNotice = runtime.lastStoreNotice && !(tab === 'goods' && runtime.storeActionGateBlock);
     return `
       <div class="econ-slot-wrap">
         ${topBarHtml}
         ${content}
-        ${showBottomNotice ? `<div style="padding:8px 12px;border-radius:11px;background:#FEF3C7;border:2px solid #1E1B18;font-size:12px;font-weight:800;color:#1E1B18">${esc(sanitizeVisibleBadgeText(runtime.lastStoreNotice))}</div>` : ''}
       </div>
     `;
+  }
+
+  function closeGachaStoreModal() {
+    if (typeof document === 'undefined') return;
+    const prev = document.getElementById('oasis-palace-store-modal');
+    if (prev) prev.remove();
+  }
+
+  function refreshRoyalPalaceModalIfOpen() {
+    if (typeof document === 'undefined') return;
+    const mount = document.getElementById('oasis-palace-store-slot');
+    if (mount) {
+      renderStorePanel(mount, { category: runtime.storeCategoryFilter || 'all' });
+    }
+  }
+
+  function openGachaStoreModal(opts = {}) {
+    if (typeof document === 'undefined' || !document.body) return false;
+    ensureCozyEconomyStyles();
+    if (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) {
+      try { global.OasisDialogue.close('open_royal_palace_modal'); } catch (_) {}
+    }
+    closeGachaStoreModal();
+
+    const initCat = String(opts.category || opts.tab || 'all').trim().toLowerCase();
+    runtime.storeCategoryFilter = initCat;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'oasis-palace-store-modal';
+    wrap.className = 'oasis-royal-palace-backdrop';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', '皇室星辉兑奖圣殿');
+    wrap.innerHTML = `
+      <div class="oasis-royal-palace-modal" onclick="event.stopPropagation()">
+        <div class="oasis-royal-palace-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:24px">👑</span>
+              <span style="font-size:19px;font-weight:900;color:#FEF08A;letter-spacing:0.03em">皇室星辉兑奖圣殿 · Royal Starlight Treasury</span>
+              <span style="font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(212,175,55,0.22);border:1px solid #FACC15;color:#FDE68A">尊享典藏大厅</span>
+            </div>
+            <div style="font-size:12px;color:#CBD5E1;margin-top:3px">星光可直兑现实实物大奖（唯一匿名码领奖）、📜 100% 保底 SR/SSR 传说宠物自制券与 👑 5★ 全图特效神装</div>
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button type="button" class="royal-bag-jump-btn" id="oasis-palace-open-backpack-btn">🎒 打开我的背包</button>
+            <button type="button" class="econ-chip-btn" id="oasis-palace-store-close" style="background:rgba(255,255,255,0.12);color:#FFFBEB;border:1.5px solid #D4AF37;font-weight:900;padding:6px 14px">关闭 Esc ✕</button>
+          </div>
+        </div>
+        <div class="oasis-royal-palace-body" id="oasis-palace-store-slot"></div>
+      </div>
+    `;
+    wrap.addEventListener('pointerdown', e => e.stopPropagation());
+    wrap.addEventListener('click', e => {
+      if (e.target === wrap) closeGachaStoreModal();
+    });
+    document.body.appendChild(wrap);
+    document.getElementById('oasis-palace-open-backpack-btn')?.addEventListener('click', () => {
+      closeGachaStoreModal();
+      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openBackpack === 'function') {
+        global.OasisBackpackUI.openBackpack();
+      }
+    });
+    document.getElementById('oasis-palace-store-close')?.addEventListener('click', closeGachaStoreModal);
+    const slot = document.getElementById('oasis-palace-store-slot');
+    if (slot) {
+      renderStorePanel(slot, { category: initCat, tab: initCat });
+    }
+    playSfx('dialogue_open');
+    return true;
   }
 
   // 7E. v30.0 Clean 3-Tab Progressive Neighbor Department Farm Showcase (`neighbor` Archipelago)
@@ -17769,6 +18382,13 @@
       const meta = mountedContainers.get(containerEl) || { kind: 'pad', opts: {} };
 
       if (act === 'open-pet-dashboard') {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openPetHub === 'function') {
+          if (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) {
+            try { global.OasisDialogue.close('open_pet_hub'); } catch (_) {}
+          }
+          global.OasisBackpackUI.openPetHub('dashboard');
+          return;
+        }
         const petAI = global.OasisModules && global.OasisModules.PetGardenAI;
         if (petAI && typeof petAI.openPetDashboard === 'function') {
           petAI.openPetDashboard();
@@ -17828,13 +18448,93 @@
 
       if (act === 'forge-switch-tab') {
         const rawNext = String(btn.getAttribute('data-forge-tab') || btn.getAttribute('data-tab') || '').toLowerCase();
-        const nextForgeTab = (rawNext === 'classic' || rawNext === 'materials' || rawNext === 'transmute') ? 'classic' : 'pet_forge';
+        const nextForgeTab = (rawNext === 'classic' || rawNext === 'materials' || rawNext === 'transmute')
+          ? 'classic'
+          : ((rawNext === 'char_studio' || rawNext === 'studio' || rawNext === '1h') ? 'char_studio' : 'pet_forge');
         runtime.forgeActiveTab = nextForgeTab;
         meta.opts = Object.assign({}, meta.opts, {
           forgeTab: nextForgeTab,
           tab: nextForgeTab,
           subTab: nextForgeTab,
         });
+        rerenderMounted(containerEl, meta);
+        return;
+      }
+
+      if (act === 'forge-toggle-legendary-ticket') {
+        const ds = getDS();
+        const curCnt = (ds && typeof ds.getLegendaryPetTickets === 'function') ? ds.getLegendaryPetTickets() : 0;
+        if (curCnt <= 0) {
+          runtime.lastPetForgeNotice = '📜 当前尚无传说自制券，可前往【👑 皇室星辉兑奖圣殿】兑换或在右上角【🦊 灵宠】领取新手契约券！';
+          rerenderMounted(containerEl, meta);
+          return;
+        }
+        runtime.forgeUseLegendaryTicket = !runtime.forgeUseLegendaryTicket;
+        rerenderMounted(containerEl, meta);
+        return;
+      }
+
+      if (act === 'forge-start-1h-commission') {
+        const inp = containerEl.querySelector('[data-econ-field="char-studio-prompt"]');
+        const rawTxt = inp ? String(inp.value || '').trim() : String(runtime.charStudioDraft || '').trim();
+        if (!rawTxt) return;
+        const cleanName = extractCleanPetNameFromPrompt(rawTxt, rawTxt.slice(0, 14));
+        if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.startCommission === 'function') {
+          Promise.resolve(global.OasisAiCharStudio.startCommission(cleanName || rawTxt, { rawPrompt: rawTxt }))
+            .then(() => {
+              runtime.charStudioDraft = '';
+              rerenderMounted(containerEl, meta);
+            })
+            .catch(() => rerenderMounted(containerEl, meta));
+        } else if (global.OasisBackpackUI && typeof global.OasisBackpackUI.startFallbackCharCommission === 'function') {
+          global.OasisBackpackUI.startFallbackCharCommission(cleanName || rawTxt, { rawPrompt: rawTxt });
+          runtime.charStudioDraft = '';
+          rerenderMounted(containerEl, meta);
+        } else if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openPetHub === 'function') {
+          global.OasisBackpackUI.openPetHub('studio', { draft: rawTxt });
+        }
+        return;
+      }
+
+      if (act === 'forge-accel-1h') {
+        const oid = btn.getAttribute('data-order-id') || '';
+        if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.accelerateOrderNow === 'function') {
+          Promise.resolve(global.OasisAiCharStudio.accelerateOrderNow(oid)).finally(() => rerenderMounted(containerEl, meta));
+        } else if (global.OasisBackpackUI && typeof global.OasisBackpackUI.accelerateCommissionOrder === 'function') {
+          global.OasisBackpackUI.accelerateCommissionOrder(oid);
+          rerenderMounted(containerEl, meta);
+        }
+        return;
+      }
+
+      if (act === 'forge-claim-avatar-1h') {
+        const oid = btn.getAttribute('data-order-id') || '';
+        if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.claimAndEquipAsAvatar === 'function') {
+          global.OasisAiCharStudio.claimAndEquipAsAvatar(oid);
+        } else if (global.OasisBackpackUI && typeof global.OasisBackpackUI.claimOrderAsAvatar === 'function') {
+          global.OasisBackpackUI.claimOrderAsAvatar(oid);
+        }
+        playSfx('reward');
+        rerenderMounted(containerEl, meta);
+        return;
+      }
+
+      if (act === 'forge-claim-pet-1h') {
+        const oid = btn.getAttribute('data-order-id') || '';
+        if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.claimAndDeployAsPet === 'function') {
+          global.OasisAiCharStudio.claimAndDeployAsPet(oid);
+        } else if (global.OasisBackpackUI && typeof global.OasisBackpackUI.claimOrderAsPet === 'function') {
+          global.OasisBackpackUI.claimOrderAsPet(oid);
+        }
+        playSfx('reward');
+        rerenderMounted(containerEl, meta);
+        return;
+      }
+
+      if (act === 'forge-clear-avatar-1h') {
+        if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.clearEquippedPlayerAvatar === 'function') {
+          global.OasisAiCharStudio.clearEquippedPlayerAvatar();
+        }
         rerenderMounted(containerEl, meta);
         return;
       }
@@ -18507,9 +19207,46 @@
         return;
       }
 
-      if (act === 'store-tab') {
+      if (act === 'store-category-tab') {
+        const nextCat = btn.getAttribute('data-category') || 'all';
+        runtime.storeCategoryFilter = nextCat;
         meta.kind = 'store';
-        meta.opts = Object.assign({}, meta.opts, { tab: btn.getAttribute('data-tab') || 'goods' });
+        meta.opts = Object.assign({}, meta.opts, { category: nextCat, tab: nextCat });
+        rerenderMounted(containerEl, meta);
+        return;
+      }
+
+      if (act === 'open-oasis-backpack') {
+        closeGachaStoreModal();
+        if (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) {
+          try { global.OasisDialogue.close('open_backpack'); } catch (_) {}
+        }
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openBackpack === 'function') {
+          global.OasisBackpackUI.openBackpack();
+        }
+        return;
+      }
+
+      if (act === 'equip-palace-outfit') {
+        const oid = btn.getAttribute('data-outfit-id') || '';
+        const ds = getDS();
+        if (oid && ds && typeof ds.equipOutfit === 'function') {
+          ds.equipOutfit(oid);
+          if (global.DioramaWardrobe && typeof global.DioramaWardrobe.equipOutfit === 'function') {
+            try { global.DioramaWardrobe.equipOutfit(oid, { force: true }); } catch (_) {}
+          }
+          playSfx('reward');
+          runtime.lastStoreNotice = `✨ 已穿戴 5★ 传说特效神装（${oid}）！`;
+          rerenderMounted(containerEl, meta);
+        }
+        return;
+      }
+
+      if (act === 'store-tab') {
+        const nextTab = btn.getAttribute('data-tab') || 'all';
+        runtime.storeCategoryFilter = nextTab;
+        meta.kind = 'store';
+        meta.opts = Object.assign({}, meta.opts, { tab: nextTab, category: nextTab });
         rerenderMounted(containerEl, meta);
         return;
       }
@@ -19298,7 +20035,7 @@
         speaker: '👑 南门·皇家星光珍宝殿（品牌周边管家·林叔）',
         portrait: 'sprites/portrait_barista.webp',
         lines: [
-          `「欢迎光临珍宝殿！日常茶饮小物 🌱 1阶即可秒兑（今日补贴款【${feat.icon} ${feat.name}】立减 30✨ 仅 ✨${feat.finalCost}）；精选周边与 ${pLabel}（🌟 需 2阶·巧匠）、${aLabel}（👑 需 3阶·宗师）统一发放一次性匿名兑换码（ANON-OASIS-XXXX），去行政前台或周边台免实名直接领奖！」`,
+          `「欢迎光临珍宝殿！日常茶饮小物 🌱 1阶即可秒兑（今日补贴款【${feat.icon} ${feat.name}】立减 30✨ 仅 ✨${feat.finalCost}）；精选周边与 ${pLabel}（🌟 需 2阶·巧匠）、${aLabel}（👑 需 3阶·宗师）统一发放一次性匿名兑换码（ANON-GPD-XXXX），去行政前台或周边台免实名直接领奖！」`,
         ],
         mountCallback(panelEl) {
           renderStorePanel(panelEl, { tab: 'goods' });
@@ -20012,6 +20749,11 @@
     renderStorePanel,
     renderRoyalStorePanel: renderStorePanel,
     renderKopitiamPanel: renderStorePanel,
+    openGachaStoreModal,
+    openPalaceStoreModal: openGachaStoreModal,
+    closeGachaStoreModal,
+    forgeCustomAiPetAction,
+    extractCleanPetNameFromPrompt,
     renderNeighborPanel,
     renderTreeHarvestBar,
 

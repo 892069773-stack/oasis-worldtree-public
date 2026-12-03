@@ -1,0 +1,2551 @@
+/**
+ * modules/oasis_backpack_and_pets_ui.js — v33.1 Royal RPG Backpack & Kitsune Spirit Pet Hub
+ *
+ * Exports:
+ *   - `window.OasisBackpackUI`
+ *   - `window.OasisModules.BackpackUI` / `window.OasisModules.OasisBackpackUI`
+ *
+ * Core DOM Anchors:
+ *   - `#oasis-backpack-fab`      (Bottom-right gilded leather satchel button, left of zoom multiplier pill)
+ *   - `#oasis-backpack-badge`    (Unread reward drop badge: `NEW` / `+N`)
+ *   - `#oasis-backpack-overlay`  (4-tab collectible RPG inventory showcase)
+ *   - `#oasis-pet-hub-fab`       (Top-right handcrafted SVG Kitsune/Fox head button)
+ *   - `#oasis-pet-hub-overlay`   (3-tab Spirit Pet Dashboard, `.zip`/AI Instant Forge & 1-Hour Character Studio)
+ */
+(function (global) {
+  'use strict';
+
+  const MODULE_NAME = 'BackpackUI';
+  const VERSION = '33.1.0-royal-backpack-fox-hub';
+
+  const STYLE_ID = 'oasis-backpack-pets-styles-v33';
+  const BACKPACK_FAB_ID = 'oasis-backpack-fab';
+  const BACKPACK_BADGE_ID = 'oasis-backpack-badge';
+  const BACKPACK_OVERLAY_ID = 'oasis-backpack-overlay';
+  const PET_FAB_ID = 'oasis-pet-hub-fab';
+  const PET_OVERLAY_ID = 'oasis-pet-hub-overlay';
+  const TOAST_ID = 'oasis-bp-royal-toast';
+
+  const DROPS_LS_KEY = 'oasis_recent_reward_drops_v1';
+  const UNREAD_LS_KEY = 'oasis_backpack_unread_cnt_v1';
+  const PET_ROSTER_LS_KEY = 'oasis_pet_roster_v1';
+  const GACHA_PETS_LS_KEY_A = 'oasis_gacha_pets_v1';
+  const GACHA_PETS_LS_KEY_B = 'oasis_gacha_unlocked_pets_v1';
+  const GACHA_VOUCHERS_LS_KEY_A = 'oasis_gacha_lucky_vouchers_v1';
+  const GACHA_VOUCHERS_LS_KEY_B = 'oasis_gacha_gift_vouchers_v1';
+
+  const LEGENDARY_SSR_OUTFIT_CATALOG = Object.freeze([
+    {
+      id: 'outfit_091',
+      nameZh: '苍穹星神 · 六翼圣辉传说礼装',
+      nameEn: 'Celestial Seraph · Six-Wing Regalia',
+      nameJa: '蒼穹星神・六翼聖輝礼装',
+      icon: '🪽',
+      fxTag: '六翼圣辉羽翼 · 黄金星冕光环',
+      accent: '#F59E0B',
+      bgGrad: 'linear-gradient(145deg, #2B1A08 0%, #4A2C0A 55%, #1E1307 100%)',
+      palaceGoodId: 'g_ssr_outfit_091',
+      cost: 680,
+    },
+    {
+      id: 'outfit_096',
+      nameZh: '九天剑仙 · 御剑流光传说礼装',
+      nameEn: 'Immortal Sword Sovereign Regalia',
+      nameJa: '九天剣仙・御剣流光礼装',
+      icon: '⚔️',
+      fxTag: '周身流光飞剑阵 · 青莲剑气环绕',
+      accent: '#38BDF8',
+      bgGrad: 'linear-gradient(145deg, #092234 0%, #0E3A53 55%, #071826 100%)',
+      palaceGoodId: 'g_ssr_outfit_096',
+      cost: 680,
+    },
+    {
+      id: 'outfit_101',
+      nameZh: '银河星冕 · 极光幻翼传说礼装',
+      nameEn: 'Galactic Crown · Aurora Wings',
+      nameJa: '銀河星冠・オーロラ幻翼礼装',
+      icon: '🌌',
+      fxTag: '璀璨极光蝶翼 · 银河星尘拖尾',
+      accent: '#A855F7',
+      bgGrad: 'linear-gradient(145deg, #1E1035 0%, #361B5C 55%, #140A24 100%)',
+      palaceGoodId: 'g_ssr_outfit_101',
+      cost: 760,
+    },
+    {
+      id: 'outfit_107',
+      nameZh: '炽金凰羽 · 不灭曜光传说礼装',
+      nameEn: 'Blazing Phoenix · Eternal Radiance',
+      nameJa: '熾金凰羽・不滅曜光礼装',
+      icon: '🔥',
+      fxTag: '金焰凰羽环身 · 曜光星火特效',
+      accent: '#FB7185',
+      bgGrad: 'linear-gradient(145deg, #331018 0%, #571929 55%, #220910 100%)',
+      palaceGoodId: 'g_ssr_outfit_107',
+      cost: 820,
+    },
+    {
+      id: 'outfit_108',
+      nameZh: '世界树星神 · 创世圣冠礼装',
+      nameEn: 'World-Tree Astral Sovereign',
+      nameJa: '世界樹星神・創世聖冠礼装',
+      icon: '🌳',
+      fxTag: '世界树翡翠神环 · 满阶典藏神装',
+      accent: '#34D399',
+      bgGrad: 'linear-gradient(145deg, #082B22 0%, #0F4A3A 55%, #061D17 100%)',
+      palaceGoodId: '',
+      cost: 0,
+    },
+  ]);
+
+  const RARITY_THEME = Object.freeze({
+    SSR: { label: '5★ SSR 传说', bg: 'linear-gradient(135deg, #FEF08A 0%, #F59E0B 50%, #FDE047 100%)', fg: '#451A03', border: '#F59E0B', cardGlow: '0 0 18px rgba(245, 158, 11, 0.32)' },
+    SR:  { label: '4★ SR 史诗',  bg: 'linear-gradient(135deg, #E9D5FF 0%, #A855F7 100%)', fg: '#2E1065', border: '#A855F7', cardGlow: '0 0 14px rgba(168, 85, 247, 0.24)' },
+    S:   { label: 'S 珍稀',      bg: 'linear-gradient(135deg, #FDE68A 0%, #FB923C 100%)', fg: '#431407', border: '#FB923C', cardGlow: 'none' },
+    A:   { label: 'A 精良',      bg: 'linear-gradient(135deg, #BAE6FD 0%, #38BDF8 100%)', fg: '#082F49', border: '#38BDF8', cardGlow: 'none' },
+    B:   { label: 'B 优秀',      bg: 'linear-gradient(135deg, #A7F3D0 0%, #34D399 100%)', fg: '#064E3B', border: '#34D399', cardGlow: 'none' },
+    C:   { label: 'C 灵萌',      bg: 'linear-gradient(135deg, #E7E5E4 0%, #A8A29E 100%)', fg: '#1C1917', border: '#78716C', cardGlow: 'none' },
+    R:   { label: '3★ R 精选',   bg: 'linear-gradient(135deg, #CCFBF1 0%, #2DD4BF 100%)', fg: '#134E4A', border: '#14B8A6', cardGlow: 'none' },
+  });
+
+  const state = {
+    initialized: false,
+    backpackOpen: false,
+    backpackTab: 'outfits', // 'outfits' | 'pets' | 'vouchers' | 'materials'
+    petHubOpen: false,
+    petHubTab: 'dashboard', // 'dashboard' | 'forge' | 'studio'
+    focusOrderId: '',
+    forgeUseTicket: false,
+    forgePromptText: '',
+    forgeZipBundle: null,
+    forgeCodeText: '',
+    forgeFileName: '',
+    forgeZipSummary: '',
+    forgeBusy: false,
+    lastForgedPet: null,
+    studioZipBundle: null,
+    studioCodeText: '',
+    studioFileName: '',
+    studioZipSummary: '',
+    studioPromptText: '',
+    pixelAnimFrame: 0,
+    uiTickerId: null,
+    recordedDropFingerprints: new Set(),
+  };
+
+  let memoryDrops = null;
+  let memoryUnread = null;
+
+  function escHtml(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getLang() {
+    try {
+      if (global.OasisI18n && typeof global.OasisI18n.getLang === 'function') {
+        const l = global.OasisI18n.getLang();
+        if (l === 'en' || l === 'ja' || l === 'zh') return l;
+      }
+    } catch (_) {}
+    return 'zh';
+  }
+
+  function tr(zh, en, ja) {
+    const l = getLang();
+    if (l === 'en') return en || zh;
+    if (l === 'ja') return ja || zh;
+    return zh;
+  }
+
+  function safeLsGet(key) {
+    try {
+      if (global.localStorage && typeof global.localStorage.getItem === 'function') {
+        return global.localStorage.getItem(key);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function safeLsSet(key, val) {
+    try {
+      if (global.localStorage && typeof global.localStorage.setItem === 'function') {
+        global.localStorage.setItem(key, String(val));
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function playUiSfx(kind) {
+    try {
+      if (global.DioramaAudio && typeof global.DioramaAudio.play === 'function') {
+        global.DioramaAudio.play(kind || 'click');
+      }
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const text = String(msg || '').trim();
+    if (!text) return;
+    try {
+      if (global.DioramaUI && typeof global.DioramaUI.showWhisper === 'function') {
+        global.DioramaUI.showWhisper(text);
+      }
+    } catch (_) {}
+    if (typeof document === 'undefined' || !document.body) return;
+    ensureStyles();
+    let el = document.getElementById(TOAST_ID);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = TOAST_ID;
+      el.className = 'obp-royal-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('show');
+    if (el._timer) clearTimeout(el._timer);
+    el._timer = setTimeout(() => {
+      try { el.classList.remove('show'); } catch (_) {}
+    }, 3200);
+    if (el._timer && typeof el._timer.unref === 'function') el._timer.unref();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Clean Character / Pet Name & Local `.zip` Fallback Helpers
+  // ---------------------------------------------------------------------------
+  function cleanCharacterOrPetNameLocal(rawText, fallback = '星枢神宠') {
+    if (global.DioramaAI && typeof global.DioramaAI.extractCleanCharacterOrPetName === 'function') {
+      const cleaned = global.DioramaAI.extractCleanCharacterOrPetName(rawText, fallback);
+      if (cleaned) return cleaned;
+    }
+    let s = String(rawText == null ? '' : rawText).trim();
+    if (!s) return fallback;
+    for (let pass = 0; pass < 3; pass++) {
+      const prev = s;
+      s = s
+        .replace(/^(?:请问|能不能|可以|麻烦|快|先|现在|立刻|马上)?\s*(?:我想要个|我想要一只|我想要一个|我想要位|我想要款|我想要|我想做个|我想做一只|我想做一个|我想做|我想捏个|我想捏一个|我想捏|我想弄个|我想整一个|我想要造个|我要个|我要一只|我要一个|我要做个|我要|想要个|想要一只|想要一个|想要|帮我做个|帮我做一只|帮我做一个|帮我做|帮我弄个|帮我整一个|帮我捏个|帮我画个|帮我生成个|帮我召唤个|帮我定制个|帮我打造个|给我来个|给我来一只|给我做个|给我弄个|给我整一个|做个|做一个|做一只|弄个|来个|来一只|捏个|召唤个|召唤一只|定制个|定制一个|生成个|生成一个)\s*/u, '')
+        .replace(/^(?:一个|一只|一位|一套|一款|一名|个|只|位|套|款)\s*/u, '')
+        .trim();
+      if (s === prev) break;
+    }
+    s = s
+      .replace(/(?:的)?(?:像素)?(?:灵宠|宠物|角色|人物|形象|外观|皮肤|手办|吧|呀|啊|呢|哦|嘛|呗)+[！!。.~～？?\s]*$/u, '')
+      .trim();
+    if (/^(?:终结者|t-?800|terminator)$/i.test(s)) return '终结者 T-800';
+    return s.slice(0, 18) || fallback;
+  }
+
+  async function extractZipOrSourceFile(file) {
+    if (!file) return { ok: false, combinedCode: '', summary: '' };
+    const fname = String(file.name || 'source_bundle');
+    if (/\.zip$/i.test(fname)) {
+      if (global.DioramaAI && typeof global.DioramaAI.extractZipSourceBundle === 'function') {
+        try {
+          const res = await global.DioramaAI.extractZipSourceBundle(file);
+          if (res && res.ok && res.combinedCode) {
+            return res;
+          }
+        } catch (_) {}
+      }
+      // Lightweight pure-JS Store-entry fallback if DioramaAI is absent
+      try {
+        const buf = typeof file.arrayBuffer === 'function' ? await file.arrayBuffer() : null;
+        if (buf) {
+          const bytes = new Uint8Array(buf);
+          const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          const dec = typeof TextDecoder === 'function' ? new TextDecoder('utf-8', { fatal: false }) : null;
+          let pos = 0;
+          const snippets = [];
+          const names = [];
+          while (pos + 30 <= bytes.length && view.getUint32(pos, true) === 0x04034b50) {
+            const method = view.getUint16(pos + 8, true);
+            const compSize = view.getUint32(pos + 18, true);
+            const nameLen = view.getUint16(pos + 26, true);
+            const extraLen = view.getUint16(pos + 28, true);
+            const entryName = dec ? dec.decode(bytes.subarray(pos + 30, pos + 30 + nameLen)) : `file_${names.length + 1}`;
+            const dataStart = pos + 30 + nameLen + extraLen;
+            const dataEnd = Math.min(bytes.length, dataStart + compSize);
+            if (method === 0 && dec && compSize > 0 && !entryName.endsWith('/')) {
+              names.push(entryName);
+              snippets.push(`// File: ${entryName}\n` + dec.decode(bytes.subarray(dataStart, Math.min(dataEnd, dataStart + 6000))));
+            }
+            pos = dataEnd;
+          }
+          if (snippets.length > 0) {
+            const combined = snippets.join('\n\n').slice(0, 24000);
+            return {
+              ok: true,
+              fileCount: names.length,
+              fileNames: names,
+              combinedCode: combined,
+              summary: `📦 已解析压缩包《${fname}》内 ${names.length} 份源码文件（${names.slice(0, 3).join('、')}）`,
+            };
+          }
+        }
+      } catch (_) {}
+    }
+    try {
+      const txt = typeof file.text === 'function' ? await file.text() : '';
+      return {
+        ok: Boolean(txt),
+        fileCount: 1,
+        fileNames: [fname],
+        combinedCode: String(txt || '').slice(0, 24000),
+        summary: `📄 已读取源码《${fname}》（${String(txt || '').length} 字符）`,
+      };
+    } catch (_) {
+      return { ok: false, combinedCode: '', summary: `⚠️ 无法读取文件《${fname}》` };
+    }
+  }
+
+  function renderPixelSvgUrlFromSpec(palette, frameRows) {
+    if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.renderPixelSvgDataUrl === 'function') {
+      const u = global.OasisAiCharStudio.renderPixelSvgDataUrl(palette, frameRows);
+      if (u) return u;
+    }
+    if (!palette || typeof palette !== 'object' || !Array.isArray(frameRows)) return '';
+    const rects = [];
+    for (let r = 0; r < 16; r++) {
+      const row = String(frameRows[r] || '').padEnd(16, '.').slice(0, 16);
+      for (let c = 0; c < 16; c++) {
+        const ch = row[c];
+        if (!ch || ch === '.' || ch === ' ') continue;
+        const hex = palette[ch];
+        if (!hex || !/^#[0-9a-fA-F]{3,8}$/.test(hex)) continue;
+        rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="${hex}"/>`);
+      }
+    }
+    if (!rects.length) return '';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="128" height="128" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+    try {
+      if (typeof btoa === 'function') return 'data:image/svg+xml;base64,' + btoa(svg);
+      if (typeof Buffer !== 'undefined') return 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64');
+    } catch (_) {}
+    return '';
+  }
+
+  function getPetSpriteUrls(pet) {
+    if (!pet || typeof pet !== 'object') return [];
+    if (Array.isArray(pet.spriteDataUrls) && pet.spriteDataUrls.length > 0) {
+      return pet.spriteDataUrls.filter(Boolean);
+    }
+    const frames = Array.isArray(pet.pixelFrames) ? pet.pixelFrames : (Array.isArray(pet.frames) ? pet.frames : []);
+    if (pet.palette && frames.length > 0) {
+      return frames.slice(0, 2).map(fr => renderPixelSvgUrlFromSpec(pet.palette, fr)).filter(Boolean);
+    }
+    return [];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Recent Drops & Unread Counter Persistence
+  // ---------------------------------------------------------------------------
+  function loadRecentDrops() {
+    const raw = safeLsGet(DROPS_LS_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          memoryDrops = parsed.slice(0, 50);
+          return memoryDrops;
+        }
+      } catch (_) {}
+    }
+    if (!Array.isArray(memoryDrops)) memoryDrops = [];
+    return memoryDrops;
+  }
+
+  function saveRecentDrops(list) {
+    const trimmed = (Array.isArray(list) ? list : []).slice(0, 50);
+    memoryDrops = trimmed;
+    safeLsSet(DROPS_LS_KEY, JSON.stringify(trimmed));
+    return trimmed;
+  }
+
+  function getUnreadCount() {
+    if (typeof memoryUnread === 'number') return memoryUnread;
+    const raw = safeLsGet(UNREAD_LS_KEY);
+    const n = Math.max(0, parseInt(raw || '0', 10) || 0);
+    memoryUnread = n;
+    return n;
+  }
+
+  function setUnreadCount(n) {
+    const clean = Math.max(0, Math.min(99, Math.floor(Number(n) || 0)));
+    memoryUnread = clean;
+    safeLsSet(UNREAD_LS_KEY, String(clean));
+    syncFloatingButtons();
+    return clean;
+  }
+
+  function clearUnreadCount() {
+    const drops = loadRecentDrops();
+    let changed = false;
+    for (let i = 0; i < drops.length; i++) {
+      if (drops[i] && drops[i].isNew) {
+        drops[i].isNew = false;
+        changed = true;
+      }
+    }
+    if (changed) saveRecentDrops(drops);
+    return setUnreadCount(0);
+  }
+
+  function formatShortTime(tsMs) {
+    try {
+      const d = new Date(Number(tsMs) || Date.now());
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}-${dd} ${hh}:${mi}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function recordRewardDrop(dropInput, opts = {}) {
+    if (!dropInput || typeof dropInput !== 'object') return null;
+    const nowMs = Number(dropInput.tsMs) || Date.now();
+    const fp = String(
+      dropInput.dedupeKey ||
+      `${dropInput.kind || 'item'}:${dropInput.id || dropInput.outfitId || dropInput.code || dropInput.name || ''}:${Math.floor(nowMs / 1500)}`
+    );
+    if (state.recordedDropFingerprints.has(fp)) return null;
+    state.recordedDropFingerprints.add(fp);
+
+    const entry = {
+      uid: 'drop_' + nowMs.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      kind: String(dropInput.kind || 'reward'),
+      id: String(dropInput.id || dropInput.outfitId || ''),
+      name: String(dropInput.name || '星光珍藏奖励').slice(0, 60),
+      icon: String(dropInput.icon || '✨').slice(0, 8),
+      rarity: String(dropInput.rarity || 'SR').toUpperCase(),
+      source: String(dropInput.source || '星光圣殿').slice(0, 28),
+      code: String(dropInput.code || '').slice(0, 32),
+      count: Math.max(1, Number(dropInput.count) || 1),
+      tsMs: nowMs,
+      timeStr: formatShortTime(nowMs),
+      isNew: !state.backpackOpen,
+    };
+
+    const list = loadRecentDrops();
+    list.unshift(entry);
+    saveRecentDrops(list);
+
+    if (!state.backpackOpen && opts.silentBadge !== true) {
+      setUnreadCount(getUnreadCount() + 1);
+      pulseBackpackFab();
+    } else {
+      syncFloatingButtons();
+    }
+    if (state.backpackOpen) {
+      renderBackpackModal();
+    }
+    return entry;
+  }
+
+  function recordGachaBatch(resultsList) {
+    if (!Array.isArray(resultsList) || !resultsList.length) return 0;
+    let added = 0;
+    const baseTs = Date.now();
+    resultsList.forEach((it, idx) => {
+      if (!it || typeof it !== 'object') return;
+      const r = String(it.rarity || (it.stars === 5 ? 'SSR' : it.stars === 4 ? 'SR' : 'R')).toUpperCase();
+      const icon = it.icon || it.emoji || (r === 'SSR' ? '👑' : r === 'SR' ? '💜' : '💎');
+      const name = it.nameZh || it.name || it.title || '星光祈愿掉落';
+      const rec = recordRewardDrop({
+        dedupeKey: `gacha:${it.uid || it.id || name}:${idx}:${Math.floor(baseTs / 2000)}`,
+        kind: it.kind || 'gacha_drop',
+        id: it.outfitId || it.baseId || it.id || '',
+        name,
+        icon,
+        rarity: r,
+        source: '🎰 星光抽卡祈愿',
+        code: it.voucherCode || it.code || '',
+        tsMs: baseTs + idx,
+      }, { silentBadge: true });
+      if (rec) added++;
+    });
+    if (added > 0 && !state.backpackOpen) {
+      setUnreadCount(getUnreadCount() + added);
+      pulseBackpackFab();
+    }
+    if (state.backpackOpen) renderBackpackModal();
+    return added;
+  }
+
+  function pulseBackpackFab() {
+    if (typeof document === 'undefined') return;
+    const fab = document.getElementById(BACKPACK_FAB_ID);
+    if (!fab) return;
+    fab.classList.remove('obp-drop-pulse');
+    void fab.offsetWidth;
+    fab.classList.add('obp-drop-pulse');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Aggregated Data Readers (Outfits, Pets, Vouchers, Materials, 1h Orders)
+  // ---------------------------------------------------------------------------
+  function getWardrobeSnapshot() {
+    const DS = global.DioramaState;
+    const DW = global.DioramaWardrobe;
+    const wState = (DS && typeof DS.getWardrobeState === 'function')
+      ? DS.getWardrobeState()
+      : ((DS && DS.state && DS.state.wardrobe) || { equippedOutfitId: 'outfit_001', unlockedOutfits: ['outfit_001'] });
+    const rawUnlocked = Array.isArray(wState.unlockedOutfits)
+      ? wState.unlockedOutfits
+      : (Array.isArray(wState.unlockedIds) ? wState.unlockedIds : ['outfit_001']);
+    const unlockedSet = new Set(rawUnlocked);
+    const equippedId = String(wState.equippedOutfitId || wState.equippedId || 'outfit_001');
+    const catalog = (DW && Array.isArray(DW.OUTFIT_CATALOG))
+      ? DW.OUTFIT_CATALOG
+      : (typeof DW?.getCatalog === 'function' ? DW.getCatalog() : []);
+    return { equippedId, unlockedSet, catalog };
+  }
+
+  function getAggregatedPets() {
+    const DS = global.DioramaState;
+    const byKey = new Map();
+
+    const pushPet = (p, defaultSource) => {
+      if (!p || typeof p !== 'object') return;
+      const cleanName = cleanCharacterOrPetNameLocal(p.name || p.nameZh || p.title || '', '');
+      if (!cleanName) return;
+      const key = String(p.id || p.petId || cleanName).trim();
+      if (!key) return;
+      const existing = byKey.get(key);
+      const merged = Object.assign({}, existing || {}, p, {
+        id: String(p.id || p.petId || key),
+        name: cleanName,
+        rarity: String(p.rarity || existing?.rarity || 'A').toUpperCase(),
+        level: Math.max(1, Number(p.level || existing?.level) || 1),
+        exp: Math.max(0, Number(p.exp || existing?.exp) || 0),
+        emoji: p.emoji || p.icon || existing?.emoji || '🐾',
+        sourceTag: p.sourceTag || existing?.sourceTag || defaultSource || '绿洲灵宠',
+      });
+      merged.spriteUrls = getPetSpriteUrls(merged);
+      const pga = global.OasisModules && global.OasisModules.PetGardenAI;
+      if (pga && typeof pga.computePetCombatStats === 'function') {
+        try {
+          merged.combatStats = pga.computePetCombatStats(merged);
+        } catch (_) {}
+      }
+      if (!merged.combatStats) {
+        const rMult = merged.rarity === 'SSR' ? 1.55 : merged.rarity === 'SR' ? 1.32 : merged.rarity === 'S' ? 1.18 : 1.0;
+        const cp = Math.round((240 + merged.level * 28) * rMult);
+        merged.combatStats = {
+          combatPower: cp,
+          speedStat: Number(merged.speedStat) || 82,
+          guardStat: Number(merged.guardStat) || 80,
+          lootStat: Number(merged.lootStat) || 78,
+          raidSuccessBonusPct: merged.rarity === 'SSR' ? 22 : merged.rarity === 'SR' ? 16 : 10,
+          shieldBlockPct: merged.rarity === 'SSR' ? 28 : merged.rarity === 'SR' ? 20 : 12,
+        };
+      }
+      byKey.set(key, merged);
+    };
+
+    if (DS && typeof DS.getCustomAiPet === 'function') {
+      const activeCustom = DS.getCustomAiPet();
+      if (activeCustom) pushPet(Object.assign({}, activeCustom, { isActiveCompanion: true }), '随行主战');
+    }
+    if (DS && typeof DS.getPetRoster === 'function') {
+      const roster = DS.getPetRoster();
+      if (Array.isArray(roster)) roster.forEach(p => pushPet(p, '灵宠编队'));
+    }
+    [PET_ROSTER_LS_KEY, GACHA_PETS_LS_KEY_A, GACHA_PETS_LS_KEY_B].forEach(lsKey => {
+      const raw = safeLsGet(lsKey);
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) arr.forEach(p => pushPet(p, lsKey.includes('gacha') ? '星光祈愿' : 'AI锻造'));
+      } catch (_) {}
+    });
+
+    const pga = global.OasisModules && global.OasisModules.PetGardenAI;
+    if (pga && typeof pga.getOwnedPets === 'function') {
+      try {
+        const pgaList = pga.getOwnedPets();
+        if (Array.isArray(pgaList)) pgaList.forEach(p => pushPet(p, '果园守护'));
+      } catch (_) {}
+    }
+
+    // Ensure starter companion always appears so Pet Hub is immediately rich on fresh save
+    if (byKey.size === 0) {
+      pushPet({
+        id: 'starter_kitsune_fox',
+        name: '星辉小灵狐',
+        title: '绿洲初始守护灵宠',
+        rarity: 'SR',
+        level: 1,
+        exp: 20,
+        emoji: '🦊',
+        speedStat: 84,
+        guardStat: 78,
+        lootStat: 78,
+        skillName: '🦊 狐火护园阵',
+        skillDesc: '守护本部门 Skill 果园，串门采风额外加成 +16%',
+        battleCry: '「嘤呜～果园和星光都交给本灵狐守护啦！」',
+        isActiveCompanion: true,
+      }, '初始伙伴');
+    }
+
+    const activeCustom = DS && typeof DS.getCustomAiPet === 'function' ? DS.getCustomAiPet() : null;
+    const activeId = activeCustom && (activeCustom.id || activeCustom.name);
+    const rarityRank = { SSR: 6, SR: 5, S: 4, A: 3, B: 2, C: 1 };
+    const list = Array.from(byKey.values()).map(p => {
+      const isAct = Boolean(p.isActiveCompanion || (activeId && (p.id === activeId || p.name === activeCustom?.name)));
+      return Object.assign({}, p, { isActiveCompanion: isAct });
+    });
+
+    list.sort((a, b) => {
+      if (a.isActiveCompanion !== b.isActiveCompanion) return a.isActiveCompanion ? -1 : 1;
+      const rDiff = (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0);
+      if (rDiff !== 0) return rDiff;
+      return (b.combatStats?.combatPower || 0) - (a.combatStats?.combatPower || 0);
+    });
+    if (list.length > 0 && !list.some(x => x.isActiveCompanion)) {
+      list[0].isActiveCompanion = true;
+    }
+    return list;
+  }
+
+  function getAggregatedVouchers() {
+    const DS = global.DioramaState;
+    const byCode = new Map();
+    const addV = (v, fallbackSrc) => {
+      if (!v || typeof v !== 'object') return;
+      const code = String(v.code || v.voucherCode || '').trim();
+      if (!code) return;
+      if (byCode.has(code)) return;
+      byCode.set(code, {
+        id: String(v.id || code),
+        code,
+        name: String(v.name || v.title || '绿洲实物好礼兑换券'),
+        icon: String(v.icon || '🎁'),
+        ts: String(v.ts || v.createdAt || formatShortTime(Date.now())),
+        desc: String(v.venueHint || v.desc || '凭此唯一匿名码线下找行政/BP领奖，全程不登记姓名工号'),
+        source: fallbackSrc,
+      });
+    };
+    if (DS && typeof DS.getVoucherWallet === 'function') {
+      const w = DS.getVoucherWallet();
+      if (Array.isArray(w)) w.forEach(v => addV(v, '👑 皇室兑奖圣殿'));
+    } else if (DS && DS.state && Array.isArray(DS.state.voucherWallet)) {
+      DS.state.voucherWallet.forEach(v => addV(v, '👑 皇室兑奖圣殿'));
+    }
+    [GACHA_VOUCHERS_LS_KEY_A, GACHA_VOUCHERS_LS_KEY_B].forEach(k => {
+      const raw = safeLsGet(k);
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) arr.forEach(v => addV(v, '🎰 星光祈愿欧皇券'));
+      } catch (_) {}
+    });
+    return Array.from(byCode.values());
+  }
+
+  function getStudioOrdersSafe() {
+    if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.getOrders === 'function') {
+      try {
+        return global.OasisAiCharStudio.getOrders() || [];
+      } catch (_) {}
+    }
+    return [];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hand-Crafted SVG Icons (Gilded Leather Satchel & Kitsune Fox Head Crest)
+  // ---------------------------------------------------------------------------
+  function renderSatchelSvg() {
+    return `
+      <svg class="obp-satchel-svg" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+        <defs>
+          <linearGradient id="obpLeatherGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D97706"/>
+            <stop offset="55%" stop-color="#92400E"/>
+            <stop offset="100%" stop-color="#451A03"/>
+          </linearGradient>
+          <linearGradient id="obpGoldRim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FEF08A"/>
+            <stop offset="50%" stop-color="#F59E0B"/>
+            <stop offset="100%" stop-color="#B45309"/>
+          </linearGradient>
+        </defs>
+        <path d="M9 7 C9 3.8, 19 3.8, 19 7" fill="none" stroke="url(#obpGoldRim)" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="4" y="7.5" width="20" height="16.5" rx="5" fill="url(#obpLeatherGrad)" stroke="#1E1B18" stroke-width="2"/>
+        <path d="M4.5 10.5 Q14 16.5 23.5 10.5 L23.5 9.5 Q23.5 7.5 20.5 7.5 L7.5 7.5 Q4.5 7.5 4.5 9.5 Z" fill="#B45309" stroke="#FDE68A" stroke-width="1.1"/>
+        <rect x="11.3" y="11.2" width="5.4" height="5.8" rx="1.6" fill="url(#obpGoldRim)" stroke="#1E1B18" stroke-width="1.4"/>
+        <circle cx="14" cy="14.1" r="1.2" fill="#FFFBEB"/>
+        <circle cx="21" cy="6.2" r="1.6" fill="#FEF08A"/>
+      </svg>
+    `;
+  }
+
+  function renderFoxHeadSvg(size = 24) {
+    return `
+      <svg class="obp-fox-svg" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
+        <defs>
+          <linearGradient id="obpFoxFur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FB923C"/>
+            <stop offset="60%" stop-color="#EA580C"/>
+            <stop offset="100%" stop-color="#C2410C"/>
+          </linearGradient>
+        </defs>
+        <!-- Left & Right Pointed Kitsune Ears -->
+        <path d="M5 14 L3.5 3.5 L12.8 9.2 Z" fill="url(#obpFoxFur)" stroke="#1E1B18" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M27 14 L28.5 3.5 L19.2 9.2 Z" fill="url(#obpFoxFur)" stroke="#1E1B18" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M6.2 12.2 L5.4 6.2 L10.8 9.6 Z" fill="#FDE68A"/>
+        <path d="M25.8 12.2 L26.6 6.2 L21.2 9.6 Z" fill="#FDE68A"/>
+        <!-- Fox Head Contour -->
+        <path d="M5 14.5 C5 9, 27 9, 27 14.5 C27 21.5, 20.5 27.5, 16 28.5 C11.5 27.5, 5 21.5, 5 14.5 Z" fill="url(#obpFoxFur)" stroke="#1E1B18" stroke-width="2"/>
+        <!-- Cream Cheeks & Snout -->
+        <path d="M6.3 17.5 C9.5 16.5, 13 20.5, 16 27.3 C19 20.5, 22.5 16.5, 25.7 17.5 C24.6 23, 19.8 27.2, 16 28 C12.2 27.2, 7.4 23, 6.3 17.5 Z" fill="#FFFBEB"/>
+        <!-- Golden Star Mark on Forehead -->
+        <path d="M16 10.5 L17.1 13 L19.6 13.4 L17.6 15 L18.1 17.4 L16 16 L13.9 17.4 L14.4 15 L12.4 13.4 L14.9 13 Z" fill="#FEF08A"/>
+        <!-- Crisp Happy Eyes & Nose -->
+        <ellipse cx="11.4" cy="17.8" rx="1.5" ry="1.8" fill="#1E1B18"/>
+        <circle cx="11.9" cy="17.2" r="0.55" fill="#FFFFFF"/>
+        <ellipse cx="20.6" cy="17.8" rx="1.5" ry="1.8" fill="#1E1B18"/>
+        <circle cx="21.1" cy="17.2" r="0.55" fill="#FFFFFF"/>
+        <polygon points="14.5,22.2 17.5,22.2 16,24.2" fill="#1E1B18"/>
+      </svg>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scoped Royal RPG CSS Styles
+  // ---------------------------------------------------------------------------
+  function ensureStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    const styleEl = document.createElement('style');
+    styleEl.id = STYLE_ID;
+    styleEl.textContent = `
+      /* Cancel legacy top-bar 百宝箱 button cleanly */
+      #hud-bag-btn {
+        display: none !important;
+      }
+
+      /* Bottom-Right Gilded RPG Backpack FAB (Left of Zoom Pill at right:16px, w:~146px) */
+      #${BACKPACK_FAB_ID} {
+        position: fixed;
+        right: 172px;
+        bottom: 14px;
+        z-index: 950;
+        height: 38px;
+        padding: 0 15px 0 12px;
+        border-radius: 999px;
+        border: 2px solid #1E1B18;
+        background: linear-gradient(180deg, #3B2514 0%, #1F130A 100%);
+        box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.78), 0 4px 0 #1E1B18, 0 8px 22px rgba(245, 158, 11, 0.34);
+        color: #FEF3C7;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        font-size: 13.5px;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        overflow: visible;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+        user-select: none;
+      }
+      #${BACKPACK_FAB_ID}::after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: 999px;
+        background: linear-gradient(115deg, transparent 30%, rgba(254, 240, 138, 0.26) 48%, transparent 66%);
+        background-size: 220% 100%;
+        animation: obpShimmerSweep 4.2s infinite linear;
+        pointer-events: none;
+      }
+      #${BACKPACK_FAB_ID}:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: inset 0 0 0 2px #FDE047, 0 6px 0 #1E1B18, 0 12px 28px rgba(245, 158, 11, 0.5);
+      }
+      #${BACKPACK_FAB_ID}:active {
+        transform: translateY(1px);
+        box-shadow: inset 0 0 0 1.5px #F59E0B, 0 2px 0 #1E1B18;
+      }
+      #${BACKPACK_FAB_ID}.obp-hidden-cutscene,
+      #${PET_FAB_ID}.obp-hidden-cutscene {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      #${BACKPACK_FAB_ID}.obp-drop-pulse {
+        animation: obpFabBounce 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #${BACKPACK_BADGE_ID} {
+        position: absolute;
+        top: -8px;
+        right: -6px;
+        min-width: 22px;
+        height: 19px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 60%, #B91C1C 100%);
+        color: #FEF08A;
+        border: 2px solid #1E1B18;
+        box-shadow: 0 2px 6px rgba(220, 38, 38, 0.55);
+        font-size: 10.5px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0.2px;
+        z-index: 2;
+      }
+      #${BACKPACK_BADGE_ID}[hidden] {
+        display: none !important;
+      }
+
+      /* Top-Right Independent Fox-Head Spirit Pet Hub FAB */
+      #${PET_FAB_ID} {
+        position: fixed;
+        top: 58px;
+        right: 16px;
+        z-index: 950;
+        height: 40px;
+        padding: 0 14px 0 9px;
+        border-radius: 999px;
+        border: 2.2px solid #1E1B18;
+        background: linear-gradient(180deg, #FFFBEB 0%, #FDE68A 100%);
+        box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 0 #1E1B18, 0 8px 20px rgba(234, 88, 12, 0.24);
+        color: #1E1B18;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        font-size: 13px;
+        font-weight: 900;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+        user-select: none;
+      }
+      #${PET_FAB_ID}:hover {
+        transform: translateY(-2px) scale(1.03);
+        background: linear-gradient(180deg, #FEF9C3 0%, #FCD34D 100%);
+        box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 0 #1E1B18, 0 12px 26px rgba(234, 88, 12, 0.36);
+      }
+      .obp-pet-fab-sub {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        background: #FFF7ED;
+        border: 1.5px solid #9A3412;
+        color: #9A3412;
+        max-width: 118px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .obp-pet-fab-sub.crafting {
+        background: #FEF08A;
+        border-color: #854D0E;
+        color: #713F12;
+        animation: obpSoftPulse 1.6s infinite ease-in-out;
+      }
+      .obp-pet-fab-sub.ready {
+        background: #DCFCE7;
+        border-color: #166534;
+        color: #14532D;
+      }
+
+      /* Shared Fullscreen Showcase Backdrop */
+      #${BACKPACK_OVERLAY_ID},
+      #${PET_OVERLAY_ID} {
+        position: fixed;
+        inset: 0;
+        z-index: 10650;
+        background: radial-gradient(circle at 50% 24%, rgba(30, 27, 75, 0.68), rgba(10, 10, 18, 0.82));
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      #${BACKPACK_OVERLAY_ID}[hidden],
+      #${PET_OVERLAY_ID}[hidden] {
+        display: none !important;
+      }
+
+      /* Royal RPG Showcase Card */
+      .obp-modal-shell {
+        width: min(920px, 96vw);
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 24px;
+        border: 3px solid #1E1B18;
+        background: linear-gradient(180deg, #1B1626 0%, #13111C 100%);
+        box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.62), 0 14px 0 #1E1B18, 0 28px 64px rgba(0, 0, 0, 0.65);
+        color: #F8FAFC;
+        overflow: hidden;
+      }
+      .obp-modal-shell.warm-fox {
+        width: min(860px, 96vw);
+        background: linear-gradient(180deg, #FFFDF7 0%, #FDF6E7 100%);
+        box-shadow: inset 0 0 0 2px rgba(234, 88, 12, 0.35), 0 14px 0 #1E1B18, 0 28px 60px rgba(0, 0, 0, 0.48);
+        color: #1E1B18;
+      }
+      .obp-modal-header {
+        padding: 16px 20px 12px;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(139, 92, 246, 0.14) 60%, rgba(245, 158, 11, 0.12) 100%);
+        border-bottom: 2px solid rgba(245, 158, 11, 0.42);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+      .obp-modal-shell.warm-fox .obp-modal-header {
+        background: linear-gradient(90deg, #FFEDD5 0%, #FEF3C7 60%, #FFEDD5 100%);
+        border-bottom: 2.5px solid #1E1B18;
+      }
+      .obp-tabs-bar {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 8px;
+        padding: 10px 20px;
+        background: rgba(15, 23, 42, 0.55);
+        border-bottom: 1.5px solid rgba(245, 158, 11, 0.25);
+        overflow-x: auto;
+      }
+      .obp-modal-shell.warm-fox .obp-tabs-bar {
+        background: #F5EBD6;
+        border-bottom: 2px solid #1E1B18;
+      }
+      .obp-tab-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+        min-height: 34px;
+        line-height: 1.2;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 2px solid rgba(245, 158, 11, 0.42);
+        background: rgba(30, 41, 59, 0.75);
+        color: #E2E8F0;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.14s ease;
+      }
+      .obp-tab-btn.active {
+        background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
+        color: #271300;
+        border-color: #FFFBEB;
+        box-shadow: 0 3px 12px rgba(245, 158, 11, 0.45);
+      }
+      .obp-modal-shell.warm-fox .obp-tab-btn {
+        background: #FFFDF9;
+        color: #44403C;
+        border: 2px solid #1E1B18;
+      }
+      .obp-modal-shell.warm-fox .obp-tab-btn.active {
+        background: linear-gradient(135deg, #FB923C 0%, #F59E0B 100%);
+        color: #FFFFFF;
+        box-shadow: 0 2px 0 #1E1B18;
+      }
+
+      .obp-modal-body {
+        padding: 16px 20px 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      /* Collectible Cards Grid */
+      .obp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+        gap: 12px;
+      }
+      .obp-card {
+        border-radius: 16px;
+        padding: 12px;
+        background: linear-gradient(160deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+        border: 2px solid rgba(148, 163, 184, 0.35);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        position: relative;
+        transition: transform 0.14s ease, border-color 0.14s ease;
+      }
+      .obp-card:hover {
+        transform: translateY(-2px);
+        border-color: #FBBF24;
+      }
+      .obp-card.ssr-foil {
+        border-color: #F59E0B;
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+      }
+      .obp-rarity-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 1.5px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      /* Buttons inside Modals */
+      .obp-act-btn {
+        appearance: none;
+        border-radius: 10px;
+        border: 2px solid #1E1B18;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        font-weight: 900;
+        cursor: pointer;
+        background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+        color: #1E1B18;
+        box-shadow: 0 2px 0 #1E1B18;
+        transition: transform 0.12s ease, filter 0.12s ease;
+      }
+      .obp-act-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+      .obp-act-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+      .obp-act-btn.emerald { background: linear-gradient(180deg, #A7F3D0 0%, #10B981 100%); color: #052E16; }
+      .obp-act-btn.violet  { background: linear-gradient(180deg, #DDD6FE 0%, #8B5CF6 100%); color: #FFFFFF; }
+      .obp-act-btn.ghost   { background: rgba(255, 255, 255, 0.12); color: #F8FAFC; border-color: rgba(255,255,255,0.32); box-shadow: none; }
+      .obp-modal-shell.warm-fox .obp-act-btn.ghost { background: #F5F5F4; color: #292524; border-color: #1E1B18; }
+
+      .obp-pixel-frame {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      .obp-royal-toast {
+        position: fixed;
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-12px);
+        z-index: 12500;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: #1E1B18;
+        color: #FEF08A;
+        border: 2px solid #F59E0B;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+        font-size: 13px;
+        font-weight: 800;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      .obp-royal-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @keyframes obpShimmerSweep {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+      @keyframes obpFabBounce {
+        0%, 100% { transform: scale(1); }
+        35% { transform: translateY(-6px) scale(1.1); }
+        65% { transform: translateY(1px) scale(0.97); }
+      }
+      @keyframes obpSoftPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+
+      @media (max-width: 680px) {
+        #${BACKPACK_FAB_ID} {
+          right: 158px;
+          bottom: 10px;
+          height: 34px;
+          padding: 0 11px 0 9px;
+          font-size: 12px;
+        }
+        #${PET_FAB_ID} {
+          top: 54px;
+          right: 10px;
+          height: 36px;
+          padding: 0 10px 0 8px;
+          font-size: 12px;
+        }
+        .obp-pet-fab-sub {
+          max-width: 78px;
+        }
+      }
+    `;
+    document.head.appendChild(styleEl);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mount & Sync Floating Buttons (`#oasis-backpack-fab` & `#oasis-pet-hub-fab`)
+  // ---------------------------------------------------------------------------
+  function ensureFloatingButtons() {
+    if (typeof document === 'undefined' || !document.body) return;
+    ensureStyles();
+
+    let bpFab = document.getElementById(BACKPACK_FAB_ID);
+    if (!bpFab) {
+      bpFab = document.createElement('button');
+      bpFab.type = 'button';
+      bpFab.id = BACKPACK_FAB_ID;
+      bpFab.setAttribute('data-action', 'open-backpack');
+      bpFab.title = '打开【🎒 星光珍藏背包】（快捷键 [B]）：查看已抽到的 5★ 神装、灵宠、传说自制券与实物兑换码';
+      bpFab.innerHTML = `
+        ${renderSatchelSvg()}
+        <span class="obp-bp-fab-label">${escHtml(tr('背包', 'Bag', 'バッグ'))}</span>
+        <span id="${BACKPACK_BADGE_ID}" hidden>NEW</span>
+      `;
+      bpFab.addEventListener('click', ev => {
+        ev.stopPropagation();
+        toggleBackpack();
+      });
+      document.body.appendChild(bpFab);
+    }
+
+    let petFab = document.getElementById(PET_FAB_ID);
+    if (!petFab) {
+      petFab = document.createElement('button');
+      petFab.type = 'button';
+      petFab.id = PET_FAB_ID;
+      petFab.setAttribute('data-action', 'open-pet-hub');
+      petFab.title = '打开【🦊 灵宠与 AI 角色定制中心】：查看随行灵宠看板、上传 .zip 源码造宠与 1 小时 AI 角色定制';
+      petFab.innerHTML = `
+        ${renderFoxHeadSvg(24)}
+        <span class="obp-pet-fab-title">${escHtml(tr('灵宠', 'Pet Hub', '霊寵'))}</span>
+        <span class="obp-pet-fab-sub" id="oasis-pet-hub-sub">Lv.1</span>
+      `;
+      petFab.addEventListener('click', ev => {
+        ev.stopPropagation();
+        togglePetHub();
+      });
+      document.body.appendChild(petFab);
+    }
+
+    let bpOverlay = document.getElementById(BACKPACK_OVERLAY_ID);
+    if (!bpOverlay) {
+      bpOverlay = document.createElement('section');
+      bpOverlay.id = BACKPACK_OVERLAY_ID;
+      bpOverlay.setAttribute('role', 'dialog');
+      bpOverlay.setAttribute('aria-modal', 'true');
+      bpOverlay.setAttribute('aria-label', '星光珍藏背包');
+      bpOverlay.hidden = true;
+      bpOverlay.addEventListener('click', onBackpackOverlayClick);
+      document.body.appendChild(bpOverlay);
+    }
+
+    let petOverlay = document.getElementById(PET_OVERLAY_ID);
+    if (!petOverlay) {
+      petOverlay = document.createElement('section');
+      petOverlay.id = PET_OVERLAY_ID;
+      petOverlay.setAttribute('role', 'dialog');
+      petOverlay.setAttribute('aria-modal', 'true');
+      petOverlay.setAttribute('aria-label', '灵宠与 AI 角色定制中心');
+      petOverlay.hidden = true;
+      petOverlay.addEventListener('click', onPetHubOverlayClick);
+      document.body.appendChild(petOverlay);
+    }
+
+    syncFloatingButtons();
+  }
+
+  function syncFloatingButtons() {
+    if (typeof document === 'undefined') return;
+    const bpFab = document.getElementById(BACKPACK_FAB_ID);
+    const badgeEl = document.getElementById(BACKPACK_BADGE_ID);
+    const petFab = document.getElementById(PET_FAB_ID);
+
+    // Hide FABs only when full-screen Gacha Cinema cutscene is actively playing
+    const cinemaActive = Boolean(document.getElementById('oasis-gacha-cinema-overlay'));
+    if (bpFab) {
+      bpFab.classList.toggle('obp-hidden-cutscene', cinemaActive);
+      const lbl = bpFab.querySelector('.obp-bp-fab-label');
+      if (lbl) lbl.textContent = tr('背包', 'Bag', 'バッグ');
+    }
+    if (petFab) {
+      petFab.classList.toggle('obp-hidden-cutscene', cinemaActive);
+      const titleEl = petFab.querySelector('.obp-pet-fab-title');
+      if (titleEl) titleEl.textContent = tr('灵宠', 'Pet Hub', '霊寵');
+    }
+
+    if (badgeEl) {
+      const unread = getUnreadCount();
+      if (unread > 0) {
+        badgeEl.hidden = false;
+        badgeEl.textContent = unread === 1 ? 'NEW' : `+${unread}`;
+      } else {
+        badgeEl.hidden = true;
+      }
+    }
+
+    const subEl = document.getElementById('oasis-pet-hub-sub');
+    if (subEl) {
+      const orders = getStudioOrdersSafe();
+      const readyOrd = orders.find(o => o && o.status === 'ready');
+      const craftingOrd = orders.find(o => o && o.status === 'crafting');
+      subEl.classList.remove('crafting', 'ready');
+      if (readyOrd) {
+        subEl.classList.add('ready');
+        subEl.textContent = `🎉 ${readyOrd.targetName.slice(0, 5)}可领`;
+      } else if (craftingOrd) {
+        subEl.classList.add('crafting');
+        const hms = global.OasisAiCharStudio?.formatRemainingHMS
+          ? global.OasisAiCharStudio.formatRemainingHMS(craftingOrd).slice(0, 5)
+          : '锻造中';
+        subEl.textContent = `⏳ ${hms}`;
+      } else {
+        const pets = getAggregatedPets();
+        const active = pets[0];
+        if (active) {
+          subEl.textContent = `${active.emoji || '🦊'} ${active.name.slice(0, 6)} Lv.${active.level || 1}`;
+        } else {
+          subEl.textContent = 'Lv.1';
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Backpack Modal Rendering (`#oasis-backpack-overlay` — 4 Tabs)
+  // ---------------------------------------------------------------------------
+  function buildBackpackOutfitsTabHtml() {
+    const { equippedId, unlockedSet, catalog } = getWardrobeSnapshot();
+    const equippedCustom = global.OasisAiCharStudio && typeof global.OasisAiCharStudio.getEquippedPlayerAvatar === 'function'
+      ? global.OasisAiCharStudio.getEquippedPlayerAvatar()
+      : null;
+    const orders = getStudioOrdersSafe().filter(o => o && (o.status === 'ready' || o.status === 'claimed'));
+
+    // Top Current Appearance Spotlight
+    let currentBannerHtml = '';
+    if (equippedCustom) {
+      const spUrl = (equippedCustom.spriteDataUrls && equippedCustom.spriteDataUrls[state.pixelAnimFrame % equippedCustom.spriteDataUrls.length])
+        || renderPixelSvgUrlFromSpec(equippedCustom.palette, equippedCustom.pixelFrames && equippedCustom.pixelFrames[0]);
+      currentBannerHtml = `
+        <div style="margin-bottom:14px;padding:12px 15px;border-radius:16px;background:linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,78,59,0.55));border:2px solid #34D399;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:12px">
+            ${spUrl ? `<img src="${escHtml(spUrl)}" class="obp-pixel-frame" data-obp-anim-urls="${escHtml(JSON.stringify(equippedCustom.spriteDataUrls || [spUrl]))}" style="width:54px;height:54px;border-radius:12px;border:2px solid #FEF08A;background:#0F172A" alt="${escHtml(equippedCustom.name)}"/>` : `<span style="font-size:32px">${escHtml(equippedCustom.emoji || '✨')}</span>`}
+            <div>
+              <div style="font-size:13.5px;font-weight:900;color:#FEF08A">👑 当前全图出战外观：【${escHtml(equippedCustom.name)}】（AI 专属像素真身）</div>
+              <div style="font-size:11.5px;color:#D1FAE5;margin-top:2px">漫步绿洲全地图实时展示黄金星冕光环与双帧像素动画！</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="obp-act-btn ghost" data-bp-action="clear-custom-avatar">🔄 恢复默认小动物穿搭</button>
+            <button type="button" class="obp-act-btn violet" data-bp-action="open-full-wardrobe">👗 完整衣橱 (${unlockedSet.size}/108)</button>
+          </div>
+        </div>
+      `;
+    } else {
+      const curMeta = catalog.find(x => x && x.id === equippedId) || { id: equippedId, name: equippedId };
+      currentBannerHtml = `
+        <div style="margin-bottom:14px;padding:12px 15px;border-radius:16px;background:linear-gradient(135deg, rgba(245,158,11,0.2), rgba(30,27,75,0.65));border:2px solid rgba(245,158,11,0.55);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:13.5px;font-weight:900;color:#FEF08A">👗 当前穿戴时装：【${escHtml(curMeta.name || curMeta.title || equippedId)}】 · 已收集 ${unlockedSet.size} / 108 套</div>
+            <div style="font-size:11.5px;color:#E2E8F0;margin-top:2px">穿戴 5★ SSR 传说神装可在全地图绽放流光羽翼、御剑飞剑阵或极光星尘拖尾！</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="obp-act-btn" data-bp-action="open-gacha">🎰 去抽限定神装</button>
+            <button type="button" class="obp-act-btn violet" data-bp-action="open-full-wardrobe">👗 打开完整衣橱</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5★ Legendary SSR Showcase Grid
+    const ssrCardsHtml = LEGENDARY_SSR_OUTFIT_CATALOG.map(it => {
+      const owned = unlockedSet.has(it.id);
+      const isEquipped = !equippedCustom && equippedId === it.id;
+      const nameTxt = tr(it.nameZh, it.nameEn, it.nameJa);
+      return `
+        <div class="obp-card ssr-foil" style="background:${it.bgGrad};border-color:${owned ? it.accent : 'rgba(148,163,184,0.32)'};opacity:${owned ? '1' : '0.88'}">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span class="obp-rarity-chip" style="background:${RARITY_THEME.SSR.bg};color:${RARITY_THEME.SSR.fg}">5★ SSR 殿堂神装</span>
+              <span style="font-size:11px;font-weight:900;color:${owned ? '#86EFAC' : '#FDE68A'}">${owned ? '✓ 已拥有' : '🔒 待解锁'}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+              <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.1);border:1.5px solid ${it.accent};display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 14px ${it.accent}55">${it.icon}</div>
+              <div style="min-width:0;flex:1">
+                <div style="font-size:13.5px;font-weight:900;color:#FFFBEB">${escHtml(nameTxt)}</div>
+                <div style="font-size:11px;color:#FDE68A;margin-top:2px">✨ ${escHtml(it.fxTag)}</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            ${owned
+              ? `<button type="button" class="obp-act-btn ${isEquipped ? 'emerald' : ''}" style="flex:1" data-bp-equip-outfit="${escHtml(it.id)}">${isEquipped ? '👑 正在穿戴中' : '✨ 立即穿戴'}</button>`
+              : `
+                <button type="button" class="obp-act-btn" style="flex:1" data-bp-action="open-gacha">🎰 祈愿抽取</button>
+                ${it.palaceGoodId ? `<button type="button" class="obp-act-btn violet" data-bp-action="open-palace-outfits">👑 圣殿兑换</button>` : ''}
+              `
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Claimed / Ready 1-Hour AI Custom Characters
+    const customCharCardsHtml = orders.map(ord => {
+      const urls = (Array.isArray(ord.spriteDataUrls) && ord.spriteDataUrls.length)
+        ? ord.spriteDataUrls
+        : [renderPixelSvgUrlFromSpec(ord.palette, ord.pixelFrames && ord.pixelFrames[0])].filter(Boolean);
+      const isActiveChar = equippedCustom && (equippedCustom.id === ord.id || equippedCustom.name === ord.targetName);
+      return `
+        <div class="obp-card ssr-foil">
+          <div style="display:flex;align-items:center;gap:10px">
+            ${urls[0] ? `<img src="${escHtml(urls[0])}" class="obp-pixel-frame" data-obp-anim-urls="${escHtml(JSON.stringify(urls))}" style="width:48px;height:48px;border-radius:12px;border:2px solid #F59E0B;background:#0F172A" alt="${escHtml(ord.targetName)}"/>` : `<div style="font-size:26px">${escHtml(ord.emoji || '✨')}</div>`}
+            <div style="min-width:0;flex:1">
+              <span class="obp-rarity-chip" style="background:${RARITY_THEME.SSR.bg};color:${RARITY_THEME.SSR.fg}">SSR 专属定制人物</span>
+              <div style="font-size:13.5px;font-weight:900;color:#FEF08A;margin-top:3px">${escHtml(ord.targetName)}</div>
+              <div style="font-size:11px;color:#CBD5E1">${escHtml(ord.title || 'gpt-6.2-sol 精雕角色')}</div>
+            </div>
+          </div>
+          <button type="button" class="obp-act-btn ${isActiveChar ? 'emerald' : ''}" data-bp-equip-char="${escHtml(ord.id)}">${isActiveChar ? '👑 当前正变身该角色' : '✨ 立即变身穿戴'}</button>
+        </div>
+      `;
+    }).join('');
+
+    // Unlocked 4★ / 3★ Outfits Sample (up to 16 newest/featured unlocked)
+    const legendaryIds = new Set(LEGENDARY_SSR_OUTFIT_CATALOG.map(x => x.id));
+    const otherUnlockedIds = Array.from(unlockedSet).filter(id => !legendaryIds.has(id)).slice(-12).reverse();
+    const otherCardsHtml = otherUnlockedIds.map(oid => {
+      const meta = catalog.find(x => x && x.id === oid) || { id: oid, name: `限定穿搭 ${oid.replace('outfit_', '#')}` };
+      const num = parseInt(String(oid).replace(/\D+/g, ''), 10) || 1;
+      const isSr = num >= 69;
+      const rTheme = isSr ? RARITY_THEME.SR : RARITY_THEME.R;
+      const isEq = !equippedCustom && equippedId === oid;
+      return `
+        <div class="obp-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${rTheme.label}</span>
+              <span style="font-size:11px;color:#94A3B8">${escHtml(oid.replace('outfit_', '#'))}</span>
+            </div>
+            <div style="font-size:13px;font-weight:800;color:#F8FAFC;margin-top:8px">👗 ${escHtml(meta.name || meta.title || oid)}</div>
+            <div style="font-size:11px;color:#94A3B8;margin-top:2px">${escHtml(meta.theme || meta.series || '绿洲时尚典藏穿搭')}</div>
+          </div>
+          <button type="button" class="obp-act-btn ${isEq ? 'emerald' : 'ghost'}" data-bp-equip-outfit="${escHtml(oid)}">${isEq ? '✓ 已穿戴' : '✨ 立即穿戴'}</button>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      ${currentBannerHtml}
+      <div style="font-size:13px;font-weight:900;color:#FDE047;margin:4px 0 8px">👑 5★ SSR 殿堂传说特效神装（全图流光羽翼 / 御剑飞剑光环）</div>
+      <div class="obp-grid">${ssrCardsHtml}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13px;font-weight:900;color:#C4B5FD">🎨 AI 深度定制人物形象（1小时精雕工坊）</span>
+        <button type="button" class="obp-act-btn violet" style="padding:4px 10px;font-size:11.5px" data-bp-action="open-studio">➕ 去定制新人物</button>
+      </div>
+      ${customCharCardsHtml ? `<div class="obp-grid">${customCharCardsHtml}</div>` : `<div style="padding:12px 14px;border-radius:12px;background:rgba(30,41,59,0.6);border:1.5px dashed rgba(167,139,250,0.45);font-size:12px;color:#CBD5E1">暂未领取定制人物形象～点击右上【➕ 去定制新人物】或对小绿说「我想做个终结者 / 钢铁侠」即可定制！</div>`}
+      <div style="font-size:13px;font-weight:900;color:#93C5FD;margin:16px 0 8px">👗 最近解锁的高定与精选穿搭（点击【完整衣橱】可浏览全部 ${unlockedSet.size} 套）</div>
+      <div class="obp-grid">${otherCardsHtml}</div>
+    `;
+  }
+
+  function buildBackpackPetsTabHtml() {
+    const pets = getAggregatedPets();
+    const cardsHtml = pets.map(p => {
+      const rTheme = RARITY_THEME[p.rarity] || RARITY_THEME.A;
+      const urls = p.spriteUrls || [];
+      const cp = p.combatStats?.combatPower || 260;
+      const raidPct = p.combatStats?.raidSuccessBonusPct || p.raidBonusPct || 12;
+      const skillTxt = p.skillName || (Array.isArray(p.skills) && p.skills[0] && p.skills[0].name) || '⚡ 星枢护园斩';
+      return `
+        <div class="obp-card ${p.rarity === 'SSR' ? 'ssr-foil' : ''}" style="box-shadow:${rTheme.cardGlow}">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${escHtml(p.rarity)} · Lv.${p.level || 1}</span>
+              <span style="font-size:11.5px;font-weight:900;color:#FDE047">⚔️ CP ${cp}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
+              ${urls[0]
+                ? `<img src="${escHtml(urls[0])}" class="obp-pixel-frame" data-obp-anim-urls="${escHtml(JSON.stringify(urls))}" style="width:50px;height:50px;border-radius:12px;border:2px solid ${rTheme.border};background:#0F172A;flex-shrink:0" alt="${escHtml(p.name)}"/>`
+                : `<div style="width:50px;height:50px;border-radius:12px;border:2px solid ${rTheme.border};background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${escHtml(p.emoji || '🦊')}</div>`
+              }
+              <div style="min-width:0;flex:1">
+                <div style="font-size:13.5px;font-weight:900;color:#FFFBEB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.name)}</div>
+                <div style="font-size:11px;color:#FDE68A;margin-top:2px">绝技：${escHtml(skillTxt)}</div>
+                <div style="font-size:10.5px;color:#94A3B8;margin-top:2px">采风加成 +${raidPct}% · 敏${p.combatStats?.speedStat || 80}/守${p.combatStats?.guardStat || 80}</div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="obp-act-btn ${p.isActiveCompanion ? 'emerald' : ''}" data-bp-deploy-pet="${escHtml(p.id)}">
+            ${p.isActiveCompanion ? '🐾 正在随行出战中' : '⚡ 设为随行出战'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div style="margin-bottom:14px;padding:12px 15px;border-radius:16px;background:linear-gradient(135deg, rgba(249,115,22,0.22), rgba(30,41,59,0.82));border:2px solid rgba(251,146,60,0.6);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13.5px;font-weight:900;color:#FED7AA">🦊 已收录灵宠伙伴：${pets.length} 只（支持上传 .zip 源码包融合锻造专属像素神宠！）</div>
+          <div style="font-size:11.5px;color:#E2E8F0;margin-top:2px">出战灵宠会实时跟随漫步、自动守护部门 Skill 果圃，并在隔壁基地切磋中施放专属绝技！</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="obp-act-btn" data-bp-action="open-pet-forge">🤖 源码/.zip 锻造新神宠</button>
+          <button type="button" class="obp-act-btn violet" data-bp-action="go-neighbor-raid">⚔️ 去隔壁基地切磋</button>
+        </div>
+      </div>
+      <div class="obp-grid">${cardsHtml}</div>
+    `;
+  }
+
+  function buildBackpackVouchersTabHtml() {
+    const DS = global.DioramaState;
+    const ticketCnt = (DS && typeof DS.getLegendaryPetTickets === 'function')
+      ? DS.getLegendaryPetTickets()
+      : Math.max(0, Number(DS?.state?.legendaryPetTickets) || 0);
+    const potions = Math.max(0, Number(DS?.state?.potions) || 0);
+    const ftokens = Math.max(0, Number(DS?.state?.friendTokens) || 0);
+    const vouchers = getAggregatedVouchers();
+
+    const voucherRowsHtml = vouchers.length
+      ? vouchers.map(v => `
+          <div style="padding:11px 14px;border-radius:14px;background:linear-gradient(90deg, rgba(30,41,59,0.95), rgba(15,23,42,0.95));border:2px dashed #F59E0B;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-size:18px">${escHtml(v.icon)}</span>
+                <b style="font-size:13.5px;color:#FEF08A">${escHtml(v.name)}</b>
+                <span style="font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(245,158,11,0.2);color:#FDE68A;font-weight:800">${escHtml(v.source)}</span>
+              </div>
+              <div style="margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:900;color:#6EE7B7;letter-spacing:0.6px">兑换码：${escHtml(v.code)}</div>
+              <div style="font-size:11px;color:#94A3B8;margin-top:2px">${escHtml(v.desc)} · ${escHtml(v.ts)}</div>
+            </div>
+            <button type="button" class="obp-act-btn emerald" data-bp-copy-code="${escHtml(v.code)}">📋 复制兑换码</button>
+          </div>
+        `).join('')
+      : `<div style="padding:18px;border-radius:14px;background:rgba(30,41,59,0.55);border:1.5px dashed rgba(148,163,184,0.4);text-align:center;color:#CBD5E1;font-size:12.5px">暂未兑换实物礼券～前往【👑 皇室星辉兑奖圣殿】或【🎰 星光抽卡】即可免费赢取星巴克咖啡券、保温杯、客制化键盘等好礼！</div>`;
+
+    return `
+      <!-- Golden Legendary Pet DIY Ticket Highlight Card -->
+      <div style="margin-bottom:14px;padding:15px 18px;border-radius:18px;background:linear-gradient(135deg, #451A03 0%, #78350F 50%, #3B1506 100%);border:2.5px solid #FDE047;box-shadow:0 0 24px rgba(245,158,11,0.32);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:54px;height:54px;border-radius:14px;background:rgba(254,240,138,0.18);border:2px solid #FDE047;display:flex;align-items:center;justify-content:center;font-size:28px">📜</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:#FEF08A">📜 传说级 SR/SSR 宠物自制券 × <span style="font-size:19px;color:#FFFFFF">${ticketCnt}</span> 张</div>
+            <div style="font-size:12px;color:#FDE68A;margin-top:3px">100% 必出 SR 或 SSR 像素神宠！支持上传 .zip 压缩包源码或输入任意喜爱角色名字！</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="obp-act-btn" data-bp-action="use-legendary-ticket">🔮 立即上传源码/召唤神宠</button>
+          <button type="button" class="obp-act-btn violet" data-bp-action="open-palace-tickets">👑 去圣殿兑换自制券</button>
+        </div>
+      </div>
+
+      <!-- Pocket Potions & Utility Strip -->
+      <div style="margin-bottom:16px;padding:11px 14px;border-radius:14px;background:rgba(30,41,59,0.78);border:1.5px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="font-size:12.5px;font-weight:800;color:#E2E8F0">🧪 摸鱼替身药水：<b style="color:#FDE047">${potions}</b> 瓶</span>
+          <span style="font-size:12.5px;font-weight:800;color:#E2E8F0">🤝 好友纪念信物：<b style="color:#93C5FD">${ftokens}</b> 枚</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="obp-act-btn violet" data-bp-action="use-decoy-potion">🧪 释放替身药水 [P]</button>
+          <button type="button" class="obp-act-btn ghost" data-bp-action="toggle-focus">🍅 番茄专注钟</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13.5px;font-weight:900;color:#FEF08A">🎁 我的实物礼券匿名兑换码（共 ${vouchers.length} 张 · 线下凭码即领）</span>
+        <button type="button" class="obp-act-btn ghost" style="padding:4px 10px;font-size:11.5px" data-bp-action="open-palace-physical">🎁 去皇室兑奖圣殿换好礼</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">${voucherRowsHtml}</div>
+    `;
+  }
+
+  function buildBackpackMaterialsTabHtml() {
+    const DS = global.DioramaState;
+    const mats = (DS && DS.state && DS.state.materials) || {};
+    const matDefs = [
+      { key: 'wood', icon: '🪵', name: '结实木头', count: Number(mats.wood) || 0, desc: '基地扩建与鲁班合成基础建材' },
+      { key: 'leaf', icon: '🍃', name: '新鲜绿叶', count: Number(mats.leaf) || 0, desc: '世界树共鸣与灵宠温养绿叶' },
+      { key: 'dew', icon: '💧', name: '清晨露水', count: Number(mats.dew) || 0, desc: '浇灌灵果与炼金调和甘露' },
+      { key: 'amber', icon: '💎', name: '紫水晶', count: Number(mats.amber) || 0, desc: '高阶工坊进阶与神宠淬炼晶石' },
+      { key: 'blueprint', icon: '📜', name: '鲁班图纸', count: Number(mats.blueprint) || 0, desc: '升满 3 级传奇建筑核心蓝图' },
+    ];
+
+    const matPillsHtml = matDefs.map(m => `
+      <div style="padding:10px 12px;border-radius:14px;background:rgba(30,41,59,0.88);border:1.5px solid rgba(245,158,11,0.35);display:flex;align-items:center;gap:10px">
+        <span style="font-size:24px">${m.icon}</span>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:12.5px;font-weight:900;color:#FEF08A">${escHtml(m.name)} × <span style="font-size:15px;color:#FFFFFF">${m.count}</span></div>
+          <div style="font-size:10.5px;color:#94A3B8">${escHtml(m.desc)}</div>
+        </div>
+      </div>
+    `).join('');
+
+    const drops = loadRecentDrops();
+    const dropRowsHtml = drops.length
+      ? drops.slice(0, 25).map(d => {
+          const rTheme = RARITY_THEME[d.rarity] || RARITY_THEME.SR;
+          return `
+            <div style="padding:8px 12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1.5px solid rgba(148,163,184,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+                <span style="font-size:19px">${escHtml(d.icon || '✨')}</span>
+                <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${escHtml(d.rarity)}</span>
+                <b style="font-size:12.5px;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(d.name)}${d.count > 1 ? ` ×${d.count}` : ''}</b>
+                ${d.isNew ? `<span style="padding:1px 6px;border-radius:999px;background:#EF4444;color:#FEF08A;font-size:10px;font-weight:900">NEW</span>` : ''}
+              </div>
+              <div style="font-size:11px;color:#94A3B8;flex-shrink:0">${escHtml(d.source)} · ${escHtml(d.timeStr || '')}</div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="padding:16px;border-radius:12px;background:rgba(30,41,59,0.5);border:1.5px dashed rgba(148,163,184,0.35);text-align:center;color:#94A3B8;font-size:12px">还没有新的抽卡或圣殿兑换掉落记录哦～去抽一发十连试试手气吧！</div>`;
+
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13.5px;font-weight:900;color:#FEF08A">🌳 世界树五种纯建材库存</span>
+        <button type="button" class="obp-act-btn ghost" style="padding:4px 10px;font-size:11.5px" data-bp-action="go-workshop">🏡 前往本部门 Skill 基地</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(162px,1fr));gap:9px;margin-bottom:16px">${matPillsHtml}</div>
+
+      <!-- Quick Scene & Save Utility Strip -->
+      <div style="margin-bottom:16px;padding:10px 12px;border-radius:14px;background:rgba(30,41,59,0.65);border:1.5px solid rgba(148,163,184,0.28);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span style="font-size:12px;font-weight:800;color:#CBD5E1">🧭 随身快捷工具</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="obp-act-btn ghost" style="padding:4px 9px;font-size:11.5px" data-bp-teleport="plaza">🏛️ 中央广场</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:4px 9px;font-size:11.5px" data-bp-teleport="courtyard">🌸 后花园</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:4px 9px;font-size:11.5px" data-bp-teleport="gacha_hall">🎰 抽卡大厅</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:4px 9px;font-size:11.5px" data-bp-teleport="palace">👑 兑奖圣殿</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:4px 9px;font-size:11.5px" data-bp-action="export-backup">💾 备份存档</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:4px 9px;font-size:11.5px" data-bp-action="toggle-mute">🔊 音效开关</button>
+        </div>
+      </div>
+
+      <div style="font-size:13.5px;font-weight:900;color:#FDE047;margin-bottom:8px">✨ 最近获得战利品记录（抽卡 / 皇室圣殿 / AI 定制）</div>
+      <div style="display:flex;flex-direction:column;gap:6px">${dropRowsHtml}</div>
+    `;
+  }
+
+  function renderBackpackModal() {
+    if (typeof document === 'undefined') return;
+    const overlay = document.getElementById(BACKPACK_OVERLAY_ID);
+    if (!overlay || overlay.hidden) return;
+
+    const DS = global.DioramaState;
+    const unlimited = DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited();
+    const ptsTxt = unlimited ? '∞' : String(Math.floor(Number(DS?.state?.points) || 0));
+    const ticketCnt = (DS && typeof DS.getLegendaryPetTickets === 'function')
+      ? DS.getLegendaryPetTickets()
+      : Math.max(0, Number(DS?.state?.legendaryPetTickets) || 0);
+
+    let bodyHtml = '';
+    if (state.backpackTab === 'pets') bodyHtml = buildBackpackPetsTabHtml();
+    else if (state.backpackTab === 'vouchers') bodyHtml = buildBackpackVouchersTabHtml();
+    else if (state.backpackTab === 'materials') bodyHtml = buildBackpackMaterialsTabHtml();
+    else bodyHtml = buildBackpackOutfitsTabHtml();
+
+    overlay.innerHTML = `
+      <div class="obp-modal-shell" role="document">
+        <div class="obp-modal-header">
+          <div style="display:flex;align-items:center;gap:10px">
+            ${renderSatchelSvg()}
+            <div>
+              <div style="font-size:18px;font-weight:900;color:#FEF08A;letter-spacing:0.4px">🎒 星光珍藏背包 · Royal Starlight Satchel</div>
+              <div style="font-size:11.5px;color:#CBD5E1">所有祈愿神装、灵宠伙伴、传说自制券与实物好礼兑换码全部安全收纳于此</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="padding:4px 11px;border-radius:999px;background:rgba(15,23,42,0.85);border:1.5px solid #F59E0B;font-size:12.5px;font-weight:900;color:#FEF08A">✨ 星光 ${escHtml(ptsTxt)} · 📜 自制券 ${ticketCnt}</span>
+            <button type="button" class="obp-act-btn" data-bp-action="open-gacha">🎰 去星光抽卡</button>
+            <button type="button" class="obp-act-btn violet" data-bp-action="open-palace-all">👑 皇室兑奖圣殿</button>
+            <button type="button" class="obp-act-btn ghost" data-bp-close="1">✕ 关闭</button>
+          </div>
+        </div>
+        <div class="obp-tabs-bar" role="tablist">
+          <button type="button" class="obp-tab-btn ${state.backpackTab === 'outfits' ? 'active' : ''}" data-bp-tab="outfits">👑 时装与角色外观</button>
+          <button type="button" class="obp-tab-btn ${state.backpackTab === 'pets' ? 'active' : ''}" data-bp-tab="pets">🦊 灵宠伙伴</button>
+          <button type="button" class="obp-tab-btn ${state.backpackTab === 'vouchers' ? 'active' : ''}" data-bp-tab="vouchers">🎟️ 传说券与实物兑换码</button>
+          <button type="button" class="obp-tab-btn ${state.backpackTab === 'materials' ? 'active' : ''}" data-bp-tab="materials">💎 建材与最近战利品</button>
+        </div>
+        <div class="obp-modal-body">
+          ${bodyHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fox-Head Spirit Pet Hub Rendering (`#oasis-pet-hub-overlay` — 3 Clean Tabs)
+  // ---------------------------------------------------------------------------
+  function buildPetHubDashboardTabHtml() {
+    const pets = getAggregatedPets();
+    const active = pets.find(p => p.isActiveCompanion) || pets[0];
+    const rTheme = RARITY_THEME[active.rarity] || RARITY_THEME.SR;
+    const urls = active.spriteUrls || [];
+    const curFrameUrl = urls.length ? urls[state.pixelAnimFrame % urls.length] : '';
+    const cp = active.combatStats?.combatPower || 280;
+    const spd = Math.min(100, Math.max(20, Number(active.combatStats?.speedStat || active.speedStat) || 82));
+    const grd = Math.min(100, Math.max(20, Number(active.combatStats?.guardStat || active.guardStat) || 80));
+    const lot = Math.min(100, Math.max(20, Number(active.combatStats?.lootStat || active.lootStat) || 78));
+
+    const switcherHtml = pets.map(p => `
+      <button type="button" class="obp-act-btn ${p.id === active.id ? '' : 'ghost'}" style="padding:5px 10px;font-size:12px" data-ph-select-pet="${escHtml(p.id)}">
+        ${escHtml(p.emoji || '🐾')} ${escHtml(p.name)} (${escHtml(p.rarity)})
+      </button>
+    `).join('');
+
+    return `
+      <div style="padding:16px;border-radius:18px;background:linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);border:2.5px solid #1E1B18;box-shadow:0 4px 0 #1E1B18;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:center">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:88px;height:88px;border-radius:18px;background:#1E1B18;border:3px solid ${rTheme.border};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,0.2)">
+            ${curFrameUrl
+              ? `<img src="${escHtml(curFrameUrl)}" class="obp-pixel-frame" data-obp-anim-urls="${escHtml(JSON.stringify(urls))}" style="width:72px;height:72px" alt="${escHtml(active.name)}"/>`
+              : `<span style="font-size:46px">${escHtml(active.emoji || '🦊')}</span>`
+            }
+          </div>
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg};border:1.5px solid #1E1B18">${escHtml(active.rarity)}</span>
+              <span style="font-size:12px;font-weight:900;color:#B45309">Lv.${active.level || 1} · ⚔️ CP ${cp}</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;color:#1E1B18;margin-top:4px">${escHtml(active.name)}</div>
+            <div style="font-size:12px;color:#57534E;margin-top:2px">${escHtml(active.skillName || '⚡ 星枢守护技')}</div>
+            <div style="font-size:11.5px;color:#9A3412;margin-top:4px;font-weight:700">${escHtml(active.battleCry || '「主人放心，本部门果园和采风都交给我！」')}</div>
+          </div>
+        </div>
+
+        <!-- 240-Point Balanced Radar Bars -->
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div style="font-size:12px;font-weight:900;color:#44403C">⚖️ 240点平衡三维属性（采风率 +${active.combatStats?.raidSuccessBonusPct || 14}% · 护园盾 +${active.combatStats?.shieldBlockPct || 18}%）</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800">
+            <span style="width:66px">⚡ 敏捷 ${spd}</span>
+            <div style="flex:1;height:10px;border-radius:999px;background:#E7E5E4;border:1.5px solid #1E1B18;overflow:hidden"><div style="width:${spd}%;height:100%;background:#F59E0B"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800">
+            <span style="width:66px">🛡️ 守护 ${grd}</span>
+            <div style="flex:1;height:10px;border-radius:999px;background:#E7E5E4;border:1.5px solid #1E1B18;overflow:hidden"><div style="width:${grd}%;height:100%;background:#10B981"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800">
+            <span style="width:66px">🍀 灵巧 ${lot}</span>
+            <div style="flex:1;height:10px;border-radius:999px;background:#E7E5E4;border:1.5px solid #1E1B18;overflow:hidden"><div style="width:${lot}%;height:100%;background:#8B5CF6"></div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
+            <button type="button" class="obp-act-btn emerald" data-ph-action="feed-pet">🍖 投喂清晨露水升级</button>
+            <button type="button" class="obp-act-btn violet" data-ph-action="go-neighbor">⚔️ 去隔壁基地采风/切磋</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <b style="font-size:13.5px;color:#1E1B18">🐾 一键切换随行出战灵宠（共 ${pets.length} 只）</b>
+          <button type="button" class="obp-act-btn" style="padding:4px 10px;font-size:11.5px" data-ph-tab="forge">➕ 源码 / AI 召唤新灵宠</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${switcherHtml}</div>
+      </div>
+    `;
+  }
+
+  function buildPetHubForgeTabHtml() {
+    const DS = global.DioramaState;
+    const ticketCnt = (DS && typeof DS.getLegendaryPetTickets === 'function')
+      ? DS.getLegendaryPetTickets()
+      : Math.max(0, Number(DS?.state?.legendaryPetTickets) || 0);
+    const unlimited = DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited();
+    const canUseTicket = ticketCnt > 0 || unlimited;
+
+    let previewCardHtml = '';
+    if (state.lastForgedPet) {
+      const fp = state.lastForgedPet;
+      const urls = getPetSpriteUrls(fp);
+      const rTheme = RARITY_THEME[fp.rarity] || RARITY_THEME.SSR;
+      previewCardHtml = `
+        <div style="margin-top:14px;padding:14px;border-radius:16px;background:#1E1B18;color:#FEF3C7;border:2.5px solid #F59E0B;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:12px">
+            ${urls[0] ? `<img src="${escHtml(urls[0])}" class="obp-pixel-frame" data-obp-anim-urls="${escHtml(JSON.stringify(urls))}" style="width:60px;height:60px;border-radius:12px;border:2px solid #FDE047;background:#0F172A" alt="${escHtml(fp.name)}"/>` : `<span style="font-size:36px">${escHtml(fp.emoji || '🤖')}</span>`}
+            <div>
+              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${escHtml(fp.rarity)} · gpt-6.2-sol 实时出炉</span>
+              <div style="font-size:16px;font-weight:900;color:#FEF08A;margin-top:3px">${escHtml(fp.emoji || '✨')} ${escHtml(fp.name)}</div>
+              <div style="font-size:12px;color:#E2E8F0;margin-top:2px">招牌绝技：${escHtml(fp.skillName || (fp.skills && fp.skills[0]?.name) || '⚡ 源码觉醒斩')}</div>
+            </div>
+          </div>
+          <button type="button" class="obp-act-btn emerald" data-ph-deploy-forged="1">⚡ 设为随行灵宠</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div style="padding:16px;border-radius:18px;background:#FFFBEB;border:2.5px solid #1E1B18;box-shadow:0 4px 0 #1E1B18">
+        <div style="font-size:14.5px;font-weight:900;color:#1E1B18">🤖 源码压缩包 (.zip) × AI 即刻像素造宠（gpt-6.2-sol 实时绘制）</div>
+        <div style="font-size:12px;color:#57534E;margin-top:3px">输入你想要的角色名（自动剥离口语前缀，如「我想要个终结者」精准锻造【🤖 终结者 T-800】），或上传真实代码/.zip 压缩包生成对应像素形象！</div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <input type="text" id="oasis-pethub-forge-prompt" value="${escHtml(state.forgePromptText)}" maxlength="120" placeholder="例如：终结者 T-800 / 宇智波佐助 / 钢铁侠 / 海绵宝宝…" style="flex:1;min-width:220px;height:40px;padding:0 12px;border-radius:12px;border:2px solid #1E1B18;font-size:13.5px;font-weight:700;background:#FFFFFF;color:#1E1B18" />
+          <label class="obp-act-btn violet" style="display:inline-flex;align-items:center;gap:5px;height:40px;box-sizing:border-box">
+            📦 上传 .zip / 源码文件
+            <input type="file" id="oasis-pethub-zip-input" accept=".zip,.py,.js,.mjs,.ts,.tsx,.go,.rs,.java,.cpp,.md,.json" style="display:none" />
+          </label>
+        </div>
+
+        <!-- Quick Iconic Presets -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <span style="font-size:11.5px;color:#78716C;font-weight:700">快捷灵感：</span>
+          <button type="button" class="obp-act-btn ghost" style="padding:2px 8px;font-size:11.5px" data-ph-preset="终结者 T-800">🤖 终结者 T-800</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:2px 8px;font-size:11.5px" data-ph-preset="钢铁侠">🦾 钢铁侠</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:2px 8px;font-size:11.5px" data-ph-preset="宇智波佐助">⚡ 宇智波佐助</button>
+          <button type="button" class="obp-act-btn ghost" style="padding:2px 8px;font-size:11.5px" data-ph-preset="皮卡丘">⚡ 皮卡丘</button>
+        </div>
+
+        ${state.forgeZipSummary ? `<div style="margin-top:9px;padding:8px 11px;border-radius:10px;background:#EDE9FE;border:1.5px solid #6D28D9;color:#4C1D95;font-size:12px;font-weight:800">${escHtml(state.forgeZipSummary)}</div>` : ''}
+
+        <!-- Legendary DIY Ticket Toggle -->
+        <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:#FEF3C7;border:2px solid #D97706;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:900;color:#78350F">
+            <input type="checkbox" id="oasis-pethub-use-ticket" ${state.forgeUseTicket && canUseTicket ? 'checked' : ''} ${canUseTicket ? '' : 'disabled'} style="width:17px;height:17px;accent-color:#D97706" />
+            📜 使用传说自制券（100% 必出 SR / SSR 像素神宠 · 当前拥有 ${unlimited ? '∞' : ticketCnt} 张）
+          </label>
+          ${!canUseTicket ? `<button type="button" class="obp-act-btn violet" style="padding:4px 9px;font-size:11.5px" data-ph-action="go-palace-tickets">👑 去圣殿兑换自制券</button>` : ''}
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:flex-end">
+          <button type="button" class="obp-act-btn" id="oasis-pethub-forge-submit" ${state.forgeBusy ? 'disabled' : ''} style="padding:9px 20px;font-size:14px">
+            ${state.forgeBusy ? '🎨 gpt-6.2-sol 正在解析源码与像素精绘…' : '🔮 立即锻造专属像素灵宠'}
+          </button>
+        </div>
+      </div>
+      ${previewCardHtml}
+    `;
+  }
+
+  function buildPetHubStudioTabHtml() {
+    const studio = global.OasisAiCharStudio;
+    const equipped = studio && typeof studio.getEquippedPlayerAvatar === 'function' ? studio.getEquippedPlayerAvatar() : null;
+    const orders = getStudioOrdersSafe();
+
+    const equippedBanner = equipped
+      ? `
+        <div style="margin-bottom:12px;padding:10px 14px;border-radius:14px;background:#ECFDF5;border:2px solid #059669;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="font-size:13px;font-weight:900;color:#064E3B">👑 当前绿洲人物外观已变身为：【${escHtml(equipped.name)}】（全地图像素真身出战中）</div>
+          <button type="button" class="obp-act-btn ghost" data-ph-action="clear-avatar">🐾 恢复标准动物衣橱</button>
+        </div>
+      `
+      : '';
+
+    const orderCards = orders.length
+      ? orders.map(ord => {
+          const urls = (Array.isArray(ord.spriteDataUrls) && ord.spriteDataUrls.length)
+            ? ord.spriteDataUrls
+            : [renderPixelSvgUrlFromSpec(ord.palette, ord.pixelFrames && ord.pixelFrames[0])].filter(Boolean);
+          const isCrafting = ord.status === 'crafting';
+          const remMs = isCrafting ? Math.max(0, Number(ord.readyAtMs || 0) - Date.now()) : 0;
+          const durMs = Math.max(1000, Number(ord.durationMs) || 3600000);
+          const pct = isCrafting ? Math.min(99, Math.max(4, Math.round(((durMs - remMs) / durMs) * 100))) : 100;
+          const hms = studio && typeof studio.formatRemainingHMS === 'function'
+            ? studio.formatRemainingHMS(ord)
+            : '01:00:00';
+          const highlighted = state.focusOrderId && state.focusOrderId === ord.id ? 'outline:3px solid #F59E0B;' : '';
+          return `
+            <div style="padding:12px 14px;border-radius:16px;background:#FFFBEB;border:2px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;${highlighted}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+                  ${urls[0] ? `<img src="${escHtml(urls[0])}" class="obp-pixel-frame" data-obp-anim-urls="${escHtml(JSON.stringify(urls))}" style="width:56px;height:56px;border-radius:12px;border:2px solid #1E1B18;background:#1E1B18;flex-shrink:0" alt="${escHtml(ord.targetName)}"/>` : `<span style="font-size:32px">${escHtml(ord.emoji || '✨')}</span>`}
+                  <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span class="obp-rarity-chip" style="background:${RARITY_THEME.SSR.bg};color:${RARITY_THEME.SSR.fg};border:1.5px solid #1E1B18">SSR 1h高定</span>
+                      <b style="font-size:14.5px;color:#1E1B18">${escHtml(ord.targetName)}</b>
+                      <span style="font-size:11px;padding:1px 7px;border-radius:999px;background:#EDE9FE;color:#4C1D95;font-weight:800">${ord.aiStatus === 'generating' ? '🎨 gpt-6.2-sol 绘制中…' : '✨ gpt-6.2-sol 已精绘'}</span>
+                    </div>
+                    <div style="font-size:11.5px;color:#57534E;margin-top:3px">${escHtml(ord.title || '')}</div>
+                    <div style="margin-top:6px;display:flex;align-items:center;gap:8px">
+                      <div style="flex:1;max-width:220px;height:9px;border-radius:999px;background:#E7E5E4;border:1.5px solid #1E1B18;overflow:hidden">
+                        <div style="width:${pct}%;height:100%;background:${isCrafting ? '#F59E0B' : '#10B981'}"></div>
+                      </div>
+                      <span style="font-size:12px;font-weight:900;color:${isCrafting ? '#B45309' : '#15803D'}" data-char-order-timer="${escHtml(ord.id)}">
+                        ${isCrafting ? `⏳ ${escHtml(hms)}` : '🎉 00:00:00 · 已出炉'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap">
+                  ${isCrafting
+                    ? `<button type="button" class="obp-act-btn" data-ph-accel-order="${escHtml(ord.id)}">⚡ 星光加速立即出炉</button>`
+                    : `
+                      <button type="button" class="obp-act-btn" data-ph-equip-order="${escHtml(ord.id)}">✨ 变身为该人物外观</button>
+                      <button type="button" class="obp-act-btn emerald" data-ph-pet-order="${escHtml(ord.id)}">🐾 设为随行灵宠</button>
+                    `
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div style="padding:18px;border-radius:14px;background:#F5F5F4;border:2px dashed #A8A29E;text-align:center;color:#57534E;font-size:12.5px;font-weight:700">暂无 1 小时深度定制委托～在上方输入任意想要的角色名（或附带 .zip 源码包）即可开启，出炉后还能直接变身为你在绿洲行走的人物形象！</div>`;
+
+    return `
+      ${equippedBanner}
+      <div style="margin-bottom:14px;padding:14px;border-radius:16px;background:#FEFCE8;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18">
+        <div style="font-size:13.5px;font-weight:900;color:#1E1B18">➕ 新建 1 小时 AI 角色深度定制委托（可穿戴为人物真身或设为 SSR 灵宠）</div>
+        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+          <input type="text" id="oasis-pethub-1h-prompt" value="${escHtml(state.studioPromptText)}" maxlength="120" placeholder="输入想变身或定制的角色（如：终结者 T-800 / 五条悟 / 钢铁侠 / 初音未来）…" style="flex:1;min-width:210px;height:38px;padding:0 12px;border-radius:10px;border:2px solid #1E1B18;font-size:13px;font-weight:700;background:#FFFFFF;color:#1E1B18" />
+          <label class="obp-act-btn violet" style="display:inline-flex;align-items:center;gap:4px">
+            📦 附带 .zip 源码
+            <input type="file" id="oasis-pethub-1h-zip" accept=".zip,.py,.js,.mjs,.ts,.tsx,.go,.rs,.java,.md,.json" style="display:none" />
+          </label>
+          <button type="button" class="obp-act-btn" id="oasis-pethub-1h-submit">✨ 开启 1h 定制</button>
+        </div>
+        ${state.studioZipSummary ? `<div style="margin-top:7px;font-size:11.5px;font-weight:800;color:#4C1D95">${escHtml(state.studioZipSummary)}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">${orderCards}</div>
+    `;
+  }
+
+  function renderPetHubModal() {
+    if (typeof document === 'undefined') return;
+    const overlay = document.getElementById(PET_OVERLAY_ID);
+    if (!overlay || overlay.hidden) return;
+
+    const orders = getStudioOrdersSafe();
+    const activeOrdersCnt = orders.filter(o => o && (o.status === 'crafting' || o.status === 'ready')).length;
+
+    let bodyHtml = '';
+    if (state.petHubTab === 'forge') bodyHtml = buildPetHubForgeTabHtml();
+    else if (state.petHubTab === 'studio') bodyHtml = buildPetHubStudioTabHtml();
+    else bodyHtml = buildPetHubDashboardTabHtml();
+
+    overlay.innerHTML = `
+      <div class="obp-modal-shell warm-fox" role="document">
+        <div class="obp-modal-header">
+          <div style="display:flex;align-items:center;gap:10px">
+            ${renderFoxHeadSvg(30)}
+            <div>
+              <div style="font-size:18px;font-weight:900;color:#1E1B18">🦊 灵宠与 AI 角色定制中心</div>
+              <div style="font-size:11.5px;color:#57534E">随行灵宠看板 · 上传 .zip 源码包即刻造宠 · 1小时 AI 人物外观深度定制</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="obp-act-btn ghost" data-ph-action="open-backpack">🎒 我的背包</button>
+            <button type="button" class="obp-act-btn ghost" data-ph-close="1">✕ 关闭</button>
+          </div>
+        </div>
+        <div class="obp-tabs-bar" role="tablist">
+          <button type="button" class="obp-tab-btn ${state.petHubTab === 'dashboard' ? 'active' : ''}" data-ph-tab="dashboard">🐾 我的灵宠看板</button>
+          <button type="button" class="obp-tab-btn ${state.petHubTab === 'forge' ? 'active' : ''}" data-ph-tab="forge">🤖 源码与AI即刻造宠</button>
+          <button type="button" class="obp-tab-btn ${state.petHubTab === 'studio' ? 'active' : ''}" data-ph-tab="studio">⏳ 1小时 AI 角色深度定制 ${activeOrdersCnt > 0 ? `(${activeOrdersCnt})` : ''}</button>
+        </div>
+        <div class="obp-modal-body">
+          ${bodyHtml}
+        </div>
+      </div>
+    `;
+
+    bindPetHubInputs(overlay);
+  }
+
+  function bindPetHubInputs(overlay) {
+    const forgePromptEl = overlay.querySelector('#oasis-pethub-forge-prompt');
+    if (forgePromptEl) {
+      forgePromptEl.addEventListener('input', () => { state.forgePromptText = forgePromptEl.value; });
+      forgePromptEl.addEventListener('keydown', ev => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter' && !ev.isComposing) {
+          ev.preventDefault();
+          runInstantPetForge();
+        }
+      });
+    }
+    const useTicketEl = overlay.querySelector('#oasis-pethub-use-ticket');
+    if (useTicketEl) {
+      useTicketEl.addEventListener('change', () => { state.forgeUseTicket = Boolean(useTicketEl.checked); });
+    }
+    const zipEl = overlay.querySelector('#oasis-pethub-zip-input');
+    if (zipEl) {
+      zipEl.addEventListener('change', async () => {
+        const f = zipEl.files && zipEl.files[0];
+        if (!f) return;
+        const parsed = await extractZipOrSourceFile(f);
+        state.forgeZipBundle = /\.zip$/i.test(f.name || '') ? f : null;
+        state.forgeFileName = f.name || '';
+        state.forgeCodeText = parsed.combinedCode || '';
+        state.forgeZipSummary = parsed.summary || '';
+        if (!state.forgePromptText && parsed.detectedTheme && parsed.detectedTheme.suggestedPrompt) {
+          state.forgePromptText = parsed.detectedTheme.suggestedPrompt;
+        }
+        renderPetHubModal();
+      });
+    }
+    const forgeBtn = overlay.querySelector('#oasis-pethub-forge-submit');
+    if (forgeBtn) {
+      forgeBtn.addEventListener('click', () => runInstantPetForge());
+    }
+
+    const studioPromptEl = overlay.querySelector('#oasis-pethub-1h-prompt');
+    if (studioPromptEl) {
+      studioPromptEl.addEventListener('input', () => { state.studioPromptText = studioPromptEl.value; });
+      studioPromptEl.addEventListener('keydown', ev => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter' && !ev.isComposing) {
+          ev.preventDefault();
+          runStart1hCommission();
+        }
+      });
+    }
+    const studioZipEl = overlay.querySelector('#oasis-pethub-1h-zip');
+    if (studioZipEl) {
+      studioZipEl.addEventListener('change', async () => {
+        const f = studioZipEl.files && studioZipEl.files[0];
+        if (!f) return;
+        const parsed = await extractZipOrSourceFile(f);
+        state.studioZipBundle = /\.zip$/i.test(f.name || '') ? f : null;
+        state.studioFileName = f.name || '';
+        state.studioCodeText = parsed.combinedCode || '';
+        state.studioZipSummary = parsed.summary || '';
+        renderPetHubModal();
+      });
+    }
+    const studioBtn = overlay.querySelector('#oasis-pethub-1h-submit');
+    if (studioBtn) {
+      studioBtn.addEventListener('click', () => runStart1hCommission());
+    }
+  }
+
+  async function runInstantPetForge() {
+    if (state.forgeBusy) return;
+    const rawPrompt = String(state.forgePromptText || '').trim();
+    if (!rawPrompt && !state.forgeCodeText && !state.forgeZipBundle) {
+      showToast('💡 请输入想要的角色/灵宠名称（如「终结者 T-800」），或上传 .zip 源码包！');
+      return;
+    }
+
+    const DS = global.DioramaState;
+    const unlimited = DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited();
+    const ticketCnt = (DS && typeof DS.getLegendaryPetTickets === 'function') ? DS.getLegendaryPetTickets() : 0;
+    const useTicket = Boolean(state.forgeUseTicket && (ticketCnt > 0 || unlimited));
+
+    state.forgeBusy = true;
+    renderPetHubModal();
+
+    try {
+      const cleanPrompt = rawPrompt ? cleanCharacterOrPetNameLocal(rawPrompt, rawPrompt) : '';
+      let forged = null;
+      if (global.DioramaAI && typeof global.DioramaAI.forgeCustomPetFromCode === 'function') {
+        forged = await global.DioramaAI.forgeCustomPetFromCode({
+          promptText: cleanPrompt,
+          codeText: state.forgeCodeText,
+          fileName: state.forgeFileName,
+          zipBundle: state.forgeZipBundle,
+          useLegendaryTicket: useTicket,
+          lang: getLang(),
+        });
+      } else if (global.DioramaEconomy && typeof global.DioramaEconomy.forgeCustomAiPetAction === 'function') {
+        const r = await global.DioramaEconomy.forgeCustomAiPetAction({
+          prompt: cleanPrompt,
+          codeSnippet: state.forgeCodeText,
+          fileName: state.forgeFileName,
+          useLegendaryTicket: useTicket,
+        });
+        forged = r && r.pet ? r.pet : null;
+      }
+
+      if (forged) {
+        forged.name = cleanCharacterOrPetNameLocal(forged.name || cleanPrompt, '星枢神宠');
+        if (useTicket && !unlimited && DS && typeof DS.consumeLegendaryPetTicket === 'function') {
+          DS.consumeLegendaryPetTicket();
+        }
+        deployPetAsActiveCompanion(forged, { silentToast: true });
+        state.lastForgedPet = forged;
+        recordRewardDrop({
+          kind: 'forged_pet',
+          id: forged.id,
+          name: `${forged.name}（${forged.rarity || 'SR'} 灵宠）`,
+          icon: forged.emoji || '🤖',
+          rarity: forged.rarity || 'SR',
+          source: state.forgeFileName ? `📦 源码锻造 (${state.forgeFileName})` : '🤖 AI 造宠工坊',
+        });
+        playUiSfx('reward');
+        showToast(`🎉 锻造成功！【${forged.rarity || 'SR'} · ${forged.name}】已加入灵宠编队并随行出战！`);
+      }
+    } catch (_) {
+      showToast('⚠️ 锻造遇到小波动，请稍后再试～');
+    } finally {
+      state.forgeBusy = false;
+      renderPetHubModal();
+      syncFloatingButtons();
+    }
+  }
+
+  async function runStart1hCommission() {
+    const studio = global.OasisAiCharStudio;
+    const raw = String(state.studioPromptText || '').trim();
+    if (!raw && !state.studioCodeText) {
+      showToast('💡 请输入想定制的人物或角色名（如「终结者 T-800」「钢铁侠」），或上传 .zip 源码包！');
+      return;
+    }
+    if (!studio || typeof studio.startCommission !== 'function') {
+      showToast('⚠️ 1小时角色精雕模块尚未加载');
+      return;
+    }
+    const ord = await studio.startCommission(raw || state.studioFileName.replace(/\.[a-z0-9]+$/i, '') || '星枢英雄', {
+      codeText: state.studioCodeText,
+      fileName: state.studioFileName,
+      zipBundle: state.studioZipBundle,
+    });
+    state.studioPromptText = '';
+    state.studioZipBundle = null;
+    state.studioCodeText = '';
+    state.studioFileName = '';
+    state.studioZipSummary = '';
+    state.focusOrderId = ord ? ord.id : '';
+    playUiSfx('astral');
+    showToast(`✨ 已开启【${ord.targetName}】1小时精雕定制！随时可点击【⚡ 星光加速立即出炉】！`);
+    renderPetHubModal();
+    syncFloatingButtons();
+  }
+
+  function deployPetAsActiveCompanion(petObj, opts = {}) {
+    if (!petObj || typeof petObj !== 'object') return false;
+    const DS = global.DioramaState;
+    try {
+      if (DS && typeof DS.saveCustomAiPet === 'function') {
+        DS.saveCustomAiPet(petObj);
+      } else if (DS && typeof DS.addPetToRoster === 'function') {
+        DS.addPetToRoster(petObj);
+      }
+    } catch (_) {}
+    try {
+      const pga = global.OasisModules && global.OasisModules.PetGardenAI;
+      if (pga && typeof pga.addCustomForgedPet === 'function') {
+        pga.addCustomForgedPet(petObj);
+      }
+      if (pga && typeof pga.setActivePet === 'function') {
+        pga.setActivePet(petObj.id);
+      }
+    } catch (_) {}
+    if (!opts.silentToast) {
+      playUiSfx('reward');
+      showToast(`🦊 已派驻【${petObj.name}】随行出战！`);
+    }
+    syncFloatingButtons();
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Delegated Click Handlers for Both Modals
+  // ---------------------------------------------------------------------------
+  function onBackpackOverlayClick(ev) {
+    const overlay = document.getElementById(BACKPACK_OVERLAY_ID);
+    if (!overlay) return;
+    if (ev.target === overlay || ev.target.closest('[data-bp-close]')) {
+      closeBackpack();
+      return;
+    }
+    const tabBtn = ev.target.closest('[data-bp-tab]');
+    if (tabBtn) {
+      playUiSfx('click');
+      state.backpackTab = tabBtn.getAttribute('data-bp-tab') || 'outfits';
+      renderBackpackModal();
+      return;
+    }
+    const eqOutfitBtn = ev.target.closest('[data-bp-equip-outfit]');
+    if (eqOutfitBtn) {
+      const oid = eqOutfitBtn.getAttribute('data-bp-equip-outfit');
+      if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.clearEquippedPlayerAvatar === 'function') {
+        if (global.OasisAiCharStudio.getEquippedPlayerAvatar()) {
+          global.OasisAiCharStudio.clearEquippedPlayerAvatar();
+        }
+      }
+      if (global.DioramaWardrobe && typeof global.DioramaWardrobe.equipOutfit === 'function') {
+        global.DioramaWardrobe.equipOutfit(oid);
+      } else if (global.DioramaState && typeof global.DioramaState.equipOutfit === 'function') {
+        global.DioramaState.equipOutfit(oid);
+      }
+      playUiSfx('reward');
+      showToast(`✨ 已换上时装【${oid}】！`);
+      renderBackpackModal();
+      return;
+    }
+    const eqCharBtn = ev.target.closest('[data-bp-equip-char]');
+    if (eqCharBtn && global.OasisAiCharStudio?.claimAndEquipAsAvatar) {
+      global.OasisAiCharStudio.claimAndEquipAsAvatar(eqCharBtn.getAttribute('data-bp-equip-char'));
+      renderBackpackModal();
+      return;
+    }
+    const depPetBtn = ev.target.closest('[data-bp-deploy-pet]');
+    if (depPetBtn) {
+      const pid = depPetBtn.getAttribute('data-bp-deploy-pet');
+      const hit = getAggregatedPets().find(x => x.id === pid);
+      if (hit) {
+        deployPetAsActiveCompanion(hit);
+        renderBackpackModal();
+      }
+      return;
+    }
+    const copyBtn = ev.target.closest('[data-bp-copy-code]');
+    if (copyBtn) {
+      const code = copyBtn.getAttribute('data-bp-copy-code') || '';
+      if (global.navigator?.clipboard?.writeText) {
+        global.navigator.clipboard.writeText(code).catch(() => {});
+      }
+      playUiSfx('reward');
+      showToast(`📋 已复制唯一匿名兑换码：${code}`);
+      return;
+    }
+    const tpBtn = ev.target.closest('[data-bp-teleport]');
+    if (tpBtn) {
+      const m = tpBtn.getAttribute('data-bp-teleport');
+      closeBackpack();
+      if (m === 'palace' && global.DioramaUI?.goToStarlightShop) {
+        global.DioramaUI.goToStarlightShop();
+      } else if (global.DioramaUI?.quickTeleport) {
+        global.DioramaUI.quickTeleport(m);
+      }
+      return;
+    }
+    const actBtn = ev.target.closest('[data-bp-action]');
+    if (actBtn) {
+      const act = actBtn.getAttribute('data-bp-action');
+      if (act === 'clear-custom-avatar') {
+        global.OasisAiCharStudio?.clearEquippedPlayerAvatar?.();
+        renderBackpackModal();
+      } else if (act === 'open-full-wardrobe') {
+        closeBackpack();
+        global.DioramaUI?.openInstantWardrobe?.();
+      } else if (act === 'open-gacha') {
+        closeBackpack();
+        if (global.DioramaUI?.openStarlightGacha) global.DioramaUI.openStarlightGacha();
+        else global.OasisModules?.GachaCinema?.openHallModal?.();
+      } else if (act === 'open-palace-all' || act === 'open-palace-outfits' || act === 'open-palace-tickets' || act === 'open-palace-physical') {
+        const tabMap = {
+          'open-palace-all': 'all',
+          'open-palace-outfits': 'outfits',
+          'open-palace-tickets': 'tickets',
+          'open-palace-physical': 'physical',
+        };
+        closeBackpack();
+        if (global.DioramaEconomy?.openGachaStoreModal) {
+          global.DioramaEconomy.openGachaStoreModal({ tab: tabMap[act] || 'all' });
+        } else {
+          global.DioramaUI?.goToStarlightShop?.({ tab: tabMap[act] || 'all' });
+        }
+      } else if (act === 'open-studio') {
+        closeBackpack();
+        openPetHub('studio');
+      } else if (act === 'open-pet-forge' || act === 'use-legendary-ticket') {
+        closeBackpack();
+        state.forgeUseTicket = act === 'use-legendary-ticket';
+        openPetHub('forge');
+      } else if (act === 'go-neighbor-raid') {
+        closeBackpack();
+        global.DioramaUI?.quickTeleport?.('neighbor');
+      } else if (act === 'go-workshop') {
+        closeBackpack();
+        global.DioramaUI?.quickTeleport?.('workshop');
+      } else if (act === 'use-decoy-potion') {
+        closeBackpack();
+        global.DioramaUI?.triggerDecoyPotion?.();
+      } else if (act === 'toggle-focus') {
+        global.DioramaUI?.toggleFocus?.();
+      } else if (act === 'export-backup') {
+        global.DioramaUI?.exportSaveBackup?.();
+      } else if (act === 'toggle-mute') {
+        global.DioramaUI?.toggleAudioMute?.();
+      }
+    }
+  }
+
+  async function onPetHubOverlayClick(ev) {
+    const overlay = document.getElementById(PET_OVERLAY_ID);
+    if (!overlay) return;
+    if (ev.target === overlay || ev.target.closest('[data-ph-close]')) {
+      closePetHub();
+      return;
+    }
+    const tabBtn = ev.target.closest('[data-ph-tab]');
+    if (tabBtn) {
+      playUiSfx('click');
+      state.petHubTab = normalizePetHubTab(tabBtn.getAttribute('data-ph-tab'));
+      renderPetHubModal();
+      return;
+    }
+    const presetBtn = ev.target.closest('[data-ph-preset]');
+    if (presetBtn) {
+      state.forgePromptText = presetBtn.getAttribute('data-ph-preset') || '';
+      renderPetHubModal();
+      return;
+    }
+    const selPetBtn = ev.target.closest('[data-ph-select-pet]');
+    if (selPetBtn) {
+      const pid = selPetBtn.getAttribute('data-ph-select-pet');
+      const hit = getAggregatedPets().find(x => x.id === pid);
+      if (hit) {
+        deployPetAsActiveCompanion(hit);
+        renderPetHubModal();
+      }
+      return;
+    }
+    if (ev.target.closest('[data-ph-deploy-forged]') && state.lastForgedPet) {
+      deployPetAsActiveCompanion(state.lastForgedPet);
+      state.petHubTab = 'dashboard';
+      renderPetHubModal();
+      return;
+    }
+    const accelBtn = ev.target.closest('[data-ph-accel-order]');
+    if (accelBtn && global.OasisAiCharStudio?.accelerateOrderNow) {
+      const oid = accelBtn.getAttribute('data-ph-accel-order');
+      accelBtn.disabled = true;
+      accelBtn.textContent = '⚡ 正在加速出炉…';
+      await global.OasisAiCharStudio.accelerateOrderNow(oid);
+      renderPetHubModal();
+      syncFloatingButtons();
+      return;
+    }
+    const eqOrdBtn = ev.target.closest('[data-ph-equip-order]');
+    if (eqOrdBtn && global.OasisAiCharStudio?.claimAndEquipAsAvatar) {
+      global.OasisAiCharStudio.claimAndEquipAsAvatar(eqOrdBtn.getAttribute('data-ph-equip-order'));
+      renderPetHubModal();
+      syncFloatingButtons();
+      return;
+    }
+    const petOrdBtn = ev.target.closest('[data-ph-pet-order]');
+    if (petOrdBtn && global.OasisAiCharStudio?.claimAndDeployAsPet) {
+      global.OasisAiCharStudio.claimAndDeployAsPet(petOrdBtn.getAttribute('data-ph-pet-order'));
+      renderPetHubModal();
+      syncFloatingButtons();
+      return;
+    }
+    const actBtn = ev.target.closest('[data-ph-action]');
+    if (actBtn) {
+      const act = actBtn.getAttribute('data-ph-action');
+      if (act === 'open-backpack') {
+        closePetHub();
+        openBackpack();
+      } else if (act === 'go-neighbor') {
+        closePetHub();
+        global.DioramaUI?.quickTeleport?.('neighbor');
+      } else if (act === 'go-palace-tickets') {
+        closePetHub();
+        if (global.DioramaEconomy?.openGachaStoreModal) {
+          global.DioramaEconomy.openGachaStoreModal({ tab: 'tickets' });
+        }
+      } else if (act === 'clear-avatar') {
+        global.OasisAiCharStudio?.clearEquippedPlayerAvatar?.();
+        renderPetHubModal();
+      } else if (act === 'feed-pet') {
+        const DS = global.DioramaState;
+        const dew = Number(DS?.state?.materials?.dew) || 0;
+        const unlimited = DS && typeof DS.isStarlightUnlimited === 'function' && DS.isStarlightUnlimited();
+        if (!unlimited && dew < 1) {
+          showToast('💧 清晨露水不足 1 滴～去世界树祈愿或本部门果园收获露水再来投喂吧！');
+          return;
+        }
+        if (!unlimited && DS?.state?.materials) DS.state.materials.dew = Math.max(0, dew - 1);
+        const pets = getAggregatedPets();
+        const active = pets[0];
+        if (active) {
+          const nextLv = Math.min(30, (Number(active.level) || 1) + 1);
+          const updated = Object.assign({}, active, { level: nextLv, exp: 0 });
+          deployPetAsActiveCompanion(updated, { silentToast: true });
+          playUiSfx('reward');
+          showToast(`🍖 投喂成功！【${updated.name}】升至 Lv.${nextLv}，战力大幅跃升！`);
+          renderPetHubModal();
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Public Open / Close / Toggle Controllers
+  // ---------------------------------------------------------------------------
+  function normalizeBackpackTab(tab) {
+    const t = String(tab || '').toLowerCase().trim();
+    if (t === 'pets' || t === 'pet') return 'pets';
+    if (t === 'vouchers' || t === 'tickets' || t === 'wallet' || t === 'codes') return 'vouchers';
+    if (t === 'materials' || t === 'mats' || t === 'drops' || t === 'recent') return 'materials';
+    return 'outfits';
+  }
+
+  function normalizePetHubTab(tab) {
+    const t = String(tab || '').toLowerCase().trim();
+    if (t === 'forge' || t === 'code' || t === 'zip' || t === 'ai_forge') return 'forge';
+    if (t === 'studio' || t === 'custom_1h' || t === '1h' || t === 'orders') return 'studio';
+    return 'dashboard';
+  }
+
+  function openBackpack(tabOrEvent) {
+    ensureFloatingButtons();
+    closePetHub();
+    try {
+      global.DioramaUI?.closePopovers?.();
+      document.getElementById('bag-popover')?.classList.remove('show');
+    } catch (_) {}
+    if (typeof tabOrEvent === 'string' && tabOrEvent) {
+      state.backpackTab = normalizeBackpackTab(tabOrEvent);
+    } else if (tabOrEvent && typeof tabOrEvent === 'object' && typeof tabOrEvent.tab === 'string') {
+      state.backpackTab = normalizeBackpackTab(tabOrEvent.tab);
+    }
+    state.backpackOpen = true;
+    clearUnreadCount();
+    const overlay = document.getElementById(BACKPACK_OVERLAY_ID);
+    if (overlay) {
+      overlay.hidden = false;
+      renderBackpackModal();
+    }
+    playUiSfx('click');
+    return true;
+  }
+
+  function closeBackpack() {
+    state.backpackOpen = false;
+    if (typeof document !== 'undefined') {
+      const overlay = document.getElementById(BACKPACK_OVERLAY_ID);
+      if (overlay) overlay.hidden = true;
+    }
+    return true;
+  }
+
+  function toggleBackpack(evOrTab) {
+    if (evOrTab && typeof evOrTab.stopPropagation === 'function') evOrTab.stopPropagation();
+    if (state.backpackOpen) return closeBackpack();
+    return openBackpack(typeof evOrTab === 'string' ? evOrTab : undefined);
+  }
+
+  function openPetHub(tabOrOpts, focusOrderId) {
+    ensureFloatingButtons();
+    closeBackpack();
+    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    if (typeof tabOrOpts === 'string' && tabOrOpts) {
+      state.petHubTab = normalizePetHubTab(tabOrOpts);
+    } else if (tabOrOpts && typeof tabOrOpts === 'object') {
+      if (tabOrOpts.tab) state.petHubTab = normalizePetHubTab(tabOrOpts.tab);
+      if (tabOrOpts.useTicket != null) state.forgeUseTicket = Boolean(tabOrOpts.useTicket);
+      if (tabOrOpts.focusOrderId) state.focusOrderId = String(tabOrOpts.focusOrderId);
+    }
+    if (focusOrderId) state.focusOrderId = String(focusOrderId);
+    state.petHubOpen = true;
+    const overlay = document.getElementById(PET_OVERLAY_ID);
+    if (overlay) {
+      overlay.hidden = false;
+      renderPetHubModal();
+    }
+    playUiSfx('click');
+    return true;
+  }
+
+  function closePetHub() {
+    state.petHubOpen = false;
+    if (typeof document !== 'undefined') {
+      const overlay = document.getElementById(PET_OVERLAY_ID);
+      if (overlay) overlay.hidden = true;
+    }
+    return true;
+  }
+
+  function togglePetHub(evOrTab) {
+    if (evOrTab && typeof evOrTab.stopPropagation === 'function') evOrTab.stopPropagation();
+    if (state.petHubOpen) return closePetHub();
+    return openPetHub(typeof evOrTab === 'string' ? evOrTab : undefined);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Global Event Subscriptions, [B] / [Esc] Shortcuts & 2-Frame Pixel Animator
+  // ---------------------------------------------------------------------------
+  function stepSpriteAnimationsAndBadges() {
+    state.pixelAnimFrame = (state.pixelAnimFrame + 1) % 2;
+    syncFloatingButtons();
+    if (typeof document === 'undefined') return;
+    if (!state.backpackOpen && !state.petHubOpen) return;
+    const imgs = document.querySelectorAll('img[data-obp-anim-urls]');
+    for (let i = 0; i < imgs.length; i++) {
+      const img = imgs[i];
+      try {
+        const urls = JSON.parse(img.getAttribute('data-obp-anim-urls') || '[]');
+        if (Array.isArray(urls) && urls.length > 1) {
+          const nextSrc = urls[state.pixelAnimFrame % urls.length];
+          if (nextSrc && img.getAttribute('src') !== nextSrc) {
+            img.setAttribute('src', nextSrc);
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  function bindEventsOnce() {
+    if (state.initialized) return;
+    state.initialized = true;
+
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('oasis:gacha-rewards-claimed', ev => {
+        const items = ev && ev.detail && ev.detail.items;
+        if (Array.isArray(items)) recordGachaBatch(items);
+      });
+      global.addEventListener('oasis:reward-dropped', ev => {
+        const d = (ev && ev.detail) || {};
+        recordRewardDrop({
+          kind: d.kind || 'commission',
+          id: d.orderId || d.id || '',
+          name: d.name ? `${d.name}（已出炉可领取）` : '专属定制奖励已出炉',
+          icon: '🎨',
+          rarity: d.rarity || 'SSR',
+          source: '⏳ 1小时角色工坊',
+        });
+        syncFloatingButtons();
+      });
+      global.addEventListener('oasis:char-orders-updated', () => {
+        syncFloatingButtons();
+        if (state.petHubOpen && state.petHubTab === 'studio') renderPetHubModal();
+        if (state.backpackOpen && state.backpackTab === 'outfits') renderBackpackModal();
+      });
+      global.addEventListener('oasis:custom-avatar-changed', () => {
+        if (state.backpackOpen) renderBackpackModal();
+        if (state.petHubOpen) renderPetHubModal();
+      });
+      global.addEventListener('oasis:pet-roster-updated', () => {
+        syncFloatingButtons();
+        if (state.backpackOpen && state.backpackTab === 'pets') renderBackpackModal();
+        if (state.petHubOpen && state.petHubTab === 'dashboard') renderPetHubModal();
+      });
+      global.addEventListener('keydown', ev => {
+        if (!ev || ev.defaultPrevented) return;
+        const tag = (ev.target && ev.target.tagName) ? String(ev.target.tagName).toUpperCase() : '';
+        const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(ev.target && ev.target.isContentEditable);
+        if (ev.key === 'Escape') {
+          if (state.backpackOpen) {
+            ev.stopPropagation();
+            closeBackpack();
+          } else if (state.petHubOpen) {
+            ev.stopPropagation();
+            closePetHub();
+          }
+          return;
+        }
+        if (!inInput && !ev.metaKey && !ev.ctrlKey && !ev.altKey && (ev.key === 'b' || ev.key === 'B')) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          toggleBackpack();
+        }
+      }, true);
+    }
+
+    const hookDioramaState = () => {
+      const DS = global.DioramaState;
+      if (!DS || typeof DS.on !== 'function' || DS._oasisBpSubscribed) return;
+      DS._oasisBpSubscribed = true;
+      DS.on('voucher:added', v => {
+        if (v) {
+          recordRewardDrop({
+            dedupeKey: `voucher:${v.code || v.id || ''}`,
+            kind: 'voucher',
+            id: v.id || v.goodId || '',
+            name: v.name || '实物好礼匿名兑换券',
+            icon: v.icon || '🎁',
+            rarity: 'SSR',
+            code: v.code || '',
+            source: '👑 皇室兑奖圣殿',
+          });
+        }
+      });
+      DS.on('wardrobe:unlocked', info => {
+        const oid = typeof info === 'string' ? info : (info && (info.outfitId || info.id));
+        if (!oid) return;
+        const ssrHit = LEGENDARY_SSR_OUTFIT_CATALOG.find(x => x.id === oid);
+        if (ssrHit) {
+          recordRewardDrop({
+            dedupeKey: `outfit:${oid}`,
+            kind: 'legendary_outfit',
+            id: oid,
+            name: ssrHit.nameZh,
+            icon: ssrHit.icon,
+            rarity: 'SSR',
+            source: '👑 传说神装解锁',
+          });
+        }
+      });
+      DS.on('gacha:legendaryTicketChanged', payload => {
+        if (payload && Number(payload.delta) > 0) {
+          recordRewardDrop({
+            kind: 'legendary_pet_ticket',
+            id: 'legendary_pet_ticket',
+            name: '📜 传说级 SR/SSR 宠物自制券',
+            icon: '📜',
+            rarity: 'SSR',
+            count: Number(payload.delta) || 1,
+            source: '👑 星光圣殿契约',
+          });
+        }
+        syncFloatingButtons();
+      });
+      DS.on('i18n:changed', () => syncFloatingButtons());
+    };
+
+    hookDioramaState();
+
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          ensureFloatingButtons();
+          hookDioramaState();
+        });
+      } else {
+        ensureFloatingButtons();
+      }
+    }
+
+    if (!state.uiTickerId && typeof setInterval === 'function') {
+      state.uiTickerId = setInterval(stepSpriteAnimationsAndBadges, 600);
+      if (state.uiTickerId && typeof state.uiTickerId.unref === 'function') {
+        state.uiTickerId.unref();
+      }
+    }
+  }
+
+  function init() {
+    bindEventsOnce();
+    ensureFloatingButtons();
+    return OasisBackpackUI;
+  }
+
+  bindEventsOnce();
+
+  const OasisBackpackUI = {
+    NAME: MODULE_NAME,
+    VERSION,
+    BACKPACK_FAB_ID,
+    BACKPACK_BADGE_ID,
+    BACKPACK_OVERLAY_ID,
+    PET_FAB_ID,
+    PET_OVERLAY_ID,
+    LEGENDARY_SSR_OUTFIT_CATALOG,
+    init,
+    openBackpack,
+    closeBackpack,
+    toggleBackpack,
+    isBackpackOpen: () => Boolean(state.backpackOpen),
+    openPetHub,
+    closePetHub,
+    togglePetHub,
+    isPetHubOpen: () => Boolean(state.petHubOpen),
+    recordRewardDrop,
+    recordGachaBatch,
+    getRecentDrops: () => loadRecentDrops().slice(),
+    getUnreadCount,
+    clearUnreadCount,
+    getAggregatedPets,
+    getAggregatedVouchers,
+    cleanCharacterOrPetNameLocal,
+    syncFloatingButtons,
+  };
+
+  global.OasisBackpackUI = OasisBackpackUI;
+  global.OasisModules = global.OasisModules || {};
+  global.OasisModules.BackpackUI = OasisBackpackUI;
+  global.OasisModules.OasisBackpackUI = OasisBackpackUI;
+  if (typeof global.OasisModules.register === 'function') {
+    try { global.OasisModules.register(MODULE_NAME, OasisBackpackUI); } catch (_) {}
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = OasisBackpackUI;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

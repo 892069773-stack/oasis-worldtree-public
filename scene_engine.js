@@ -271,6 +271,9 @@
   // v32.6 2.58x Expanded Panoramic Country Courtyards (`2200x1240` world area vs `1376x768` = 2.58x!)
   const COURTYARD_WORLD_W = 2200;
   const COURTYARD_WORLD_H = 1240;
+  // v33.1 2.0x Panoramic Royal Starlight Palace Hall (`2752x1536` world dimensions!)
+  const PALACE_WORLD_W = 2752;
+  const PALACE_WORLD_H = 1536;
   const COURTYARD_THEMES_4 = Object.freeze({
     cn: Object.freeze({
       id: 'cn',
@@ -1012,7 +1015,7 @@
     gallery:              'maps/map_gallery.webp?v=33.0',
     gallery_futuristic:   'maps/map_gallery_futuristic.webp?v=31.0',
     gallery_pizza_museum: 'maps/map_gallery_pizza_museum.webp?v=31.0',
-    palace:               'maps/map_palace.webp?v=23',
+    palace:               'maps/map_palace.webp?v=33.1',
     sanctuary:            'maps/map_sanctuary.webp?v=31.0',
     sanctuary_withered:   'maps/map_sanctuary_withered.webp?v=32.1',
     sanctuary_frozen:     'maps/map_sanctuary_frozen.webp?v=32.1',
@@ -1033,7 +1036,7 @@
     dept_farm_11:         'maps/dept_farm_11.webp',
   };
 
-  // v32.6 Top Skill Museum Sub-Galleries (`gallery_pizza`, `gallery_architect`, `gallery_prod`, `gallery_biz`)
+  // v32.6 GPD Top Skill Museum Sub-Galleries (`gallery_pizza`, `gallery_architect`, `gallery_prod`, `gallery_biz`)
   const GALLERY_TILE_SLOTS = Object.freeze([0.135, 0.378, 0.622, 0.865]);
   const GALLERY_SUB_WINGS = Object.freeze({
     gallery_pizza: Object.freeze({
@@ -1043,9 +1046,9 @@
       shortZh: '披萨共创馆',
       shortEn: 'Pizza Co-Creation Wing',
       shortJa: 'ピザ共創館',
-      titleZh: '🍕 披萨共创馆 · Top Skill',
-      titleEn: '🍕 Pizza Co-Creation Wing · Top Skill',
-      titleJa: '🍕 ピザ共創館・Top Skill',
+      titleZh: '🍕 披萨共创馆 · GPD Top Skill',
+      titleEn: '🍕 Pizza Co-Creation Wing · GPD Top Skill',
+      titleJa: '🍕 ピザ共創館・GPD Top Skill',
       bgKey: 'gallery_pizza_museum',
       bg: 'maps/map_gallery_pizza_museum.webp?v=31.0',
       tintRgba: 'rgba(249, 115, 22, 0.06)',
@@ -1061,9 +1064,9 @@
       shortZh: '技术架构馆',
       shortEn: 'Architecture Wing',
       shortJa: '技術アーキ館',
-      titleZh: '🏗️ 技术架构馆 · Top Skill',
-      titleEn: '🏗️ Architecture Wing · Top Skill',
-      titleJa: '🏗️ 技術アーキ館・Top Skill',
+      titleZh: '🏗️ 技术架构馆 · GPD Top Skill',
+      titleEn: '🏗️ Architecture Wing · GPD Top Skill',
+      titleJa: '🏗️ 技術アーキ館・GPD Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(56, 189, 248, 0.09)',
@@ -1079,9 +1082,9 @@
       shortZh: '产品创造馆',
       shortEn: 'Product Wing',
       shortJa: 'プロダクト館',
-      titleZh: '🚀 产品创造馆 · Top Skill',
-      titleEn: '🚀 Product Wing · Top Skill',
-      titleJa: '🚀 プロダクト館・Top Skill',
+      titleZh: '🚀 产品创造馆 · GPD Top Skill',
+      titleEn: '🚀 Product Wing · GPD Top Skill',
+      titleJa: '🚀 プロダクト館・GPD Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(168, 85, 247, 0.09)',
@@ -1097,9 +1100,9 @@
       shortZh: '业务增长馆',
       shortEn: 'Growth Wing',
       shortJa: 'グロース館',
-      titleZh: '📈 业务增长馆 · Top Skill',
-      titleEn: '📈 Growth Wing · Top Skill',
-      titleJa: '📈 グロース館・Top Skill',
+      titleZh: '📈 业务增长馆 · GPD Top Skill',
+      titleEn: '📈 Growth Wing · GPD Top Skill',
+      titleJa: '📈 グロース館・GPD Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(16, 185, 129, 0.09)',
@@ -1223,6 +1226,9 @@
     if (m === 'courtyard') {
       return COURTYARD_WORLD_W;
     }
+    if (m === 'palace') {
+      return PALACE_WORLD_W;
+    }
     if (isGallerySubMap(m)) {
       return MAP_W * getGalleryWingTiles(m);
     }
@@ -1233,6 +1239,9 @@
     const m = mapIdOpt || getState()?.currentMap || 'studio';
     if (m === 'courtyard') {
       return COURTYARD_WORLD_H;
+    }
+    if (m === 'palace') {
+      return PALACE_WORLD_H;
     }
     return MAP_H;
   }
@@ -2271,7 +2280,7 @@
     pizza_kitchen:     Object.freeze({ minX: 0.120, maxX: 0.880, minY: 0.360, maxY: 0.900 }),
     workshop:          Object.freeze({ minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 }),
     sanctuary:         Object.freeze({ minX: 0.085, maxX: 0.915, minY: 0.380, maxY: 0.935 }),
-    palace:            Object.freeze({ minX: 0.160, maxX: 0.840, minY: 0.330, maxY: 0.915 }),
+    palace:            Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 }),
     gallery:           Object.freeze({ minX: 0.110, maxX: 0.890, minY: 0.425, maxY: 0.895 }),
     gallery_pizza:     Object.freeze({ minX: 0.030, maxX: 0.970, minY: 0.580, maxY: 0.900 }),
     gallery_architect: Object.freeze({ minX: 0.030, maxX: 0.970, minY: 0.580, maxY: 0.900 }),
@@ -2302,6 +2311,7 @@
     return global.OasisModules?.Pathfinder?.GACHA_WALK_GEOM || FALLBACK_GACHA_WALK_GEOM;
   }
   function getMapOuterBounds(mapId) {
+    if (mapId === 'palace') return FALLBACK_MAP_OUTER_BOUNDS.palace;
     const tbl = global.OasisModules?.Pathfinder?.MAP_OUTER_BOUNDS || FALLBACK_MAP_OUTER_BOUNDS;
     return tbl[mapId] || tbl.studio || FALLBACK_MAP_OUTER_BOUNDS.studio;
   }
@@ -2897,6 +2907,17 @@
       return wps;
     }
 
+    if (mapId === 'palace' && !isAstral) {
+      const wps = [];
+      const midX = (fx + goal.x) * 0.5;
+      const midY = (fy + goal.y) * 0.5;
+      if (Math.hypot((midX - 0.500) / 0.078, (midY - 0.295) / 0.052) < 1.0) {
+        wps.push({ x: fx < 0.5 ? 0.410 : 0.590, y: 0.365 });
+      }
+      wps.push({ x: goal.x, y: goal.y });
+      return wps;
+    }
+
     if (!isAstral && global.OasisModules && global.OasisModules.Pathfinder && typeof global.OasisModules.Pathfinder.findSmoothPath === 'function') {
       const aStarPts = global.OasisModules.Pathfinder.findSmoothPath(mapId, fx, fy, goal.x, goal.y, {
         isAstral: false,
@@ -2999,18 +3020,18 @@
 
     const mvp = isMvpMode();
 
-    // 1A. Ensure `gallery` (`🏆 Top Skill` in MVP: 3 Centered Role TOP 1 + 3 Architectural Sub-Gallery Wings)
+    // 1A. Ensure `gallery` (`🏆 GPD Top Skill` in MVP: 3 Centered Role TOP 1 + 3 Architectural Sub-Gallery Wings)
     if (!ds.MAPS.gallery) {
       ds.MAPS.gallery = {
         id: 'gallery',
         bg: 'maps/map_gallery.webp?v=33.0',
         icon: mvp ? '🏆' : '🏛️',
-        shortZh: mvp ? 'Top Skill' : '知识画廊',
-        shortEn: mvp ? 'Top Skill' : 'Knowledge Gallery',
-        shortJa: mvp ? 'Top Skill' : 'ナレッジギャラリー',
-        titleZh: mvp ? '🏆 Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆',
-        titleEn: mvp ? '🏆 Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings',
-        titleJa: mvp ? '🏆 Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー',
+        shortZh: mvp ? 'GPD Top Skill' : '知识画廊',
+        shortEn: mvp ? 'GPD Top Skill' : 'Knowledge Gallery',
+        shortJa: mvp ? 'GPD Top Skill' : 'ナレッジギャラリー',
+        titleZh: mvp ? '🏆 GPD Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆',
+        titleEn: mvp ? '🏆 GPD Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings',
+        titleJa: mvp ? '🏆 GPD Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー',
         subtitleZh: mvp ? '点击中央 3 座大理石 TOP 1 展台，或步入北侧 3 座拱门展馆直接逛展复用' : '中央 4 座巅峰 TOP 1 精品 · 推门步入四大未来科技长廊展馆',
         subtitleEn: mvp ? 'Click 3 Marble TOP 1 Pedestals or Walk Through the 3 North Archways' : '4 Pinnacle TOP 1 Pedestals · 4 Futuristic Museum Wings',
         curatorPos: mvp
@@ -3024,12 +3045,12 @@
     }
     ds.MAPS.gallery.bg = 'maps/map_gallery.webp?v=33.0';
     ds.MAPS.gallery.icon = mvp ? '🏆' : '🏛️';
-    ds.MAPS.gallery.shortZh = mvp ? 'Top Skill' : '知识画廊';
-    ds.MAPS.gallery.shortEn = mvp ? 'Top Skill' : 'Knowledge Gallery';
-    ds.MAPS.gallery.shortJa = mvp ? 'Top Skill' : 'ナレッジギャラリー';
-    ds.MAPS.gallery.titleZh = mvp ? '🏆 Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆';
-    ds.MAPS.gallery.titleEn = mvp ? '🏆 Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings';
-    ds.MAPS.gallery.titleJa = mvp ? '🏆 Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー';
+    ds.MAPS.gallery.shortZh = mvp ? 'GPD Top Skill' : '知识画廊';
+    ds.MAPS.gallery.shortEn = mvp ? 'GPD Top Skill' : 'Knowledge Gallery';
+    ds.MAPS.gallery.shortJa = mvp ? 'GPD Top Skill' : 'ナレッジギャラリー';
+    ds.MAPS.gallery.titleZh = mvp ? '🏆 GPD Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆';
+    ds.MAPS.gallery.titleEn = mvp ? '🏆 GPD Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings';
+    ds.MAPS.gallery.titleJa = mvp ? '🏆 GPD Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー';
     ds.MAPS.gallery.subtitleZh = mvp ? '点击中央 3 座大理石 TOP 1 展台，或步入北侧 3 座拱门展馆直接逛展复用' : '中央 4 座巅峰 TOP 1 精品 · 推门步入四大未来科技长廊展馆';
     ds.MAPS.gallery.curatorPos = mvp
       ? { x: 0.145, y: 0.650, standPos: { x: 0.215, y: 0.680 }, r: 0.100 }
@@ -3083,9 +3104,9 @@
             y: 0.730,
             r: 0.048,
             targetSpawn: { x: activeWing.standX, y: activeWing.standY },
-            labelZh: mvp ? '🚪 返回 Top Skill 主厅' : '🚪 返回知识画廊大厅',
-            labelEn: '🚪 Back to Top Skill Hall',
-            labelJa: '🚪 Top Skill ホールへ戻る',
+            labelZh: mvp ? '🚪 返回 GPD Top Skill 主厅' : '🚪 返回知识画廊大厅',
+            labelEn: '🚪 Back to GPD Top Skill Hall',
+            labelJa: '🚪 GPD Top Skill ホールへ戻る',
             color: wing.glowHex,
             vfx: 'return_arch',
           },
@@ -3093,41 +3114,59 @@
       };
     });
 
-    // 1B. Ensure `palace` (`🎁 星光兑换`) map metadata exists & South exit leads smoothly to `studio` South Gate `(0.500, 0.785)`
+    // 1B. Ensure `palace` (`👑 皇室星辉兑奖圣殿`, 2.0x Panoramic Hall) map metadata exists
     if (!ds.MAPS.palace) {
       ds.MAPS.palace = {
         id: 'palace',
-        bg: 'maps/map_palace.webp',
-        icon: mvp ? '🎁' : '👑',
-        shortZh: mvp ? '星光兑换' : '礼遇殿',
-        shortEn: mvp ? 'Starlight Exchange' : 'Royal Palace',
-        titleZh: mvp ? '🎁 星光兑换 · 实物好礼商城' : '皇家星光礼遇殿 · 四档心愿商城',
-        titleEn: mvp ? '🎁 Starlight Exchange · Rewards Store' : 'Royal Starlight Palace · 4-Tier Reward Hall',
-        subtitleZh: '用日常星光免费兑换咖啡券、星光萌宠周边、机械键盘与旗舰降噪耳机',
-        subtitleEn: 'Redeem Starlight for Coffee Vouchers, Merch & Flagship Rewards',
-        conciergePos: { x: 0.500, y: 0.355, standPos: { x: 0.500, y: 0.435 }, r: 0.105 },
-        defaultSpawn: { x: 0.500, y: 0.680 },
-        walkBounds: { minX: 0.18, maxX: 0.82, minY: 0.38, maxY: 0.88 },
+        bg: 'maps/map_palace.webp?v=33.1',
+        worldScale: 2.0,
+        worldWidth: PALACE_WORLD_W,
+        worldHeight: PALACE_WORLD_H,
+        icon: '👑',
+        shortZh: '星光兑换',
+        shortEn: 'Royal Starlight Treasury',
+        titleZh: '👑 皇室星辉兑奖圣殿 · 实物豪礼与传说臻品',
+        titleEn: '👑 Royal Starlight Treasury · Gifts, Scrolls & Legendary Outfits',
+        subtitleZh: '2.0x 超大恢弘皇室珍宝殿堂 · 可兑现实实物豪礼、📜 传说 SR/SSR 宠物自制券与 👑 5★ 全图特效神装',
+        subtitleEn: 'Grand Panoramic Royal Treasury · Redeem Physical Gifts, Legendary Pet Scrolls & 5★ Outfits',
+        conciergePos: { x: 0.500, y: 0.300, standPos: { x: 0.500, y: 0.375 }, r: 0.115 },
+        legendaryOutfitsPos: { x: 0.200, y: 0.480, standPos: { x: 0.265, y: 0.525 }, r: 0.110 },
+        petScrollVaultPos: { x: 0.800, y: 0.480, standPos: { x: 0.735, y: 0.525 }, r: 0.110 },
+        defaultSpawn: { x: 0.500, y: 0.760 },
+        walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 },
         portals: [],
       };
     }
-    ds.MAPS.palace.icon = mvp ? '🎁' : '👑';
-    ds.MAPS.palace.shortZh = mvp ? '星光兑换' : '礼遇殿';
-    ds.MAPS.palace.titleZh = mvp ? '🎁 星光兑换 · 实物好礼商城' : '皇家星光礼遇殿 · 四档心愿商城';
-    ds.MAPS.palace.subtitleZh = '用日常星光免费兑换咖啡券、星光萌宠周边、机械键盘与旗舰降噪耳机';
-    ds.MAPS.palace.subtitleEn = 'Redeem Starlight for Coffee Vouchers, Merch & Flagship Rewards';
-    ds.MAPS.palace.defaultSpawn = { x: 0.500, y: 0.680 };
+    ds.MAPS.palace.bg = 'maps/map_palace.webp?v=33.1';
+    ds.MAPS.palace.worldScale = 2.0;
+    ds.MAPS.palace.worldWidth = PALACE_WORLD_W;
+    ds.MAPS.palace.worldHeight = PALACE_WORLD_H;
+    ds.MAPS.palace.icon = '👑';
+    ds.MAPS.palace.shortZh = '星光兑换';
+    ds.MAPS.palace.shortEn = 'Royal Starlight Treasury';
+    ds.MAPS.palace.titleZh = '👑 皇室星辉兑奖圣殿 · 实物豪礼与传说臻品';
+    ds.MAPS.palace.titleEn = '👑 Royal Starlight Treasury · Gifts, Scrolls & Legendary Outfits';
+    ds.MAPS.palace.subtitleZh = '2.0x 超大恢弘皇室珍宝殿堂 · 可兑现实实物豪礼、📜 传说 SR/SSR 宠物自制券与 👑 5★ 全图特效神装';
+    ds.MAPS.palace.subtitleEn = 'Grand Panoramic Royal Treasury · Redeem Physical Gifts, Legendary Pet Scrolls & 5★ Outfits';
+    ds.MAPS.palace.conciergePos = { x: 0.500, y: 0.300, standPos: { x: 0.500, y: 0.375 }, r: 0.115 };
+    ds.MAPS.palace.legendaryOutfitsPos = { x: 0.200, y: 0.480, standPos: { x: 0.265, y: 0.525 }, r: 0.110 };
+    ds.MAPS.palace.petScrollVaultPos = { x: 0.800, y: 0.480, standPos: { x: 0.735, y: 0.525 }, r: 0.110 };
+    ds.MAPS.palace.defaultSpawn = { x: 0.500, y: 0.760 };
+    ds.MAPS.palace.walkBounds = { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 };
     ds.MAPS.palace.portals = [
       {
-        id: mvp ? 'portal_palace_to_plaza' : 'portal_palace_to_studio',
+        id: 'portal_palace_to_plaza',
         to: mvp ? 'plaza' : 'studio',
         dir: 'S',
         x: 0.500,
-        y: 0.865,
-        r: 0.078,
+        y: 0.900,
+        standX: 0.500,
+        standY: 0.820,
+        r: 0.085,
         targetSpawn: mvp ? { x: 0.500, y: 0.660 } : { x: 0.500, y: 0.785 },
-        labelZh: mvp ? '🚪 回广场' : '🚪 回大厅',
-        labelEn: mvp ? '🚪 Back to Plaza' : '🚪 Office Hall',
+        labelZh: '🏛️ 返回绿洲中央广场',
+        labelEn: '🏛️ Back to Oasis Central Plaza',
+        labelJa: '🏛️ オアシス中央プラザへ戻る',
         color: '#fbbf24',
         vfx: 'return_arch',
       },
@@ -3150,7 +3189,7 @@
       titleZh: '🏛️ 绿洲中央广场 · 5大标志入口',
       titleEn: '🏛️ Oasis Central Plaza · 5 Iconic Gateways',
       titleJa: '🏛️ オアシス中央プラザ · 5大ランドマーク入口',
-      subtitleZh: '点击或走近四周 5 座标志建筑大门，一键畅游世界树、Top Skill、部门 Skill 基地与星光兑换',
+      subtitleZh: '点击或走近四周 5 座标志建筑大门，一键畅游世界树、GPD Top Skill、部门 Skill 基地与星光兑换',
       subtitleEn: 'Click or walk into any of the 5 iconic gateways around the sunlit plaza',
       defaultSpawn: { x: 0.500, y: 0.520 },
       walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.880 },
@@ -3181,9 +3220,9 @@
           standY: 0.320,
           r: 0.074,
           targetSpawn: { x: 0.500, y: 0.740 },
-          labelZh: '🏆 Top Skill',
-          labelEn: '🏆 Top Skill',
-          labelJa: '🏆 Top Skill',
+          labelZh: '🏆 GPD Top Skill',
+          labelEn: '🏆 GPD Top Skill',
+          labelJa: '🏆 GPD Top Skill',
           color: '#38bdf8',
           vfx: 'holo_arch',
         },
@@ -3212,10 +3251,10 @@
           standX: 0.500,
           standY: 0.700,
           r: 0.074,
-          targetSpawn: { x: 0.500, y: 0.680 },
-          labelZh: '🎁 星光兑换（唯一兑换码换实物）',
-          labelEn: '🎁 Starlight Exchange (Redeem Codes)',
-          labelJa: '🎁 スターライト交換（専用コードで景品交換）',
+          targetSpawn: { x: 0.500, y: 0.760 },
+          labelZh: '👑 星光兑奖圣殿（实物豪礼 · 传说宠物券 · 5★神装）',
+          labelEn: '👑 Royal Starlight Treasury (Gifts · Pet Scrolls · 5★ Outfits)',
+          labelJa: '👑 皇室スターライト聖殿（実物景品・伝説ペット券・5★衣装）',
           color: '#fbbf24',
           vfx: 'royal_carpet',
         },
@@ -3229,16 +3268,16 @@
           standY: 0.500,
           r: 0.074,
           returnToOwnDesk: true,
-          labelZh: '🏢 回我的工区（绿洲数创）',
-          labelEn: '🏢 Back to My Hub (Global Product Division)',
-          labelJa: '🏢 マイオフィスへ戻る（Global Product Division）',
+          labelZh: '🏢 回我的工区（全球产品事业群）',
+          labelEn: '🏢 Back to My Hub (GPD)',
+          labelJa: '🏢 マイオフィスへ戻る（GPD）',
           color: '#a78bfa',
           vfx: 'office_arch',
         },
       ],
     };
 
-    // 2. Patch `studio` (`🏢 我的工区（绿洲数创）` — 4 Mega Country Wings CN/US/SG/JP × 80 seats = 320 seats!):
+    // 2. Patch `studio` (`🏢 我的工区（全球产品事业群）` — 4 Mega Country Wings CN/US/SG/JP × 80 seats = 320 seats!):
     // In MVP mode: Calm enclosed office wing with 80 desks, colleagues, Country Wing Globe Signpost, and ONE grand North doorway `(0.500, 0.145)` to `plaza`!
     if (ds.MAPS.studio) {
       const wingMeta = getCountryWingMeta(null, st);
@@ -4041,8 +4080,8 @@
         species: tpl.species,
         alias: (profBase && profBase.alias) || tpl.species.slice(-2),
         anonName: (profBase && profBase.anonName) || name,
-        trueDept: (profBase && profBase.trueDept) || '绿洲数创 · 搜索策略组',
-        trueDeptShort: (profBase && profBase.trueDeptShort) || '绿洲搜索组',
+        trueDept: (profBase && profBase.trueDept) || '绿洲国际 GPD · 搜索策略组',
+        trueDeptShort: (profBase && profBase.trueDeptShort) || 'GPD 搜索组',
         deskIdx: d.idx,
         deskCode: d.code,
         zoneLabel: d.zoneLabel,
@@ -4107,8 +4146,8 @@
     );
     const alias = (profile && profile.alias) || cw.alias || cw.species || cw.name;
     const anonName = (profile && profile.anonName) || cw.anonName || cw.name;
-    const dept = (profile && (profile.trueDept || profile.dept)) || cw.trueDept || '绿洲数创 · 搜索策略组';
-    const deptShort = (profile && (profile.trueDeptShort || profile.deptShort)) || cw.trueDeptShort || '绿洲搜索组';
+    const dept = (profile && (profile.trueDept || profile.dept)) || cw.trueDept || '绿洲国际 GPD · 搜索策略组';
+    const deptShort = (profile && (profile.trueDeptShort || profile.deptShort)) || cw.trueDeptShort || 'GPD 搜索组';
     const infMeta = resolveInfoflowStatusMeta(profile?.infoflowStatus || cw.infoflowStatus || cw.state);
     const roleMeta = resolveCoworkerRoleMeta(cw.role, cw.idx || 0, profile);
     return {
@@ -4132,7 +4171,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 3. RUNTIME ENGINE, SMOOTH CAMERA-FOLLOW WORLD & CORGI GUIDE "小度" STATE
+  // 3. RUNTIME ENGINE, SMOOTH CAMERA-FOLLOW WORLD & CORGI GUIDE "小绿" STATE
   // --------------------------------------------------------------------------
   let canvas = null;
   let ctx = null;
@@ -4201,7 +4240,7 @@
   };
 
   const pet = {
-    name: '小度',
+    name: '小绿',
     x: 0.542,
     y: 0.492,
     facing: -1,
@@ -4603,6 +4642,10 @@
     if (m === 'courtyard') {
       const coverMin = Math.max(viewW / COURTYARD_WORLD_W, viewH / COURTYARD_WORLD_H) + 0.008;
       return Math.max(0.65, Math.min(1.0, Number(coverMin.toFixed(2))));
+    }
+    if (m === 'palace') {
+      const coverMin = Math.max(viewW / PALACE_WORLD_W, viewH / PALACE_WORLD_H) + 0.008;
+      return Math.max(0.55, Math.min(1.0, Number(coverMin.toFixed(2))));
     }
     return CAMERA_MIN_ZOOM;
   }
@@ -6114,7 +6157,7 @@
         id: 'pet_guide_xiaodu',
         kind: 'pet_guide',
         mapId: 'studio',
-        name: triScene('领路小犬 · 小度', 'Xiaodu · Guide Corgi', '案内犬・シャオドゥ', curLang),
+        name: triScene('领路小犬 · 小绿', 'Xiaodu · Guide Corgi', '案内犬・シャオドゥ', curLang),
         sprite: 'portrait_pet',
         x: pet.x,
         y: pet.y,
@@ -6123,7 +6166,7 @@
         interactionRadius: 0.095,
         priority: greeted ? 4 : 5,
         promptLabel: triScene(
-          '🐶 领路小犬小度 · 点击或按 [E] 聊聊',
+          '🐶 领路小犬小绿 · 点击或按 [E] 聊聊',
           '🐶 Ask Xiaodu · Click or [E]',
           '🐶 案内犬シャオドゥと話す・クリック / [E]',
           curLang
@@ -6843,107 +6886,77 @@
           : `🕯️ 守塔老者 · 点我私聊 HRBP${st.bpLiveOnline ? '（在线）' : ''}`,
       });
     } else if (mapId === 'palace') {
-      // 1. Central Starlight Exchange Concierge Counter
+      const curLangPal = getSceneLang();
+      // 1. Central Royal Physical Gifts Concierge Counter (`x: 0.50, y: 0.30`)
       list.push({
         id: 'palace_concierge',
         kind: 'palace_mall',
+        storeCategory: 'physical',
         storeTier: 'all',
-        storeTab: 'goods',
+        storeTab: 'physical',
         mapId: 'palace',
-        name: isEn ? '🎁 Starlight Exchange' : '🎁 星光兑换总管',
+        name: triScene('🎁 皇室实物豪礼总台', '🎁 Royal Physical Gifts Desk', '🎁 皇室実物ギフト総台', curLangPal),
         sprite: 'portrait_butler',
         x: 0.500,
-        y: 0.375,
+        y: 0.300,
         standX: 0.500,
-        standY: 0.435,
-        interactionRadius: 0.115,
+        standY: 0.375,
+        interactionRadius: 0.125,
+        priority: 6,
+        promptLabel: triScene(
+          '🎁 皇室实物豪礼总台 · 点击或按 [E] 兑换实物大奖',
+          '🎁 Royal Physical Gifts · Click or [E] to Redeem',
+          '🎁 皇室実物ギフト総台・クリック / [E] で交換',
+          curLangPal
+        ),
+      });
+
+      // 2. West Grand Showcase: 5★ Legendary Outfits Pedestal (`x: 0.20, y: 0.48`)
+      list.push({
+        id: 'palace_legendary_outfits',
+        kind: 'palace_mall',
+        storeCategory: 'outfits',
+        storeTier: 'all',
+        storeTab: 'outfits',
+        mapId: 'palace',
+        name: triScene('👑 传说神装圣衣展台', '👑 Legendary 5★ Outfits Stage', '👑 伝説5★衣装ステージ', curLangPal),
+        sprite: 'portrait_butler',
+        x: 0.200,
+        y: 0.480,
+        standX: 0.265,
+        standY: 0.525,
+        interactionRadius: 0.120,
         priority: 5,
-        promptLabel: isEn
-          ? '🎁 Starlight Exchange · Click to Redeem'
-          : '🎁 星光兑换 · 点我换好礼',
+        promptLabel: triScene(
+          '👑 传说神装圣衣展台 · 点击或按 [E] 兑换 5★ 特效时装',
+          '👑 Legendary 5★ Outfits · Click or [E] to Redeem',
+          '👑 伝説5★衣装ステージ・クリック / [E] で交換',
+          curLangPal
+        ),
       });
 
-      // 2. NW Glass Showcase: Half-Year Flagship ANC Headphones Vault
+      // 3. East Grand Vault: Legendary SR/SSR Pet DIY Scrolls (`x: 0.80, y: 0.48`)
       list.push({
-        id: 'palace_pocket4_vault',
+        id: 'palace_pet_scroll_vault',
         kind: 'palace_mall',
-        storeTier: 'half_year',
-        storeTab: 'goods',
-        pinGoalId: 'g_dji_pocket4',
+        storeCategory: 'tickets',
+        storeTier: 'all',
+        storeTab: 'tickets',
         mapId: 'palace',
-        name: isEn ? '🎧 Flagship ANC Headphones' : '🎧 旗舰降噪耳机',
+        name: triScene('📜 传说灵宠契约宝柜', '📜 Legendary Pet Scroll Vault', '📜 伝説ペット自作券宝庫', curLangPal),
         sprite: 'portrait_butler',
-        x: 0.285,
-        y: 0.395,
-        standX: 0.345,
-        standY: 0.435,
-        interactionRadius: 0.108,
-        priority: 4,
-        promptLabel: isEn
-          ? '🎧 Flagship ANC Headphones · Click to View'
-          : '🎧 旗舰降噪耳机 · 点我查看兑换',
-      });
-
-      // 3. SW Glass Showcase: Monthly Peripherals & SPA Vault
-      list.push({
-        id: 'palace_monthly_vault',
-        kind: 'palace_mall',
-        storeTier: 'monthly',
-        storeTab: 'goods',
-        pinGoalId: 'g_xm6',
-        mapId: 'palace',
-        name: isEn ? '⌨️ Monthly Quality Vault' : '⌨️ 月度品质展柜',
-        sprite: 'portrait_butler',
-        x: 0.245,
-        y: 0.565,
-        standX: 0.305,
-        standY: 0.585,
-        interactionRadius: 0.108,
-        priority: 4,
-        promptLabel: isEn
-          ? '⌨️ Monthly Showcase · Click to View'
-          : '⌨️ 月度品质展柜 · 点我换好礼',
-      });
-
-      // 4. NE Showcase: Full-Year Brand Annual Reward Vault
-      list.push({
-        id: 'palace_swiss_vault',
-        kind: 'palace_mall',
-        storeTier: 'annual',
-        storeTab: 'goods',
-        pinGoalId: 'g_swiss_trip',
-        mapId: 'palace',
-        name: isEn ? '🎉 Brand Annual Reward' : '🎉 品牌年度礼遇',
-        sprite: 'portrait_butler',
-        x: 0.715,
-        y: 0.395,
-        standX: 0.655,
-        standY: 0.435,
-        interactionRadius: 0.108,
-        priority: 4,
-        promptLabel: isEn
-          ? '🎉 Brand Annual Reward · Click to View'
-          : '🎉 品牌年度礼遇 · 点我查看兑换',
-      });
-
-      // 5. SE Golden Ticket Vault: My Redeemed Vouchers & Daily Subsidies
-      list.push({
-        id: 'palace_voucher_vault',
-        kind: 'palace_mall',
-        storeTier: 'daily',
-        storeTab: 'vouchers',
-        mapId: 'palace',
-        name: isEn ? '🎫 Voucher Vault' : '🎫 礼券金库',
-        sprite: 'portrait_butler',
-        x: 0.755,
-        y: 0.565,
-        standX: 0.695,
-        standY: 0.585,
-        interactionRadius: 0.108,
-        priority: 4,
-        promptLabel: isEn
-          ? '🎫 Voucher Vault · Click to View'
-          : '🎫 我的礼券卡包 · 点我查看',
+        x: 0.800,
+        y: 0.480,
+        standX: 0.735,
+        standY: 0.525,
+        interactionRadius: 0.120,
+        priority: 5,
+        promptLabel: triScene(
+          '📜 传说灵宠契约宝柜 · 点击或按 [E] 兑换 SR/SSR 宠物自制券',
+          '📜 Legendary SR/SSR Pet Scrolls · Click or [E] to Redeem',
+          '📜 伝説SR/SSRペット自作券宝庫・クリック / [E] で交換',
+          curLangPal
+        ),
       });
     } else if (mapId === 'gacha') {
       list.push({
@@ -7206,7 +7219,7 @@
         });
       });
     } else if (mapId === 'gallery') {
-      // Central Top Skill Hall (MVP: 3 Centered Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways!)
+      // Central GPD Top Skill Hall (MVP: 3 Centered Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways!)
       const curPos = (mapMeta && mapMeta.curatorPos) || (mvp
         ? { x: 0.145, y: 0.650, standPos: { x: 0.215, y: 0.680 } }
         : { x: 0.500, y: 0.255, standPos: { x: 0.500, y: 0.335 } });
@@ -7307,16 +7320,16 @@
       const tiles = getGalleryWingTiles(mapId);
       const artworks = getGalleryWingArtworks(mapId);
 
-      // Left Return Doorway to Central Top Skill Hall
+      // Left Return Doorway to Central GPD Top Skill Hall
       list.push({
         id: 'gallery_sub_exit_left',
         kind: 'gallery_sub_exit_left',
         mapId,
         wingDef: wing,
         name: triScene(
-          mvp ? '🚪 返回 Top Skill 主厅' : '🚪 返回知识画廊大厅',
-          '🚪 Return to Top Skill Hall',
-          '🚪 Top Skill ホールへ戻る',
+          mvp ? '🚪 返回 GPD Top Skill 主厅' : '🚪 返回知识画廊大厅',
+          '🚪 Return to GPD Top Skill Hall',
+          '🚪 GPD Top Skill ホールへ戻る',
           curLang
         ),
         sprite: 'prop_beacon',
@@ -7328,9 +7341,9 @@
         interactionRadius: 0.105,
         priority: 6,
         promptLabel: triScene(
-          mvp ? '🚪 返回 Top Skill 主厅 · 点我返回' : '🚪 返回知识画廊大厅 · 点我返回',
-          '🚪 Return to Top Skill Hall · Click',
-          '🚪 Top Skill ホールへ戻る・クリック',
+          mvp ? '🚪 返回 GPD Top Skill 主厅 · 点我返回' : '🚪 返回知识画廊大厅 · 点我返回',
+          '🚪 Return to GPD Top Skill Hall · Click',
+          '🚪 GPD Top Skill ホールへ戻る・クリック',
           curLang
         ),
       });
@@ -8156,6 +8169,17 @@
       if (handledInPlace) return true;
     }
 
+    if (entity && (entity.kind === 'palace_mall' || String(entity.id || '').startsWith('palace_'))) {
+      if (global.DioramaEconomy && typeof global.DioramaEconomy.openGachaStoreModal === 'function') {
+        global.DioramaEconomy.openGachaStoreModal({
+          category: entity.storeCategory || entity.storeTab || 'all',
+          tab: entity.storeTab || entity.storeCategory || 'all',
+          landmarkId: entity.id,
+        });
+        return true;
+      }
+    }
+
     if (global.OasisDialogue && typeof global.OasisDialogue.openForEntity === 'function') {
       global.OasisDialogue.openForEntity(entity);
       return true;
@@ -8513,7 +8537,7 @@
     }
   }
 
-  // Corgi Guide Pet "小度" True Lead-The-Way Escort (v20.0 5-Map Cardinal Architecture!)
+  // Corgi Guide Pet "小绿" True Lead-The-Way Escort (v20.0 5-Map Cardinal Architecture!)
   function leadPlayerWithPet(rawTarget) {
     patchV4WorldLayout();
     const ds = getDS();
@@ -8576,7 +8600,7 @@
 
       let petGoal = { x: 0.462, y: 0.235 };
       let playerGoal = { x: 0.498, y: 0.178 };
-      let bark = '🐾 汪汪！跟紧小度摇尾巴的小屁股～';
+      let bark = '🐾 汪汪！跟紧小绿摇尾巴的小屁股～';
       let onPlayerReach = null;
       let keepSeatedTarget = false;
 
@@ -8643,8 +8667,8 @@
       } else if (target === 'palace' || target === 'mall' || target === 'royal_mall' || target === 'starlight_mall') {
         petGoal = { x: 0.455, y: 0.825 };
         playerGoal = { x: 0.500, y: 0.905 };
-        bark = '🎁 汪汪！南门进去就是【星光兑换】换实物好礼啦！';
-        onPlayerReach = () => switchScene('palace', { x: 0.500, y: 0.680 }, { viaPortal: true });
+        bark = '👑 汪汪！南门进去就是【皇室星辉兑奖圣殿】换实物大奖、传说宠物券与5★神装啦！';
+        onPlayerReach = () => switchScene('palace', { x: 0.500, y: 0.760 }, { viaPortal: true });
       } else if (target === 'bazaar' || target === 'market' || target === 'wandering_merchant' || target === 'merchant') {
         petGoal = { x: 0.875, y: 0.495 };
         playerGoal = { x: 0.935, y: 0.525 };
@@ -8680,7 +8704,7 @@
       pet.waypoints = computeMapWaypoints('studio', pet.x, pet.y, petGoal.x, petGoal.y, false);
       pet.barkBubble = bark;
       pet.barkTimer = 4.4;
-      spawnFloatText(pet.x, pet.y - 0.06, '🐾 汪汪！小度带你去！', '#fde047');
+      spawnFloatText(pet.x, pet.y - 0.06, '🐾 汪汪！小绿带你去！', '#fde047');
 
       walkTo(playerGoal.x, playerGoal.y, onPlayerReach, { keepSeatedTarget });
     };
@@ -8711,7 +8735,7 @@
       tryRandomOutfit: true,
       titleZh: '💻 第 1/6 站 · 阳光AI原生大厅 · Pizza小队与随身换装',
       titleEn: '💻 Stop 1/6 · AI-Native Office Hall · Pizza Squad & Wardrobe',
-      narrationZh: '🐶 小度：D-08 是你的专属转椅！4大特色工区自由切换，右上角大门直通【🍕 披萨共创厨房】～',
+      narrationZh: '🐶 小绿：D-08 是你的专属转椅！4大特色工区自由切换，右上角大门直通【🍕 披萨共创厨房】～',
       narrationEn: '🐶 Xiaodu: D-08 is your fixed desk! Switch 4 Studio Wings & enter the Pizza Co-Creation Kitchen!',
       barkZh: '🐾 第1站：专属工位 D-08！随时组队去披萨厨房拼出满配大作哟～',
       durationSec: 7.2,
@@ -8725,7 +8749,7 @@
       petOffsetY: -0.012,
       titleZh: '🌳 第 2/6 站 · 北门世界树 · 公开心声与BP私聊',
       titleEn: '🌳 Stop 2/6 · Sacred World Tree & BP Private Guardian',
-      narrationZh: '🐶 小度：点击中央世界树留公开心声，点击树下BP守护者私聊，右侧木牌看部门公告！',
+      narrationZh: '🐶 小绿：点击中央世界树留公开心声，点击树下BP守护者私聊，右侧木牌看部门公告！',
       narrationEn: '🐶 Xiaodu: Click the World Tree for public voices, BP Guardian for private chat, and the right board for announcements!',
       barkZh: '🌳 北门世界树超温馨！公开心声和BP私聊都在这儿～',
       durationSec: 7.2,
@@ -8739,7 +8763,7 @@
       petOffsetY: 0.015,
       titleZh: '🏆 第 3/6 站 · 东北门部门 Top Skill 展馆',
       titleEn: '🏆 Stop 3/6 · Dept Top Skill Museum',
-      narrationZh: '🐶 小度：主大厅精选技术架构、产品创造、业务增长 3 座 TOP 1 展台，点击进馆细赏同事大作！',
+      narrationZh: '🐶 小绿：主大厅精选技术架构、产品创造、业务增长 3 座 TOP 1 展台，点击进馆细赏同事大作！',
       narrationEn: '🏆 Xiaodu: Main Hall showcases 3 role TOP-1 pedestals plus 3 futuristic museum corridors!',
       barkZh: '🏆 部门 Top Skill 展馆！点击任意展台或大门直接逛展～',
       durationSec: 7.6,
@@ -8753,21 +8777,21 @@
       petOffsetY: -0.022,
       titleZh: '🌱 第 4/6 站 · 部门 Skill 基地 · 上传 Skill 与灵宠偷菜',
       titleEn: '🌱 Stop 4/6 · Dept Skill Base · Skills & Pet Stealing',
-      narrationZh: '🐶 小度：点击掌柜上传 Skill 种田，点击炼金炉领养守田灵宠，去隔壁 Skill 基地切磋偷 Skill！',
+      narrationZh: '🐶 小绿：点击掌柜上传 Skill 种田，点击炼金炉领养守田灵宠，去隔壁 Skill 基地切磋偷 Skill！',
       narrationEn: '🐶 Xiaodu: Click Boss to upload Skills, adopt a Pet, and clash across all 11 dept Skill bases!',
       barkZh: '🌱 部门 Skill 基地！上传 Skill、养灵宠、去隔壁偷菜全在这儿～',
       durationSec: 8.0,
     },
     {
       mapId: 'palace',
-      spawn: { x: 0.500, y: 0.680 },
+      spawn: { x: 0.500, y: 0.760 },
       targetX: 0.500,
-      targetY: 0.445,
+      targetY: 0.395,
       petOffsetX: -0.056,
       petOffsetY: 0.015,
       titleZh: '🎁 第 5/6 站 · 南门星光兑换（换实物好礼）',
       titleEn: '🎁 Stop 5/6 · South Gate Starlight Exchange',
-      narrationZh: '🐶 小度：南门直通星光兑换！用日常攒的星光免费换咖啡券、星光萌宠周边与旗舰好礼！',
+      narrationZh: '🐶 小绿：南门直通星光兑换！用日常攒的星光免费换咖啡券、绿洲萌熊周边与旗舰好礼！',
       narrationEn: '🐶 Xiaodu: South Gate leads to Starlight Exchange — redeem coffee vouchers, merch & flagship rewards!',
       barkZh: '🎁 南门星光兑换！攒够星光直接免费换真礼物～',
       durationSec: 7.4,
@@ -8781,7 +8805,7 @@
       petOffsetY: -0.015,
       titleZh: '🗼 第 6/6 站 · 海边守塔老者与私密倾诉',
       titleEn: '🗼 Stop 6/6 · Seaside Lighthouse & Keeper',
-      narrationZh: '🐶 小度：随时点击地面就能自由接管探索全岛，逛完马上回大厅咯！',
+      narrationZh: '🐶 小绿：随时点击地面就能自由接管探索全岛，逛完马上回大厅咯！',
       narrationEn: '🐶 Xiaodu: Click anywhere on the floor anytime to take over freely!',
       barkZh: '🌊 海风好舒服！随时点击地面就能自由逛啦～',
       durationSec: 7.4,
@@ -8832,7 +8856,7 @@
       switchWorkshopDepartment('home', { silent: true });
       switchScene('studio', null, { force: true });
       spawnAchievementHaloBurst(player.x, player.y - 0.02);
-      spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎉 小度六图星枢全景导览圆满完成！', '#fde047');
+      spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎉 小绿六图星枢全景导览圆满完成！', '#fde047');
       if (typeof ds.emit === 'function') {
         ds.emit('tour:completed', { totalSteps: GRAND_TOUR_STOPS.length });
       }
@@ -8909,7 +8933,7 @@
 
     setCameraZoom(1.04);
     spawnPolaroidSparkleBurst(player.x, player.y - 0.03);
-    spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎬 小度全景导览开启！（点击地面随时自由接管）', '#fde047');
+    spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎬 小绿全景导览开启！（点击地面随时自由接管）', '#fde047');
 
     if (typeof ds.emit === 'function') {
       ds.emit('tour:started', { totalSteps: GRAND_TOUR_STOPS.length });
@@ -8932,7 +8956,7 @@
       ds.emit('tour:stopped', { reason, stepIndex: prevIdx });
     }
     if (reason !== 'silent') {
-      spawnFloatText(player.x, Math.max(0.08, player.y - 0.13), '🐾 已自由接管！随时找小度继续逛～', '#6ee7b7');
+      spawnFloatText(player.x, Math.max(0.08, player.y - 0.13), '🐾 已自由接管！随时找小绿继续逛～', '#6ee7b7');
     }
     return true;
   }
@@ -9200,13 +9224,13 @@
       }
       playSceneSfx('tea');
 
-      spawnFloatText(0.500, 0.255, '🍵 水镜大树全组茶话会开启！小度欢快绕树伴舞～', '#fde68a');
+      spawnFloatText(0.500, 0.255, '🍵 水镜大树全组茶话会开启！小绿欢快绕树伴舞～', '#fde68a');
 
       if (emitEvent && typeof ds.emit === 'function') {
         ds.emit('sanctuary:teaParty', {
           ok: true,
           mapId: 'sanctuary',
-          petName: '小度',
+          petName: '小绿',
           durationSec: treeTeaParty.duration,
           x: 0.500,
           y: 0.520,
@@ -9220,7 +9244,7 @@
         ds.emit('sanctuary:teaParty', {
           ok: true,
           mapId: 'sanctuary',
-          petName: '小度',
+          petName: '小绿',
           durationSec: treeTeaParty.duration,
           x: 0.500,
           y: 0.520,
@@ -9240,8 +9264,8 @@
     return {
       ok: true,
       mapId: 'sanctuary',
-      petName: '小度',
-      message: '🍵 水镜大树茶话会花雨已开启！小度正围着大树欢快转圈伴舞呢～',
+      petName: '小绿',
+      message: '🍵 水镜大树茶话会花雨已开启！小绿正围着大树欢快转圈伴舞呢～',
     };
   }
 
@@ -10974,6 +10998,111 @@
     ctx.restore();
   }
 
+  const customAiAvatarImgCache = new Map();
+
+  function getCachedCustomAiAvatarImage(src) {
+    if (!src || typeof src !== 'string' || typeof Image === 'undefined') return null;
+    let im = customAiAvatarImgCache.get(src);
+    if (!im) {
+      im = new Image();
+      im.src = src;
+      customAiAvatarImgCache.set(src, im);
+      if (customAiAvatarImgCache.size > 24) {
+        const firstKey = customAiAvatarImgCache.keys().next().value;
+        if (firstKey) customAiAvatarImgCache.delete(firstKey);
+      }
+    }
+    return (im && im.complete && im.naturalWidth > 0) ? im : null;
+  }
+
+  function drawCustomAiPixelCharacterWorld(px, py, size, customAvatar, opts = {}) {
+    const isSeated = opts.pose === 'seated';
+    const facing = (opts.facing != null ? opts.facing : opts.flip) >= 0 ? 1 : -1;
+    const bob = Number(opts.bob) || 0;
+    const t = Number(opts.timeSec) || 0;
+    const wp = Number(opts.walkPhase) || 0;
+    const isWalk = !isSeated && opts.pose === 'walk' && wp > 0;
+    const frameIdx = isWalk ? (Math.floor(wp * 0.7) % 2) : (Math.floor(t * 2.1) % 2);
+    const urls = Array.isArray(customAvatar.spriteDataUrls) ? customAvatar.spriteDataUrls : [];
+    const chosenUrl = urls[frameIdx] || urls[0] || '';
+    const im = chosenUrl ? getCachedCustomAiAvatarImage(chosenUrl) : null;
+    const drawH = Math.round(size * 1.12);
+    const anchorY = isSeated ? py + 5 : py;
+
+    // Radiant golden starlight halo underfoot
+    const pulse = 0.78 + Math.sin(t * 3.4) * 0.16;
+    ctx.save();
+    ctx.translate(px, anchorY + 2);
+    const haloGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 28 * pulse);
+    haloGrad.addColorStop(0, 'rgba(250, 204, 21, 0.52)');
+    haloGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.24)');
+    haloGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 28 * pulse, 12.5 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.lineDashOffset = -t * 16;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22 * pulse, 9.5 * pulse, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    if (im) {
+      const drawW = Math.round(drawH * (im.naturalWidth / Math.max(1, im.naturalHeight)));
+      ctx.save();
+      const prevSmooth = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(px, anchorY - bob);
+      ctx.scale(facing, 1);
+      ctx.drawImage(im, -drawW / 2, -drawH, drawW, drawH);
+      ctx.imageSmoothingEnabled = prevSmooth;
+      ctx.restore();
+      return true;
+    }
+
+    // Immediate pixel-frame matrix fallback while dataURL decodes
+    const frames = Array.isArray(customAvatar.pixelFrames) ? customAvatar.pixelFrames : null;
+    const pal = customAvatar.palette && typeof customAvatar.palette === 'object' ? customAvatar.palette : null;
+    const grid = frames && frames.length > 0 ? (frames[frameIdx % frames.length] || frames[0]) : null;
+    if (Array.isArray(grid) && grid.length > 0) {
+      const rows = grid.length;
+      const cols = Array.isArray(grid[0]) ? grid[0].length : String(grid[0] || '').length;
+      if (cols > 0) {
+        const cell = drawH / rows;
+        const totalW = cell * cols;
+        ctx.save();
+        const prevSmooth = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(px, anchorY - bob);
+        ctx.scale(facing, 1);
+        for (let r = 0; r < rows; r++) {
+          const row = grid[r];
+          for (let c = 0; c < cols; c++) {
+            let hex = '';
+            if (Array.isArray(row)) {
+              hex = String(row[c] || '');
+            } else {
+              const ch = row[c];
+              if (ch && ch !== '.' && ch !== ' ' && pal && pal[ch]) hex = pal[ch];
+            }
+            if (!hex) continue;
+            ctx.fillStyle = hex;
+            ctx.fillRect(-totalW / 2 + c * cell, -drawH + r * cell, Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+        ctx.imageSmoothingEnabled = prevSmooth;
+        ctx.restore();
+        return true;
+      }
+    }
+    return false;
+  }
+
   function drawPlayerSpeciesWorldAvatar(px, py, size, opts = {}) {
     const species = opts.species || getPlayerAvatarSpecies();
     const isSeated = opts.pose === 'seated';
@@ -10990,6 +11119,29 @@
     const activeOutfitId = effOutfitOverride || (resolvedApp && (resolvedApp.outfitId || resolvedApp.id)) || '';
     const coatOnlyOutfit = resolvedApp ? { ...resolvedApp, headId: 'head_none', accId: 'acc_none' } : effOpts.outfit;
     const seatBaseY = isSeated ? py + 6 : py;
+
+    // Check if local player has equipped a custom AI-crafted pixel character (`window.OasisAiCharStudio.getEquippedPlayerAvatar()`)
+    if (opts.isLocalPlayer && global.OasisAiCharStudio && typeof global.OasisAiCharStudio.getEquippedPlayerAvatar === 'function') {
+      let customAvatar = null;
+      try { customAvatar = global.OasisAiCharStudio.getEquippedPlayerAvatar(); } catch (_) {}
+      if (customAvatar && (Array.isArray(customAvatar.spriteDataUrls) || Array.isArray(customAvatar.pixelFrames))) {
+        if (isSeated) {
+          drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'back', t);
+          drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'seat', t);
+        }
+        drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'under', bob);
+        const drewCustom = drawCustomAiPixelCharacterWorld(px, py, size, customAvatar, {
+          ...effOpts,
+          facing,
+          bob,
+          timeSec: t,
+        });
+        if (drewCustom) {
+          drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', bob);
+          return;
+        }
+      }
+    }
 
     if (isSeated) {
       drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'back', t);
@@ -14598,7 +14750,7 @@
     }
   }
 
-  // v32.6 Top Skill Central Hall — Subtle Real-Archway Threshold Glow (ZERO tacky colored boxes!)
+  // v32.6 GPD Top Skill Central Hall — Subtle Real-Archway Threshold Glow (ZERO tacky colored boxes!)
   function drawGalleryWingDoorWorld(px, py, wing, isFocused, t) {
     const pulse = 0.90 + Math.sin(t * 2.8 + (wing.doorX || 0) * 6) * 0.10;
     const accent = wing.accentHex || '#F59E0B';
@@ -14631,7 +14783,7 @@
     ctx.restore();
   }
 
-  // v32.6 Top Skill TOP-1 Marble Pedestal Shimmer (ZERO oversized cards over domes; compact pill queued separately!)
+  // v32.6 GPD Top Skill TOP-1 Marble Pedestal Shimmer (ZERO oversized cards over domes; compact pill queued separately!)
   function drawGalleryTop1PedestalCrown(px, py, sc, isFocused, t) {
     const pulse = 0.90 + Math.sin(t * 2.6 + px * 0.02) * 0.10;
     const accent = sc.accentHex || '#F59E0B';
@@ -16343,7 +16495,7 @@
         const welcomeSpot = computeXiaoduWelcomeSpot(st);
         pet.waypoints = computeMapWaypoints('studio', pet.x, pet.y, welcomeSpot.x, welcomeSpot.y, false);
         pet.mode = 'welcome_trot';
-        pet.barkBubble = '🐶 小度：点我带你逛！';
+        pet.barkBubble = '🐶 小绿：点我带你逛！';
         pet.barkTimer = 3.2;
       }
       return;
@@ -17433,21 +17585,84 @@
         drawMuseumRecessedArtwork(ax * curMapW, 0.330 * MAP_H, frameW, frameH, it, wing, focused, t);
       }
     } else if (mapId === 'palace') {
-      // Subtle golden floor halos around the 4 Royal Crystal Showcases
-      const vaultSpots = [
-        [0.285, 0.405], [0.245, 0.575],
-        [0.715, 0.405], [0.755, 0.575],
+      // v33.1 2.0x Grand Royal Starlight Palace Floor Carpets, Gilded Showcases & Chandelier Sparkles
+      const royalSpots = [
+        { x: 0.500, y: 0.310, rx: 58, ry: 24, col: '250, 204, 21', ring: '#FACC15' },
+        { x: 0.200, y: 0.490, rx: 52, ry: 22, col: '192, 132, 252', ring: '#E879F9' },
+        { x: 0.800, y: 0.490, rx: 52, ry: 22, col: '56, 189, 248', ring: '#38BDF8' },
       ];
-      vaultSpots.forEach(([vx, vy], vi) => {
-        const pulse = 0.36 + Math.sin(t * 2.6 + vi * 1.3) * 0.14;
+      // Subtle royal golden aisle runner glow from South Gate (0.50, 0.90) to Concierge (0.50, 0.32)
+      ctx.save();
+      const aisleGrad = ctx.createLinearGradient(0.500 * curMapW, 0.900 * curMapH, 0.500 * curMapW, 0.310 * curMapH);
+      aisleGrad.addColorStop(0, 'rgba(245, 158, 11, 0.14)');
+      aisleGrad.addColorStop(0.5, 'rgba(250, 204, 21, 0.10)');
+      aisleGrad.addColorStop(1, 'rgba(253, 224, 71, 0.22)');
+      ctx.fillStyle = aisleGrad;
+      ctx.beginPath();
+      ctx.moveTo(0.455 * curMapW, 0.900 * curMapH);
+      ctx.lineTo(0.545 * curMapW, 0.900 * curMapH);
+      ctx.lineTo(0.532 * curMapW, 0.330 * curMapH);
+      ctx.lineTo(0.468 * curMapW, 0.330 * curMapH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      royalSpots.forEach((sp, vi) => {
+        const pulse = 0.86 + Math.sin(t * 2.4 + vi * 1.4) * 0.14;
+        const cx = sp.x * curMapW;
+        const cy = sp.y * curMapH;
         ctx.save();
-        ctx.strokeStyle = `rgba(251, 191, 36, ${pulse.toFixed(2)})`;
-        ctx.lineWidth = 1.6;
+        const rad = ctx.createRadialGradient(cx, cy, 6, cx, cy, sp.rx * 1.35 * pulse);
+        rad.addColorStop(0, `rgba(${sp.col}, 0.34)`);
+        rad.addColorStop(0.65, `rgba(${sp.col}, 0.12)`);
+        rad.addColorStop(1, `rgba(${sp.col}, 0)`);
+        ctx.fillStyle = rad;
         ctx.beginPath();
-        ctx.ellipse(vx * MAP_W, vy * MAP_H, 28, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, sp.rx * 1.35 * pulse, sp.ry * 1.35 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = sp.ring;
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -t * 18;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, sp.rx * pulse, sp.ry * pulse, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.setLineDash([]);
         ctx.restore();
       });
+
+      // Ambient royal golden starlight motes & crystal chandelier sparkles across 2.0x hall
+      const moteTotal = getQualityParticleScale() <= 0.55 ? 14 : 28;
+      ctx.save();
+      for (let m = 0; m < moteTotal; m++) {
+        const seed = m * 1.6180339;
+        const baseNx = 0.10 + ((seed * 0.73) % 0.80);
+        const phase = (t * (0.06 + (m % 5) * 0.014) + (seed % 1)) % 1;
+        const baseNy = 0.88 - phase * 0.72;
+        const mx = (baseNx + Math.sin(t * 1.3 + m) * 0.012) * curMapW;
+        const my = baseNy * curMapH;
+        const twinkle = Math.max(0, Math.sin(phase * Math.PI) * (0.55 + 0.45 * Math.sin(t * 3.8 + m * 2.1)));
+        if (twinkle <= 0.05) continue;
+        ctx.globalAlpha = twinkle * 0.85;
+        ctx.fillStyle = m % 3 === 0 ? '#FEF08A' : (m % 3 === 1 ? '#FBBF24' : '#FFFBEB');
+        const r = m % 4 === 0 ? 3.2 : 2.1;
+        ctx.beginPath();
+        ctx.arc(mx, my, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (m % 4 === 0) {
+          ctx.strokeStyle = '#FEF9C3';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(mx - 6, my);
+          ctx.lineTo(mx + 6, my);
+          ctx.moveTo(mx, my - 6);
+          ctx.lineTo(mx, my + 6);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
     } else if (mapId === 'workshop') {
       const wsFarmCtx = getFarm11Context('workshop', ds, st);
       const hovWest = Math.hypot(hoverPt.x - 0.06, hoverPt.y - 0.56) < 0.072;
@@ -17837,7 +18052,7 @@
         });
       }
 
-      // Wandering Guide Corgi Pet "🐶 小度" (Supports `CozyOnboarding.getXiaoduLeadState` golden trail escort!)
+      // Wandering Guide Corgi Pet "🐶 小绿" (Supports `CozyOnboarding.getXiaoduLeadState` golden trail escort!)
       const studioLeadState = global.OasisModules?.CozyOnboarding?.getXiaoduLeadState?.('studio', player, t);
       const hasStudioLeadOverride = Boolean(
         studioLeadState &&
@@ -17897,7 +18112,7 @@
               glow: 'rgba(251, 191, 36, 0.35)',
             });
           } else if (!isPetFocused && isWorldPtHovered(effPetX, effPetY, 0.052)) {
-            const msg = pet.barkTimer > 0 && pet.barkBubble ? pet.barkBubble : '🐶 小度 · 点我带你逛';
+            const msg = pet.barkTimer > 0 && pet.barkBubble ? pet.barkBubble : '🐶 小绿 · 点我带你逛';
             queueWorldBadge(effPetX, effPetY, -50, msg, {
               minimal: true,
               border: '#f59e0b',
@@ -18195,50 +18410,197 @@
         }
       }
     } else if (mapId === 'palace') {
-      // v22.0 Ultra-Clean Palace Resting Labels (`👑 礼遇总管`, `🎧 旗舰降噪耳机`, `🎉 品牌年度礼遇`!)
+      // v33.1 Grand Panoramic Royal Starlight Palace — 3 Royal Showcase Landmarks + Concierge!
+      // 1. Central Royal Physical Gifts Concierge (`0.50, 0.30`)
       drawQueue.push({
-        y: 0.305,
+        y: 0.300,
         draw: () => {
-          const bx = 0.500 * MAP_W;
-          const by = 0.298 * MAP_H;
-          drawWorldAvatarOrFallback(bx, by, 54, {
+          const bx = 0.500 * curMapW;
+          const by = 0.300 * curMapH;
+          // Royal gilded marble podium base
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(bx, by + 10, 44, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          drawWorldAvatarOrFallback(bx, by, 64, {
             pose: 'stand',
             facing: player.x < 0.5 ? -1 : 1,
             species: 'shiba',
             outfit: 'outfit_108',
-            bob: Math.abs(Math.sin(t * 2.4)) * 1.4,
+            bob: Math.abs(Math.sin(t * 2.4)) * 1.6,
           }, () => {
-            drawSprite('char_shiba', bx, by, 52, {
-              bob: Math.abs(Math.sin(t * 2.4)) * 1.4,
+            drawSprite('char_shiba', bx, by, 60, {
+              bob: Math.abs(Math.sin(t * 2.4)) * 1.6,
               flip: player.x < 0.5 ? -1 : 1,
             });
           });
-          const concAlpha = getProximityRevealAlpha(0.500, 0.298, NPC_LABEL_DIST, 0.068);
-          if (!isEntityFocused('palace_concierge') && concAlpha > 0) {
-            queueWorldBadge(0.500, 0.298, -60, isEn ? '👑 Concierge' : '👑 礼遇总管', {
-              minimal: true,
-              border: '#fbbf24',
-              color: '#fef08a',
-              alpha: concAlpha,
-            });
+          if (!isEntityFocused('palace_concierge')) {
+            queueWorldBadge(
+              0.500,
+              0.300,
+              -76,
+              triScene(
+                '🎁 皇室实物豪礼总台 · 换现实大奖',
+                '🎁 Royal Physical Gifts · Redeem Merch',
+                '🎁 皇室実物ギフト総台・景品交換',
+                curLang
+              ),
+              {
+                minimal: false,
+                border: '#FACC15',
+                color: '#FEF08A',
+                height: 26,
+                fontPx: 12.5,
+                padX: 13,
+                pearls: true,
+                glow: 'rgba(250, 204, 21, 0.45)',
+                alpha: 0.96,
+              }
+            );
           }
-          const ancAlpha = getProximityRevealAlpha(0.285, 0.395, NPC_LABEL_DIST, 0.068);
-          if (!isEntityFocused('palace_pocket4_vault') && ancAlpha > 0) {
-            queueWorldBadge(0.268, 0.335, -48, isEn ? '🎧 Flagship ANC' : '🎧 旗舰降噪耳机', {
-              minimal: true,
-              border: '#fde047',
-              color: '#fef9c3',
-              alpha: ancAlpha,
-            });
+        },
+      });
+
+      // 2. West Grand Showcase: 5★ Legendary Outfits Stage (`0.20, 0.48`)
+      drawQueue.push({
+        y: 0.480,
+        draw: () => {
+          const ox = 0.200 * curMapW;
+          const oy = 0.480 * curMapH;
+          const floatBob = Math.sin(t * 2.3) * 3.0;
+          ctx.save();
+          ctx.fillStyle = '#1E1B4B';
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(ox, oy + 8, 42, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          const rotOutfits = ['outfit_091', 'outfit_096', 'outfit_101', 'outfit_107'];
+          const showcaseOutfitId = rotOutfits[Math.floor(t * 0.28) % rotOutfits.length];
+          drawPlayerSpeciesWorldAvatar(ox, oy - 4, 62, {
+            pose: 'stand',
+            facing: 1,
+            species: 'cat',
+            outfit: showcaseOutfitId,
+            bob: floatBob,
+          });
+
+          if (!isEntityFocused('palace_legendary_outfits')) {
+            queueWorldBadge(
+              0.200,
+              0.480,
+              -78,
+              triScene(
+                '👑 传说神装圣衣展台 · 5★流光羽翼/飞剑',
+                '👑 Legendary 5★ Outfits Stage',
+                '👑 伝説5★衣装ステージ',
+                curLang
+              ),
+              {
+                minimal: false,
+                border: '#E879F9',
+                color: '#FAE8FF',
+                height: 25,
+                fontPx: 12,
+                padX: 12,
+                glow: 'rgba(217, 70, 239, 0.40)',
+                alpha: 0.95,
+              }
+            );
           }
-          const annAlpha = getProximityRevealAlpha(0.715, 0.395, NPC_LABEL_DIST, 0.068);
-          if (!isEntityFocused('palace_swiss_vault') && annAlpha > 0) {
-            queueWorldBadge(0.732, 0.335, -48, isEn ? '🎉 Annual Reward' : '🎉 品牌年度礼遇', {
-              minimal: true,
-              border: '#7dd3fc',
-              color: '#e0f2fe',
-              alpha: annAlpha,
-            });
+        },
+      });
+
+      // 3. East Grand Vault: Legendary SR/SSR Pet Scroll Vault (`0.80, 0.48`)
+      drawQueue.push({
+        y: 0.480,
+        draw: () => {
+          const sx = 0.800 * curMapW;
+          const sy = 0.480 * curMapH;
+          const scrollFloat = Math.sin(t * 2.7 + 0.8) * 5.0;
+
+          ctx.save();
+          // Royal navy & brushed gold pedestal
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 8, 42, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Levitating golden contract scroll + orbiting crystal runes
+          ctx.translate(sx, sy - 34 + scrollFloat);
+          const auraG = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
+          auraG.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+          auraG.addColorStop(0.6, 'rgba(56, 189, 248, 0.25)');
+          auraG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = auraG;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Golden scroll parchment
+          ctx.fillStyle = '#FEF3C7';
+          ctx.strokeStyle = '#92400E';
+          ctx.lineWidth = 2.2;
+          roundedPath(ctx, -18, -22, 36, 44, 5);
+          ctx.fill();
+          ctx.stroke();
+          // Top & bottom gold rollers
+          ctx.fillStyle = '#F59E0B';
+          ctx.strokeStyle = '#1E1B18';
+          ctx.lineWidth = 2;
+          roundedPath(ctx, -23, -25, 46, 7, 3.5);
+          ctx.fill();
+          ctx.stroke();
+          roundedPath(ctx, -23, 18, 46, 7, 3.5);
+          ctx.fill();
+          ctx.stroke();
+          // Crimson SSR wax seal + star
+          ctx.fillStyle = '#DC2626';
+          ctx.beginPath();
+          ctx.arc(0, 0, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FEF08A';
+          ctx.font = '900 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('SSR', 0, 0.5);
+          ctx.restore();
+
+          if (!isEntityFocused('palace_pet_scroll_vault')) {
+            queueWorldBadge(
+              0.800,
+              0.480,
+              -78,
+              triScene(
+                '📜 传说灵宠契约宝柜 · SR/SSR宠物自制券',
+                '📜 Legendary SR/SSR Pet Scroll Vault',
+                '📜 伝説SR/SSRペット自作券宝庫',
+                curLang
+              ),
+              {
+                minimal: false,
+                border: '#38BDF8',
+                color: '#E0F2FE',
+                height: 25,
+                fontPx: 12,
+                padX: 12,
+                glow: 'rgba(56, 189, 248, 0.40)',
+                alpha: 0.95,
+              }
+            );
           }
         },
       });
@@ -18653,7 +19015,7 @@
                 treeTeaParty.petX,
                 treeTeaParty.petY,
                 -56,
-                triScene('🐶 小度：大树茶话会转圈圈咯～🌸', '🐶 Xiaodu Tea Dance!', '🐶 シャオドゥ：お茶会ダンスだよ～🌸', curLang),
+                triScene('🐶 小绿：大树茶话会转圈圈咯～🌸', '🐶 Xiaodu Tea Dance!', '🐶 シャオドゥ：お茶会ダンスだよ～🌸', curLang),
                 {
                   border: '#fbbf24',
                   color: '#fef3c7',
@@ -19345,7 +19707,7 @@
         });
       });
     } else if (mapId === 'gallery') {
-      // Central Top Skill Hall: Curator + 3 Compact Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways
+      // Central GPD Top Skill Hall: Curator + 3 Compact Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways
       const mvpGallery = isMvpMode();
       const curPos = (mapMeta && mapMeta.curatorPos) || (mvpGallery ? { x: 0.145, y: 0.650 } : { x: 0.500, y: 0.255 });
       drawQueue.push({
@@ -19447,7 +19809,7 @@
       });
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
-      // Left Exit Doorway back to Central Top Skill Hall
+      // Left Exit Doorway back to Central GPD Top Skill Hall
       drawQueue.push({
         y: 0.720,
         draw: () => {
@@ -19459,9 +19821,9 @@
               0.720,
               -68,
               triScene(
-                isMvpMode() ? '🚪 返回 Top Skill 主厅 · 点我' : '🚪 返回知识画廊大厅 · 点我',
-                '🚪 Back to Top Skill Hall · Click',
-                '🚪 Top Skill ホールへ戻る・クリック',
+                isMvpMode() ? '🚪 返回 GPD Top Skill 主厅 · 点我' : '🚪 返回知识画廊大厅 · 点我',
+                '🚪 Back to GPD Top Skill Hall · Click',
+                '🚪 GPD Top Skill ホールへ戻る・クリック',
                 curLang
               ),
               {
@@ -19763,14 +20125,14 @@
       }
     }
 
-    // Genshin Golden Guidance Companion: Render `🐶 小度` Trotting Ahead on Any Non-Studio Map (`CozyOnboarding.getXiaoduLeadState`)!
+    // Genshin Golden Guidance Companion: Render `🐶 小绿` Trotting Ahead on Any Non-Studio Map (`CozyOnboarding.getXiaoduLeadState`)!
     if (mapId !== 'studio') {
       const xiaoduLead = global.OasisModules?.CozyOnboarding?.getXiaoduLeadState?.(mapId, player, t);
       if (xiaoduLead && xiaoduLead.active !== false && Number.isFinite(Number(xiaoduLead.x)) && Number.isFinite(Number(xiaoduLead.y))) {
         const lx = Number(xiaoduLead.x);
         const ly = Number(xiaoduLead.y);
         const lFace = xiaoduLead.facing ? (xiaoduLead.facing < 0 ? -1 : 1) : (lx >= player.x ? 1 : -1);
-        const lBubble = String(xiaoduLead.bubble || xiaoduLead.speech || xiaoduLead.text || triScene('🐶 小度：顺着地上金光跟我走哟～', '🐶 Xiaodu: Follow the golden trail!', '🐶 シャオドゥ：金の光についてきてね～', curLang)).trim();
+        const lBubble = String(xiaoduLead.bubble || xiaoduLead.speech || xiaoduLead.text || triScene('🐶 小绿：顺着地上金光跟我走哟～', '🐶 Xiaodu: Follow the golden trail!', '🐶 シャオドゥ：金の光についてきてね～', curLang)).trim();
         drawQueue.push({
           y: ly,
           draw: () => {
@@ -19813,7 +20175,7 @@
             flip: grandTour.companionFacing,
             shadowWidthRatio: 0.34,
           });
-          queueWorldBadge(grandTour.companionX, grandTour.companionY, -54, stop ? stop.barkZh : '🐶 小度全景领航中', {
+          queueWorldBadge(grandTour.companionX, grandTour.companionY, -54, stop ? stop.barkZh : '🐶 小绿全景领航中', {
             border: '#fbbf24',
             font: '700 10.5px -apple-system, "PingFang SC", sans-serif',
             height: 21,
@@ -20109,7 +20471,7 @@
           y2: drawnNorm.y2 * viewH,
         };
       }
-      if (drawnNorm && String(b.text || '').includes('小度')) {
+      if (drawnNorm && String(b.text || '').includes('小绿')) {
         framePetBadgeRect = {
           x1: drawnNorm.x1 * viewW,
           y1: drawnNorm.y1 * viewH,

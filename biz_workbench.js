@@ -1,6 +1,6 @@
 /* ============================================================================
  * 《绿洲世界树（v20.0 团队IM在线状态联动 & New Pizza Team AI 实战工坊版）》
- * 绿洲数创工作室 Global Product Division & 新加坡日常干活省事神器 + 团队IM状态&Pizza角色联动 + 游走商人AI秘籍同步 + 15类密钥打码
+ * 绿洲数创 Global Product Division & 新加坡日常干活省事神器 + 团队IM状态&Pizza角色联动 + 游走商人AI秘籍同步 + 15类密钥打码
  * File: biz_workbench.js
  * Global Export: window.DioramaBiz (compat aliases: window.OasisAudio, window.OasisBizTools)
  * Owner: @biz-productivity
@@ -355,7 +355,7 @@
     ];
 
     if (hasOutbound) {
-      checks.push(`3. [外发邮件防发错人] 检查收件箱后缀白名单（比如只允许发给 \`@talent-partner.example / @partner-bpo.example\`），测试环境一律拦截别真发出去。`);
+      checks.push(`3. [外发邮件防发错人] 检查收件箱后缀白名单（比如只允许发给 \`@adecco.com / @beyondsoft.com\`），测试环境一律拦截别真发出去。`);
     }
     if (hasLlm) {
       checks.push(`${checks.length + 1}. [AI 卡慢兜底] 要是大模型超过 5 秒没回或者格式乱了，自动切回固定文字模板，别让页面一直转圈卡死。`);
@@ -399,7 +399,7 @@
 
     const templates = {
       vendor: {
-        to: 'sg-visa-ops@talent-partner.example; hr-sg@partner-bpo.example',
+        to: 'sg-visa-ops@adecco.com; hr-sg@beyondsoft.com',
         subj: '[Action Required] Singapore EP/DP Renewal Status Check (SGT)',
         en: [
           `Hi ${partner || 'Adecco & Beyondsoft Team'},`,
@@ -416,7 +416,7 @@
         memo: `语气礼貌但把截止时间和人力部（MOM）提前 60 天递交节点卡得很清楚，默认填好了 Adecco 和博彦对接邮箱，复制就能发！`,
       },
       vendor_ir21: {
-        to: 'payroll-sg@talent-partner.example; tax-compliance-sg@partner-bpo.example',
+        to: 'payroll-sg@adecco.com; tax-compliance-sg@beyondsoft.com',
         subj: '[Urgent Check] Singapore Tax Clearance (Form IR21) & Final Pay Hold — ITA s68(2)',
         en: [
           `Hi ${partner || 'Adecco Payroll & Tax Team'},`,
@@ -3397,8 +3397,8 @@
         categories.email += 1;
         return `${firstCh}***@${domain}`;
       })
-      // 6) Internal test / corporate domains (*.oasis-internal.example, *.corp-internal.net, *.svc.cluster.local, *.internal, *.corp, etc.)
-      .replace(/(?:(?<![a-zA-Z0-9-])\.?(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*(?:oasis-internal\.example|corp-internal\.net|svc\.cluster\.local|cluster\.local)|(?<![a-zA-Z0-9.-])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:internal|corp|intranet|localdomain|lan|local))(?::\d{2,5})?\b/gi, () => {
+      // 6) Internal test / corporate domains (*.oasis-studio.example, *.bce-internal.com, *.svc.cluster.local, *.internal, *.corp, etc.)
+      .replace(/(?:(?<![a-zA-Z0-9-])\.?(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*(?:oasis-intranet\.com|bce-internal\.com|bd-int\.com|oasis-inc\.com|svc\.cluster\.local|cluster\.local)|(?<![a-zA-Z0-9.-])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:internal|corp|intranet|localdomain|lan|local))(?::\d{2,5})?\b/gi, () => {
         categories.internal_domain += 1;
         return '[内网域名***]';
       })
@@ -3486,10 +3486,10 @@
       'Cookie: BDUSS=BdussLiveVal998877; STOKEN=StokenVal665544; SESSIONID=SessId332211',
       'mysql://admin:Sup3r@DbPass!@10.24.18.9:3306/core',
       'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjEwOH0.sigVerify88',
-      'openai=Bearer demo_secret_token_9876543210 bce=bce-v3/ALTAK-11223344/2026-11-25T08:00:00Z/sig aws=AKIAIOSFODNN7EXAMPLE',
+      'openai=APIKEY_DEMO_9876543210 bce=bce-v3/ALTAK-11223344/2026-11-25T08:00:00Z/sig aws=AKIAIOSFODNN7EXAMPLE',
       'redis_password="RedisSecretValue#99"',
       'mail=zhangsan@example.com ops@pay-gray.oasis-studio.example',
-      'url=https://api-staging.corp-internal.net:8443/v1',
+      'url=https://api-staging.bce-internal.com:8443/v1',
       'node=192.168.31.45:9090',
       'pass=G1234567N passport=E1234567A',
       'card=6222 0212 3456 7890',
@@ -3499,9 +3499,9 @@
     const forbiddenPlain = [
       'BEGIN OPENSSH PRIVATE KEY', 'b3BlbnNzaC1rZXktdjE', 'AAAAB3NzaC1yc2E',
       'GitPat_Sec2026!', 'BdussLiveVal998877', 'StokenVal665544', 'SessId332211',
-      'Sup3r@DbPass!', 'eyJhbGciOiJIUzI1NiJ9', 'Bearer demo_secret_token_9876543210',
+      'Sup3r@DbPass!', 'eyJhbGciOiJIUzI1NiJ9', 'APIKEY_DEMO_9876543210',
       'ALTAK-11223344', 'AKIAIOSFODNN7EXAMPLE', 'RedisSecretValue#99',
-      'zhangsan@', 'oasis-internal.example', 'corp-internal.net', '10.24.18.9', '192.168.31.45',
+      'zhangsan@', 'oasis-studio.example', 'bce-internal.com', '10.24.18.9', '192.168.31.45',
       'G1234567N', 'E1234567A', '0212 3456', '9123 4567', '13812345678',
     ];
     const leakedTokens = forbiddenPlain.filter(tok => stats.cleaned.includes(tok));
@@ -5164,7 +5164,7 @@
     const avatarInfo = getSafeAvatarSpeciesInfo(st);
 
     const topBarHtml = `
-      <div class="dbiz-desk-topbar" data-biz-role="deBearer demo_secret_token_9876543210">
+      <div class="dbiz-desk-topbar" data-biz-role="desk-single-topbar">
         <div class="dbiz-if-group">
           <span style="font-size:11.5px;font-weight:900;color:#574B3F">在线状态：</span>
           ${INFOFLOW_STATUS_SPECS.map(sp => `
@@ -5178,7 +5178,7 @@
     `;
 
     const threeCardTabsHtml = `
-      <div class="dbiz-desk-tabs3" data-biz-role="deBearer demo_secret_token_9876543210">
+      <div class="dbiz-desk-tabs3" data-biz-role="desk-three-tabs">
         <button type="button" class="dbiz-desk-tab3-btn ${dtab === 'todo' ? 'active' : ''}" data-biz-act="desk-tab" data-dtab="todo">📝 今日待办 &amp; 下班周报 (${doneCnt}/${todos.length})</button>
         <button type="button" class="dbiz-desk-tab3-btn ${dtab === 'mask' ? 'active' : ''}" data-biz-act="desk-tab" data-dtab="mask">🧹 发 AI 前隐私打码</button>
         <button type="button" class="dbiz-desk-tab3-btn ${dtab === 'tz_clock' ? 'active' : ''}" data-biz-act="desk-tab" data-dtab="tz_clock">👻 留替身去溜达 / 跨时区排会</button>
@@ -5198,13 +5198,13 @@
         <div class="dbiz-row" style="gap:6px">
           <input type="text" class="dbiz-inp" style="flex:1" data-biz-field="desk-todo-new" placeholder="随手记今天要做的 3 件小事，回车添加打勾…" />
           <button type="button" class="btn sm primary" data-biz-act="desk-todo-add">➕ 添加</button>
-          <button type="button" class="dbiz-subpill" data-biz-act="deBearer demo_secret_token_9876543210" title="一键填入今日3件小事示例">✨ 填3件示例</button>
+          <button type="button" class="dbiz-subpill" data-biz-act="desk-todo-fill-sample" title="一键填入今日3件小事示例">✨ 填3件示例</button>
         </div>
         <div style="display:grid;gap:6px;max-height:112px;overflow-y:auto;padding-right:3px">
           ${todos.length === 0 ? `<div style="color:#574B3F;font-size:12px;font-weight:700;padding:4px 2px">还没有待办小事～输入今日 3 件小事打勾，下班一键生成干净周报！</div>` : ''}
           ${todos.map(t => `
             <div class="dbiz-todo-item ${t.done ? 'done' : ''}">
-              <input type="checkbox" data-biz-act="deBearer demo_secret_token_9876543210" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} />
+              <input type="checkbox" data-biz-act="desk-todo-toggle" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} />
               <span style="flex:1;font-size:12.5px;${t.done ? 'text-decoration:line-through;color:#574B3F;font-weight:600' : 'color:#1E1B18;font-weight:800'}">${esc(t.text)}</span>
               ${t.createdAt ? `<span style="font-size:11px;color:#574B3F;font-weight:700">${esc(t.createdAt)}</span>` : ''}
               <button type="button" class="btn xs" data-biz-act="desk-todo-del" data-id="${esc(t.id)}" title="删除这条小事">✕</button>
@@ -5215,22 +5215,22 @@
           <div class="dbiz-row" style="justify-content:space-between;margin-bottom:6px;gap:6px">
             <span class="dbiz-lbl" style="margin:0;color:#1E1B18">📄 打勾后一键生成干净周报直接复制走：</span>
             <div class="dbiz-row" style="gap:5px">
-              <button type="button" class="dbiz-subpill ${wkFmt === 'plain' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="deBearer demo_secret_token_9876543210" data-format="plain" title="切换团队IM纯文本格式">纯文本</button>
-              <button type="button" class="dbiz-subpill ${wkFmt === 'doc' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="deBearer demo_secret_token_9876543210" data-format="doc" title="切换知识库列表格式">文档版</button>
+              <button type="button" class="dbiz-subpill ${wkFmt === 'plain' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="plain" title="切换团队IM纯文本格式">纯文本</button>
+              <button type="button" class="dbiz-subpill ${wkFmt === 'doc' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="doc" title="切换知识库列表格式">文档版</button>
               <button type="button" class="dbiz-subpill" style="padding:2px 9px;font-size:11px" data-biz-act="desk-summary">${summaryRewardedToday ? '📋 复制今日小结' : '📝 今日小结 (+15✨)'}</button>
-              <button type="button" class="btn xs ${ledger.canClaimWeeklyReward ? 'amber' : 'blue'}" data-biz-act="deBearer demo_secret_token_9876543210">
+              <button type="button" class="btn xs ${ledger.canClaimWeeklyReward ? 'amber' : 'blue'}" data-biz-act="desk-weekly-report">
                 ${ledger.canClaimWeeklyReward ? '✨ 一键生成周报复制 (+15✨)' : '📋 复制干净周报'}
               </button>
             </div>
           </div>
-          <textarea class="dbiz-txt dbiz-out" rows="3" style="min-height:68px" readonly data-biz-role="deBearer demo_secret_token_9876543210">${esc(outText)}</textarea>
+          <textarea class="dbiz-txt dbiz-out" rows="3" style="min-height:68px" readonly data-biz-role="desk-weekly-box">${esc(outText)}</textarea>
         </div>
       `;
     } else if (dtab === 'mask') {
       const m = inspectSensitiveMaskStats(uiSession.deskMaskRaw);
       inner = `
         <div class="dbiz-mask-banner" style="flex-wrap:nowrap">
-          <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(m.summaryText)}">🛡️ 自动抹掉手机号 / 密钥 / 内网地址 / 准证等 15 类隐私 · <b>已拦 <span data-biz-role="desk-mask-cnt" style="color:#B45309;font-size:13.5px">${m.totalHits}</span> 处</b>（<span data-biz-role="deBearer demo_secret_token_9876543210" style="color:#574B3F">${esc(m.compactHint)}</span>）</span>
+          <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(m.summaryText)}">🛡️ 自动抹掉手机号 / 密钥 / 内网地址 / 准证等 15 类隐私 · <b>已拦 <span data-biz-role="desk-mask-cnt" style="color:#B45309;font-size:13.5px">${m.totalHits}</span> 处</b>（<span data-biz-role="desk-mask-detail" style="color:#574B3F">${esc(m.compactHint)}</span>）</span>
           <button type="button" class="btn sm amber" style="flex-shrink:0" data-biz-act="desk-mask-copy">📋 一键打码安全复制</button>
         </div>
         <div class="dbiz-dual-cols">
@@ -5282,10 +5282,10 @@
               <div style="font-size:11.5px;color:#574B3F;font-weight:700;margin-top:2px">喝一口替身药水留假身在工位敲键盘，真身隐身去逛世界树或中央广场吹吹风～</div>
             </div>
             <div class="dbiz-row" style="gap:5px">
-              <button type="button" class="btn sm ${astral ? 'amber' : 'primary'}" data-biz-act="deBearer demo_secret_token_9876543210">
+              <button type="button" class="btn sm ${astral ? 'amber' : 'primary'}" data-biz-act="desk-decoy-toggle">
                 ${astral ? '✨ 收回假身回工位' : `🧪 喝替身药水去溜达 (×${potions})`}
               </button>
-              <button type="button" class="dbiz-subpill" data-biz-act="deBearer demo_secret_token_9876543210">${seated ? '🚶 起身' : `🪑 坐回 ${esc(deskCode)}`}</button>
+              <button type="button" class="dbiz-subpill" data-biz-act="desk-seat-toggle">${seated ? '🚶 起身' : `🪑 坐回 ${esc(deskCode)}`}</button>
               <button type="button" class="dbiz-subpill" data-biz-act="focus-toggle" title="开启25分钟专注钟，东门基地产分+25%">🍅 <span data-biz-role="focus-clock">${formatMmSs(sec)}</span>${running ? '·暂停' : ''}</button>
             </div>
           </div>
@@ -5637,7 +5637,7 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-handoff-buddy') {
         uiSession.handoffBuddyName = btn.getAttribute('data-buddy') || '';
         uiSession.deskNotice = '';
         AudioEngine.sfx('choice');
@@ -5645,10 +5645,10 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
-        const bInp = containerEl.querySelector('[data-biz-field="deBearer demo_secret_token_9876543210"]');
-        const wSel = containerEl.querySelector('[data-biz-field="deBearer demo_secret_token_9876543210"]');
-        const nInp = containerEl.querySelector('[data-biz-field="deBearer demo_secret_token_9876543210"]');
+      if (act === 'desk-handoff-copy') {
+        const bInp = containerEl.querySelector('[data-biz-field="desk-handoff-buddy-inp"]');
+        const wSel = containerEl.querySelector('[data-biz-field="desk-handoff-window"]');
+        const nInp = containerEl.querySelector('[data-biz-field="desk-handoff-note"]');
         generateAndCopyHandoffCard({
           windowKey: wSel ? wSel.value : uiSession.handoffWindowKey,
           buddyName: (bInp && bInp.value.trim()) ? bInp.value.trim() : uiSession.handoffBuddyName,
@@ -5657,18 +5657,18 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-weekly-format') {
         const fmt = btn.getAttribute('data-format') || 'plain';
         switchWeeklyReportFormat(fmt, { copy: true });
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-weekly-report') {
         generateAndCopyWeeklyReport(uiSession.weeklyReportFormat);
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-week-append') {
         const inp = containerEl.querySelector('[data-biz-field="desk-week-add"]');
         const clean = String(inp ? inp.value : '').trim().slice(0, 140);
         if (!clean) {
@@ -5763,12 +5763,12 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-todo-fill-sample') {
         fillSampleTodoTrio();
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-todo-toggle') {
         deskToggleTodo(btn.getAttribute('data-id'));
         return;
       }
@@ -5783,12 +5783,12 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-history-copy') {
         copyDeskHistoryItem(btn.getAttribute('data-id'));
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-history-clear') {
         clearSafeDeskHistory();
         return;
       }
@@ -5807,7 +5807,7 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-reply-preset') {
         const pk = btn.getAttribute('data-preset');
         const pr = BILINGUAL_REPLY_PRESETS[pk];
         if (pr) {
@@ -5820,8 +5820,8 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
-        const dr = containerEl.querySelector('[data-biz-field="deBearer demo_secret_token_9876543210"]');
+      if (act === 'desk-reply-polish') {
+        const dr = containerEl.querySelector('[data-biz-field="desk-reply-draft"]');
         if (dr) uiSession.deskReplyDraft = dr.value;
         const det = classifyBilingualReplyScene(uiSession.deskReplyDraft);
         uiSession.deskReplyPreset = det.sceneKey;
@@ -5835,7 +5835,7 @@
       }
 
       if (act === 'desk-copy-zh' || act === 'desk-copy-en') {
-        const dr = containerEl.querySelector('[data-biz-field="deBearer demo_secret_token_9876543210"]');
+        const dr = containerEl.querySelector('[data-biz-field="desk-reply-draft"]');
         if (dr) uiSession.deskReplyDraft = dr.value;
         const pol = polishBilingualReply(uiSession.deskReplyDraft, uiSession.deskReplyPreset);
         const isZh = act === 'desk-copy-zh';
@@ -5913,7 +5913,7 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-seat-toggle') {
         const ds = getDS();
         const st = getState();
         if (st && st.seatedAtDesk) {
@@ -5930,7 +5930,7 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-decoy-toggle') {
         const ds = getDS();
         const st = getState();
         if (st && st.astral) {
@@ -5949,7 +5949,7 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
+      if (act === 'desk-status-preset') {
         const pk = btn.getAttribute('data-preset') || 'coding';
         if (STATUS_SIGN_PRESETS[pk]) {
           uiSession.statusSignKey = pk;
@@ -5960,8 +5960,8 @@
         return;
       }
 
-      if (act === 'deBearer demo_secret_token_9876543210') {
-        const noteInp = containerEl.querySelector('[data-biz-field="deBearer demo_secret_token_9876543210"]');
+      if (act === 'desk-status-copy') {
+        const noteInp = containerEl.querySelector('[data-biz-field="desk-status-note"]');
         if (noteInp) uiSession.statusSignNote = noteInp.value;
         generateAndCopyStatusSignature(uiSession.statusSignKey, uiSession.statusSignNote);
         return;
@@ -6104,7 +6104,7 @@
         rerenderAnyContainer(containerEl);
         return;
       }
-      if (field === 'deBearer demo_secret_token_9876543210') {
+      if (field === 'desk-star-search') {
         uiSession.deskStarSearch = el.value;
         rerenderAnyContainer(containerEl);
         return;
@@ -6113,25 +6113,25 @@
         uiSession.deskMaskRaw = el.value;
         const m = inspectSensitiveMaskStats(uiSession.deskMaskRaw);
         const cntEl = containerEl.querySelector('[data-biz-role="desk-mask-cnt"]');
-        const detEl = containerEl.querySelector('[data-biz-role="deBearer demo_secret_token_9876543210"]');
+        const detEl = containerEl.querySelector('[data-biz-role="desk-mask-detail"]');
         const outEl = containerEl.querySelector('[data-biz-role="desk-mask-out"]');
         if (cntEl) cntEl.textContent = String(m.totalHits);
         if (detEl) detEl.textContent = m.compactHint;
         if (outEl) outEl.value = m.cleaned;
         return;
       }
-      if (field === 'deBearer demo_secret_token_9876543210') {
+      if (field === 'desk-reply-draft') {
         uiSession.deskReplyDraft = el.value;
         const det = classifyBilingualReplyScene(uiSession.deskReplyDraft);
         uiSession.deskReplyPreset = det.sceneKey;
         const pol = polishBilingualReply(uiSession.deskReplyDraft, uiSession.deskReplyPreset);
         const zhEl = containerEl.querySelector('[data-biz-role="desk-reply-zh"]');
         const enEl = containerEl.querySelector('[data-biz-role="desk-reply-en"]');
-        const tagEl = containerEl.querySelector('[data-biz-role="deBearer demo_secret_token_9876543210"]');
+        const tagEl = containerEl.querySelector('[data-biz-role="desk-reply-scene-tag"]');
         if (zhEl) zhEl.textContent = pol.zh;
         if (enEl) enEl.textContent = pol.en;
         if (tagEl) tagEl.textContent = `· ${pol.sceneLabel}`;
-        containerEl.querySelectorAll('[data-biz-act="deBearer demo_secret_token_9876543210"]').forEach(btnEl => {
+        containerEl.querySelectorAll('[data-biz-act="desk-reply-preset"]').forEach(btnEl => {
           btnEl.classList.toggle('active', btnEl.getAttribute('data-preset') === pol.sceneKey);
         });
         return;
@@ -6156,24 +6156,24 @@
         if (mnBox) mnBox.value = builtMn.fullText;
         return;
       }
-      if (field === 'deBearer demo_secret_token_9876543210') {
+      if (field === 'desk-status-note') {
         uiSession.statusSignNote = el.value;
         const curSig = buildStatusSignature(uiSession.statusSignKey, uiSession.statusSignNote);
-        const outEl = containerEl.querySelector('[data-biz-role="deBearer demo_secret_token_9876543210"]');
+        const outEl = containerEl.querySelector('[data-biz-role="desk-status-out"]');
         if (outEl) outEl.textContent = curSig.fullText;
         return;
       }
-      if (field === 'deBearer demo_secret_token_9876543210') {
+      if (field === 'desk-handoff-buddy-inp') {
         uiSession.handoffBuddyName = el.value;
         const built = buildHandoffCard();
-        const box = containerEl.querySelector('[data-biz-role="deBearer demo_secret_token_9876543210"]');
+        const box = containerEl.querySelector('[data-biz-role="desk-handoff-box"]');
         if (box) box.value = built.cardText;
         return;
       }
-      if (field === 'deBearer demo_secret_token_9876543210') {
+      if (field === 'desk-handoff-note') {
         uiSession.handoffNote = el.value;
         const built = buildHandoffCard();
-        const box = containerEl.querySelector('[data-biz-role="deBearer demo_secret_token_9876543210"]');
+        const box = containerEl.querySelector('[data-biz-role="desk-handoff-box"]');
         if (box) box.value = built.cardText;
         return;
       }
@@ -6190,7 +6190,7 @@
       if (!el || !el.getAttribute) return;
       const field = el.getAttribute('data-biz-field');
       if (!field) return;
-      if (field === 'deBearer demo_secret_token_9876543210') {
+      if (field === 'desk-handoff-window') {
         uiSession.handoffWindowKey = el.value || 'tomorrow_1d';
         rerenderAnyContainer(containerEl);
         return;

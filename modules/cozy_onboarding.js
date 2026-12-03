@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- * 《绿洲工区 · 全球产品研发中心》 Warm-Parchment 5-Stop Natural Guide & Dept Skill Base Map
+ * 《绿洲工区 · 全球产品事业群》 Warm-Parchment 5-Stop Natural Guide & Dept Skill Base Map
  * File: `modules/cozy_onboarding.js` (v32.6)
  *
  * Route (every step skippable via 「跳过本步」):
- *   ① 我的工区（全球产品研发中心工区）：挂今日头顶状态 (+10✨)
+ *   ① 我的工区（全球产品事业群工区）：挂今日头顶状态 (+10✨)
  *   ② 世界树：公开心声或 🔒 匿名与 BP 对话 (+10✨)
  *   ③ 本部门 Skill 基地：原创上传 (+35✨) & 灵宠串门 (+5~10✨)
- *   ④ Top Skill：给试用过的工具打人工评分 (+8✨)
+ *   ④ GPD Top Skill：给试用过的工具打人工评分 (+8✨)
  *   ⑤ 后花园 & 星光抽卡/兑换：逛四国庭院黑胶彩蛋、60✨抽卡或兑周边
  *
  * Preserves full backward-compatible API on `window.OasisModules.CozyOnboarding`
@@ -68,7 +68,7 @@
       tabFaq: '❓ 实用问答',
       closeBtn: '✕ 关闭',
       doneBadge: '已完成 ✓',
-      hubHeading: '✨ 全球产品研发中心绿洲核心区域（点一下直达）',
+      hubHeading: '✨ 全球产品事业群绿洲核心区域（点一下直达）',
       farmHeading: '🌱 11 个部门 Skill 基地（点一下去串门 / 带灵宠领工具）',
       homeBadge: '本组',
       teleportHint: '点击直达',
@@ -76,7 +76,7 @@
       btnTree: '🌳 去世界树',
       btnBp: '🔒 匿名找 BP',
       btnWorkshop: '🌱 本部门 Skill 基地',
-      btnGallery: '🏆 Top Skill',
+      btnGallery: '🏆 GPD Top Skill',
       btnCourtyard: '🌸 四国后花园',
       btnGacha: '🎰 星光抽卡大厅',
       btnPalace: '🎁 星光兑换',
@@ -94,14 +94,14 @@
       collapsedPrefix: '🐶 Oasis Tour',
       stepDoneToast: s => `✨ Stop ${s} visited! +${STEP_REWARD_PTS}✨`,
       moodDonePrefix: 'Today’s status: ',
-      handbookTitle: '🐶 Global Product Division Oasis Guidebook',
+      handbookTitle: '🐶 GPD Oasis Guidebook',
       progressLabel: 'Progress',
       tabMap: '🗺️ Island & Skill Bases',
       tabQuests: '🧭 5-Stop Tour',
       tabFaq: '❓ Quick FAQ',
       closeBtn: '✕ Close',
       doneBadge: 'Done ✓',
-      hubHeading: '✨ Key Global Product Division Oasis Spots (Click to Teleport)',
+      hubHeading: '✨ Key GPD Oasis Spots (Click to Teleport)',
       farmHeading: '🌱 11 Dept Skill Bases (Visit & Raid Handy Skills)',
       homeBadge: 'Home',
       teleportHint: 'Teleport',
@@ -109,7 +109,7 @@
       btnTree: '🌳 World Tree',
       btnBp: '🔒 Anon BP Chat',
       btnWorkshop: '🌱 Dept Skill Base',
-      btnGallery: '🏆 Top Skill',
+      btnGallery: '🏆 GPD Top Skill',
       btnCourtyard: '🌸 Courtyards',
       btnGacha: '🎰 Gacha Hall',
       btnPalace: '🎁 Store',
@@ -127,7 +127,7 @@
       collapsedPrefix: '🐶 オアシス案内',
       stepDoneToast: s => `✨ ステップ ${s} クリア！ +${STEP_REWARD_PTS}✨`,
       moodDonePrefix: '今日の状態：',
-      handbookTitle: '🐶 グローバル製品開発部門オアシス案内手帳',
+      handbookTitle: '🐶 国際事業部オアシス案内手帳',
       progressLabel: '進捗',
       tabMap: '🗺️ 全体＆スキル基地マップ',
       tabQuests: '🧭 5スポット案内',
@@ -142,7 +142,7 @@
       btnTree: '🌳 世界樹へ',
       btnBp: '🔒 匿名BP相談',
       btnWorkshop: '🌱 自部門スキル基地',
-      btnGallery: '🏆 Top Skill',
+      btnGallery: '🏆 GPD Top Skill',
       btnCourtyard: '🌸 4つの庭園',
       btnGacha: '🎰 星光ガチャホール',
       btnPalace: '🎁 星光交換所',
@@ -171,14 +171,14 @@
       id: 'pub_studio',
       mapKey: 'studio',
       icon: '🏢',
-      name: '全球产品研发中心工区 / 我的工区',
-      nameEn: 'Global Product Division Workspace / My Workspace',
-      nameJa: 'グローバル製品開発部門 / マイワークスペース',
+      name: '全球产品事业群工区 / 我的工区',
+      nameEn: 'GPD Workspace / My Workspace',
+      nameJa: '国際事業部 / マイワークスペース',
       subTitle: '挂头顶状态 (+10✨) · 西门通四国后花园 · 北门通中央广场',
       subTitleEn: 'Overhead Status (+10✨) · West to Courtyards · North to Plaza',
       subTitleJa: '頭上ステータス (+10✨)・西門から庭園・北門から中央プラザ',
       lead: '工区接待向导',
-      desc: '安静舒适的全球产品研发中心工区，支持中/美/新/日四大主题切换，每天挂个头顶状态立领 +10✨。',
+      desc: '安静舒适的全球产品事业群工区，支持中/美/新/日四大主题切换，每天挂个头顶状态立领 +10✨。',
     }),
     Object.freeze({
       id: 'pub_sanctuary',
@@ -210,9 +210,9 @@
       id: 'pub_gallery',
       mapKey: 'gallery',
       icon: '🏆',
-      name: 'Top Skill',
-      nameEn: 'Top Skill Hall',
-      nameJa: 'Top Skill 展示館',
+      name: 'GPD Top Skill',
+      nameEn: 'GPD Top Skill Hall',
+      nameJa: 'GPD Top Skill 展示館',
       subTitle: '三大方向展厅 · 纯同事试用后人工打分 (+8✨/日)',
       subTitleEn: '3 Curated Wings · Pure Peer Trial Ratings (+8✨/day)',
       subTitleJa: '3大専門館・同僚のリアル試用評価 (+8✨/日)',
@@ -252,7 +252,7 @@
       name: '星光兑换店',
       nameEn: 'Starlight Merch Store',
       nameJa: '星光交換所',
-      subTitle: '880✨限定贴纸礼券 · 1,680✨桌垫 · 2,280✨星光萌宠随行杯',
+      subTitle: '880✨限定贴纸礼券 · 1,680✨桌垫 · 2,280✨绿洲萌熊随行杯',
       subTitleEn: '880✨ Sticker Voucher · 1,680✨ Desk Mat · 2,280✨ Tumbler',
       subTitleJa: '880✨ステッカー券・1,680✨デスクマット・2,280✨保温タンブラー',
       lead: '星光礼遇向导',
@@ -273,16 +273,16 @@
       title: '① 我的工区：挂个今日头顶状态',
       titleEn: '① My Workspace: Set Overhead Status',
       titleJa: '① マイワークスペース：頭上ステータス設定',
-      objective: '在全球产品研发中心工区选一个今日状态（每日首次 +10✨）',
-      objectiveEn: 'Pick your WeChat-style overhead status in Global Product Division Workspace (+10✨/day)',
-      objectiveJa: 'グローバル製品開発部門ワークスペースで今日の状態を選択（1日1回 +10✨）',
+      objective: '在全球产品事业群工区选一个今日状态（每日首次 +10✨）',
+      objectiveEn: 'Pick your WeChat-style overhead status in GPD Workspace (+10✨/day)',
+      objectiveJa: '国際事業部ワークスペースで今日の状態を選択（1日1回 +10✨）',
       doneText: '已在我的工区挂好状态！走北门去中央广场，走西门去后花园',
       doneTextEn: 'Status active! North gate leads to Plaza, west gate to Courtyards',
       doneTextJa: '設定完了！北門で中央プラザ、西門で裏庭へ移動できます',
       rewardPts: STEP_REWARD_PTS,
       targetMap: 'studio',
       targetKind: 'daily_mood',
-      targetLabel: '全球产品研发中心工区 / 我的工区',
+      targetLabel: '全球产品事业群工区 / 我的工区',
     }),
     Object.freeze({
       step: 2,
@@ -322,21 +322,21 @@
     }),
     Object.freeze({
       step: 4,
-      title: '④ Top Skill：看同事真实试用榜',
-      titleEn: '④ Top Skill: Peer-Rated Hall',
-      titleJa: '④ Top Skill：同僚の試用評価館',
-      objective: '走进 Top Skill 展厅，给下载试用过的工具打人工评分（+8✨/日）',
-      objectiveEn: 'Visit Top Skill Hall & rate tools you downloaded and tried (+8✨/day)',
-      objectiveJa: 'Top Skill展示館を見学し、試用したツールを評価（+8✨/日）',
-      doneText: '已逛过 Top Skill 展厅！三大专业分馆随时开放',
-      doneTextEn: 'Visited Top Skill Hall! All 3 wings are open anytime',
-      doneTextJa: 'Top Skill展示館を訪問しました！3つの専門館も自由に見学可能',
+      title: '④ GPD Top Skill：看同事真实试用榜',
+      titleEn: '④ GPD Top Skill: Peer-Rated Hall',
+      titleJa: '④ GPD Top Skill：同僚の試用評価館',
+      objective: '走进 GPD Top Skill 展厅，给下载试用过的工具打人工评分（+8✨/日）',
+      objectiveEn: 'Visit GPD Top Skill Hall & rate tools you downloaded and tried (+8✨/day)',
+      objectiveJa: 'GPD Top Skill展示館を見学し、試用したツールを評価（+8✨/日）',
+      doneText: '已逛过 GPD Top Skill 展厅！三大专业分馆随时开放',
+      doneTextEn: 'Visited GPD Top Skill Hall! All 3 wings are open anytime',
+      doneTextJa: 'GPD Top Skill展示館を訪問しました！3つの専門館も自由に見学可能',
       rewardPts: STEP_REWARD_PTS,
       targetMap: 'gallery',
       targetKind: 'gallery',
       fallbackPos: { x: 0.500, y: 0.625 },
       standPos: { x: 0.500, y: 0.745 },
-      targetLabel: 'Top Skill',
+      targetLabel: 'GPD Top Skill',
     }),
     Object.freeze({
       step: 5,
@@ -393,7 +393,7 @@
       num: '04',
       icon: '🎰',
       q: '4. 星光抽卡和星光兑换店有什么区别？',
-      a: '想随时爽一把就点顶栏「🎰 星光抽卡」（60✨单抽 / 540✨十连），能抽穿搭、高星级加成灵宠（串门加成 +10%~+30%，与 DIY 灵宠并存）及 0.6% 实物小周边幸运券；想稳稳换心仪周边就攒星光去「🎁 星光兑换」换限定贴纸礼券（880✨）、护腕桌垫（1,680✨）、星光萌宠保温随行杯（2,280✨）等。',
+      a: '想随时爽一把就点顶栏「🎰 星光抽卡」（60✨单抽 / 540✨十连），能抽穿搭、高星级加成灵宠（串门加成 +10%~+30%，与 DIY 灵宠并存）及 0.6% 实物小周边幸运券；想稳稳换心仪周边就攒星光去「🎁 星光兑换」换限定贴纸礼券（880✨）、护腕桌垫（1,680✨）、绿洲萌熊保温随行杯（2,280✨）等。',
       qEn: '4. What is the difference between Starlight Gacha and the Store?',
       aEn: 'Starlight Gacha (60✨/pull) gives fun instant outfits, +10%~+30% raid-bonus pets, and 0.6% mini-swag lucky tickets. The Redemption Store lets you save steadily for guaranteed coffee vouchers (880✨), desk mats (1,680✨), and tumblers (2,280✨).',
       qJa: '4. 星光ガチャと星光交換所の違いは？',
@@ -581,7 +581,7 @@
       }
     }
 
-    // Step 4: Top Skill Gallery visited
+    // Step 4: GPD Top Skill Gallery visited
     if (!stepDone[4]) {
       if (curMap === 'gallery' || curMap.startsWith('gallery_')) {
         markStepCompleted(4, { quiet: true, silentReward: true });
@@ -1367,7 +1367,7 @@
     }
     if (curStep === 4) {
       if (mapId === 'studio') return { x: 0.500, y: 0.215, label: '🏛️ 去绿洲中央广场' };
-      if (mapId === 'plaza') return { x: 0.780, y: 0.260, label: '🏆 去 Top Skill' };
+      if (mapId === 'plaza') return { x: 0.780, y: 0.260, label: '🏆 去 GPD Top Skill' };
     }
     if (curStep === 5) {
       if (mapId === 'studio') return { x: 0.080, y: 0.540, label: '🌸 去四国后花园' };

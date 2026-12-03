@@ -54,7 +54,7 @@
 8. **【🧹 15 类研发凭证与 Skill 包脱敏 + 📋 拍立得直贴团队IM + 🖨️ A4 打印简报 + 🎤 25 屏过会简报】**
    - `DioramaBiz.auditEnterpriseMask15()` `15/15` 全绿，保护员工喂大模型及打包上传 `Skill / Rules / Memory` 压缩包入 `iAgent` 前零凭证泄露；`720×920` 拍立得仅印制极简角色名与正向徽章一键贴团队IM；`pitch.html (v22.0)` 25 屏简报四档视口零溢出。
 
-9. **【🌀 走入式跨部门传送门 + 🌉 石拱桥 120Hz 零顿挫 + 🐶 小度错层迎宾 + 👗 108 套四态零偏移】**
+9. **【🌀 走入式跨部门传送门 + 🌉 石拱桥 120Hz 零顿挫 + 🐶 小绿错层迎宾 + 👗 108 套四态零偏移】**
    - 东门传送门免弹窗走入即穿六部基地；`measureBridgeWalkSmoothness().zeroStutter === true`、`getXiaoduWelcomeDiagnostics().zeroDeskPromptOverlap === true`、`auditAll108OutfitsRender().ok === true`（`432/432`）。
 
 10. **【🛡️ 企业内网与离线磐石护航 + 全世代存档无损迁移 + XSS 净室】**

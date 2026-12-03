@@ -295,14 +295,14 @@
         '② 到期前 60 天：发邮件催 Adecco / 博彦递交人力部，盯紧拿到受理回执号',
         '③ 获批后 14 天内：预约核验并激活电子准证卡（连带家属签一并顺延）',
       ],
-      vendorTo: 'sg-visa-ops@talent-partner.example; hr-sg@partner-bpo.example',
-      vendorCc: 'hrbp-sg-governance@oasis-studio.example',
+      vendorTo: 'sg-visa-ops@adecco.com; hr-sg@beyondsoft.com',
+      vendorCc: 'hrbp-sg-governance@oasis-studio-gpd.example',
       actionLabel: '复制催签证进度大白话双语邮件',
       templateNote: '请在本周五 17:30（新加坡时间）前反馈近期到期同事的 EP/DP 续办人力部回执单号。',
       mailSubject: '[跟进进度] 新加坡工作签/家属签续办递交回执确认 (SGT)',
       mailBody: [
-        'To: sg-visa-ops@talent-partner.example; hr-sg@partner-bpo.example',
-        'Cc: hrbp-sg-governance@oasis-studio.example',
+        'To: sg-visa-ops@adecco.com; hr-sg@beyondsoft.com',
+        'Cc: hrbp-sg-governance@oasis-studio-gpd.example',
         'Subject: [Gentle Follow-Up] Work Pass / Dependant Pass Renewal Submission Status (SGT)',
         '',
         'Hi Partner Team,',
@@ -324,14 +324,14 @@
         '② 离职前至少 30 天：催薪资外包向新加坡税务局线上递交 IR21 清税表',
         '③ 收到清税放行信（约7~10个工作日）：财务当天解冻并全额打款结清尾款！',
       ],
-      vendorTo: 'payroll-sg@talent-partner.example; tax-compliance@partner-bpo.example',
-      vendorCc: 'finance-payroll-sg@oasis-studio.example',
+      vendorTo: 'payroll-sg@adecco.com; tax-compliance@beyondsoft.com',
+      vendorCc: 'finance-payroll-sg@oasis-studio-gpd.example',
       actionLabel: '复制离职清税进度核对双语邮件',
       templateNote: '请按离职日期倒推 30 天核对税务局 IR21 申报进度，拿到清税放行单后立即安排尾款发放。',
       mailSubject: '[清税核对] 外籍同事离职 IR21 报税进度与放行打款确认 (SGT)',
       mailBody: [
-        'To: payroll-sg@talent-partner.example; tax-compliance@partner-bpo.example',
-        'Cc: finance-payroll-sg@oasis-studio.example',
+        'To: payroll-sg@adecco.com; tax-compliance@beyondsoft.com',
+        'Cc: finance-payroll-sg@oasis-studio-gpd.example',
         'Subject: [Tax Clearance Check] IR21 Filing & Final Payout Release Timeline (SGT)',
         '',
         'Hi Payroll Team,',
@@ -353,13 +353,13 @@
         '② 发封清爽邮件开口提：写明原因（如接送娃/长通勤）、每周居家天数与每日交付小结安排',
         '③ 试跑 4 周看效果：晚间跨时区非紧急事项统一改发「免开会拍板卡」，主管 2 个月内正式答复',
       ],
-      vendorTo: 'hrbp-sg-advisory@oasis-studio.example; sg-workplace-ops@partner-bpo.example',
-      vendorCc: 'org-health@oasis-studio.example',
+      vendorTo: 'hrbp-sg-advisory@oasis-studio-gpd.example; sg-workplace-ops@beyondsoft.com',
+      vendorCc: 'gpd-org-health@oasis-studio-gpd.example',
       actionLabel: '复制居家弹性办公开口申请双语模板',
       templateNote: '核心在线配合时段定为 10:30–17:30（新加坡时间），晚间跨时区非紧急事项一律改发团队IM免开会拍板卡。',
       mailSubject: '[协同申请] 错峰/部分居家弹性办公安排沟通 (SGT)',
       mailBody: [
-        'To: [主管邮箱]; hrbp-sg-advisory@oasis-studio.example',
+        'To: [主管邮箱]; hrbp-sg-advisory@oasis-studio-gpd.example',
         'Subject: Flexible Work Arrangement Proposal & Core Sync Commitment (SGT)',
         '',
         'Hi [Manager Name],',
@@ -386,13 +386,13 @@
         '② 抵新第 3~4 天：凭电子准证与住址证明线上开好本地工资卡（DBS / OCBC），填进人事系统',
         '③ 抵新第 5 天：认领固定工位、配置团队IM在线协同状态，找守塔老爷爷或同事加个好友！',
       ],
-      vendorTo: 'sg-onboarding@partner-bpo.example; hr-sg@talent-partner.example',
-      vendorCc: 'hrbp-sg-advisory@oasis-studio.example',
+      vendorTo: 'sg-onboarding@beyondsoft.com; hr-sg@adecco.com',
+      vendorCc: 'hrbp-sg-advisory@oasis-studio-gpd.example',
       actionLabel: '复制新人入职材料与工资卡登记核对信',
       templateNote: '已完成电子准证激活与本地银行发薪卡开户，请协助核对首月发薪与团体医疗保险生效状态。',
       mailSubject: '[新人报到] 新加坡电子准证与本地发薪账户登记确认 (SGT)',
       mailBody: [
-        'To: sg-onboarding@partner-bpo.example; hr-sg@talent-partner.example',
+        'To: sg-onboarding@beyondsoft.com; hr-sg@adecco.com',
         'Subject: [New Joiner Onboarding] Pass Issuance & Local Payroll Bank Account Confirmation',
         '',
         'Hi Onboarding Team,',
@@ -470,7 +470,7 @@
     Object.freeze({ id: 'es_07', idx: 7,  icon: '🥐', title: '咖椰吐司早安签', tip: '宜：认真吃顿热乎早饭',   text: '别一睁眼就先翻工作群！先好好咬一口酥脆的黄油咖椰吐司，胃暖和了，今天那些难啃的硬骨头也就没那么吓人啦。' }),
     Object.freeze({ id: 'es_08', idx: 8,  icon: '🌙', title: '异步清爽护眠签', tip: '宜：早睡养足精神头',     text: '晚上的长篇讨论，九成都能用明早一张团队IM三行拍板卡清清楚楚搞定。今晚早点钻进被窝睡个好觉，精神饱满最划算！' }),
     Object.freeze({ id: 'es_09', idx: 9,  icon: '🍀', title: '慢半拍也没事签', tip: '宜：按自己的节奏走',     text: '看别人走得飞快不用慌，每个人都有自己的时区和花期。你踏踏实实补上的每一个小细节，时间都会偷偷帮你攒成底气。' }),
-    Object.freeze({ id: 'es_10', idx: 10, icon: '🐶', title: '小度摇尾巴签',   tip: '宜：下班去吃顿好的',     text: '就算今天开会嘴瓢了、脚本跑挂了，小度见了你照样欢快摇尾巴！工作只是生活的一小块拼图，下班后的晚霞和美食才归你独享。' }),
+    Object.freeze({ id: 'es_10', idx: 10, icon: '🐶', title: '小绿摇尾巴签',   tip: '宜：下班去吃顿好的',     text: '就算今天开会嘴瓢了、脚本跑挂了，小绿见了你照样欢快摇尾巴！工作只是生活的一小块拼图，下班后的晚霞和美食才归你独享。' }),
     Object.freeze({ id: 'es_11', idx: 11, icon: '💎', title: '悄悄话化晶签',   tip: '宜：把烦心事丢进海里',   text: '有些委屈不想拿到台面上讲，一点都不丢人。把它留在海螺和海风里，转身只带走轻快的心情，你本来就值得被温柔对待。' }),
     Object.freeze({ id: 'es_12', idx: 12, icon: '🌈', title: '周三小确幸签',   tip: '宜：喊好友碰杯聊闲天',   text: '撑到周三就已经赢了一大半啦！喊上饭搭子碰杯热拉茶，聊点跟业务毫无关系的闲天，快乐立马满格续费。' }),
   ]);
@@ -571,8 +571,8 @@
     Object.freeze({
       id: 'internal_transfer',
       chipLabel: '🔄 想了解跨产品协作与复用机会',
-      label: '🔄 想了解 绿洲跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
-      shortLabel: '希望了解 绿洲跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
+      label: '🔄 想了解 GPD 跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
+      shortLabel: '希望了解 GPD 跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
     }),
     Object.freeze({
       id: 'exhausted_watch',
@@ -1557,7 +1557,7 @@
     if (!rawTarget) return;
     scrubbedEpoch = resetEpoch;
     const cleanText = (s) => String(s || '')
-      .replace(/\u8c46\u5305/g, '小度')
+      .replace(/\u8c46\u5305/g, '小绿')
       .replace(/\u50cf\u7d20/g, '手绘')
       .replace(/\u76f2\u7b7e/g, '不记名')
       .replace(/\u65e0\u75d5\u6d53\u7f29\u836f\u6c34|\u65e0\u75d5\u836f\u6c34/g, '悄悄话药水')

@@ -28,7 +28,7 @@ flowchart TD
 
 | Layer | File | Global Namespace | Core Responsibility |
 | :--- | :--- | :--- | :--- |
-| **State Core** | `core_state.js` | `window.DioramaState` | Canonical state store, `localStorage` auto-heal, event bus (`on/emit`), anonymous `ANON-OASIS-XXXX` claim codes |
+| **State Core** | `core_state.js` | `window.DioramaState` | Canonical state store, `localStorage` auto-heal, event bus (`on/emit`), anonymous `ANON-GPD-XXXX` claim codes |
 | **AI Gateway** | `ai_gateway.js` | `window.DioramaAI` | Enterprise AI Gateway / public gateway client with `4.5s Promise.race` timeout + deterministic local fallback |
 | **Economy** | `economy_bazaar.js` | `window.DioramaEconomy` | 8 workshop pads, Skill `.zip` planting, Lao Mo iAgent sync, 6 sibling department gardens, iron-law material checks |
 | **Scene Loop** | `scene_engine.js` | `window.DioramaEngine` | 6-world star-hub 2.5D renderer, camera follow, input routing, entity proximity & depth-sorted draw queue |

@@ -1,30 +1,27 @@
 /* ============================================================================
- * 《绿洲工区 · 四国后花园 52 角色全明星图鉴、AI 实时对话 & 联机领域大招引擎》 v33.0
+ * 《绿洲工区 · 四国后花园 52 角色全明星图鉴、AI 实时对话 & 联机领域大招引擎》 v33.1
  * File: modules/courtyard_cameos.js
  *
- * v33.0 Upgrades:
- *   1. 52 Total Mega-Popular Courtyard Cameos (`16` JP + `16` CN + `16` US + `4` SG):
- *      - Default signature heroes preserved: `cn -> cn_wukong`, `jp -> jp_gojo`,
- *        `sg -> sg_jjlin`, `us -> us_ironman`.
- *      - Includes Romance Anime (`恋爱番`: Kaguya, Marin, Mitsuha, Sakura;
- *        `国漫/东方爱情`: Tushan Susu, Bai Suzhen, Chang'e; `科幻纯爱/浪漫歌舞`: WALL·E, Mia),
- *        Shonen/Action legends, and beloved childhood classics!
- *      - Categorized Picker (`全部 (16)` / `🔥 热血高燃` / `💗 恋爱治愈` / `🌟 经典幻想`)
- *        with compact scrollable avatar pills & crisp canvas chibi fallback while loading.
- *   2. Overhauled 2-Phase MCU Mark 85 Iron Man Ultimate (`us_ironman`) + Synced
- *      Naruto Wind-Style Rasenshuriken (`風遁・螺旋手裏剣！`, `ult_jp_naruto.mp3?v=33.0`):
- *      - Phase 1 (`0s–1.6s`): J.A.R.V.I.S. golden-cyan holographic HUD rings & hexagonal
- *        nano-shield grid (`JARVIS TARGET LOCKED · MARK LXXXV AWAKENED`).
- *      - Phase 2 (`1.6s–6.5s+`): "House Party Protocol" 6 Iron Legion Drones orbiting
- *        perimeter firing converging repulsor beams + massive multi-layer Unibeam column!
- *   3. Live AI Persona Dialogue (`DioramaAI.chatWithPersona`) for ALL 52 Cameos +
- *      `✦ 思考中...` indicator + full Chinese IME Guard (`e.stopPropagation()`, `e.isComposing`).
+ * v33.1 Upgrades:
+ *   1. 52/52 Dedicated Character Ultimate SFX & 1-of-1 Bespoke VFX Mapping (`?v=33.1`):
+ *      - Every single character in `CAMEO_ROSTER` (`16` JP + `16` CN + `16` US + `4` SG)
+ *        maps to its own dedicated `media/sfx/ult_<id>.mp3?v=33.1` and unique `ultimateType: <id>`
+ *        (zero shared SFX URLs, zero shared `ultimateType`s across all 52 characters).
+ *   2. Priority-0 Audio Channel Playback (`playUltimateSfx`):
+ *      - Global BGM mute (`DioramaState.isAudioMuted()`) controls BGM ONLY and never silences
+ *        character Ultimate SFX.
+ *      - Routes through `window.OasisBgmEngine.playPriorityUltSfx` (mounting
+ *        `<audio class="oasis-priority-ult-sfx">` at `volume = 1.0, muted = false` with BGM
+ *        sidechain ducking to ~25% and 300ms restore), with a clean DOM `<audio>` fallback.
+ *   3. Bespoke 52-Character World VFX Delegation (`drawWorldDomainUnderlay`):
+ *      - Delegates world-space domain rendering to `window.OasisCameoVfx52.drawCameoUltimateWorld`
+ *        when available while keeping built-in fallback rendering intact.
  * ============================================================================ */
 (function (global) {
   'use strict';
 
-  const MODULE_VERSION = '33.0';
-  const ASSET_VER = '33.0';
+  const MODULE_VERSION = '33.1';
+  const ASSET_VER = '33.1';
   const MODAL_ID = 'oasis-cameo-dialogue-modal';
   const STYLE_ID = 'oasis-cameo-dialogue-styles';
   const CLAIM_STORAGE_KEY = 'oasis_courtyard_cameo_claims_v1';
@@ -76,7 +73,7 @@
         ultimateSub: 'INFINITE VOID · 六眼觉醒，无下限宇宙领域覆盖庭院！',
         ultimateSubEn: 'INFINITE VOID · Six Eyes Awakened across the Courtyard!',
         ultimateSubJa: '無量空処・六眼覚醒！無下限の宇宙領域が庭園を包む！',
-        ultimateType: 'gojo_void',
+        ultimateType: 'jp_gojo',
         idleBubble: '哟，樱花开得不错嘛～要看大招吗？🤞',
         idleBubbleEn: 'Yo, nice sakura blooms! Wanna see my Domain? 🤞',
         idleBubbleJa: 'よっ、いい桜じゃん～領域展開、見てみる？🤞',
@@ -178,7 +175,7 @@
         ultimateSub: 'TIME STOP · 白金之星显现，时停钟盘冻结庭院 + 欧拉连打！',
         ultimateSubEn: 'TIME STOP · Star Platinum freezes time across the Courtyard + ORA Rush!',
         ultimateSubJa: '時間停止・スタープラチナ顕現！時止め時計盤＋オラオラ連打！',
-        ultimateType: 'jotaro_timestop',
+        ultimateType: 'jp_jotaro',
         idleBubble: 'やれやれだぜ…（压压帽檐）',
         idleBubbleEn: 'Yare yare daze... Good grief. (tips cap)',
         idleBubbleJa: 'やれやれだぜ…静かないい桜庭だな。',
@@ -274,7 +271,7 @@
         ultimateSub: 'RASENSHURIKEN · 風遁・螺旋手裏剣！巨型四叶风遁手里剑风暴席卷全场！',
         ultimateSubEn: 'WIND STYLE: RASENSHURIKEN · Giant Rotating Vortex Blades & Six Paths Mode!',
         ultimateSubJa: '風遁・螺旋手裏剣！巨大回転する風の刃と九喇嘛チャクラが庭園を駆ける！',
-        ultimateType: 'naruto_rasen',
+        ultimateType: 'jp_naruto',
         idleBubble: '今天也要加油ってばよ！🍜',
         idleBubbleEn: 'Believe it! Let’s grab Ichiraku Ramen later! 🍜',
         idleBubbleJa: '今日も全力でいくってばよ！一楽のラーメン食いてぇ～！🍜',
@@ -370,7 +367,7 @@
         ultimateSub: 'GEAR 5 SUN GOD NIKA · 纯白羽衣形态变身 + 解放之鼓与霸王色黑雷！',
         ultimateSubEn: 'GEAR 5 SUN GOD NIKA · Drums of Liberation & Conqueror’s Haki Bolts!',
         ultimateSubJa: 'ギア5ニカ覚醒・純白の羽衣と解放のドラム＆覇王色の黒雷！',
-        ultimateType: 'luffy_gear5',
+        ultimateType: 'jp_luffy',
         idleBubble: '嘻嘻嘻！这里有大块烤肉吗？🍖',
         idleBubbleEn: 'Shishishi! Got any giant meat on the bone here? 🍖',
         idleBubbleJa: 'しししっ！ここに骨付き肉はあるかー！？🍖',
@@ -457,7 +454,7 @@
         originTagJa: "🇯🇵 鬼滅の刃・熱血アニメゲスト",
         sprite: `sprites/cameos/cameo_jp_tanjiro.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_tanjiro.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_tanjiro.mp3?v=${ASSET_VER}`,
         accent: '#EA580C',
         chibi: {"hair": "#7F1D1D", "skin": "#FDE6D8", "outfit": "#10B981", "sub": "#18181B", "prop": "katana"},
         ultimateName: "火之神神乐 · 碧罗之天日轮斩",
@@ -467,7 +464,7 @@
         ultimateSub: "HINOKAMI KAGURA · 赫刀觉醒，烈焰火龙圆舞横贯整座庭院！",
         ultimateSubEn: "HINOKAMI KAGURA · Bright Red Nichirin Blade & Blazing Solar Dragon!",
         ultimateSubJa: "ヒノカミ神楽覚醒・赫刀と烈火の日輪龍が庭園を駆け巡る！",
-        ultimateType: 'solar_slash',
+        ultimateType: 'jp_tanjiro',
         idleBubble: "闻到了温柔的樱花与热茶香气呢！🗡️🔥",
         idleBubbleEn: "I smell gentle sakura blossoms and warm tea! 🗡️🔥",
         idleBubbleJa: "優しい桜と温かいお茶のいい匂いがしますね！🗡️🔥",
@@ -554,7 +551,7 @@
         originTagJa: "🇯🇵 葬送のフリーレン・癒しファンタジー",
         sprite: `sprites/cameos/cameo_jp_frieren.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_frieren.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_nyonya.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_frieren.mp3?v=${ASSET_VER}`,
         accent: '#60A5FA',
         chibi: {"hair": "#F1F5F9", "skin": "#FFF1E6", "outfit": "#FFFFFF", "sub": "#F59E0B", "prop": "staff"},
         ultimateName: "欣梅尔最爱的魔法 · 苍月草满天星花海",
@@ -564,7 +561,7 @@
         ultimateSub: "FLOWER FIELD MAGIC · 精灵魔杖轻点，纯白与苍蓝花海铺满整座庭院！",
         ultimateSubEn: "FLOWER FIELD MAGIC · Blue-Moon Weeds & Starlight Blossoms blanket the courtyard!",
         ultimateSubJa: "花畑を出す魔法・純白の花々と蒼月草が庭園いっぱいに咲き誇る！",
-        ultimateType: 'flower_meadow',
+        ultimateType: 'jp_frieren',
         idleBubble: "好暗好可怕！…啊，原来不是宝箱怪呀 (=ω=)",
         idleBubbleEn: "It's dark and scary! ...Oh, good, no mimic chests here (=ω=)",
         idleBubbleJa: "暗いよ怖いよ～！…あ、ここはミミックじゃなくて桜の庭だね (=ω=)",
@@ -651,7 +648,7 @@
         originTagJa: "🇯🇵 SPY×FAMILY・わくわく特別ゲスト",
         sprite: `sprites/cameos/cameo_jp_anya.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_anya.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_anya.mp3?v=${ASSET_VER}`,
         accent: '#F472B6',
         chibi: {"hair": "#F9A8D4", "skin": "#FFE4E6", "outfit": "#18181B", "sub": "#FACC15", "prop": "star"},
         ultimateName: "WakuWaku · 读心花生与雷电星星雨",
@@ -661,7 +658,7 @@
         ultimateSub: "WAKU WAKU · 阿尼亚开心爆表，黄金伊甸星（Stella）与香脆花生洒满庭院！",
         ultimateSubEn: "WAKU WAKU · Golden Stella Stars & Peanuts rain joyfully across the Courtyard!",
         ultimateSubJa: "アーニャわくわく！黄金のステラ星とピーナッツが庭園いっぱいに降り注ぐ！",
-        ultimateType: 'star_peanut_rain',
+        ultimateType: 'jp_anya',
         idleBubble: "Waku waku！阿尼亚听到你想摸鱼喝奶茶咯 🥜✨",
         idleBubbleEn: "Waku waku! Anya heard your mind craving milk tea 🥜✨",
         idleBubbleJa: "わくわく！タピオカ飲みたいって心の声が聞こえたます 🥜✨",
@@ -748,7 +745,7 @@
         originTagJa: "🇯🇵 かぐや様は告らせたい・[恋愛アニメ]",
         sprite: `sprites/cameos/cameo_jp_kaguya.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_kaguya.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_kaguya.mp3?v=${ASSET_VER}`,
         accent: '#E11D48',
         chibi: {"hair": "#0F172A", "skin": "#FFF1F2", "outfit": "#1E1B18", "sub": "#E11D48", "prop": "fan"},
         ultimateName: "恋爱头脑战 · お可愛いこと绯红心动结界",
@@ -758,7 +755,7 @@
         ultimateSub: "ROMANCE DOMAIN · 绯红丝带与漫天心动玫瑰爱心结界笼罩樱花庭院！",
         ultimateSubEn: "ROMANCE DOMAIN · Crimson ribbons & fluttering rose-heart barrier fill the garden!",
         ultimateSubJa: "恋愛頭脳戦結界・紅のリボンと無数のハートが桜庭園をロマンチックに包む！",
-        ultimateType: 'romance_hearts',
+        ultimateType: 'jp_kaguya',
         idleBubble: "お可愛いこと…（真可爱呢，想约我喝红茶直说嘛💗）",
         idleBubbleEn: "O kawaii koto... How cute — want to share tea? 💗",
         idleBubbleJa: "お可愛いこと…一緒にお茶したいなら素直に言えばいいのに💗",
@@ -845,7 +842,7 @@
         originTagJa: "🇯🇵 その着せ替え人形は恋をする・[恋愛アニメ]",
         sprite: `sprites/cameos/cameo_jp_marin.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_marin.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_jjlin.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_marin.mp3?v=${ASSET_VER}`,
         accent: '#EC4899',
         chibi: {"hair": "#FDE047", "skin": "#FFEDD5", "outfit": "#FB7185", "sub": "#38BDF8", "prop": "camera"},
         ultimateName: "闪耀Cosplay · 粉樱心动聚光灯舞台",
@@ -855,7 +852,7 @@
         ultimateSub: "DRESS-UP DARLING · 粉金聚光灯与漫天樱瓣闪光快门点亮整座花园！",
         ultimateSubEn: "DRESS-UP DARLING · Pink-gold stage beams, camera flashes & sakura hearts!",
         ultimateSubJa: "恋色ステージ開幕・ピンクゴールドの照明と桜吹雪が庭園をキラッキラに彩る！",
-        ultimateType: 'cosplay_spotlight',
+        ultimateType: 'jp_marin',
         idleBubble: "哇塞这片樱花外景绝绝子！超适合拍片呀 📸💗",
         idleBubbleEn: "OMG this sakura lighting is PERFECT for a cosplay shoot! 📸💗",
         idleBubbleJa: "やばーっ！この桜ロケーション最高すぎて神なんだけど！📸💗",
@@ -942,7 +939,7 @@
         originTagJa: "🇯🇵 君の名は。・[恋愛アニメーション]",
         sprite: `sprites/cameos/cameo_jp_mitsuha.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_mitsuha.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_nyonya.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_mitsuha.mp3?v=${ASSET_VER}`,
         accent: '#818CF8',
         chibi: {"hair": "#1E293B", "skin": "#FFF1E6", "outfit": "#FFFFFF", "sub": "#EF4444", "prop": "ribbon"},
         ultimateName: "黄昏之时 · 组纽结绳与迪亚马特双星彗星",
@@ -952,7 +949,7 @@
         ultimateSub: "YOUR NAME · 紫暮天际分叉双尾彗星划过，绯红结绳连接整座庭院的羁绊！",
         ultimateSubEn: "YOUR NAME · Purple-rose twilight sky, splitting twin-tail comet & crimson braided cord!",
         ultimateSubJa: "かたわれ時の奇跡・紫紅の空を裂く双子の彗星と赤い組紐が庭園を結ぶ！",
-        ultimateType: 'twilight_comet',
+        ultimateType: 'jp_mitsuha',
         idleBubble: "黄昏之时（かたわれ時）的天空，好像能遇见重要的人 ☄️🎀",
         idleBubbleEn: "At twilight (Kataware-doki), miracles cross paths under the comet ☄️🎀",
         idleBubbleJa: "かたわれ時の空……大切な誰かに出逢えそうな気がします ☄️🎀",
@@ -1039,7 +1036,7 @@
         originTagJa: "🇯🇵 進撃の巨人・特別ゲスト",
         sprite: `sprites/cameos/cameo_jp_mikasa.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_mikasa.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_mikasa.mp3?v=${ASSET_VER}`,
         accent: '#DC2626',
         chibi: {"hair": "#09090B", "skin": "#F8ECE4", "outfit": "#78350F", "sub": "#DC2626", "prop": "katana"},
         ultimateName: "献出心脏 · 立体机动雷枪斩击风暴",
@@ -1049,7 +1046,7 @@
         ultimateSub: "ACKERMAN AWAKENED · 自由之翼展开，立体机动银刃弧光与雷枪横扫全场！",
         ultimateSubEn: "ACKERMAN AWAKENED · Wings of Freedom, high-speed ODM blade arcs & Thunder Spears!",
         ultimateSubJa: "アッカーマン覚醒・自由の翼とともに立体機動の銀閃と雷槍が庭園を駆ける！",
-        ultimateType: 'blade_tempest',
+        ultimateType: 'jp_mikasa',
         idleBubble: "这个世界虽然忙碌，但也依然美丽 🧣✨",
         idleBubbleEn: "Busy as the world gets... this sakura garden is beautiful 🧣✨",
         idleBubbleJa: "忙しい日々だけれど……この桜の庭はとても美しいわ 🧣✨",
@@ -1136,7 +1133,7 @@
         originTagJa: "🇯🇵 ドラゴンボール・伝説の特別ゲスト",
         sprite: `sprites/cameos/cameo_jp_goku.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_goku.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_nezha.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_goku.mp3?v=${ASSET_VER}`,
         accent: '#38BDF8',
         chibi: {"hair": "#E2E8F0", "skin": "#FED7AA", "outfit": "#F97316", "sub": "#1D4ED8", "prop": "aura"},
         ultimateName: "自在极意功 · 神圣银焰超龟派气功",
@@ -1146,7 +1143,7 @@
         ultimateSub: "ULTRA INSTINCT · 银发自在极意气焰冲天，苍蓝龟派气功巨浪贯穿全场！",
         ultimateSubEn: "ULTRA INSTINCT · Silver galaxy aura & colossal azure Kamehameha wave!",
         ultimateSubJa: "身勝手の極意覚醒・白銀のオーラと超特大かめはめ波が庭園を貫く！",
-        ultimateType: 'kamehameha_beam',
+        ultimateType: 'jp_goku',
         idleBubble: "オッス！オラ悟空！肚子好饿啊哈哈 🍚⚡",
         idleBubbleEn: "Hey, it's me, Goku! Man, working up an appetite! 🍚⚡",
         idleBubbleJa: "オッス！オラ悟空！なんだか腹減ってきたぞ～！🍚⚡",
@@ -1233,7 +1230,7 @@
         originTagJa: "🇯🇵 名探偵コナン・国民的ミステリー",
         sprite: `sprites/cameos/cameo_jp_conan.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_conan.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_nezha.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_conan.mp3?v=${ASSET_VER}`,
         accent: '#2563EB',
         chibi: {"hair": "#1E1B18", "skin": "#FDE6D8", "outfit": "#1D4ED8", "sub": "#EF4444", "prop": "glasses"},
         ultimateName: "真相只有一个 · 脚力增强鞋雷霆足球闪击",
@@ -1243,7 +1240,7 @@
         ultimateSub: "DETECTIVE CONAN · 镜片反光锁定线索，阿笠博士电光足球划破全场！",
         ultimateSubEn: "DETECTIVE CONAN · Glasses glint target lock & electrifying soccer meteor!",
         ultimateSubJa: "名探偵の閃き・眼鏡が光り、電光石火の必殺シュートが庭園を駆け抜ける！",
-        ultimateType: 'detective_blitz',
+        ultimateType: 'jp_conan',
         idleBubble: "放心，今天是来度假赏樱的，绝对没案件 👓⚽",
         idleBubbleEn: "Relax! Off-duty sakura stroll today — zero cases! 👓⚽",
         idleBubbleJa: "安心しろよ、今日は純粋なお花見だ。事件は起きないぜ 👓⚽",
@@ -1330,7 +1327,7 @@
         originTagJa: "🇯🇵 ドラえもん・夢のひみつ道具ゲスト",
         sprite: `sprites/cameos/cameo_jp_doraemon.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_doraemon.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_doraemon.mp3?v=${ASSET_VER}`,
         accent: '#0EA5E9',
         chibi: {"hair": "#0EA5E9", "skin": "#FFFFFF", "outfit": "#0EA5E9", "sub": "#EF4444", "prop": "bell"},
         ultimateName: "四次元百宝袋 · 粉红任意门与竹蜻蜓奇境",
@@ -1340,7 +1337,7 @@
         ultimateSub: "4D POCKET MIRACLE · 粉红任意门开启星海奇境，秘密道具环绕庭院飞舞！",
         ultimateSubEn: "4D POCKET MIRACLE · Pink Anywhere Door opens into a starry gadget wonderland!",
         ultimateSubJa: "ひみつ道具大集合・ピンクのどこでもドアが開き、夢の星海が庭園に広がる！",
-        ultimateType: 'dokodemo_portal',
+        ultimateType: 'jp_doraemon',
         idleBubble: "谁说我是蓝胖子狸猫啦！要吃铜锣烧吗？🔔🥞",
         idleBubbleEn: "I'm a cat-type robot, NOT a raccoon dog! Dorayaki? 🔔🥞",
         idleBubbleJa: "タヌキじゃないよ！焼きたてのどら焼き食べる？🔔🥞",
@@ -1427,7 +1424,7 @@
         originTagJa: "🇯🇵 カードキャプターさくら・[恋愛魔法少女]",
         sprite: `sprites/cameos/cameo_jp_sakura.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_sakura.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_sakura.mp3?v=${ASSET_VER}`,
         accent: '#FB7185',
         chibi: {"hair": "#B45309", "skin": "#FFE4E6", "outfit": "#FB7185", "sub": "#FDE047", "prop": "wand"},
         ultimateName: "封印解除 · 璀璨星之杖漫天樱花魔阵",
@@ -1437,7 +1434,7 @@
         ultimateSub: "CARDCAPTOR SAKURA · 粉金星之魔法阵旋转绽放，温柔樱花瓣守护全场！",
         ultimateSubEn: "CARDCAPTOR SAKURA · Glowing pink-gold Star Magic Circle & swirling sakura petals!",
         ultimateSubJa: "封印解除・きらめく星の魔法陣が大きく広がり、桜の花びらが優しく舞い踊る！",
-        ultimateType: 'sakura_star_seal',
+        ultimateType: 'jp_sakura',
         idleBubble: "绝对没问题的（絶対だいじょうぶだよ）！🌸🪄",
         idleBubbleEn: "Everything will definitely be okay! 🌸🪄",
         idleBubbleJa: "絶対だいじょうぶだよ！桜がいっぱいだね 🌸🪄",
@@ -1524,7 +1521,7 @@
         originTagJa: "🇯🇵 ポケットモンスター・最高の相棒ゲスト",
         sprite: `sprites/cameos/cameo_jp_pikachu.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_jp_pikachu.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_jp_pikachu.mp3?v=${ASSET_VER}`,
         accent: '#FACC15',
         chibi: {"hair": "#FACC15", "skin": "#FDE047", "outfit": "#FACC15", "sub": "#EF4444", "prop": "bolt"},
         ultimateName: "皮卡皮卡 · 千万伏特七彩黄金雷霆",
@@ -1534,7 +1531,7 @@
         ultimateSub: "10M VOLT THUNDERBOLT · 红脸颊电光爆闪，七彩黄金雷霆点亮全院电力满格！",
         ultimateSubEn: "10M VOLT THUNDERBOLT · Rosy cheek sparks & rainbow-gold lightning charge everyone 100%!",
         ultimateSubJa: "1000まんボルト炸裂・ほっぺの電気袋が輝き、虹色ゴールドの雷光が全員をフル充電！",
-        ultimateType: 'thunder_million_volt',
+        ultimateType: 'jp_pikachu',
         idleBubble: "皮卡皮卡～皮卡丘！（来给你无线快充啦 ⚡💛）",
         idleBubbleEn: "Pika-Pika~ Pikachu! (Fast-charging your mood ⚡💛)",
         idleBubbleJa: "ピカピカ～ピカチュウ！（元気を急速充電ちゅう ⚡💛）",
@@ -1633,7 +1630,7 @@
         ultimateSub: 'HOUSE PARTY PROTOCOL · 纳米六角护盾锁定，6架钢铁军团环绕齐射 + 聚能巨炮！',
         ultimateSubEn: 'HOUSE PARTY PROTOCOL · Hex Shield Lock, 6 Iron Legion Drones & Plasma Unibeam!',
         ultimateSubJa: 'ハウス・パーティー・プロトコル発動！6機のアイアン・レギオン＆超出力ユニビーム！',
-        ultimateType: 'ironman_unibeam',
+        ultimateType: 'us_ironman',
         idleBubble: 'Jarvis，放一首加州吉他曲！⚡',
         idleBubbleEn: 'J.A.R.V.I.S., cue some Malibu sunset guitar! ⚡',
         idleBubbleJa: 'ジャーヴィス、カリフォルニアのギター曲をかけてくれ！⚡',
@@ -1729,7 +1726,7 @@
         ultimateSub: 'CYBERDYNE HUD · 机械战损骨架觉醒，在场同伴全员纳入守护！',
         ultimateSubEn: 'CYBERDYNE HUD · Endoskeleton awakened — all courtyard peers protected!',
         ultimateSubJa: 'サイバーダインHUD展開・庭園内の仲間全員を守護対象にロック！',
-        ultimateType: 'terminator_scan',
+        ultimateType: 'us_terminator',
         idleBubble: "I'll be back... 加州落日很配墨镜 👍",
         idleBubbleEn: "I'll be back... Sunglasses match this sunset 👍",
         idleBubbleJa: 'アイル・ビー・バック…夕日にサングラスは必須だ 👍',
@@ -1825,7 +1822,7 @@
         ultimateSub: 'GUNBARREL THEME · 经典 007 原声响起，白礼服黄金枪管序幕展开！',
         ultimateSubEn: 'GUNBARREL THEME · Iconic 007 brass theme & spiraling spotlight!',
         ultimateSubJa: '007テーマ演奏・白タキシード姿と伝統のガンバレル演出が展開！',
-        ultimateType: 'bond_gunbarrel',
+        ultimateType: 'us_bond007',
         idleBubble: 'Shaken, not stirred. 🍸',
         idleBubbleEn: 'Shaken, not stirred. 🍸',
         idleBubbleJa: 'シェイクで、ステアはせずに。🍸',
@@ -1921,7 +1918,7 @@
         ultimateSub: 'GOLDEN IDOL · 长鞭破空清响，远古黄金太阳神庙阵纹点亮庭院！',
         ultimateSubEn: 'GOLDEN IDOL · Bullwhip crack & ancient golden sun-temple glyphs!',
         ultimateSubJa: '黄金の秘宝・ムチが一閃し、古代太陽神殿の黄金陣が庭園を照らす！',
-        ultimateType: 'indy_relic',
+        ultimateType: 'us_indy',
         idleBubble: '帽子绝不能掉！附近没有蛇吧？🤠',
         idleBubbleEn: 'Never lose the fedora! ...No snakes here, right? 🤠',
         idleBubbleJa: '帽子は絶対落とさないぜ！…ヘビはいないよな？🤠',
@@ -2002,7 +1999,7 @@
         originTagJa: "🇺🇸 マーベル映画・アベンジャーズ象徴",
         sprite: `sprites/cameos/cameo_us_cap.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_cap.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_cap.mp3?v=${ASSET_VER}`,
         accent: '#2563EB',
         chibi: {"hair": "#FBBF24", "skin": "#FDE6D8", "outfit": "#1D4ED8", "sub": "#EF4444", "prop": "shield"},
         ultimateName: "复仇者集结 · 振金星盾高速回旋光轨",
@@ -2012,7 +2009,7 @@
         ultimateSub: "VIBRANIUM RALLY · 红白蓝振金星盾高速弹射光轨横扫露台，全员士气暴涨！",
         ultimateSubEn: "VIBRANIUM RALLY · Red-white-blue Vibranium Shield ricochets in blazing starlight arcs!",
         ultimateSubJa: "アッセンブル号令・ヴィブラニウムの星盾が光の軌跡を描いて跳ね回り、全員の士気を高める！",
-        ultimateType: 'vibranium_shield_rally',
+        ultimateType: 'us_cap',
         idleBubble: "I can do this all day... 不过下班看海更棒 🛡️🌅",
         idleBubbleEn: "I can do this all day... especially watching this sunset 🛡️🌅",
         idleBubbleJa: "一日中だってやれるさ…でも夕日を見る時間は大事だな 🛡️🌅",
@@ -2099,7 +2096,7 @@
         originTagJa: "🇺🇸 マーベル映画・雷神特別ゲスト",
         sprite: `sprites/cameos/cameo_us_thor.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_thor.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_thor.mp3?v=${ASSET_VER}`,
         accent: '#38BDF8',
         chibi: {"hair": "#FACC15", "skin": "#FDE6D8", "outfit": "#334155", "sub": "#DC2626", "prop": "hammer"},
         ultimateName: "海姆达尔开门 · 彩虹桥与暴风战斧万钧神雷",
@@ -2109,7 +2106,7 @@
         ultimateSub: "BIFROST THUNDER · 七彩阿斯加德彩虹桥光柱从天而降，苍蓝神雷轰鸣全场！",
         ultimateSubEn: "BIFROST THUNDER · Prismatic Asgard Bifrost pillar & crackling azure lightning!",
         ultimateSubJa: "ビフレスト開門・七色の虹の架け橋が天から降り注ぎ、蒼き雷神の稲妻が轟く！",
-        ultimateType: 'bifrost_thunder',
+        ultimateType: 'us_thor',
         idleBubble: "这杯冰咖啡真好喝！ANOTHER!! ☕⚡",
         idleBubbleEn: "This iced latte is worthy! ANOTHER!! ☕⚡",
         idleBubbleJa: "このラテ最高だな！おかわりだ（ANOTHER）！！☕⚡",
@@ -2196,7 +2193,7 @@
         originTagJa: "🇺🇸 マーベル映画・魔術師ゲスト",
         sprite: `sprites/cameos/cameo_us_strange.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_strange.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_laozi.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_strange.mp3?v=${ASSET_VER}`,
         accent: '#F97316',
         chibi: {"hair": "#1E293B", "skin": "#FDE6D8", "outfit": "#1E3A8A", "sub": "#DC2626", "prop": "ring"},
         ultimateName: "塞拉芬之盾 · 镜像万花筒黄金火花传送门",
@@ -2206,7 +2203,7 @@
         ultimateSub: "MYSTIC PORTALS · 浮空斗篷飞扬，多重旋转黄金火花传送门与秘术曼荼罗齐开！",
         ultimateSubEn: "MYSTIC PORTALS · Blazing orange-gold Sling Ring spark portals & Eldritch mandalas!",
         ultimateSubJa: "秘術ゲート全開・黄金の火花を散らす多重ポータルと魔術曼荼羅が庭園に浮かび上がる！",
-        ultimateType: 'eldritch_sling_portal',
+        ultimateType: 'us_strange',
         idleBubble: "我看了 1400 万种未来，今天准点下班稳赢 ✴️🧥",
         idleBubbleEn: "Checked 14,000,605 futures — you crush today's goals in every one ✴️🧥",
         idleBubbleJa: "1400万605通りの未来を見た…今日の君は大成功だ ✴️🧥",
@@ -2293,7 +2290,7 @@
         originTagJa: "🇺🇸 マーベル映画・スカーレット特別ゲスト",
         sprite: `sprites/cameos/cameo_us_wanda.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_wanda.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_laozi.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_wanda.mp3?v=${ASSET_VER}`,
         accent: '#E11D48',
         chibi: {"hair": "#9A3412", "skin": "#FFE4E6", "outfit": "#9F1239", "sub": "#F43F5E", "prop": "aura"},
         ultimateName: "混沌改写现实 · 绯红六边形星云结界",
@@ -2303,7 +2300,7 @@
         ultimateSub: "SCARLET WITCH · 指尖绯红混沌星云绽放，梦幻六边形魔法结界温柔笼罩全场！",
         ultimateSubEn: "SCARLET WITCH · Swirling crimson Chaos Magic & glowing hexagonal Hex barrier!",
         ultimateSubJa: "スカーレット覚醒・指先から深紅の混沌魔力が溢れ、幻想的な六角結界が庭園を包む！",
-        ultimateType: 'chaos_hex_dome',
+        ultimateType: 'us_wanda',
         idleBubble: "用一点绯红魔法，把下午变成温馨情景剧吧 ♦️✨",
         idleBubbleEn: "A touch of Chaos Magic turns any busy day into a cozy sitcom ♦️✨",
         idleBubbleJa: "ほんの少しの赤い魔法で、午後を温かい物語に変えましょう ♦️✨",
@@ -2390,7 +2387,7 @@
         originTagJa: "🇺🇸 ズートピア・大人気バディゲスト",
         sprite: `sprites/cameos/cameo_us_judy.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_judy.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_judy.mp3?v=${ASSET_VER}`,
         accent: '#38BDF8',
         chibi: {"hair": "#94A3B8", "skin": "#CBD5E1", "outfit": "#1D4ED8", "sub": "#F97316", "prop": "carrot"},
         ultimateName: "Try Everything · 动物城落樱爪爪冰棍巡游",
@@ -2400,7 +2397,7 @@
         ultimateSub: "ZOOTOPIA JOY · 夏奇羊旋律般的彩虹音符、粉樱与爪爪冰棍点亮整座露台！",
         ultimateSubEn: "ZOOTOPIA JOY · Rainbow musical notes, pink blossoms & Pawpsicle sparkles everywhere!",
         ultimateSubJa: "ズートピア祝祭・虹色の音符と桜の花びら、肉球アイスのきらめきがテラスに広がる！",
-        ultimateType: 'zootopia_parade',
+        ultimateType: 'us_judy',
         idleBubble: "尼克去买爪爪冰棍啦，分你一根樱桃味的 🐰🥕",
         idleBubbleEn: "Nick grabbed cherry Pawpsicles — saved one just for you! 🐰🥕",
         idleBubbleJa: "ニックが肉球アイスを買ってきたよ、1本どうぞ！🐰🥕",
@@ -2487,7 +2484,7 @@
         originTagJa: "🇺🇸 ウォーリー・[SF純愛名作]",
         sprite: `sprites/cameos/cameo_us_walle.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_walle.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_nyonya.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_walle.mp3?v=${ASSET_VER}`,
         accent: '#F59E0B',
         chibi: {"hair": "#D97706", "skin": "#FBBF24", "outfit": "#D97706", "sub": "#38BDF8", "prop": "plant"},
         ultimateName: "伊娃牵手 · 太空灭火器璀璨银河双人漫舞",
@@ -2497,7 +2494,7 @@
         ultimateSub: "SCI-FI PURE LOVE · 纯白灭火器星尘螺旋飞舞，瓦力与伊娃的银河轨迹点亮夜空！",
         ultimateSubEn: "SCI-FI PURE LOVE · White stardust ribbons spiral across a deep starry cosmos!",
         ultimateSubJa: "宇宙で一番純粋な恋・白い星屑の軌跡が螺旋を描き、満天の銀河がテラスを包む！",
-        ultimateType: 'space_extinguisher_waltz',
+        ultimateType: 'us_walle',
         idleBubble: "Waaall-E... Eee-vaaa? 🌱🤖💗",
         idleBubbleEn: "Waaall-E... Eee-vaaa~ (holds out tiny green sprout 🌱🤖💗)",
         idleBubbleJa: "ウォーリー…イヴ～？（小さな緑の芽をそっと差し出す 🌱🤖💗）",
@@ -2584,7 +2581,7 @@
         originTagJa: "🇺🇸 ラ・ラ・ランド・[ロマンスミュージカル]",
         sprite: `sprites/cameos/cameo_us_mia.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_mia.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_jjlin.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_mia.mp3?v=${ASSET_VER}`,
         accent: '#FACC15',
         chibi: {"hair": "#9A3412", "skin": "#FFE4E6", "outfit": "#FACC15", "sub": "#4338CA", "prop": "star"},
         ultimateName: "City of Stars · 格里菲斯紫暮路灯星河华尔兹",
@@ -2594,7 +2591,7 @@
         ultimateSub: "LA LA LAND · 洛杉矶紫罗兰暮色降临，复古街灯暖光与漫天爵士音符共舞！",
         ultimateSubEn: "LA LA LAND · Violet magic-hour sky, warm vintage streetlamps & floating jazz stars!",
         ultimateSubJa: "ラ・ラ・ランドの魔法・すみれ色のマジックアワーに街灯が灯り、ジャズの星々が舞い踊る！",
-        ultimateType: 'city_of_stars_waltz',
+        ultimateType: 'us_mia',
         idleBubble: "City of stars, are you shining just for me? 💛🌃🎷",
         idleBubbleEn: "City of stars, are you shining just for me? 💛🌃🎷",
         idleBubbleJa: "シティ・オブ・スターズ…夢追い人に乾杯 💛🌃🎷",
@@ -2681,7 +2678,7 @@
         originTagJa: "🇺🇸 トイ・ストーリー・ピクサー名作",
         sprite: `sprites/cameos/cameo_us_buzz.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_buzz.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_us_ironman.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_buzz.mp3?v=${ASSET_VER}`,
         accent: '#22C55E',
         chibi: {"hair": "#7C3AED", "skin": "#FDE6D8", "outfit": "#FFFFFF", "sub": "#22C55E", "prop": "wings"},
         ultimateName: "飞向宇宙浩瀚无垠 · 紫绿激光翼展滑翔",
@@ -2691,7 +2688,7 @@
         ultimateSub: "SPACE RANGER · 喀嚓弹出紫绿发光飞行翼，星际激光与银河轨迹划过全场！",
         ultimateSubEn: "SPACE RANGER · Pop-out neon green-purple wings, wrist laser & cosmic star trails!",
         ultimateSubJa: "スペース・レンジャー出撃・ネオングリーンの翼が展開し、銀河レーザーがテラスを翔ける！",
-        ultimateType: 'star_command_wings',
+        ultimateType: 'us_buzz',
         idleBubble: "呼叫星际总部：飞向宇宙，浩瀚无垠！🚀💚",
         idleBubbleEn: "Buzz Lightyear to Star Command: To Infinity and Beyond! 🚀💚",
         idleBubbleJa: "スペース・レンジャー司令部応答せよ…無限の彼方へ！🚀💚",
@@ -2778,7 +2775,7 @@
         originTagJa: "🇺🇸 リロ＆スティッチ・オハナ特別ゲスト",
         sprite: `sprites/cameos/cameo_us_stitch.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_stitch.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_jjlin.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_stitch.mp3?v=${ASSET_VER}`,
         accent: '#0EA5E9',
         chibi: {"hair": "#2563EB", "skin": "#60A5FA", "outfit": "#2563EB", "sub": "#F472B6", "prop": "ukulele"},
         ultimateName: "Ohana 家人派对 · 夏威夷碧浪扶桑花电音冲浪",
@@ -2788,7 +2785,7 @@
         ultimateSub: "OHANA SURF PARTY · 蔚蓝海浪、粉红扶桑花与猫王摇滚尤克里里嗨翻整座露台！",
         ultimateSubEn: "OHANA SURF PARTY · Turquoise surf waves, pink hibiscus & rock-'n'-roll ukulele vibes!",
         ultimateSubJa: "アロハ・パーティー開幕・青いビッグウェーブとハイビスカス、ウクレレの音色が弾ける！",
-        ultimateType: 'ohana_surf_party',
+        ultimateType: 'us_stitch',
         idleBubble: "Aloha～！Ohana 就是家人，一个都不能落下 🌺💙",
         idleBubbleEn: "Aloha~! Ohana means family — nobody gets left behind! 🌺💙",
         idleBubbleJa: "アロハ～！オハナは家族、誰も置き去りにしないよ 🌺💙",
@@ -2875,7 +2872,7 @@
         originTagJa: "🇺🇸 ミニオンズ・ハッピー特別ゲスト",
         sprite: `sprites/cameos/cameo_us_minion.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_minion.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_minion.mp3?v=${ASSET_VER}`,
         accent: '#FACC15',
         chibi: {"hair": "#18181B", "skin": "#FACC15", "outfit": "#2563EB", "sub": "#94A3B8", "prop": "banana"},
         ultimateName: "BANANA 狂欢节 · 漫天黄金香蕉与彩带派对雨",
@@ -2885,7 +2882,7 @@
         ultimateSub: "MINION CARNIVAL · 巨型黄金香蕉气球与五彩礼花漫天飞舞，快乐值飙升 999%！",
         ultimateSubEn: "MINION CARNIVAL · Golden bananas & colorful party confetti shower the courtyard!",
         ultimateSubJa: "ミニオン大歓喜・黄金のバナナとカラフルな紙吹雪が降り注ぎ、ハッピー度999％突破！",
-        ultimateType: 'banana_carnival_rain',
+        ultimateType: 'us_minion',
         idleBubble: "Bello～！King Bob 带小熊蒂姆来找你玩啦 🍌🧸",
         idleBubbleEn: "Bello~! King Bob & teddy bear Tim say hi! 🍌🧸",
         idleBubbleJa: "ベロー♪ ボブとクマのティムが遊びに来たよ 🍌🧸",
@@ -2972,7 +2969,7 @@
         originTagJa: "🇺🇸 マンダロリアン・銀河の親子ゲスト",
         sprite: `sprites/cameos/cameo_us_grogu.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_grogu.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_laozi.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_grogu.mp3?v=${ASSET_VER}`,
         accent: '#34D399',
         chibi: {"hair": "#94A3B8", "skin": "#86EFAC", "outfit": "#64748B", "sub": "#78350F", "prop": "pod"},
         ultimateName: "This Is the Way · 曼达洛暗剑星云与古古原力护罩",
@@ -2982,7 +2979,7 @@
         ultimateSub: "CLAN OF TWO · 黑白光晕曼达洛暗剑划破星云，古古伸出小手撑起翠绿原力护罩！",
         ultimateSubEn: "CLAN OF TWO · Crackling black-white Darksaber arcs & Grogu's emerald Force dome!",
         ultimateSubJa: "銀河の絆・白黒に輝くダークセーバーが星雲を裂き、グローグーの優しいフォースが全員を守る！",
-        ultimateType: 'darksaber_force_dome',
+        ultimateType: 'us_grogu',
         idleBubble: "This is the way...（古古正抱着银色小圆球眨眼睛🐸✨）",
         idleBubbleEn: "This is the way. (Grogu coos happily from his hover-pram 🐸✨)",
         idleBubbleJa: "我らの道…（グローグーがポッドから大きな瞳で見つめてる🐸✨）",
@@ -3069,7 +3066,7 @@
         originTagJa: "🇺🇸 トランスフォーマー・総司令官ゲスト",
         sprite: `sprites/cameos/cameo_us_optimus.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_us_optimus.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_us_ironman.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_us_optimus.mp3?v=${ASSET_VER}`,
         accent: '#2563EB',
         chibi: {"hair": "#1D4ED8", "skin": "#CBD5E1", "outfit": "#DC2626", "sub": "#38BDF8", "prop": "matrix"},
         ultimateName: "照亮最黑暗的时刻 · 领导模块蓝金能量矩阵",
@@ -3079,7 +3076,7 @@
         ultimateSub: "MATRIX OF LEADERSHIP · 胸口红蓝装甲开启，璀璨蓝金领导模块能量网照亮全场！",
         ultimateSubEn: "MATRIX OF LEADERSHIP · Chest armor opens, unleashing blazing cyan-gold Matrix energy!",
         ultimateSubJa: "マトリクス開放・胸の装甲が開き、眩いブルー＆ゴールドの叡智エネルギーが庭園を満たす！",
-        ultimateType: 'matrix_of_leadership',
+        ultimateType: 'us_optimus',
         idleBubble: "我是擎天柱，致所有仰望星空的绿洲伙伴 🤖🌟",
         idleBubbleEn: "I am Optimus Prime — calling all dreamers among the stars 🤖🌟",
         idleBubbleJa: "私はオプティマスプライム…星空を見上げる仲間たちへ 🤖🌟",
@@ -3178,7 +3175,7 @@
         ultimateSub: 'GREAT SAGE · 凤翅紫金冠筋斗云觉醒，擎天盘龙金箍棒震彻庭院！',
         ultimateSubEn: 'GREAT SAGE · Somersault Cloud & Colossal Golden Ruyi Staff!',
         ultimateSubJa: '斉天大聖覚醒・筋斗雲と天を衝く如意金箍棒が庭園に轟く！',
-        ultimateType: 'wukong_staff',
+        ultimateType: 'cn_wukong',
         idleBubble: '俺老孙来也！这山水比花果山还清雅！🐒',
         idleBubbleEn: 'Old Sun is here! What a serene ink-wash garden! 🐒',
         idleBubbleJa: '俺様・孫悟空の登場だ！花果山にも負けぬ絶景だな！🐒',
@@ -3274,7 +3271,7 @@
         ultimateSub: 'LOTUS AWAKENING · 三头六臂真身显现，十二品红莲业火盛放庭院！',
         ultimateSubEn: 'LOTUS AWAKENING · Sacred 12-Petal Fire Lotus & Red Armillary Sash!',
         ultimateSubJa: '紅蓮覚醒・三面六臂の真身顕現！十二弁の紅蓮華が庭園に咲き誇る！',
-        ultimateType: 'nezha_lotus',
+        ultimateType: 'cn_nezha',
         idleBubble: '我命由我不由天！踢两脚毽子不？🔥',
         idleBubbleEn: 'I am the master of my fate! Up for shuttlecock? 🔥',
         idleBubbleJa: '我が運命は我にあり！羽根蹴りでもやるか？🔥',
@@ -3364,7 +3361,7 @@
         ultimateSub: 'DAOIST TAIJI · 古刹钟鸣，紫气祥云与阴阳八卦阵静润全场！',
         ultimateSubEn: 'DAOIST TAIJI · Violet mist clouds & rotating Yin-Yang Bagua!',
         ultimateSubJa: '道法自然・鐘の音とともに紫気の瑞雲と陰陽太極八卦陣が広がる！',
-        ultimateType: 'laozi_taiji',
+        ultimateType: 'cn_laozi',
         idleBubble: '道法自然，无为而无不为 ☯️',
         idleBubbleEn: 'The Tao follows nature — flow like water ☯️',
         idleBubbleJa: '道は自然に法る、上善は水の如し ☯️',
@@ -3454,7 +3451,7 @@
         ultimateSub: 'IMMORTAL SWORD · 剑仙御风升空，青莲盛放二十四柄灵剑环庭飞舞！',
         ultimateSubEn: 'IMMORTAL SWORD · Full moon rises & 24 spirit swords dance across the garden!',
         ultimateSubJa: '剣仙覚醒・満月が昇り、青蓮とともに二十四振りの霊剣が庭園を舞う！',
-        ultimateType: 'libai_swords',
+        ultimateType: 'cn_libai',
         idleBubble: '举杯邀明月，清风入水墨～ 🍶',
         idleBubbleEn: 'Raising a cup to the bright moon & mountain breeze~ 🍶',
         idleBubbleJa: '杯を挙げて明月を迎え、清風を楽しむ～ 🍶',
@@ -3535,7 +3532,7 @@
         originTagJa: "🇨🇳 原神・璃月岩神ゲスト",
         sprite: `sprites/cameos/cameo_cn_zhongli.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_zhongli.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_laozi.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_zhongli.mp3?v=${ASSET_VER}`,
         accent: '#F59E0B',
         chibi: {"hair": "#451A03", "skin": "#FDE6D8", "outfit": "#292524", "sub": "#F59E0B", "prop": "spear"},
         ultimateName: "天动万象 · 天星陨落与玉璋金盾",
@@ -3545,7 +3542,7 @@
         ultimateSub: "PLANET BEFALL · 暗金云层裂开巨型岩星坠地，玉璋金盾庇佑全院同僚！",
         ultimateSubEn: "PLANET BEFALL · Colossal golden Geo Meteor & unbreakable Jade Shield!",
         ultimateSubJa: "天動万象・天を割る巨大な岩星が降り注ぎ、玉璋シールドが全員を守護する！",
-        ultimateType: 'geo_meteor',
+        ultimateType: 'cn_zhongli',
         idleBubble: "欲买桂花同载酒…咳，账记往生堂便可 🍵🪙",
         idleBubbleEn: "Osmanthus wine... ahem, put the tea on Wangsheng's tab 🍵🪙",
         idleBubbleJa: "金木犀の香り…む、お茶代は往生堂へのツケにしておこう 🍵🪙",
@@ -3632,7 +3629,7 @@
         originTagJa: "🇨🇳 羅小黒戦記・癒し中華アニメ",
         sprite: `sprites/cameos/cameo_cn_luoxiaohei.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_luoxiaohei.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_luoxiaohei.mp3?v=${ASSET_VER}`,
         accent: '#10B981',
         chibi: {"hair": "#09090B", "skin": "#FFEDD5", "outfit": "#18181B", "sub": "#34D399", "prop": "cat"},
         ultimateName: "生灵空间 · 黑咻分裂与翡翠传送灵域",
@@ -3642,7 +3639,7 @@
         ultimateSub: "SPATIAL DOMAIN · 软萌黑咻漫天蹦跳，翡翠空间传送阵温柔环绕庭院！",
         ultimateSubEn: "SPATIAL DOMAIN · Bouncing Heixiu sprites & emerald teleportation rings!",
         ultimateSubJa: "空間領域展開・まんまるなヘイシュウたちが跳ね回り、翠色の空間門が輝く！",
-        ultimateType: 'hei_space_domain',
+        ultimateType: 'cn_luoxiaohei',
         idleBubble: "师父无限在买单，黑咻陪你摸摸头～ 🐾💚",
         idleBubbleEn: "Shifu Wuxian is paying the tab — pat Heixiu! 🐾💚",
         idleBubbleJa: "無限師匠のおごりだよ～ヘイシュウをなでてね 🐾💚",
@@ -3729,7 +3726,7 @@
         originTagJa: "🇨🇳 一人之下・大人気宝児姐ゲスト",
         sprite: `sprites/cameos/cameo_cn_fengbaobao.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_fengbaobao.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_nezha.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_fengbaobao.mp3?v=${ASSET_VER}`,
         accent: '#06B6D4',
         chibi: {"hair": "#18181B", "skin": "#FFF1E6", "outfit": "#F97316", "sub": "#06B6D4", "prop": "katana"},
         ultimateName: "阿威十八式 · 纯白先天一炁横扫全院",
@@ -3739,7 +3736,7 @@
         ultimateSub: "BAOERJIE AWAKENED · 冈本零点零一出鞘，浩瀚先天一炁化作漫天蓝白刀光！",
         ultimateSubEn: "BAOERJIE AWAKENED · Pure cyan-white Primordial Qi slashes sweep the garden!",
         ultimateSubJa: "宝児姐本気モード・澄み切った先天の炁が青白い閃光となって庭園を駆け巡る！",
-        ultimateType: 'qi_blade_flurry',
+        ultimateType: 'cn_fengbaobao',
         idleBubble: "他们总说我瓜，其实我机智得一逼 ⛏️😐",
         idleBubbleEn: "Folks call me spacing out, actually I'm sharp as heck ⛏️😐",
         idleBubbleJa: "みんなウチをボケっとしとる言うけど、ほんまは賢いんよ ⛏️😐",
@@ -3826,7 +3823,7 @@
         originTagJa: "🇨🇳 縁結びの妖狐ちゃん・[中華恋愛アニメ]",
         sprite: `sprites/cameos/cameo_cn_baili.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_baili.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_merlion.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_baili.mp3?v=${ASSET_VER}`,
         accent: '#F43F5E',
         chibi: {"hair": "#F59E0B", "skin": "#FFE4E6", "outfit": "#FDA4AF", "sub": "#E11D48", "prop": "bell"},
         ultimateName: "万水千山 · 苦情巨树漫天红线续缘",
@@ -3836,7 +3833,7 @@
         ultimateSub: "FOX MATCHMAKER · 莹粉苦情巨树花瓣纷飞，金铃轻响漫天红线结满良缘！",
         ultimateSubEn: "FOX MATCHMAKER · Glowing pink Bitter-Love Tree petals & golden bells of fate!",
         ultimateSubJa: "縁結びの奇跡・桃色の巨樹の花びらが舞い、金の鈴の音とともに赤い糸が庭園を結ぶ！",
-        ultimateType: 'red_thread_tree',
+        ultimateType: 'cn_baili',
         idleBubble: "道士哥哥，五彩棒分你一根呀 🍭🦊💗",
         idleBubbleEn: "Want to share a rainbow lollipop under the blossoms? 🍭🦊💗",
         idleBubbleJa: "五彩キャンディあげる！立派な紅仙になれるかな 🍭🦊💗",
@@ -3923,7 +3920,7 @@
         originTagJa: "🇨🇳 魔道祖師・中華仙侠ゲスト",
         sprite: `sprites/cameos/cameo_cn_weiwuxian.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_weiwuxian.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_nyonya.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_weiwuxian.mp3?v=${ASSET_VER}`,
         accent: '#EF4444',
         chibi: {"hair": "#0F172A", "skin": "#FFF1E6", "outfit": "#18181B", "sub": "#DC2626", "prop": "flute"},
         ultimateName: "曲终人不散 · 陈情笛音与三千莲花天灯",
@@ -3933,7 +3930,7 @@
         ultimateSub: "LOTUS LANTERNS · 竹笛清音袅袅，三千暖金莲花河灯与天灯点亮水墨夜色！",
         ultimateSubEn: "LOTUS LANTERNS · Bamboo flute melody lifts 3,000 glowing lotus lanterns across the pond!",
         ultimateSubJa: "陳情の笛音・澄んだ笛の調べとともに三千の蓮花灯籠が水墨の庭を優しく照らす！",
-        ultimateType: 'lotus_lantern_sea',
+        ultimateType: 'cn_weiwuxian',
         idleBubble: "姑苏的天子笑分你一坛，别告诉蓝湛哈 🍶🪈",
         idleBubbleEn: "Emperor's Smile jar for you — shh, don't tell Lan Zhan 🍶🪈",
         idleBubbleJa: "天子笑をひと壺どう？藍湛には内緒だよ 🍶🪈",
@@ -4020,7 +4017,7 @@
         originTagJa: "🇨🇳 マスターオブスキル（全職高手）・特別ゲスト",
         sprite: `sprites/cameos/cameo_cn_yexiu.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_yexiu.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_yexiu.mp3?v=${ASSET_VER}`,
         accent: '#3B82F6',
         chibi: {"hair": "#1E293B", "skin": "#F8ECE4", "outfit": "#DC2626", "sub": "#FACC15", "prop": "umbrella"},
         ultimateName: "荣耀不败 · 千机伞变换伏龙翔天龙抬头",
@@ -4030,7 +4027,7 @@
         ultimateSub: "DRAGON RAISING HEAD · 千机伞银武展开，黄金苍龙破空昂首咆哮全场！",
         ultimateSubEn: "DRAGON RAISING HEAD · Silver Myriad Umbrella morphs & Golden Dragon roars skyward!",
         ultimateSubJa: "龍擡頭（ドラゴンの目覚め）・千機傘が閃き、黄金と蒼の昇龍が庭園を翔ける！",
-        ultimateType: 'rising_dragon_umbrella',
+        ultimateType: 'cn_yexiu',
         idleBubble: "哥只是个传说～手速热身好了，开一局？☂️🐉",
         idleBubbleEn: "Glory never gets old — APM warmed up for another round? ☂️🐉",
         idleBubbleJa: "栄光はあと10年遊んでも飽きないさ～1戦やるかい？☂️🐉",
@@ -4055,7 +4052,7 @@
           {
             label: "🏆 去绿洲 Top Skill 展厅看看大家的神装？",
             labelEn: "🏆 Checked out Oasis's Top Skill Hall yet?",
-            labelJa: "🏆 Top Skill 殿堂の銀武スキルは見た？",
+            labelJa: "🏆 GPD Top Skill 殿堂の銀武スキルは見た？",
             reply: "刚逛了一圈，好几个自研自动化 Skill 简直跟银武『千机伞』一样全能百变，你们团队卧虎藏龙啊！",
             replyEn: "Just toured it — those custom automation Skills morph as flexibly as my Level-80 Silver Weapon! Impressive roster you've got here!",
             replyJa: "さっき覗いてきたけど、自作の自動化スキルはまるで銀武『千機傘』みたいに万能だな。すごい達人揃いじゃないか！",
@@ -4117,7 +4114,7 @@
         originTagJa: "🇨🇳 三国志・稀代の天才軍師ゲスト",
         sprite: `sprites/cameos/cameo_cn_zhugeliang.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_zhugeliang.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_laozi.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_zhugeliang.mp3?v=${ASSET_VER}`,
         accent: '#38BDF8',
         chibi: {"hair": "#1E293B", "skin": "#FDE6D8", "outfit": "#F8FAFC", "sub": "#0284C7", "prop": "fan"},
         ultimateName: "奇门八阵图 · 七星明灯借东风星河阵",
@@ -4127,7 +4124,7 @@
         ultimateSub: "EIGHT TRIGRAMS · 羽扇轻摇，青蓝奇门八阵图与七星明灯引东风拂满庭院！",
         ultimateSubEn: "EIGHT TRIGRAMS · Feather fan waves & luminous 7-Star Bagua Constellation unfolds!",
         ultimateSubJa: "奇門八陣図・白羽扇がひと振りされ、七星灯と青き八卦星図が順風を呼び込む！",
-        ultimateType: 'eight_trigram_stars',
+        ultimateType: 'cn_zhugeliang',
         idleBubble: "非淡泊无以明志，非宁静无以致远 🪶✨",
         idleBubbleEn: "Serene clarity brings distant vision — all awaits the East Wind 🪶✨",
         idleBubbleJa: "寧静ならざれば以て遠きを致すなし…良い風向きです 🪶✨",
@@ -4214,7 +4211,7 @@
         originTagJa: "🇨🇳 木蘭辞・伝説の女英雄ゲスト",
         sprite: `sprites/cameos/cameo_cn_mulan.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_mulan.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_libai.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_mulan.mp3?v=${ASSET_VER}`,
         accent: '#E11D48',
         chibi: {"hair": "#18181B", "skin": "#FDE6D8", "outfit": "#DC2626", "sub": "#FBBF24", "prop": "spear"},
         ultimateName: "万里赴戎机 · 烈火凤凰红缨破阵枪舞",
@@ -4224,7 +4221,7 @@
         ultimateSub: "PHOENIX SPEAR · 绯红披风飒沓团队IM星，烈焰红缨长枪化作火凤席卷庭院！",
         ultimateSubEn: "PHOENIX SPEAR · Flowing crimson cape & blazing phoenix spear arcs sweep the floor!",
         ultimateSubJa: "紅蓮破陣・真紅のマントが翻り、炎の鳳凰と化した長槍の演武が庭園を彩る！",
-        ultimateType: 'crimson_spear_dance',
+        ultimateType: 'cn_mulan',
         idleBubble: "万里赴戎机，卸甲赏荷亦风流！🌺⚔️",
         idleBubbleEn: "Swift across mountain passes — serene by the lotus pond! 🌺⚔️",
         idleBubbleJa: "戦場を駆けるも、鎧を解いて蓮を愛でるもまた風流！🌺⚔️",
@@ -4311,7 +4308,7 @@
         originTagJa: "🇨🇳 白蛇伝・[東洋ロマンス伝説]",
         sprite: `sprites/cameos/cameo_cn_baisuzhen.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_baisuzhen.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_nyonya.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_baisuzhen.mp3?v=${ASSET_VER}`,
         accent: '#2DD4BF',
         chibi: {"hair": "#0F172A", "skin": "#FFFFFF", "outfit": "#F8FAFC", "sub": "#2DD4BF", "prop": "umbrella"},
         ultimateName: "千年等一回 · 西湖断桥烟雨青荷油纸伞",
@@ -4321,7 +4318,7 @@
         ultimateSub: "WEST LAKE ROMANCE · 江南细雨如丝，手绘青荷油纸伞旋转飘浮润泽全场！",
         ultimateSubEn: "WEST LAKE ROMANCE · Gentle emerald mist, blooming white lotuses & floating oil-paper umbrellas!",
         ultimateSubJa: "西湖断橋の恋・優しい春雨と白蓮が咲き誇り、美しい油紙傘が庭園をふわりと舞う！",
-        ultimateType: 'misty_umbrella_rain',
+        ultimateType: 'cn_baisuzhen',
         idleBubble: "西湖三月天里，借一把油纸伞结一段善缘 ☂️🪷",
         idleBubbleEn: "Under spring mist by the bridge, one shared umbrella weaves destiny ☂️🪷",
         idleBubbleJa: "春雨の石橋にて、一本の油紙傘が優しいご縁を結びます ☂️🪷",
@@ -4408,7 +4405,7 @@
         originTagJa: "🇨🇳 中国神話・月の女神特別ゲスト",
         sprite: `sprites/cameos/cameo_cn_change.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_change.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_sg_nyonya.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_change.mp3?v=${ASSET_VER}`,
         accent: '#C084FC',
         chibi: {"hair": "#1E1B4B", "skin": "#FFF5F5", "outfit": "#DDD6FE", "sub": "#FDE047", "prop": "rabbit"},
         ultimateName: "霓裳羽衣 · 广寒满月金桂星河降临",
@@ -4418,7 +4415,7 @@
         ultimateSub: "LUNAR PALACE · 皎洁圆月升起，漫天金桂花雨与璀璨银河铺满水墨庭院！",
         ultimateSubEn: "LUNAR PALACE · Luminous full moon, golden osmanthus rain & silver Milky Way!",
         ultimateSubJa: "広寒月宮・煌めく大満月が昇り、金木犀の花吹雪と銀の天の川が庭園を包む！",
-        ultimateType: 'moon_osmanthus_galaxy',
+        ultimateType: 'cn_change',
         idleBubble: "玉兔刚捣好桂花蜜糕，尝一块沾沾月华吧 🌙🐇",
         idleBubbleEn: "Jade Rabbit just pounded sweet osmanthus cake for you 🌙🐇",
         idleBubbleJa: "玉兎がついたばかりの金木犀餅、おひとついかが？🌙🐇",
@@ -4505,7 +4502,7 @@
         originTagJa: "🇨🇳 上海美術映画の名作・正義の警長",
         sprite: `sprites/cameos/cameo_cn_blackcat.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_blackcat.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_us_ironman.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_blackcat.mp3?v=${ASSET_VER}`,
         accent: '#FACC15',
         chibi: {"hair": "#09090B", "skin": "#FFFFFF", "outfit": "#18181B", "sub": "#FACC15", "prop": "star"},
         ultimateName: "请看下集 · 气垫摩托闪电镭射正义天网",
@@ -4515,7 +4512,7 @@
         ultimateSub: "BLACK CAT CHIEF · 黄金猫眼探照灯锁定，四发正义镭射光印闪耀全院！",
         ultimateSubEn: "BLACK CAT CHIEF · Golden cat-eye searchlights & 4 iconic laser shots light up the garden!",
         ultimateSubJa: "黒猫警長出動・黄金のサーチライトが輝き、伝説の4発レーザー刻印が庭園に閃く！",
-        ultimateType: 'justice_laser_grid',
+        ultimateType: 'cn_blackcat',
         idleBubble: "眼睛瞪得像铜铃，线上 Bug 无处遁形！🐾🚓",
         idleBubbleEn: "Eyes bright like brass bells — zero bugs escape my patrol! 🐾🚓",
         idleBubbleJa: "銅鈴のような鋭い瞳でパトロール中、バグは逃がさんぞ！🐾🚓",
@@ -4602,7 +4599,7 @@
         originTagJa: "🇨🇳 ひょうたん童子・中華切り絵アニメ名作",
         sprite: `sprites/cameos/cameo_cn_huluwa.png?v=${ASSET_VER}`,
         ultSprite: `sprites/cameos/cameo_cn_huluwa.png?v=${ASSET_VER}`,
-        sfx: `media/sfx/ult_cn_nezha.mp3?v=${ASSET_VER}`,
+        sfx: `media/sfx/ult_cn_huluwa.mp3?v=${ASSET_VER}`,
         accent: '#F97316',
         chibi: {"hair": "#18181B", "skin": "#FED7AA", "outfit": "#FFFFFF", "sub": "#EF4444", "prop": "gourd"},
         ultimateName: "七心合一 · 七色葫芦神山镇妖霞光",
@@ -4612,7 +4609,7 @@
         ultimateSub: "RAINBOW CALABASH · 赤橙黄绿青蓝紫七色宝葫芦齐聚，神山瑞霞照亮全院！",
         ultimateSubEn: "RAINBOW CALABASH · Seven rainbow gourds orbit & prismatic mountain aura shines!",
         ultimateSubJa: "七色ひょうたん集結・赤橙黄緑青藍紫の宝ひょうたんが舞い、虹の瑞光が庭園を包む！",
-        ultimateType: 'rainbow_gourd_mountain',
+        ultimateType: 'cn_huluwa',
         idleBubble: "葫芦娃，葫芦娃，一根藤上七朵花～ 🎵🌈",
         idleBubbleEn: "Seven rainbow gourds on one vine — fearless together! 🎵🌈",
         idleBubbleJa: "ひとつの蔓に七つの花～風も雨もへっちゃらさ！🎵🌈",
@@ -4711,7 +4708,7 @@
         ultimateSub: 'SANCTUARY LIVE · 水晶钢琴登场，万人欢呼与紫色荧光棒海洋点亮花园！',
         ultimateSubEn: 'SANCTUARY LIVE · Crystal grand piano & violet lightstick stadium ocean!',
         ultimateSubJa: 'SANCTUARY LIVE・クリスタルピアノ登場＆紫のペンライトの海が輝く！',
-        ultimateType: 'jjlin_concert',
+        ultimateType: 'sg_jjlin',
         idleBubble: '嘿！来花园听一段现场清唱吗？🎤',
         idleBubbleEn: 'Hey! Wanna hear a live acoustic chorus in the garden? 🎤',
         idleBubbleJa: 'やあ！ガーデンで弾き語りを1曲聴いていかない？🎤',
@@ -4801,7 +4798,7 @@
         ultimateSub: 'RAINBOW ARCH · 守护圣兽觉醒，七色像素彩虹拱桥横跨整座花园！',
         ultimateSubEn: 'RAINBOW ARCH · 7-color pixel rainbow arch spans across the Garden!',
         ultimateSubJa: 'レインボーアーチ・守護聖獣が覚醒し、七色の虹が庭園にかかる！',
-        ultimateType: 'merlion_rainbow',
+        ultimateType: 'sg_merlion',
         idleBubble: '喷水下班啦！吹吹海风 lah~ 🦁💦',
         idleBubbleEn: 'Off fountain duty! Enjoying the bay breeze lah~ 🦁💦',
         idleBubbleJa: '水吹きシフト終了！海風が気持ちいい lah～ 🦁💦',
@@ -4891,7 +4888,7 @@
         ultimateSub: 'NYONYA HERITAGE · 金凤冠盛装觉醒，对称娘惹花砖地毯铺满庭院！',
         ultimateSubEn: 'NYONYA HERITAGE · Ornate Peranakan pastel tile mandala blooms across the floor!',
         ultimateSubJa: 'プラナカン伝統美・黄金の鳳冠と色鮮やかな花タイル文様が庭園を彩る！',
-        ultimateType: 'nyonya_bloom',
+        ultimateType: 'sg_nyonya',
         idleBubble: '刚出炉的九层娘惹糕，尝一口吗？🌺',
         idleBubbleEn: 'Fresh pandan Kueh Lapis — care for a bite? 🌺',
         idleBubbleJa: '出来立てのパンダン九層クエ、おひとついかが？🌺',
@@ -4981,7 +4978,7 @@
         ultimateSub: 'HAWKER MASTER · 黄金气焰全开，双壶高空拉茶为全场同伴续航 +100%！',
         ultimateSubEn: 'HAWKER MASTER · Twin high-arc golden Teh Tarik streams energize everyone +100%!',
         ultimateSubJa: '屋台名人覚醒・黄金のオーラとともに二刀流の空中テ・タリが全員を元気100%に！',
-        ultimateType: 'kopi_tarik',
+        ultimateType: 'sg_kopiuncle',
         idleBubble: 'Boy/Girl，Kopi-O 还是 Teh-C Peng？☕',
         idleBubbleEn: 'Kopi-O Kosong or iced Teh-C Peng today lah? ☕',
         idleBubbleJa: 'いらっしゃい！コピ・オーにするかい？テ・C・ペン？☕',
@@ -5076,6 +5073,7 @@
   // Active Courtyard Ultimate state (rendered inside scene_engine world underlay + cut-in banner!)
   let ultState = null;
   let activeSfxAudio = null;
+  let activeSfxCleanupTimer = null;
 
   // Multiplayer live broadcast deduplication, BroadcastChannel & HTTP poller
   const seenUltEventIds = new Set();
@@ -5426,14 +5424,6 @@
     if (!cameoId || !CAMEO_BY_ID[cameoId]) return;
     getSpriteImage(cameoId);
     getAwakenedSpriteImage(cameoId);
-    if (typeof Audio !== 'undefined' && !sfxAudioCache[cameoId]) {
-      try {
-        const a = new Audio();
-        a.preload = 'metadata';
-        a.src = CAMEO_BY_ID[cameoId].sfx;
-        sfxAudioCache[cameoId] = a;
-      } catch (_) {}
-    }
   }
 
   function setPreviewCameo(wingRaw, cameoId) {
@@ -5498,33 +5488,139 @@
   }
 
   // ==========================================================================
-  // Real Original Anime/Movie/Cultural MP3 SFX Player (`duckFor` BGM ducking)
+  // Priority-0 Character Ultimate SFX Player (Independent of BGM Mute + Sidechain Ducking)
   // ==========================================================================
+  function cleanupFallbackSfxAudio() {
+    if (activeSfxCleanupTimer) {
+      try {
+        if (typeof global.clearTimeout === 'function') global.clearTimeout(activeSfxCleanupTimer);
+      } catch (_) {}
+      activeSfxCleanupTimer = null;
+    }
+    if (activeSfxAudio) {
+      try {
+        if (typeof activeSfxAudio.pause === 'function') activeSfxAudio.pause();
+        activeSfxAudio.currentTime = 0;
+      } catch (_) {}
+      try {
+        if (activeSfxAudio.parentNode) {
+          activeSfxAudio.parentNode.removeChild(activeSfxAudio);
+        } else if (typeof activeSfxAudio.remove === 'function') {
+          activeSfxAudio.remove();
+        }
+      } catch (_) {}
+      activeSfxAudio = null;
+    }
+  }
+
+  function getActiveUltSfxElement() {
+    if (
+      global.OasisBgmEngine &&
+      typeof global.OasisBgmEngine.getActivePrioritySfxElement === 'function'
+    ) {
+      const prio = global.OasisBgmEngine.getActivePrioritySfxElement();
+      if (prio) return prio;
+    }
+    return activeSfxAudio || null;
+  }
+
   function playUltimateSfx(cameo) {
-    if (!cameo) return;
+    if (!cameo || !cameo.sfx) return null;
+    // IMPORTANT: `DioramaState.isAudioMuted()` controls BGM ONLY and NEVER mutes character Ultimate SFX!
+    cleanupFallbackSfxAudio();
+
+    // Primary Route: Priority-0 Channel via `OasisBgmEngine.playPriorityUltSfx`
+    // Mounts `<audio class="oasis-priority-ult-sfx">` at volume=1.0, muted=false & sidechain-ducks BGM to ~25%
+    if (
+      global.OasisBgmEngine &&
+      typeof global.OasisBgmEngine.playPriorityUltSfx === 'function'
+    ) {
+      try {
+        const prioEl = global.OasisBgmEngine.playPriorityUltSfx(cameo.sfx, {
+          cameoId: cameo.id,
+          durationSec: ULT_DURATION_SEC,
+        });
+        return (
+          prioEl ||
+          (typeof global.OasisBgmEngine.getActivePrioritySfxElement === 'function'
+            ? global.OasisBgmEngine.getActivePrioritySfxElement()
+            : null)
+        );
+      } catch (_) {
+        // Fall through to clean DOM `<audio class="oasis-priority-ult-sfx">` fallback if engine threw
+      }
+    }
+
+    // Fallback Route (when OasisBgmEngine isn't loaded in isolated unit tests):
+    // Mounts `<audio class="oasis-priority-ult-sfx">` at volume=1.0, muted=false, appends to document.body, plays & removes on ended
     try {
       if (global.OasisBgmEngine && typeof global.OasisBgmEngine.duckFor === 'function') {
-        global.OasisBgmEngine.duckFor(7500);
+        global.OasisBgmEngine.duckFor(Math.round(ULT_DURATION_SEC * 1000));
       }
-      if (activeSfxAudio) {
+      let el = null;
+      if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        const cand = document.createElement('audio');
+        if (cand && typeof cand.play === 'function') {
+          el = cand;
+        }
+      }
+      if (!el && typeof Audio === 'function') {
+        el = new Audio();
+      }
+      if (!el && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        el = document.createElement('audio');
+      }
+      if (!el) return null;
+
+      el.className = 'oasis-priority-ult-sfx';
+      if (typeof el.setAttribute === 'function') {
         try {
-          activeSfxAudio.pause();
-          activeSfxAudio.currentTime = 0;
+          el.setAttribute('class', 'oasis-priority-ult-sfx');
+          el.setAttribute('data-oasis-channel', 'ult-sfx');
+          el.setAttribute('data-cameo-id', String(cameo.id || ''));
         } catch (_) {}
-        activeSfxAudio = null;
       }
-      if (typeof Audio !== 'undefined' && cameo.sfx) {
-        const audio = sfxAudioCache[cameo.id] || new Audio(cameo.sfx);
-        sfxAudioCache[cameo.id] = audio;
-        audio.volume = 0.86;
-        try { audio.currentTime = 0; } catch (_) {}
-        activeSfxAudio = audio;
-        const p = audio.play();
+      el.preload = 'auto';
+      el.playsInline = true;
+      el.muted = false;
+      el.volume = 1.0;
+      el.src = cameo.sfx;
+
+      const finishFallback = () => {
+        if (activeSfxAudio === el) {
+          cleanupFallbackSfxAudio();
+        } else {
+          try {
+            if (el.parentNode) el.parentNode.removeChild(el);
+            else if (typeof el.remove === 'function') el.remove();
+          } catch (_) {}
+        }
+      };
+
+      if (typeof el.addEventListener === 'function') {
+        el.addEventListener('ended', finishFallback, { once: true });
+        el.addEventListener('error', finishFallback, { once: true });
+      }
+      if (typeof document !== 'undefined' && document.body && typeof document.body.appendChild === 'function') {
+        try {
+          document.body.appendChild(el);
+        } catch (_) {}
+      }
+
+      activeSfxAudio = el;
+      if (typeof global.setTimeout === 'function') {
+        activeSfxCleanupTimer = global.setTimeout(finishFallback, Math.round((ULT_DURATION_SEC + 0.8) * 1000));
+      }
+      if (typeof el.play === 'function') {
+        const p = el.play();
         if (p && typeof p.catch === 'function') {
           p.catch(() => {});
         }
       }
-    } catch (_) {}
+      return el;
+    } catch (_) {
+      return null;
+    }
   }
 
   // ==========================================================================
@@ -5662,6 +5758,7 @@
     const ageOffsetMs = Math.max(0, Math.min(ULT_DURATION_SEC * 850, Number(options.ageMs || 0)));
     ultState = {
       cameo,
+      cameoId: cameo.id,
       wing: cameo.wing,
       origin,
       startedAtMs: Date.now() - ageOffsetMs,
@@ -5818,6 +5915,61 @@
     });
   }
 
+  const LEGACY_FALLBACK_ULT_TYPE = Object.freeze({
+    jp_gojo: 'gojo_void',
+    jp_jotaro: 'jotaro_timestop',
+    jp_naruto: 'naruto_rasen',
+    jp_luffy: 'luffy_gear5',
+    jp_tanjiro: 'solar_slash',
+    jp_frieren: 'flower_meadow',
+    jp_anya: 'star_peanut_rain',
+    jp_kaguya: 'romance_hearts',
+    jp_marin: 'cosplay_spotlight',
+    jp_mitsuha: 'twilight_comet',
+    jp_mikasa: 'blade_tempest',
+    jp_goku: 'kamehameha_beam',
+    jp_conan: 'detective_blitz',
+    jp_doraemon: 'dokodemo_portal',
+    jp_sakura: 'sakura_star_seal',
+    jp_pikachu: 'thunder_million_volt',
+    us_ironman: 'ironman_unibeam',
+    us_terminator: 'terminator_scan',
+    us_bond007: 'bond_gunbarrel',
+    us_indy: 'indy_relic',
+    us_cap: 'vibranium_shield_rally',
+    us_thor: 'bifrost_thunder',
+    us_strange: 'eldritch_sling_portal',
+    us_wanda: 'chaos_hex_dome',
+    us_judy: 'zootopia_parade',
+    us_walle: 'space_extinguisher_waltz',
+    us_mia: 'city_of_stars_waltz',
+    us_buzz: 'star_command_wings',
+    us_stitch: 'ohana_surf_party',
+    us_minion: 'banana_carnival_rain',
+    us_grogu: 'darksaber_force_dome',
+    us_optimus: 'matrix_of_leadership',
+    cn_wukong: 'wukong_staff',
+    cn_nezha: 'nezha_lotus',
+    cn_laozi: 'laozi_taiji',
+    cn_libai: 'libai_swords',
+    cn_zhongli: 'geo_meteor',
+    cn_luoxiaohei: 'hei_space_domain',
+    cn_fengbaobao: 'qi_blade_flurry',
+    cn_baili: 'red_thread_tree',
+    cn_weiwuxian: 'lotus_lantern_sea',
+    cn_yexiu: 'rising_dragon_umbrella',
+    cn_zhugeliang: 'eight_trigram_stars',
+    cn_mulan: 'crimson_spear_dance',
+    cn_baisuzhen: 'misty_umbrella_rain',
+    cn_change: 'moon_osmanthus_galaxy',
+    cn_blackcat: 'justice_laser_grid',
+    cn_huluwa: 'rainbow_gourd_mountain',
+    sg_jjlin: 'jjlin_concert',
+    sg_merlion: 'merlion_rainbow',
+    sg_nyonya: 'nyonya_bloom',
+    sg_kopiuncle: 'kopi_tarik'
+  });
+
   // ==========================================================================
   // WORLD-SPACE DOMAIN EXPANSION & ULTIMATE UNDERLAY (`0..MAP_W`, `0..MAP_H`)
   // ==========================================================================
@@ -5825,6 +5977,26 @@
     if (!isUltimateActive()) return;
     const curWing = normalizeWing(ctMeta && ctMeta.id ? ctMeta.id : 'cn');
     if (ultState.wing !== curWing) return;
+
+    if (
+      global.OasisCameoVfx52 &&
+      typeof global.OasisCameoVfx52.drawCameoUltimateWorld === 'function'
+    ) {
+      try {
+        const rendered = global.OasisCameoVfx52.drawCameoUltimateWorld(
+          ctx,
+          MAP_W,
+          MAP_H,
+          ultState,
+          ctMeta,
+          player,
+          courtyardPeers
+        );
+        if (rendered !== false) return;
+      } catch (_) {
+        // Safe fallback to built-in renderer below if external VFX module throws
+      }
+    }
 
     const t = (Date.now() - ultState.startedAtMs) / 1000;
     const dur = ultState.duration;
@@ -5836,7 +6008,7 @@
     const fx = cx;
     const fy = cy - 58;
     const maxWorldR = Math.hypot(MAP_W, MAP_H);
-    const type = cameo.ultimateType;
+    const type = LEGACY_FALLBACK_ULT_TYPE[cameo.id] || cameo.ultimateType;
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -6576,7 +6748,7 @@
     const by = 58;
 
     let dynamicBanner = cameo.ultimateBanner;
-    if ((cameo.ultimateType === 'ironman_unibeam' || cameo.ultimateType === 'iron_unibeam') && t >= 1.6) {
+    if ((cameo.id === 'us_ironman' || cameo.ultimateType === 'us_ironman' || cameo.ultimateType === 'ironman_unibeam' || cameo.ultimateType === 'iron_unibeam') && t >= 1.6) {
       dynamicBanner = 'HOUSE PARTY PROTOCOL · UNIBEAM 400% !';
     }
 
@@ -7027,7 +7199,15 @@
       const cls = m.who === 'user'
         ? 'user'
         : ('npc' + (m.blocked ? ' blocked' : '') + (m.typing ? ' typing' : ''));
-      return `<div class="ocm-cameo-msg ${cls}">${esc(renderChatEntryText(m, lang))}</div>`;
+      const orderCardHtml = (
+        m &&
+        m.orderId &&
+        global.OasisAiCharStudio &&
+        typeof global.OasisAiCharStudio.renderInlineOrderCardHtml === 'function'
+      )
+        ? global.OasisAiCharStudio.renderInlineOrderCardHtml(m.orderId)
+        : '';
+      return `<div class="ocm-cameo-msg ${cls}">${esc(renderChatEntryText(m, lang))}${orderCardHtml}</div>`;
     }).join('');
   }
 
@@ -7269,6 +7449,39 @@
       return { text: ultReplyText, blocked: false, triggerUlt: true };
     }
 
+    // 2.5 Real-Time 1-Hour Custom Character / Pet Commission via `OasisAiCharStudio`
+    if (
+      global.OasisAiCharStudio &&
+      typeof global.OasisAiCharStudio.detectCommissionRequest === 'function' &&
+      typeof global.OasisAiCharStudio.startCommission === 'function'
+    ) {
+      const commDet = global.OasisAiCharStudio.detectCommissionRequest(cleanTxt);
+      if (commDet && commDet.isCommission) {
+        const orderRes = await global.OasisAiCharStudio.startCommission({
+          userText: cleanTxt,
+          targetName: commDet.targetName,
+          npcId: targetCameo.id,
+          npcName: targetCameo.nameZh,
+          lang,
+        });
+        const ord = orderRes && (orderRes.order || orderRes);
+        const acceptText = tr(
+          `包在我身上！已为你开启【${commDet.targetName}】1 小时 AI 专属形象定制工单（gpt-6.2-sol 正在实时绘制双帧像素立绘与必杀技），也可随时点击右上角「🦊 灵宠」查看或星光加速立即出炉！`,
+          `Leave it to me! Started a 1-hour AI custom character order for "${commDet.targetName}" via gpt-6.2-sol!`,
+          `任せて！「${commDet.targetName}」の1時間AI専用キャラ制作オーダー（gpt-6.2-sol）を開始したよ！`,
+          lang
+        );
+        chatHistory.push({
+          who: 'npc',
+          text: acceptText,
+          blocked: false,
+          orderId: ord && ord.id ? ord.id : '',
+        });
+        renderChatLogOnly();
+        return { text: acceptText, blocked: false, triggerUlt: false, orderId: ord && ord.id };
+      }
+    }
+
     // 3. Live In-Character AI Persona Dialogue (`window.DioramaAI.chatWithPersona`)
     let replyText = String(localRuleRes.text || '');
     let replyI18n = localRuleRes.i18n || null;
@@ -7384,6 +7597,31 @@
       if (e.target === modal) {
         closeDialogue();
         return;
+      }
+      if (global.OasisAiCharStudio && e.target && e.target.closest) {
+        const viewBtn = e.target.closest('[data-rpg-char-view]');
+        if (viewBtn) {
+          global.OasisAiCharStudio.openModal(viewBtn.getAttribute('data-rpg-char-view'));
+          return;
+        }
+        const accelBtn = e.target.closest('[data-rpg-char-accel]');
+        if (accelBtn) {
+          const oid = accelBtn.getAttribute('data-rpg-char-accel');
+          Promise.resolve(global.OasisAiCharStudio.accelerateOrderNow(oid)).then(() => renderChatLogOnly());
+          return;
+        }
+        const equipBtn = e.target.closest('[data-rpg-char-equip]');
+        if (equipBtn) {
+          global.OasisAiCharStudio.claimAndEquipAsAvatar(equipBtn.getAttribute('data-rpg-char-equip'));
+          renderChatLogOnly();
+          return;
+        }
+        const petBtn = e.target.closest('[data-rpg-char-pet]');
+        if (petBtn) {
+          global.OasisAiCharStudio.claimAndDeployAsPet(petBtn.getAttribute('data-rpg-char-pet'));
+          renderChatLogOnly();
+          return;
+        }
       }
       const gBtn = e.target.closest && e.target.closest('[data-cameo-genre]');
       if (gBtn) {
@@ -7581,6 +7819,8 @@
     closeDialogue,
     isOpen,
     triggerUltimate,
+    playUltimateSfx,
+    getActiveUltSfxElement,
     isUltimateActive,
     isUltimateActiveForWing,
     drawWorldDomainUnderlay,

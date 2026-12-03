@@ -782,7 +782,7 @@ body.dialogue-open .hall-anon-squad-pill {
   transform: translateY(-0.5px);
 }
 
-/* Top-Right Genshin Xiaodu Handbook (`📖 小度指引`) & 11-Dept Map (`🗺️ 11部门导览 [M]`) */
+/* Top-Right Genshin Xiaodu Handbook (`📖 小绿指引`) & 11-Dept Map (`🗺️ 11部门导览 [M]`) */
 .hud-xiaodu-btn,
 .hud-worldmap-btn {
   display: inline-flex;
@@ -4173,7 +4173,7 @@ body.oasis-mvp-mode [data-quick-map="lighthouse"] {
  *    keeps `#hud-lang-switcher` `flex-shrink: 0` and truncates flexible labels cleanly
  *    so right edge (`📊 管理后台` & `🌐 中 | EN | 日`) is NEVER clipped at `1180px–1440px`!
  * 2. Sanctuary & Gallery Whisper Offset — keeps `#live-whisper` clear of top-right
- *    floating switcher pills in World Tree & Top Skill Hall.
+ *    floating switcher pills in World Tree & GPD Top Skill Hall.
  * ============================================================================ */
 .hud-capsule {
   gap: 4px !important;
@@ -4457,4 +4457,15 @@ textarea,
   pointer-events: auto;
   z-index: 9980;
 }
+
+/* v33.1 Cancel Legacy Top 百宝箱 (`#hud-bag-btn`) & Reserve Space for Bottom-Right Backpack + Top-Right Fox Pet Hub */
+#hud-bag-btn,
+button.hud-bag-btn {
+  display: none !important;
+}
+
+#oasis-palace-store-modal {
+  z-index: 10700;
+}
+
 

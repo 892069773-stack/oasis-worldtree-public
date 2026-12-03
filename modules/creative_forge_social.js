@@ -925,7 +925,7 @@
     return {
       id: 'my_starter_pet',
       ownerName: `${getPlayerProfile().name}（我）`,
-      name: '小度暖阳柴',
+      name: '小绿暖阳柴',
       emoji: '🐶',
       species: 'corgi',
       traitLabel: '元气采收 +20%',
@@ -1088,7 +1088,7 @@
     const ds = getDS();
     const pg = getPetAI();
     const myPetObj = (ds && typeof ds.getCustomAiPet === 'function' && ds.getCustomAiPet()) || {
-      name: '小度暖阳柴',
+      name: '小绿暖阳柴',
       emoji: '🐶',
       rarity: 'C',
       level: 1,
@@ -1759,7 +1759,7 @@
       fromName: '水豚阿呆 #089',
       species: 'capybara',
       role: 'Architect',
-      deptName: '绿洲搜索架构组',
+      deptName: 'GPD 搜索架构组',
       message: '一起去砖窑烤张 2.5× 披萨呀！',
     });
     if (!req || typeof document === 'undefined') return false;

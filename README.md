@@ -1,8 +1,8 @@
-# 🌿 绿洲工区 · 世界树 (Oasis Studio · World Tree) — `v33.0-latest` Public Desensitized Edition
+# 🌿 绿洲工区 · 世界树 (Oasis Studio · World Tree) — `v33.1-latest` Public Desensitized Edition
 
 > **100% Standalone Warm-Storybook 2.5D Virtual Workspace & Organization Climate Showcase (`Zero PII` · `CN / EN / JA` Trilingual)**
 
-[![Version](https://img.shields.io/badge/version-v33.0--latest-10b981)](https://github.com/892069773-stack/oasis-worldtree-public)
+[![Version](https://img.shields.io/badge/version-v33.1--latest-10b981)](https://github.com/892069773-stack/oasis-worldtree-public)
 [![Live Demo](https://img.shields.io/badge/Surge_Live_Demo-Online-f59e0b)](https://oasis-worldtree.surge.sh)
 [![Privacy](https://img.shields.io/badge/Data_Desensitization-100%25_Verified_Zero_PII-3b82f6)](#privacy--desensitization-architecture)
 
@@ -12,12 +12,12 @@
 
 | Edition | Live Static Showcase (Surge CDN) | GitHub Source Snapshot |
 | :--- | :--- | :--- |
-| **`v33.0` Latest** | [https://oasis-worldtree.surge.sh](https://oasis-worldtree.surge.sh) · [https://oasis-worldtree-v33.surge.sh](https://oasis-worldtree-v33.surge.sh) | [`tree/main`](https://github.com/892069773-stack/oasis-worldtree-public) · [`tag/v33.0`](https://github.com/892069773-stack/oasis-worldtree-public/releases/tag/v33.0) |
+| **`v33.1` Latest** | [https://oasis-worldtree.surge.sh](https://oasis-worldtree.surge.sh) · [https://oasis-worldtree-v33.surge.sh) · [https://oasis-worldtree-v33-1.surge.sh](https://oasis-worldtree-v33-1.surge.sh](https://oasis-worldtree-v33.surge.sh) · [https://oasis-worldtree-v33-1.surge.sh](https://oasis-worldtree-v33-1.surge.sh) | [`tree/main`](https://github.com/892069773-stack/oasis-worldtree-public) · [`tag/v33.1`](https://github.com/892069773-stack/oasis-worldtree-public/releases/tag/v33.1) |
 | **`v32.6` Baseline** | [https://oasis-worldtree-v32.surge.sh](https://oasis-worldtree-v32.surge.sh) | [`tree/v32.6-baseline`](https://github.com/892069773-stack/oasis-worldtree-public/tree/v32.6-baseline) · [`tag/v32.6-baseline`](https://github.com/892069773-stack/oasis-worldtree-public/releases/tag/v32.6-baseline) |
 
 ---
 
-## ✨ Core Highlights (`v33.0` Latest + `v32.6` Foundation)
+## ✨ Core Highlights (`v33.1` Latest + `v32.6` Foundation)
 
 - **🎰 Walkable Starlight Gacha Hall (`gacha_hall`) & AAA Summon Cinema**:
   - Dedicated hand-painted Starlight Gacha Hall reachable directly from the studio's East Portal, featuring 5★ SSR winged/spirit-sword outfits, meteor summon cinema, and **Legendary Pet DIY Ticket Source-Code Forge** (`SR` / `SSR` custom 16×16 pixel pets) + **RPG Pet Guardian Duels**.
