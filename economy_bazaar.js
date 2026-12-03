@@ -6909,7 +6909,7 @@
     } catch (_) {}
   }
 
-  async function verifyOriginalSkillBeforeUpload(candidate = {}) {
+  function collectAllCrossDeptReferenceSkills() {
     const existingWorks = [];
     try {
       const shelf = getShelfWorks('all', '');
@@ -6919,6 +6919,45 @@
       if (Array.isArray(runtime.localShelfWorks)) existingWorks.push(...runtime.localShelfWorks);
       if (Array.isArray(runtime.remoteShelfWorks)) existingWorks.push(...runtime.remoteShelfWorks);
     } catch (_) {}
+    try {
+      NEIGHBOR_DEPTS.forEach(d => {
+        if (!d) return;
+        if (d.topPrompt || d.topPromptBody) {
+          existingWorks.push({
+            id: `dept_top_${d.id}`,
+            deptId: d.id,
+            deptName: d.deptName || d.shortLabel || '',
+            title: d.topPrompt || '',
+            body: d.topPromptBody || '',
+            summary: d.specialtyDesc || '',
+          });
+        }
+        if (typeof getNeighborDeptDetail === 'function') {
+          try {
+            const det = getNeighborDeptDetail(d.id);
+            if (det && Array.isArray(det.plots)) {
+              det.plots.forEach(pl => {
+                if (pl && (pl.title || pl.prompt || pl.body || pl.summary)) {
+                  existingWorks.push({
+                    id: pl.id || `plot_${d.id}_${pl.idx || 0}`,
+                    deptId: d.id,
+                    deptName: d.deptName || '',
+                    title: pl.title || pl.skillTitle || '',
+                    body: pl.body || pl.prompt || pl.downloadContent || pl.summary || '',
+                    summary: pl.summary || pl.desc || '',
+                  });
+                }
+              });
+            }
+          } catch (_) {}
+        }
+      });
+    } catch (_) {}
+    return existingWorks;
+  }
+
+  async function verifyOriginalSkillBeforeUpload(candidate = {}) {
+    const existingWorks = collectAllCrossDeptReferenceSkills();
 
     // 1. Primary check via DioramaAI.verifySkillUploadOriginality (3-gram Jaccard + PopSDK)
     if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginality === 'function') {
@@ -6980,12 +7019,12 @@
           message: `🛡️ 重复上传拦截：货架上已有同名 Skill《${w.title}》，请勿重复上传刷星光（+0✨）！`,
         };
       }
-      if (candBodyNorm.length >= 14 && wBodyNorm.length >= 14 && skill3GramJaccard(candBodyNorm, wBodyNorm) >= 0.68) {
+      if (candBodyNorm.length >= 14 && wBodyNorm.length >= 14 && skill3GramJaccard(candBodyNorm, wBodyNorm) >= 0.48) {
         return {
           blocked: true,
           duplicate: true,
           error: 'duplicate_skill_blocked',
-          message: `🛡️ 高度相似拦截：内容与已有 Skill《${w.title}》重合度过高，请补充你自己的原创步骤后再分享（+0✨）！`,
+          message: `🛡️ 防抄袭微改拦截：内容与${w.deptName ? `【${w.deptName}】` : ''}已有 Skill《${w.title}》重合度过高，不允许复制微改上传刷星光（+0✨）！`,
         };
       }
     }
@@ -9143,29 +9182,62 @@
 
     if (normTarget === 'pad') {
       const st = getState();
-      const targetPadIdx = Number.isInteger(Number(opts.padIdx)) ? Number(opts.padIdx) : (st ? Number(st.selectedPad) || 0 : 0);
-      const planted = plantSkillIntoEmptyPad({
-        padIdx: targetPadIdx,
-        title: defaultTitle,
-        fileName: fileMeta.fileName || fileMeta.name,
-        role: (st && (st.pizzaRole || st.myRole)) || 'ProdBuilder',
-        score: hasReadableText ? 80 : 70,
-        downloadContent: fileMeta.rawFullText || realExtractedBody || defaultTitle,
-        bundleFiles: fileMeta.unpackedFiles || [],
-        fileMeta,
-      });
-      uploadMerchantAiWorkflow({
-        title: defaultTitle,
-        role: (st && (st.pizzaRole || st.myRole)) || 'ProdBuilder',
-        body: realExtractedBody || defaultTitle,
-        fileMeta,
-        skipAutoPlant: true,
-      });
-      playSfx('reward');
-      if (planted && planted.message) {
-        runtime.lastWorkshopNotice = `${planted.message}${maskBadge}`;
+      const padRole = (st && (st.pizzaRole || st.myRole)) || 'ProdBuilder';
+      const padBody = fileMeta.rawFullText || realExtractedBody || defaultTitle;
+      if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginalitySync === 'function') {
+        const syncPadOrig = global.DioramaAI.verifySkillUploadOriginalitySync(
+          { title: defaultTitle, body: padBody, fileMeta },
+          collectAllCrossDeptReferenceSkills()
+        );
+        if (syncPadOrig && (syncPadOrig.allowed === false || syncPadOrig.duplicate === true)) {
+          const blkMsg = String(syncPadOrig.reason || '🛡️ 防抄袭微改拦截：检测到复制其他部门 Skill，禁止种田刷星光（+0✨）！');
+          playSfx('error');
+          runtime.lastWorkshopNotice = blkMsg;
+          runtime.uploadBlockAlert = blkMsg;
+          pushLog(blkMsg);
+          pruneAndRefreshContainers('pad', { force: true });
+          return fileMeta;
+        }
       }
-      pruneAndRefreshContainers('pad', { force: true });
+      const targetPadIdx = Number.isInteger(Number(opts.padIdx)) ? Number(opts.padIdx) : (st ? Number(st.selectedPad) || 0 : 0);
+      (async () => {
+        const asyncCheck = await verifyOriginalSkillBeforeUpload({
+          title: defaultTitle,
+          body: padBody,
+          summary: realExtractedBody,
+          fileMeta,
+        });
+        if (asyncCheck && asyncCheck.blocked) {
+          playSfx('error');
+          runtime.lastWorkshopNotice = asyncCheck.message;
+          runtime.uploadBlockAlert = asyncCheck.message;
+          pushLog(asyncCheck.message);
+          pruneAndRefreshContainers('pad', { force: true });
+          return;
+        }
+        const planted = plantSkillIntoEmptyPad({
+          padIdx: targetPadIdx,
+          title: defaultTitle,
+          fileName: fileMeta.fileName || fileMeta.name,
+          role: padRole,
+          score: hasReadableText ? 80 : 70,
+          downloadContent: padBody,
+          bundleFiles: fileMeta.unpackedFiles || [],
+          fileMeta,
+        });
+        uploadMerchantAiWorkflow({
+          title: defaultTitle,
+          role: padRole,
+          body: realExtractedBody || defaultTitle,
+          fileMeta,
+          skipAutoPlant: true,
+        });
+        playSfx('reward');
+        if (planted && planted.message) {
+          runtime.lastWorkshopNotice = `${planted.message}${maskBadge}`;
+        }
+        pruneAndRefreshContainers('pad', { force: true });
+      })();
       return fileMeta;
     }
 
@@ -10103,8 +10175,8 @@
     if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginalitySync === 'function') {
       try {
         const syncOrig = global.DioramaAI.verifySkillUploadOriginalitySync(
-          { title: cleanTitle, body: cleanBody, category: roleToTrackCategory(roleMeta.id) },
-          getShelfWorks('all', '')
+          { title: cleanTitle, body: cleanBody, category: roleToTrackCategory(roleMeta.id), fileMeta: optFileMeta },
+          collectAllCrossDeptReferenceSkills()
         );
         if (syncOrig && (syncOrig.allowed === false || syncOrig.duplicate === true)) {
           const dupMsg = String(syncOrig.reason || '🛡️ 防刷分拦截：检测到重复或搬运的 Skill，已拦截上传（+0✨）！');
@@ -12772,8 +12844,24 @@
         if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'palace_outfit_redeem');
         else ds.addPoints(-effectiveCost, 'palace_outfit_redeem');
       }
+      try {
+        if (typeof ds.recordEarnedOutfitId === 'function') {
+          ds.recordEarnedOutfitId(item.outfitId);
+        } else if (global.localStorage && typeof global.localStorage.getItem === 'function') {
+          const rawEarned = global.localStorage.getItem('oasis_earned_outfits_v1');
+          const earnedArr = rawEarned ? JSON.parse(rawEarned) : [];
+          const cleanArr = Array.isArray(earnedArr) ? earnedArr.slice() : [];
+          if (!cleanArr.includes(item.outfitId)) {
+            cleanArr.push(item.outfitId);
+            global.localStorage.setItem('oasis_earned_outfits_v1', JSON.stringify(cleanArr));
+          }
+        }
+      } catch (_) {}
       if (typeof ds.unlockOutfit === 'function') {
         ds.unlockOutfit(item.outfitId, { free: true, autoEquip: true, source: 'palace_store' });
+      }
+      if (global.DioramaWardrobe && typeof global.DioramaWardrobe.unlockOutfit === 'function') {
+        try { global.DioramaWardrobe.unlockOutfit(item.outfitId, { source: 'palace_store' }); } catch (_) {}
       }
       markDaily('workshop_or_social');
       playSfx('success');
@@ -17047,10 +17135,10 @@
     SSR: Object.freeze([
       Object.freeze({ id: 'ssr_legendary_pet_diy_ticket', rarity: 'SSR', ssrVariant: 'corgi_crit', kind: 'legendary_pet_ticket', icon: '📜', name: '传说级宠物自制券 · 源码召唤契约', costRef: 680, desc: '可在祈愿殿右侧符文铁砧上传任意源代码并召唤任意角色（如宇智波佐助），100% 保底锻造 SR/SSR 专属神宠！' }),
       Object.freeze({ id: 'ssr_lucky_swag_ticket', rarity: 'SSR', ssrVariant: 'capybara', kind: 'voucher', goodId: 'g_grab', icon: '🎁', name: '实物周边礼品礼券', costRef: 880, desc: '0.6% 稀世大奖（70抽硬保底）· 凭 OASIS-GIFT-XXXX 唯一匿名码找行政/BP 领限定周边！' }),
-      Object.freeze({ id: 'outfit_091', rarity: 'SSR', ssrVariant: 'capybara', kind: 'outfit', outfitId: 'outfit_091', icon: '🪽', name: '苍穹星神·六翼圣辉礼装', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！自带舒展六翼圣辉羽翼与黄金星冕光环！' }),
-      Object.freeze({ id: 'outfit_096', rarity: 'SSR', ssrVariant: 'corgi_crit', kind: 'outfit', outfitId: 'outfit_096', icon: '⚡', name: '暗夜君王·黑闪咒力披风', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！行走间迸发红黑交织的「黒閃」雷霆电弧与暗金披风残影！' }),
-      Object.freeze({ id: 'outfit_101', rarity: 'SSR', ssrVariant: 'tehtaric', kind: 'outfit', outfitId: 'outfit_101', icon: '🗡️', name: '九天剑仙·御剑流光霓裳', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！周身环绕青霜飞剑阵列与九天流光仙霞飘带！' }),
-      Object.freeze({ id: 'outfit_107', rarity: 'SSR', ssrVariant: 'tehtaric', kind: 'outfit', outfitId: 'outfit_107', icon: '🛸', name: '赛博神明·霓虹浮游炮战甲', costRef: 680, desc: '5★ 传说级特效时装直入衣橱！双肩悬浮全息霓虹浮游炮与量子神环！' }),
+      Object.freeze({ id: 'outfit_091', rarity: 'SSR', ssrVariant: 'capybara', kind: 'outfit', outfitId: 'outfit_091', icon: '🪽', name: '🪽 晨曦天鹅绒 · 流光羽翼礼服', costRef: 680, desc: '5★ 限定高定礼服直入衣橱！温润天鹅绒剪裁配轻盈流光羽翼与晨曦光环！' }),
+      Object.freeze({ id: 'outfit_096', rarity: 'SSR', ssrVariant: 'corgi_crit', kind: 'outfit', outfitId: 'outfit_096', icon: '🌌', name: '🌌 极夜星河 · 织金披风礼装', costRef: 680, desc: '5★ 限定高定礼装直入衣橱！深邃极夜丝绒织金披风，行走间星辉流淌！' }),
+      Object.freeze({ id: 'outfit_101', rarity: 'SSR', ssrVariant: 'tehtaric', kind: 'outfit', outfitId: 'outfit_101', icon: '🗡️', name: '🗡️ 云海青莲 · 国风雅韵礼装', costRef: 760, desc: '5★ 国风高定礼装直入衣橱！素雅流云剪裁搭配清逸青莲流光环绕！' }),
+      Object.freeze({ id: 'outfit_107', rarity: 'SSR', ssrVariant: 'tehtaric', kind: 'outfit', outfitId: 'outfit_107', icon: '✨', name: '✨ 极光流影 · 轻机能套装', costRef: 820, desc: '5★ 都市高定套装直入衣橱！利落轻机能剪裁搭配柔和极光流影特效！' }),
     ]),
     SR: Object.freeze([
       Object.freeze({ id: 'gacha_sr_outfit_092', rarity: 'SR', kind: 'outfit',  outfitId: 'outfit_092', icon: '🗼', name: '海角灯塔星冕披风',     costRef: 260, desc: '4★ 限定服装直入衣橱！深海星河长披风配温暖引航金提灯' }),
@@ -17497,14 +17585,8 @@
   function openGachaHall(opts = {}) {
     const cinema = global.OasisModules && global.OasisModules.GachaCinema;
     if (cinema && typeof cinema.openHallModal === 'function') {
-      const handleHallPull = cnt => {
-        const r = rollStarlightGacha(cnt, { fromGachaHall: true, onDone: opts.onDone });
-        if (!r || !r.ok) {
-          showGachaHallInlineWarning((r && r.message) || '⚠️ 星光余额不足，无法祈愿！');
-        }
-        return r;
-      };
       const hallOpts = {
+        ...(opts && opts.bannerId ? { bannerId: opts.bannerId } : {}),
         get points() {
           const st = getState();
           return Math.max(0, Math.floor((st && st.points) || 0));
@@ -17521,8 +17603,6 @@
         get tenCost() {
           return getStarlightGachaConfig().tenCost;
         },
-        onPullSingle: () => handleHallPull(1),
-        onPullTen: () => handleHallPull(10),
         onDone: results => {
           refreshAllLiveStarlightBadges();
           pruneAndRefreshContainers('store', { force: true });

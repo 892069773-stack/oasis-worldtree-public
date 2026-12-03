@@ -27,7 +27,7 @@
   const PILL_ID = 'oasis-bgm-pill';
   const JUKEBOX_MODAL_ID = 'oasis-vinyl-jukebox-modal';
   const JUKEBOX_STYLE_ID = 'oasis-vinyl-jukebox-style';
-  const BGM_VER = '33.1';
+  const BGM_VER = '33.2';
   const ASSET_VER = BGM_VER;
   const CHANNEL_PRIORITY = Object.freeze({
     'ult-sfx': 0,
@@ -154,26 +154,26 @@
     // === CORE OASIS LANDMARKS & DUAL GACHA SOUNDTRACKS (v33.1) ===
     gacha_hall: {
       src: `media/bgm/bgm_gacha_hall_ref.mp3?v=${ASSET_VER}`,
-      titleZh: '抽卡圣殿漫步曲 · 幻影夜行爵士钢琴',
-      titleEn: 'Gacha Hall Stroll · JJK Phantom Parade Jazzy Piano & Flute',
-      titleJa: '祈願聖殿散策曲・呪術廻戦 ファントムパレード ジャズピアノ＆フルート',
-      refTag: '实录原声: 呪術廻戦 ファントムパレード · 抽卡圣殿爵士钢琴与长笛漫步曲',
-      refTagEn: 'Original OST: Jujutsu Kaisen: Phantom Parade · Jazzy Piano & Flute Hall Theme',
-      refTagJa: '原曲収録: 呪術廻戦 ファントムパレード・祈願ホールジャズピアノ曲',
-      credit: 'Jujutsu Kaisen: Phantom Parade OST',
+      titleZh: '星光心愿馆 · 漫步爵士钢琴与长笛',
+      titleEn: 'Starlight Wish Hall · Jazzy Piano & Flute Stroll',
+      titleJa: '星光ウィッシュホール・ジャズピアノ＆フルート散策曲',
+      refTag: '实录原声: 星光心愿馆 · 轻爵士钢琴与长笛漫步曲',
+      refTagEn: 'Studio OST: Starlight Wish Hall · Jazzy Piano & Flute Theme',
+      refTagJa: 'スタジオ収録: 星光ウィッシュホール・ジャズピアノ＆フルート曲',
+      credit: 'Starlight Wish Hall Studio Ensemble',
       bpm: 118,
       chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]],
       melody: [69, 72, 76, null, 77, 76, 72, null, 74, 71, 67, null, 69, 72, 76, null],
     },
     gacha_summon: {
       src: `media/bgm/bgm_gacha_summon_ref.mp3?v=${ASSET_VER}`,
-      titleZh: '祈愿召唤界面曲 · 幻影夜行高燃召唤原声',
-      titleEn: 'Gacha Summon Theme · JJK Phantom Parade Banner & Summon OST',
-      titleJa: '祈願召喚テーマ曲・呪術廻戦 ファントムパレード ガチャ召喚原曲',
-      refTag: '实录原声: 呪術廻戦 ファントムパレード · 祈愿召唤界面原声',
-      refTagEn: 'Original OST: Jujutsu Kaisen: Phantom Parade · Gacha Banner & Summon Theme',
-      refTagJa: '原曲収録: 呪術廻戦 ファントムパレード・ガチャ召喚テーマ原曲',
-      credit: 'Jujutsu Kaisen: Phantom Parade OST',
+      titleZh: '星光心愿馆 · 璀璨星门祈愿曲',
+      titleEn: 'Starlight Wish Gate · Celestial Summon Theme',
+      titleJa: '星光ウィッシュゲート・星彩召喚テーマ',
+      refTag: '实录原声: 星光心愿馆 · 璀璨流星心愿揭晓原声',
+      refTagEn: 'Studio OST: Starlight Wish Gate · Celestial Wish Theme',
+      refTagJa: 'スタジオ収録: 星光ウィッシュゲート・召喚テーマ原音',
+      credit: 'Starlight Wish Hall Studio Ensemble',
       bpm: 142,
       chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [52, 56, 59, 64]],
       melody: [76, 79, 81, null, 84, 81, 79, null, 77, 76, 72, null, 74, 76, 81, null],
@@ -203,6 +203,32 @@
       bpm: 77,
       chords: [[60, 67, 71, 74], [57, 64, 67, 71], [53, 60, 64, 69], [55, 62, 67, 71]],
       melody: [76, null, null, 79, null, 83, null, null, 81, null, 79, null, 74, null, null, null],
+    },
+    'sanctuary:withered': {
+      src: `media/bgm/bgm_sanctuary_withered.mp3?v=${BGM_VER}`,
+      titleZh: '焦枯世界树 · 余烬烈焰回响',
+      titleEn: 'Scorched World Tree · Ashen Ember Echoes',
+      titleJa: '焦枯の世界樹・余燼の残響',
+      refTag: '实录原声: 焦枯世界树专属沉浸配乐',
+      refTagEn: 'Original Soundtrack: Scorched World Tree Theme',
+      refTagJa: '専用原音: 焦枯世界樹テーマ曲',
+      credit: 'Oasis World Tree Special Soundtrack',
+      bpm: 84,
+      chords: [[57, 60, 64, 69], [53, 57, 60, 65], [50, 53, 57, 62], [52, 56, 59, 64]],
+      melody: [69, null, 72, 71, null, 69, 65, null, 64, null, 62, 64, 69, null, null, null],
+    },
+    'sanctuary:petrified': {
+      src: `media/bgm/bgm_sanctuary_frozen.mp3?v=${BGM_VER}`,
+      titleZh: '冰封世界树 · 群岛风雪吟 (Ard Skellig)',
+      titleEn: 'Frozen World Tree · The Fields of Ard Skellig',
+      titleJa: '氷封の世界樹・The Fields of Ard Skellig',
+      refTag: '实录原声: Marcin Przybyłowicz · The Fields of Ard Skellig',
+      refTagEn: 'Original OST: Marcin Przybyłowicz · The Fields of Ard Skellig',
+      refTagJa: '原曲収録: Marcin Przybyłowicz『The Fields of Ard Skellig』',
+      credit: 'Marcin Przybyłowicz (The Fields of Ard Skellig)',
+      bpm: 66,
+      chords: [[57, 64, 69, 72], [53, 60, 65, 69], [55, 62, 67, 71], [52, 59, 64, 67]],
+      melody: [69, null, 72, 76, null, 74, 72, null, 71, null, 69, 67, 69, null, null, null],
     },
     workshop: {
       src: `media/bgm/bgm_workshop.mp3?v=${BGM_VER}`,
@@ -410,9 +436,33 @@
           nameZh: '萨蒂《裸体舞曲 No.1》独奏钢琴',
           nameEn: 'Erik Satie Gymnopédie Piano',
           nameJa: 'エリック・サティ『ジムノペディ第1番』',
-          subZh: '世界树与月光神殿 · 空灵疗愈钢琴',
+          subZh: '世界树绿意盎然 · 空灵疗愈钢琴',
           subEn: 'Gymnopédie No. 1 · Ethereal Minimalist Solo Piano',
           subJa: '癒しのミニマル独奏ピアノ',
+        },
+        {
+          id: 'jb_sanctuary_withered',
+          trackKey: 'sanctuary:withered',
+          icon: '🔥',
+          accent: '#DC2626',
+          nameZh: '焦枯世界树 · 余烬烈焰回响',
+          nameEn: 'Scorched World Tree · Ashen Echoes',
+          nameJa: '焦枯の世界樹・余燼の残響',
+          subZh: '焦枯灰烬状态 · 史诗余烬沉浸原声',
+          subEn: 'Scorched World Tree Special Theme',
+          subJa: '焦枯世界樹専用サウンドトラック',
+        },
+        {
+          id: 'jb_sanctuary_frozen',
+          trackKey: 'sanctuary:petrified',
+          icon: '❄️',
+          accent: '#0284C7',
+          nameZh: '冰封世界树 · The Fields of Ard Skellig',
+          nameEn: 'The Fields of Ard Skellig · Marcin Przybyłowicz',
+          nameJa: '氷封の世界樹・The Fields of Ard Skellig',
+          subZh: '冰封雪域状态 · 群岛空灵女声与凯尔特竖琴',
+          subEn: 'Marcin Przybyłowicz · Ethereal Nordic Vocal & Strings',
+          subJa: 'Marcin Przybyłowicz・北欧の風と歌声',
         },
         {
           id: 'jb_workshop',
@@ -605,6 +655,34 @@
   let decks = null; // [{ el, src, fade, playPending, pendingSeekOffsetSec }]
   let activeIdx = 0;
 
+  function resolveSanctuaryTreeStateNow() {
+    try {
+      if (typeof global.getOasisSanctuaryMode === 'function' && global.getOasisSanctuaryMode() === 'bp_healing') {
+        return 'thriving';
+      }
+      let raw = '';
+      const ov = global.__oasisTreeVisualOverride;
+      if (typeof ov === 'string' && ov.trim() && ov.trim().toLowerCase() !== 'auto') {
+        raw = ov;
+      } else if (typeof global.getOasisTreeVisualState === 'function') {
+        raw = global.getOasisTreeVisualState();
+      } else if (global.DioramaScene && typeof global.DioramaScene.getTreeVisualState === 'function') {
+        raw = global.DioramaScene.getTreeVisualState();
+      } else {
+        const st = global.DioramaState && global.DioramaState.state;
+        raw = (st && (st.treeState || st.worldTreeState || st.treeMode)) || 'thriving';
+      }
+      const s = String(raw || '').trim().toLowerCase();
+      if (s === 'withered' || s === 'wilted' || s === 'ash' || s === 'burning' || s === 'overtime' || s === 'composite' || s === 'foggy') {
+        return 'withered';
+      }
+      if (s === 'petrified' || s === 'frozen' || s === 'ice' || s === 'dormant') {
+        return 'petrified';
+      }
+    } catch (_) {}
+    return 'thriving';
+  }
+
   function resolveTrackKey(mapId, wingId) {
     const m = String(mapId || 'studio').trim().toLowerCase();
     const w = normalizeWing(wingId);
@@ -612,6 +690,14 @@
     if (m === 'courtyard') return `courtyard:${w}`;
     if (m === 'gacha_hall' || m === 'gacha') return 'gacha_hall';
     if (m === 'gacha_summon') return 'gacha_summon';
+    if (m === 'sanctuary_withered') return 'sanctuary:withered';
+    if (m === 'sanctuary_frozen' || m === 'sanctuary_petrified') return 'sanctuary:petrified';
+    if (m === 'sanctuary') {
+      const treeSt = resolveSanctuaryTreeStateNow();
+      if (treeSt === 'withered') return 'sanctuary:withered';
+      if (treeSt === 'petrified') return 'sanctuary:petrified';
+      return 'sanctuary';
+    }
     if (TRACKS[m]) return m;
     if (m.startsWith('gallery')) return 'gallery';
     return 'plaza';
@@ -2990,6 +3076,10 @@
   if (typeof global.addEventListener === 'function') {
     global.addEventListener('oasis:langChanged', handleLangSwitch);
     global.addEventListener('oasis:lang-changed', handleLangSwitch);
+    global.addEventListener('oasis:tree-visual-changed', () => {
+      bgmSuspendedUntilGesture = false;
+      syncToCurrentMap();
+    });
     global.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !e.isComposing && !isJukeboxImeComposing && e.keyCode !== 229) {
         if (isJukeboxModalOpen()) {
@@ -3025,6 +3115,10 @@
         setScene(s?.currentMap || 'studio', s?.countryWing || 'cn');
       });
       global.DioramaState.on('studio:countryWingChanged', () => {
+        const s = global.DioramaState.state;
+        setScene(s?.currentMap || 'studio', s?.countryWing || 'cn');
+      });
+      global.DioramaState.on('tree:mode', () => {
         const s = global.DioramaState.state;
         setScene(s?.currentMap || 'studio', s?.countryWing || 'cn');
       });

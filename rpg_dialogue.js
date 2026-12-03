@@ -4016,7 +4016,7 @@
         key: 'coco',
         npcId: 'coco',
         npcName: trDock('穿搭主理人·可可', 'Stylist Coco', 'スタイリスト・ココ'),
-        personaPrompt: '你是绿洲穿搭主理人兔子设计师「可可」，甜美俏皮、审美毒辣，熟悉108套潮服与星光祈愿抽卡大厅的4套传说级SSR高定（六翼圣辉礼装、黑闪咒力披风、御剑流光霓裳、赛博浮游炮战甲）。',
+        personaPrompt: '你是绿洲穿搭主理人兔子设计师「可可」，甜美俏皮、审美在线，熟悉108套日常潮服与星光心愿馆的4套5★高定礼服（晨曦天鹅绒·流光羽翼礼服、极夜星河·织金披风礼装、云海青莲·御剑雅韵礼装、极光流影·轻机能套装）以及十二生肖萌系形象。',
         quickChips: [
           trDock('👑 哪套SSR传说装最拉风？', '👑 Flashiest SSR outfit?', '👑 一番人気のSSR衣装は？'),
           trDock('🎨 推荐一套今日好运穿搭', '🎨 Lucky outfit today?', '🎨 今日のラッキーコーデは？'),
@@ -4661,6 +4661,7 @@
 
     if (vignette) vignette.classList.remove('open');
     if (root) root.classList.remove('open');
+    applyWorldTreeBoardRimFx('');
     applyPanelModeState(false, null);
     if (typeof document !== 'undefined') {
       document.body.classList.remove('dialogue-open');
@@ -6912,16 +6913,105 @@
   ]);
 
   const TREE_THREE_STATES_UI = Object.freeze({
-    thriving:  Object.freeze({ key: 'thriving',  icon: '🌳', badge: '🌳 绿意盎然', cls: 'emerald', color: '#10b981', bg: 'rgba(6, 95, 70, 0.55)',   border: 'rgba(52, 211, 153, 0.72)', desc: '本部门正向建设建议充沛，大家发言与互助共鸣活跃' }),
-    withered:  Object.freeze({ key: 'withered',  icon: '🍂', badge: '🍂 枝叶微枯', cls: 'amber',   color: '#f59e0b', bg: 'rgba(146, 64, 14, 0.52)', border: 'rgba(251, 191, 36, 0.72)', desc: '近期团队痛点反馈占比偏高、互动偏少，AI 已聚合信号提醒关注' }),
-    petrified: Object.freeze({ key: 'petrified', icon: '❄️', badge: '❄️ 静默结冰', cls: 'blue',    color: '#38bdf8', bg: 'rgba(7, 89, 133, 0.55)',  border: 'rgba(56, 189, 248, 0.72)', desc: '近期部门互动低于活跃阈值，留句心声或点个共鸣即可暖化大树' }),
+    thriving:  Object.freeze({ key: 'thriving',  icon: '🌳', badge: '🌳 绿意盎然', cls: 'emerald', color: '#10b981', bg: 'rgba(6, 95, 70, 0.88)',   border: 'rgba(52, 211, 153, 0.85)', desc: '本部门正向建设建议充沛，大家发言与互助共鸣活跃' }),
+    withered:  Object.freeze({ key: 'withered',  icon: '🔥', badge: '🔥 焦枯灰烬', cls: 'amber',   color: '#ea580c', bg: 'rgba(154, 52, 18, 0.92)', border: 'rgba(251, 146, 60, 0.88)', desc: '当前处于焦枯余烬状态，近期痛点反馈偏集中，快留句心声为大树降温焕新' }),
+    petrified: Object.freeze({ key: 'petrified', icon: '❄️', badge: '❄️ 冰封冻结', cls: 'blue',    color: '#0284c7', bg: 'rgba(3, 105, 161, 0.92)',  border: 'rgba(125, 211, 252, 0.90)', desc: '当前处于冰封雪域状态，留句温暖心声或点个共鸣即可破冰暖化大树' }),
   });
 
-  function resolveTree3StateMeta(rawMode) {
-    const m = String(rawMode || '').trim().toLowerCase();
-    if (m === 'withered' || m === 'overtime' || m === 'foggy' || m === 'composite') return TREE_THREE_STATES_UI.withered;
-    if (m === 'petrified') return TREE_THREE_STATES_UI.petrified;
+  function resolveLiveSanctuaryVisualMode(fallbackMode) {
+    try {
+      const ov = global.__oasisTreeVisualOverride;
+      if (typeof ov === 'string' && ov.trim() && ov.trim().toLowerCase() !== 'auto') {
+        return ov.trim().toLowerCase();
+      }
+      if (typeof global.getOasisTreeVisualState === 'function') {
+        const v = global.getOasisTreeVisualState();
+        if (v) return String(v).trim().toLowerCase();
+      }
+      if (global.DioramaScene && typeof global.DioramaScene.getTreeVisualState === 'function') {
+        const v2 = global.DioramaScene.getTreeVisualState();
+        if (v2) return String(v2).trim().toLowerCase();
+      }
+    } catch (_) {}
+    return String(fallbackMode || '').trim().toLowerCase();
+  }
+
+  function resolveTree3StateMeta(rawMode, opts = {}) {
+    const eff = opts && opts.ignoreVisualOverride
+      ? String(rawMode || '').trim().toLowerCase()
+      : resolveLiveSanctuaryVisualMode(rawMode);
+    if (eff === 'withered' || eff === 'wilted' || eff === 'ash' || eff === 'burning' || eff === 'overtime' || eff === 'foggy' || eff === 'composite') {
+      return TREE_THREE_STATES_UI.withered;
+    }
+    if (eff === 'petrified' || eff === 'frozen' || eff === 'ice' || eff === 'dormant') {
+      return TREE_THREE_STATES_UI.petrified;
+    }
     return TREE_THREE_STATES_UI.thriving;
+  }
+
+  function applyWorldTreeBoardRimFx(fxMode) {
+    if (typeof document === 'undefined') return;
+    const box = document.getElementById('oasis-rpg-box');
+    if (!box) return;
+    ensureTreeWallStyles();
+    const clean = String(fxMode || '').trim().toLowerCase();
+    let rim = document.getElementById('oasis-rpg-tree-fx-rim');
+    if (!clean || (clean !== 'withered' && clean !== 'petrified')) {
+      box.removeAttribute('data-tree-fx');
+      if (rim && rim.parentNode) rim.parentNode.removeChild(rim);
+      return;
+    }
+    box.setAttribute('data-tree-fx', clean);
+    if (!rim) {
+      rim = document.createElement('div');
+      rim.id = 'oasis-rpg-tree-fx-rim';
+      rim.setAttribute('aria-hidden', 'true');
+      box.appendChild(rim);
+    }
+    if (rim.getAttribute('data-built-fx') === clean) return;
+    rim.setAttribute('data-built-fx', clean);
+
+    if (clean === 'withered') {
+      const embers = Array.from({ length: 16 }, (_, i) => {
+        const leftPct = (4 + (i * 6.1) % 92).toFixed(1);
+        const dur = (2.1 + (i % 5) * 0.42).toFixed(2);
+        const delay = ((i * 0.23) % 2.2).toFixed(2);
+        const sz = 5 + (i % 4) * 2;
+        const sideCls = i % 4 === 0 ? 'is-side-left' : (i % 4 === 3 ? 'is-side-right' : '');
+        return `<span class="tw-fx-ember ${sideCls}" style="--fx-left:${leftPct}%;--fx-dur:${dur}s;--fx-delay:-${delay}s;--fx-sz:${sz}px;"></span>`;
+      }).join('');
+      const tongues = Array.from({ length: 18 }, (_, i) => {
+        const leftPct = (2 + i * 5.4).toFixed(1);
+        const dur = (1.15 + (i % 4) * 0.24).toFixed(2);
+        const delay = ((i * 0.17) % 1.4).toFixed(2);
+        return `<span class="tw-fx-flame-tongue" style="left:${leftPct}%;animation-duration:${dur}s;animation-delay:-${delay}s;"></span>`;
+      }).join('');
+      rim.innerHTML = `
+        <div class="tw-fx-scorched-vignette"></div>
+        <div class="tw-fx-flame-bed">${tongues}</div>
+        <div class="tw-fx-ember-layer">${embers}</div>
+      `;
+    } else if (clean === 'petrified') {
+      const glyphs = ['❄', '❅', '❆', '✦'];
+      const flakes = Array.from({ length: 16 }, (_, i) => {
+        const leftPct = (3 + (i * 6.2) % 94).toFixed(1);
+        const dur = (3.2 + (i % 5) * 0.55).toFixed(2);
+        const delay = ((i * 0.31) % 3.4).toFixed(2);
+        const sz = 12 + (i % 4) * 3;
+        const g = glyphs[i % glyphs.length];
+        return `<span class="tw-fx-snowflake" style="left:${leftPct}%;font-size:${sz}px;animation-duration:${dur}s;animation-delay:-${delay}s;">${g}</span>`;
+      }).join('');
+      const icicles = Array.from({ length: 14 }, (_, i) => {
+        const leftPct = (4 + i * 6.8).toFixed(1);
+        const h = 12 + (i % 4) * 5;
+        return `<span class="tw-fx-icicle" style="left:${leftPct}%;height:${h}px;"></span>`;
+      }).join('');
+      rim.innerHTML = `
+        <div class="tw-fx-frost-vignette"></div>
+        <div class="tw-fx-icicle-bar">${icicles}</div>
+        <div class="tw-fx-snow-layer">${flakes}</div>
+      `;
+    }
   }
 
   function resolveMyLivePeerId() {
@@ -7743,6 +7833,155 @@
         display:inline-flex; align-items:center; gap:4px; padding:2.5px 10px; border-radius:999px;
         font-size:11.5px; font-weight:800; border:2px solid #1E1B18 !important; color:#FFFFFF !important;
       }
+      /* === v33.2 World Tree Scorched Fire Rim & Frozen Frost/Snowflake Rim VFX === */
+      #oasis-rpg-box[data-tree-fx="withered"] {
+        border-color: #9A3412 !important;
+        box-shadow:
+          0 0 0 3px rgba(249, 115, 22, 0.92),
+          0 0 26px rgba(234, 88, 12, 0.85),
+          0 0 56px rgba(220, 38, 38, 0.55),
+          inset 0 0 26px rgba(234, 88, 12, 0.26) !important;
+        animation: twScorchedPulse 2.2s ease-in-out infinite alternate;
+      }
+      #oasis-rpg-box[data-tree-fx="withered"] #oasis-rpg-header {
+        background: linear-gradient(90deg, #431407 0%, #7C2D12 52%, #431407 100%) !important;
+        border-bottom-color: #EA580C !important;
+      }
+      #oasis-rpg-box[data-tree-fx="withered"] #oasis-rpg-speaker {
+        color: #FFEDD5 !important;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+      }
+      #oasis-rpg-box[data-tree-fx="withered"] #oasis-rpg-badge {
+        background: linear-gradient(135deg, #DC2626, #EA580C) !important;
+        color: #FFFBEB !important;
+        border-color: #FDBA74 !important;
+        box-shadow: 0 0 10px rgba(249, 115, 22, 0.75) !important;
+      }
+      #oasis-rpg-box[data-tree-fx="petrified"] {
+        border-color: #0369A1 !important;
+        box-shadow:
+          0 0 0 3px rgba(125, 211, 252, 0.95),
+          0 0 28px rgba(56, 189, 248, 0.85),
+          0 0 60px rgba(186, 230, 253, 0.55),
+          inset 0 0 30px rgba(125, 211, 252, 0.34) !important;
+        animation: twFrozenPulse 2.8s ease-in-out infinite alternate;
+      }
+      #oasis-rpg-box[data-tree-fx="petrified"] #oasis-rpg-header {
+        background: linear-gradient(90deg, #0C4A6E 0%, #0369A1 50%, #0C4A6E 100%) !important;
+        border-bottom-color: #7DD3FC !important;
+      }
+      #oasis-rpg-box[data-tree-fx="petrified"] #oasis-rpg-speaker {
+        color: #F0F9FF !important;
+        text-shadow: 0 1px 4px rgba(3, 105, 161, 0.75);
+      }
+      #oasis-rpg-box[data-tree-fx="petrified"] #oasis-rpg-badge {
+        background: linear-gradient(135deg, #0284C7, #38BDF8) !important;
+        color: #FFFFFF !important;
+        border-color: #E0F2FE !important;
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.75) !important;
+      }
+      #oasis-rpg-tree-fx-rim {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        overflow: hidden;
+        z-index: 25;
+      }
+      .tw-fx-scorched-vignette {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 -18px 26px rgba(234, 88, 12, 0.32), inset 0 10px 18px rgba(185, 28, 28, 0.22);
+        border: 2px solid rgba(251, 146, 60, 0.65);
+      }
+      .tw-fx-flame-bed {
+        position: absolute;
+        left: 0; right: 0; bottom: -4px; height: 22px;
+        background: linear-gradient(0deg, rgba(234, 88, 12, 0.46) 0%, rgba(251, 146, 60, 0.18) 60%, transparent 100%);
+      }
+      .tw-fx-flame-tongue {
+        position: absolute;
+        bottom: -3px;
+        width: 22px;
+        height: 18px;
+        border-radius: 50% 50% 25% 25%;
+        background: radial-gradient(circle at 50% 72%, #FEF08A 0%, #FB923C 52%, rgba(220, 38, 38, 0) 100%);
+        filter: blur(0.6px);
+        transform-origin: 50% 100%;
+        animation: twFlameFlicker 1.3s ease-in-out infinite alternate;
+      }
+      .tw-fx-ember {
+        position: absolute;
+        left: var(--fx-left, 50%);
+        bottom: 2px;
+        width: var(--fx-sz, 6px);
+        height: var(--fx-sz, 6px);
+        border-radius: 999px;
+        background: radial-gradient(circle, #FEF08A 0%, #F97316 58%, rgba(220,38,38,0) 100%);
+        box-shadow: 0 0 8px #F97316;
+        animation: twEmberRise var(--fx-dur, 2.4s) ease-out infinite;
+        animation-delay: var(--fx-delay, 0s);
+      }
+      .tw-fx-ember.is-side-left { left: 6px; bottom: 18%; }
+      .tw-fx-ember.is-side-right { left: calc(100% - 12px); bottom: 22%; }
+      .tw-fx-frost-vignette {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow:
+          inset 0 0 26px rgba(125, 211, 252, 0.42),
+          inset 0 0 6px rgba(255, 255, 255, 0.85);
+        border: 2.5px solid rgba(186, 230, 253, 0.85);
+        background:
+          radial-gradient(circle at 0% 0%, rgba(224, 242, 254, 0.52) 0%, transparent 18%),
+          radial-gradient(circle at 100% 0%, rgba(224, 242, 254, 0.52) 0%, transparent 18%),
+          radial-gradient(circle at 0% 100%, rgba(186, 230, 253, 0.44) 0%, transparent 18%),
+          radial-gradient(circle at 100% 100%, rgba(186, 230, 253, 0.44) 0%, transparent 18%);
+      }
+      .tw-fx-icicle-bar {
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 22px;
+      }
+      .tw-fx-icicle {
+        position: absolute;
+        top: 0;
+        width: 9px;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        background: linear-gradient(180deg, rgba(240, 249, 255, 0.95) 0%, rgba(125, 211, 252, 0.72) 70%, rgba(56, 189, 248, 0.2) 100%);
+        filter: drop-shadow(0 2px 4px rgba(56, 189, 248, 0.55));
+      }
+      .tw-fx-snowflake {
+        position: absolute;
+        top: -14px;
+        color: #F0F9FF;
+        text-shadow: 0 0 8px rgba(56, 189, 248, 0.95), 0 0 3px #0284C7;
+        opacity: 0.92;
+        animation: twSnowDrift 3.6s linear infinite;
+      }
+      @keyframes twScorchedPulse {
+        0% { box-shadow: 0 0 0 3px rgba(249,115,22,0.86), 0 0 22px rgba(234,88,12,0.75), 0 0 48px rgba(220,38,38,0.45), inset 0 0 20px rgba(234,88,12,0.22); }
+        100% { box-shadow: 0 0 0 3.5px rgba(251,146,60,0.98), 0 0 34px rgba(249,115,22,0.95), 0 0 68px rgba(220,38,38,0.68), inset 0 0 30px rgba(234,88,12,0.36); }
+      }
+      @keyframes twFlameFlicker {
+        0% { transform: scaleY(0.75) scaleX(0.92) translateY(2px); opacity: 0.74; }
+        100% { transform: scaleY(1.28) scaleX(1.08) translateY(-2px); opacity: 0.98; }
+      }
+      @keyframes twEmberRise {
+        0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.95; }
+        70% { opacity: 0.78; }
+        100% { transform: translateY(-68px) translateX(8px) scale(0.35); opacity: 0; }
+      }
+      @keyframes twFrozenPulse {
+        0% { box-shadow: 0 0 0 3px rgba(125,211,252,0.88), 0 0 24px rgba(56,189,248,0.75), 0 0 52px rgba(186,230,253,0.45), inset 0 0 24px rgba(125,211,252,0.28); }
+        100% { box-shadow: 0 0 0 3.5px rgba(224,242,254,0.98), 0 0 36px rgba(56,189,248,0.95), 0 0 70px rgba(186,230,253,0.68), inset 0 0 34px rgba(125,211,252,0.42); }
+      }
+      @keyframes twSnowDrift {
+        0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+        15% { opacity: 0.95; }
+        85% { opacity: 0.85; }
+        100% { transform: translateY(96px) translateX(12px) rotate(140deg); opacity: 0; }
+      }
       .tw-scope-switch {
         display:inline-flex; align-items:center; background:#FFF8EA; border:2px solid #1E1B18;
         border-radius:999px; padding:2px; gap:2px;
@@ -8273,6 +8512,13 @@
         return;
       }
       const curModeMeta = resolveTree3StateMeta(st?.treeMode || treeWallRuntime.treeState);
+      const isBpHealing = Boolean(treeWallRuntime.bpHealingMode);
+      if (!isBpHealing) {
+        setDialogueBadgeText(curModeMeta.badge, true);
+        applyWorldTreeBoardRimFx(curModeMeta.key);
+      } else {
+        applyWorldTreeBoardRimFx('');
+      }
       const mgrReplies = getMergedManagerReplies();
       const filteredPosts = getFilteredSortedPosts();
       const myPrivateNotes = getMergedMyPrivateNotes();
@@ -8280,7 +8526,6 @@
       const activeTab = (treeWallRuntime.activeTab === 'wall' || treeWallRuntime.activeTab === 'announce')
         ? treeWallRuntime.activeTab
         : 'compose';
-      const isBpHealing = Boolean(treeWallRuntime.bpHealingMode);
       const isPrivate = isBpHealing ? true : Boolean(treeWallRuntime.privateMode);
 
       const tUi = RPG_TREE_I18N[getRpgLang()] || RPG_TREE_I18N.zh;
@@ -9054,8 +9299,12 @@
             ? tHeaderUi.linePriv
             : tHeaderUi.lineTree),
       ],
-      mountCallback: (el) => mountWorldTreeWall(el, opts),
+      mountCallback: (el) => {
+        applyWorldTreeBoardRimFx(isBpHealing ? '' : stateUi.key);
+        mountWorldTreeWall(el, opts);
+      },
       onClose: () => {
+        applyWorldTreeBoardRimFx('');
         stopTreeWallPolling();
         if (!isBpHealing) syncSanctuaryPrivacyVisual(false);
       },

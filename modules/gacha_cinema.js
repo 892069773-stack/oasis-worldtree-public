@@ -194,366 +194,367 @@
   // - 5★ Legendary Pet DIY Source-Code Ticket (`ssr_legendary_pet_diy_ticket` -> guaranteed SR/SSR custom code pet!)
   // - Super-rare 0.6% 5★ Physical Mini-Swag Lucky Ticket (`OASIS-GIFT-XXXX`, hard pity at 70 pulls = 4,200✨!)
   // - 4★ / 5★ Rare Pets (`+10%~+30%` Starlight raid bonus in neighbor Skill bases, coexisting with DIY pets!)
+  const GACHA_ART_VER = '33.2';
+  const FORGED_CODE_PETS_LS_KEY = 'oasis_forged_code_pets_v1';
+  const GACHA_CUTSCENE_ASSETS = Object.freeze({
+    gate: `sprites/gacha/anim_starlight_gate.webp?v=${GACHA_ART_VER}`,
+    supernova: `sprites/gacha/anim_ssr_supernova.webp?v=${GACHA_ART_VER}`,
+  });
+  const GACHA_BANNER_KV_ASSETS = Object.freeze({
+    outfits: `sprites/gacha/kv_banner_couture.webp?v=${GACHA_ART_VER}`,
+    forge_pets: `sprites/gacha/kv_banner_pets.webp?v=${GACHA_ART_VER}`,
+    merch_voucher: `sprites/gacha/kv_banner_gifts.webp?v=${GACHA_ART_VER}`,
+    standard_all: `sprites/gacha/kv_banner_worldtree.webp?v=${GACHA_ART_VER}`,
+  });
+
+  const gachaArtImageCache = new Map();
+  function getGachaArtImage(src) {
+    if (!src || typeof src !== 'string' || typeof Image === 'undefined') return null;
+    let img = gachaArtImageCache.get(src);
+    if (!img) {
+      img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      gachaArtImageCache.set(src, img);
+    }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+  function preloadAllGachaArtworks() {
+    if (typeof Image === 'undefined') return;
+    Object.values(GACHA_CUTSCENE_ASSETS).forEach(getGachaArtImage);
+    Object.values(GACHA_BANNER_KV_ASSETS).forEach(getGachaArtImage);
+    ['SSR', 'SR', 'R'].forEach(tier => {
+      (SHOWCASE_POOL[tier] || []).forEach(it => { if (it && it.artSrc) getGachaArtImage(it.artSrc); });
+    });
+    Object.values(BANNER_POOLS_BY_KEY).forEach(p => {
+      ['SSR', 'SR', 'R'].forEach(tier => {
+        (p[tier] || []).forEach(it => { if (it && it.artSrc) getGachaArtImage(it.artSrc); });
+      });
+    });
+  }
+
+  // v33.2 All-Inclusive Non-Chuunibyou Item & 4-Banner Catalog with Bespoke WebP Illustrations
+  const GACHA_ITEMS = Object.freeze({
+    ssr_outfit_091: {
+      id: 'outfit_091', kind: 'outfit', outfitId: 'outfit_091', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_ssr_swan_wings.webp?v=${GACHA_ART_VER}`,
+      name: '🪽 5★ 流光高定 · 晨曦天鹅绒羽翼礼服',
+      nameEn: '🪽 5★ Couture · Dawn Swan-Feather Regalia',
+      nameJa: '🪽 5★ 限定ドレス・朝焼け白鳥の羽翼礼服',
+      icon: '🪽', rarity: 'SSR', stars: 5,
+      rewardText: '🪽 5★ 飞行羽翼高定礼服直入衣橱！',
+      rewardTextEn: '🪽 5★ Flying Wing Couture Unlocked!',
+      rewardTextJa: '🪽 5★ 飛行羽翼ドレスを解放！',
+      desc: '5★ 飞行特效高定礼服！穿戴后在全地图轻盈离地飞行漫步，身后舒展巨幅流光白金六翼与晨曦光环！',
+    },
+    ssr_outfit_096: {
+      id: 'outfit_096', kind: 'outfit', outfitId: 'outfit_096', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_ssr_starry_cloak.webp?v=${GACHA_ART_VER}`,
+      name: '🌌 5★ 流光高定 · 极夜星河织金披风',
+      nameEn: '🌌 5★ Couture · Midnight Galaxy Woven-Gold Cloak',
+      nameJa: '🌌 5★ 限定礼装・極夜星河の織金マント',
+      icon: '🌌', rarity: 'SSR', stars: 5,
+      rewardText: '🌌 5★ 极夜星盘悬浮披风直入衣橱！',
+      rewardTextEn: '🌌 5★ Levitating Galaxy Cloak Unlocked!',
+      rewardTextJa: '🌌 5★ 星盤浮遊マントを解放！',
+      desc: '5★ 飞行特效高定礼装！穿戴后悬浮漫步，背后轮转巨型黄金占星罗盘，披风流淌璀璨银河星辉！',
+    },
+    ssr_outfit_101: {
+      id: 'outfit_101', kind: 'outfit', outfitId: 'outfit_101', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_ssr_cloud_hanfu.webp?v=${GACHA_ART_VER}`,
+      name: '🗡️ 5★ 国风高定 · 云海青莲御剑礼装',
+      nameEn: '🗡️ 5★ Couture · Cloud-Lotus Sword-Flight Hanfu',
+      nameJa: '🗡️ 5★ 限定漢服・雲海青蓮の御剣礼装',
+      icon: '🗡️', rarity: 'SSR', stars: 5,
+      rewardText: '🗡️ 5★ 踏剑飞行国风礼装直入衣橱！',
+      rewardTextEn: '🗡️ 5★ Sword-Flight Hanfu Unlocked!',
+      rewardTextJa: '🗡️ 5★ 御剣飛行礼装を解放！',
+      desc: '5★ 御剑飞行特效华服！穿戴后脚踏青霜宝剑腾空飞行，身后五柄莲华灵剑与流光云绶翩然随行！',
+    },
+    ssr_outfit_107: {
+      id: 'outfit_107', kind: 'outfit', outfitId: 'outfit_107', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_ssr_aurora_tech.webp?v=${GACHA_ART_VER}`,
+      name: '✨ 5★ 未来高定 · 极光流影轻机能套装',
+      nameEn: '✨ 5★ Couture · Aurora Prism Flight Suit',
+      nameJa: '✨ 5★ 限定スーツ・オーロラプリズム飛行装',
+      icon: '✨', rarity: 'SSR', stars: 5,
+      rewardText: '✨ 5★ 极光光翼飞行套装直入衣橱！',
+      rewardTextEn: '✨ 5★ Aurora Flight Suit Unlocked!',
+      rewardTextJa: '✨ 5★ オーロラ光翼スーツを解放！',
+      desc: '5★ 极光飞行特效潮服！双肩展开六片虹彩极光能量羽翼，离地悬浮穿梭工区与花园！',
+    },
+    ssr_outfit_108: {
+      id: 'outfit_108', kind: 'outfit', outfitId: 'outfit_108', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_ssr_worldtree_crown.webp?v=${GACHA_ART_VER}`,
+      name: '🌿 5★ 世界树典藏 · 万象星冕精灵华服',
+      nameEn: '🌿 5★ Couture · World-Tree Monarch Fairy Gown',
+      nameJa: '🌿 5★ 世界樹典蔵・万象星冠フェアリー礼服',
+      icon: '🌿', rarity: 'SSR', stars: 5,
+      rewardText: '🌿 5★ 翡翠蝶翼飞行华服直入衣橱！',
+      rewardTextEn: '🌿 5★ World-Tree Fairy Wings Unlocked!',
+      rewardTextJa: '🌿 5★ 世界樹の蝶翼ドレスを解放！',
+      desc: '常驻池镇馆 5★ 典藏！舒展翡翠金脉精灵蝶翼轻盈飞行，周身环绕世界树金叶祝福！',
+    },
+    ssr_pet_ticket: {
+      id: 'ssr_legendary_pet_diy_ticket', kind: 'legendary_pet_ticket',
+      artSrc: `sprites/gacha/item_ssr_pet_scroll.webp?v=${GACHA_ART_VER}`,
+      name: '📜 5★ 传说级宠物自制券 · 源码绘灵卷轴',
+      nameEn: '📜 5★ Legendary Pet DIY Code-Forge Scroll',
+      nameJa: '📜 5★ 伝説ペット自作巻物・コード創霊契約',
+      icon: '📜', rarity: 'SSR', stars: 5,
+      rewardText: '📜 传说级宠物自制券 ×1（保底锻造 SR/SSR 灵宠！）',
+      desc: '可在「传说宠物源码锻造台」上传任意代码或 .zip 包并输入角色设定，100% 锻造出 SR 或 SSR 专属灵宠并永久保存！',
+    },
+    ssr_pet_star_fox: {
+      id: 'ssr_pet_star_fox', kind: 'pet', petStar: 5, raidBonusPct: 32, petSpecies: 'red_panda', petEmoji: '🦊', auraHex: '#f59e0b',
+      artSrc: `sprites/gacha/item_ssr_star_fox.webp?v=${GACHA_ART_VER}`,
+      name: '🦊 5★ 传说灵宠 · 青丘星辉小灵狐',
+      nameEn: '🦊 5★ Legendary Pet · Starlight Nine-Tail Fox',
+      nameJa: '🦊 5★ 伝説ペット・星輝の九尾キツネ',
+      icon: '🦊', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +32%✨）',
+      desc: '灵宠池限定 5★ 星辉灵狐！蓬松星光狐尾相伴，派去隔壁部门 Skill 基地串门享 +32% 星光加成！',
+    },
+    ssr_pet_capybara: {
+      id: 'ssr_pet_zen_capybara', kind: 'pet', petStar: 5, raidBonusPct: 30, petSpecies: 'capybara', petEmoji: '🍊', auraHex: '#f59e0b',
+      artSrc: `sprites/gacha/item_ssr_capybara.webp?v=${GACHA_ART_VER}`,
+      name: '🍊 5★ 传说灵宠 · 墨镜金柑水豚仙',
+      nameEn: '🍊 5★ Legendary Pet · Golden Yuzu Capybara',
+      nameJa: '🍊 5★ 伝説ペット・金柑サングラスカピバラ',
+      icon: '🍊', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +30%✨）',
+      desc: '泡着柚子温泉头顶金柑的 5★ 水豚大师！情绪超稳定，跨部门串门采风享 +30% 星光加成！',
+    },
+    ssr_pet_cloud_deer: {
+      id: 'ssr_pet_cloud_deer', kind: 'pet', petStar: 5, raidBonusPct: 29, petSpecies: 'otter', petEmoji: '🦌', auraHex: '#38bdf8',
+      artSrc: `sprites/gacha/item_ssr_cloud_deer.webp?v=${GACHA_ART_VER}`,
+      name: '🦌 5★ 传说灵宠 · 云梦星角小灵鹿',
+      nameEn: '🦌 5★ Legendary Pet · Cloud-Antler Spirit Fawn',
+      nameJa: '🦌 5★ 伝説ペット・雲夢の星角バンビ',
+      icon: '🦌', rarity: 'SSR', stars: 5,
+      rewardText: '🐾 SSR 灵宠（战力 225 · 串门采风 +29%✨）',
+      desc: '鹿角点缀星辰露珠的治愈系 5★ 小灵鹿，与自制灵宠自由切换，串门采风享 +29% 星光加成！',
+    },
+    ssr_gift_headphones: {
+      id: 'ssr_lucky_swag_ticket', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_ssr_gift_headphones.webp?v=${GACHA_ART_VER}`,
+      name: '🎧 5★ 实物大奖礼券 · 旗舰无线降噪耳机礼盒',
+      nameEn: '🎧 5★ Physical Gift Voucher · Wireless ANC Headphones',
+      nameJa: '🎧 5★ 実物ギフト券・ワイヤレスNCヘッドホン',
+      icon: '🎧', rarity: 'SSR', stars: 5,
+      rewardText: '🎁 匿名实物礼券码 OASIS-GIFT-XXXX',
+      desc: '70 抽硬保底实物大奖！自动签发唯一匿名核销码 OASIS-GIFT-XXXX 存入背包，凭码线下匿名兑换，零工号记录！',
+    },
+    ssr_gift_keyboard: {
+      id: 'ssr_gift_keyboard_ticket', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_ssr_gift_keyboard.webp?v=${GACHA_ART_VER}`,
+      name: '⌨️ 5★ 实物大奖礼券 · 客制化机械键盘礼盒',
+      nameEn: '⌨️ 5★ Physical Gift Voucher · Custom Mechanical Keyboard',
+      nameJa: '⌨️ 5★ 実物ギフト券・カスタムメカニカルキーボード',
+      icon: '⌨️', rarity: 'SSR', stars: 5,
+      rewardText: '🎁 匿名实物礼券码 OASIS-GIFT-XXXX',
+      desc: '心意好礼池限定 5★ 实物礼券！自动生成唯一匿名码 OASIS-GIFT-XXXX 存入背包，支持线下兑奖！',
+    },
+    sr_outfit_velvet: {
+      id: 'gacha_sr_outfit_021', kind: 'outfit', outfitId: 'outfit_021', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_sr_velvet_dress.webp?v=${GACHA_ART_VER}`,
+      name: '👗 4★ 典雅穿搭 · 狮城星耀丝绒晚礼服',
+      icon: '👗', rarity: 'SR', stars: 4,
+      rewardText: '👗 4★ 限定礼服已收入背包衣橱！',
+      desc: '午夜蓝丝绒镶嵌细碎星钻的 4★ 晚礼服，解锁后永久收入随身背包与衣橱！',
+    },
+    sr_outfit_sakura: {
+      id: 'gacha_sr_outfit_025', kind: 'outfit', outfitId: 'outfit_025', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_sr_sakura_coat.webp?v=${GACHA_ART_VER}`,
+      name: '🌸 4★ 春日穿搭 · 东京落樱轻羽风衣',
+      icon: '🌸', rarity: 'SR', stars: 4,
+      rewardText: '🌸 4★ 落樱风衣已收入背包衣橱！',
+      desc: '温柔樱花粉与象牙白剪裁的 4★ 轻羽风衣，日常通勤与逛庭院都超百搭！',
+    },
+    sr_outfit_tuxedo: {
+      id: 'gacha_sr_outfit_029', kind: 'outfit', outfitId: 'outfit_029', isExclusiveOutfit: true,
+      artSrc: `sprites/gacha/item_sr_velvet_dress.webp?v=${GACHA_ART_VER}`,
+      name: '🎻 4★ 音乐会穿搭 · 晨星交响首席礼服',
+      icon: '🎻', rarity: 'SR', stars: 4,
+      rewardText: '🎻 4★ 交响礼服已收入背包衣橱 + 💎紫水晶×1',
+      mats: { amber: 1, leaf: 2 },
+      desc: '黑金丝绒剪裁配金色领结的 4★ 音乐会礼服，附赠紫水晶建材！',
+    },
+    sr_pet_shiba: {
+      id: 'sr_pet_sunny_shiba', kind: 'pet', petStar: 4, raidBonusPct: 20, petSpecies: 'shiba', petEmoji: '🐕', auraHex: '#fb923c',
+      artSrc: `sprites/gacha/item_sr_shiba_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🐕 4★ 稀有灵宠 · 暖阳围巾小柴犬',
+      icon: '🐕', rarity: 'SR', stars: 4,
+      rewardText: '🐾 4★ 灵宠（串门采风星光 +20%）',
+      desc: '系着红格纹小围巾的元气柴犬伙伴，去隔壁部门 Skill 基地串门享 +20% 星光加成！',
+    },
+    sr_pet_panda: {
+      id: 'sr_pet_bamboo_panda', kind: 'pet', petStar: 4, raidBonusPct: 18, petSpecies: 'red_panda', petEmoji: '🐼', auraHex: '#34d399',
+      artSrc: `sprites/gacha/item_sr_shiba_pet.webp?v=${GACHA_ART_VER}`,
+      name: '🐼 4★ 稀有灵宠 · 暖竹背篓小熊猫',
+      icon: '🐼', rarity: 'SR', stars: 4,
+      rewardText: '🐾 4★ 灵宠（串门采风星光 +18%）+ 💧露水×2',
+      mats: { dew: 2 },
+      desc: '背着精致小竹篓的暖萌小熊猫，跨部门基地串门采风享 +18% 星光加成！',
+    },
+    sr_gift_coffee: {
+      id: 'sr_gift_coffee_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_sr_coffee_gift.webp?v=${GACHA_ART_VER}`,
+      name: '☕ 4★ 暖心礼券 · 精品手冲咖啡下午茶券',
+      icon: '☕', rarity: 'SR', stars: 4,
+      rewardText: '☕ 匿名咖啡礼券码 OASIS-GIFT-XXXX',
+      desc: '心意好礼池专属 4★ 精品咖啡下午茶兑换礼券！自动生成匿名核销码存入背包！',
+    },
+    sr_gift_totebag: {
+      id: 'sr_gift_totebag_voucher', isPhysicalTicket: true, kind: 'lucky_ticket',
+      artSrc: `sprites/gacha/item_sr_totebag_gift.webp?v=${GACHA_ART_VER}`,
+      name: '👜 4★ 文创礼券 · 绿洲世界树限定帆布托特包',
+      icon: '👜', rarity: 'SR', stars: 4,
+      rewardText: '👜 匿名文创礼券码 OASIS-GIFT-XXXX',
+      desc: '心意好礼池专属 4★ 刺绣帆布包兑换礼券！自动签发匿名码存入背包！',
+    },
+    r_tailor_beret: {
+      id: 'r_acc_beret', kind: 'accessory', outfitId: 'outfit_005',
+      artSrc: `sprites/gacha/item_r_tailor_gem.webp?v=${GACHA_ART_VER}`,
+      name: '🎨 3★ 穿搭礼盒 · 暖杏色画家贝雷帽 & 织星晶石',
+      icon: '🎨', rarity: 'R', stars: 3, mats: { leaf: 3, dew: 1, amber: 1 },
+      rewardText: '🎨 贝雷帽穿搭 + 💎紫水晶×1 · 🍃绿叶×3 · 💧露水×1',
+      desc: '绘本风画家贝雷帽穿搭单品，同时附赠紫水晶、绿叶与晨露建材直入背包！',
+    },
+    r_tailor_scarf: {
+      id: 'r_acc_scarf', kind: 'accessory', outfitId: 'outfit_006',
+      artSrc: `sprites/gacha/item_r_tailor_gem.webp?v=${GACHA_ART_VER}`,
+      name: '🧣 3★ 穿搭礼盒 · 晴空针织围巾 & 裁缝线轴',
+      icon: '🧣', rarity: 'R', stars: 3, mats: { wood: 2, dew: 2 },
+      rewardText: '🧣 针织围巾穿搭 + 🪵木头×2 · 💧露水×2',
+      desc: '舒适百搭的晴空蓝针织小围巾，附赠木头与清晨露水建材！',
+    },
+    r_tailor_shades: {
+      id: 'r_acc_sunglasses', kind: 'accessory', outfitId: 'outfit_007',
+      artSrc: `sprites/gacha/item_r_tailor_gem.webp?v=${GACHA_ART_VER}`,
+      name: '🕶️ 3★ 潮搭礼盒 · 度假风小墨镜 & 星辉扣',
+      icon: '🕶️', rarity: 'R', stars: 3, mats: { wood: 2, leaf: 2 },
+      rewardText: '🕶️ 度假小墨镜 + 🪵木头×2 · 🍃绿叶×2',
+      desc: '松弛感拉满的度假风小墨镜，附赠盖房升级必备的木头与绿叶建材！',
+    },
+    r_pet_duckling: {
+      id: 'r_pet_dew_duck', kind: 'pet', petStar: 3, raidBonusPct: 10, petSpecies: 'otter', petEmoji: '🐤', auraHex: '#38bdf8',
+      artSrc: `sprites/gacha/item_r_garden_bundle.webp?v=${GACHA_ART_VER}`,
+      name: '🐤 3★ 萌宠伙伴 · 荷叶晨露小黄鸭',
+      icon: '🐤', rarity: 'R', stars: 3, mats: { dew: 3, leaf: 2 },
+      rewardText: '🐾 3★ 小黄鸭伙伴（采风 +10%）+ 💧露水×3',
+      desc: '顶着翠绿荷叶的元气小黄鸭，陪你去隔壁基地串门享 +10% 星光加成，并附赠晨露灵粮！',
+    },
+    r_garden_bundle: {
+      id: 'r_acc_clover_pin', kind: 'accessory', outfitId: 'outfit_002',
+      artSrc: `sprites/gacha/item_r_garden_bundle.webp?v=${GACHA_ART_VER}`,
+      name: '🌱 3★ 园艺补给 · 世界树丰饶建材福袋',
+      icon: '🌱', rarity: 'R', stars: 3, mats: { wood: 4, leaf: 4, dew: 3, blueprint: 1 },
+      rewardText: '🌱 🪵木头×4 · 🍃绿叶×4 · 💧露水×3 · 📜鲁班图纸×1',
+      desc: '装满世界树结实木头、新鲜绿叶、清晨露水与鲁班图纸的丰饶补给包，直入背包建材库！',
+    },
+  });
+
+  // 4 Genuinely Distinct Banner Drop Tables (`outfits` / `forge_pets` / `merch_voucher` / `standard_all`)
+  const BANNER_POOLS_BY_KEY = Object.freeze({
+    outfits: Object.freeze({
+      SSR: Object.freeze([
+        GACHA_ITEMS.ssr_outfit_091,
+        GACHA_ITEMS.ssr_outfit_096,
+        GACHA_ITEMS.ssr_outfit_101,
+        GACHA_ITEMS.ssr_outfit_107,
+      ]),
+      SR: Object.freeze([
+        GACHA_ITEMS.sr_outfit_velvet,
+        GACHA_ITEMS.sr_outfit_sakura,
+        GACHA_ITEMS.sr_outfit_tuxedo,
+      ]),
+      R: Object.freeze([
+        GACHA_ITEMS.r_tailor_beret,
+        GACHA_ITEMS.r_tailor_scarf,
+        GACHA_ITEMS.r_tailor_shades,
+      ]),
+    }),
+    forge_pets: Object.freeze({
+      SSR: Object.freeze([
+        GACHA_ITEMS.ssr_pet_ticket,
+        GACHA_ITEMS.ssr_pet_star_fox,
+        GACHA_ITEMS.ssr_pet_capybara,
+        GACHA_ITEMS.ssr_pet_cloud_deer,
+      ]),
+      SR: Object.freeze([
+        GACHA_ITEMS.sr_pet_shiba,
+        GACHA_ITEMS.sr_pet_panda,
+      ]),
+      R: Object.freeze([
+        GACHA_ITEMS.r_pet_duckling,
+        GACHA_ITEMS.r_garden_bundle,
+      ]),
+    }),
+    merch_voucher: Object.freeze({
+      SSR: Object.freeze([
+        GACHA_ITEMS.ssr_gift_headphones,
+        GACHA_ITEMS.ssr_gift_keyboard,
+      ]),
+      SR: Object.freeze([
+        GACHA_ITEMS.sr_gift_coffee,
+        GACHA_ITEMS.sr_gift_totebag,
+      ]),
+      R: Object.freeze([
+        GACHA_ITEMS.r_garden_bundle,
+        GACHA_ITEMS.r_tailor_beret,
+      ]),
+    }),
+    standard_all: Object.freeze({
+      SSR: Object.freeze([
+        GACHA_ITEMS.ssr_outfit_108,
+        GACHA_ITEMS.ssr_outfit_091,
+        GACHA_ITEMS.ssr_pet_ticket,
+        GACHA_ITEMS.ssr_gift_headphones,
+        GACHA_ITEMS.ssr_pet_capybara,
+      ]),
+      SR: Object.freeze([
+        GACHA_ITEMS.sr_outfit_sakura,
+        GACHA_ITEMS.sr_pet_shiba,
+        GACHA_ITEMS.sr_gift_coffee,
+      ]),
+      R: Object.freeze([
+        GACHA_ITEMS.r_garden_bundle,
+        GACHA_ITEMS.r_tailor_scarf,
+        GACHA_ITEMS.r_pet_duckling,
+      ]),
+    }),
+  });
+
   const SHOWCASE_POOL = Object.freeze({
     SSR: [
-      {
-        id: 'ssr_legendary_pet_diy_ticket',
-        kind: 'legendary_pet_ticket',
-        name: '📜 传说级宠物自制券 · 源码召唤契约',
-        nameEn: '📜 5★ Legendary Pet DIY Code-Forge Ticket',
-        nameJa: '📜 5★ 伝説ペット自作チケット・コード召喚契約',
-        icon: '📜',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '📜 传说级宠物自制券 ×1（保底锻造 SR/SSR 神宠！）',
-        rewardTextEn: '📜 Legendary Pet DIY Ticket ×1 (Guaranteed SR/SSR!)',
-        rewardTextJa: '📜 伝説ペット自作券 ×1（SR/SSR確定！）',
-        desc: '可在祈愿殿右侧「传说源码锻造台」上传任意代码文件并输入任意角色设定（如：宇智波佐助·轮回眼须佐能乎），100% 锻造出 SR 或 SSR 传说像素神宠！',
-        descEn: 'Use at the Arcane Rune Anvil to upload any source code + character prompt (e.g. Uchiha Sasuke) for a guaranteed SR or SSR pixel pet!',
-        descJa: '祈願殿の鍛造台で任意のソースコードとキャラ設定（例：うちはサスケ）を入力し、SR/SSR確定の専用ドット霊獣を錬成！',
-      },
-      {
-        id: 'ssr_lucky_swag_ticket',
-        isPhysicalTicket: true,
-        kind: 'lucky_ticket',
-        name: '🎁 实物周边礼品礼券 · 星光欧皇大奖',
-        nameEn: '🎁 5★ Lucky Physical Merch Voucher Ticket',
-        nameJa: '🎁 5★ 実物グッズ引換ラッキーチケット',
-        icon: '🎁',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '🎁 匿名实物礼券 OASIS-GIFT-XXXX',
-        rewardTextEn: '🎁 Anon Merch Code OASIS-GIFT-XXXX',
-        rewardTextJa: '🎁 匿名グッズ券 OASIS-GIFT-XXXX',
-        desc: '超稀有 0.6% 欧皇实物周边礼品礼券（70抽硬保底必出）！自动签发唯一匿名码 OASIS-GIFT-XXXX 存入卡包，线下凭码领限定周边，零姓名工号记录！',
-        descEn: '0.6% ultra-rare physical merch voucher (guaranteed at 70 pulls)! Issues an anonymous OASIS-GIFT-XXXX code redeemable offline.',
-        descJa: '超レア0.6%の実物グッズ引換券（70連天井確定）！匿名コード OASIS-GIFT-XXXX が即時発行されます。',
-      },
-      {
-        id: 'outfit_091',
-        kind: 'outfit',
-        outfitId: 'outfit_091',
-        isExclusiveOutfit: true,
-        name: '👑 传说级服装 · 苍穹星神·六翼圣辉礼装',
-        nameEn: '👑 5★ Legendary Outfit · Astral Seraph Six-Wing Regalia',
-        nameJa: '👑 5★ 伝説衣装・蒼穹星神の六翼聖輝礼装',
-        icon: '🪽',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '👑 六翼圣辉特效礼装直入衣橱！',
-        rewardTextEn: '👑 Six-Wing Halo Regalia Unlocked!',
-        rewardTextJa: '👑 六翼オーラ伝説衣装を解放！',
-        desc: '传说级全图炫目特效时装！穿戴后在工区、广场与祈愿殿自带舒展六翼圣辉羽翼与头顶黄金星冕光环！',
-        descEn: 'Showstopping on-map legendary regalia featuring six luminous seraph wings and a floating golden starlight halo!',
-        descJa: 'マップ上で輝く六枚の光の翼と黄金の星冠オーラを纏う伝説級コスチューム！',
-      },
-      {
-        id: 'outfit_096',
-        kind: 'outfit',
-        outfitId: 'outfit_096',
-        isExclusiveOutfit: true,
-        name: '👑 传说级服装 · 暗夜君王·黑闪咒力披风',
-        nameEn: '👑 5★ Legendary Outfit · Night Sovereign Black-Flash Cloak',
-        nameJa: '👑 5★ 伝説衣装・暗夜君主の黒閃呪力マント',
-        icon: '⚡',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '👑 黑闪红黑雷霆披风直入衣橱！',
-        rewardTextEn: '👑 Black-Flash Lightning Cloak Unlocked!',
-        rewardTextJa: '👑 黒閃オーラ伝説マントを解放！',
-        desc: '传说级咒力特效时装！行走间周身迸发红黑交织的「黒閃」空间雷霆电弧与暗金君王披风残影！',
-        descEn: 'Legendary sovereign cloak crackling with crimson-black Kokusen lightning arcs and dark-gold afterimages on the map!',
-        descJa: '歩くたびに紅黒の「黒閃」稲妻エフェクトが迸る圧倒的オーラの伝説級マント！',
-      },
-      {
-        id: 'outfit_101',
-        kind: 'outfit',
-        outfitId: 'outfit_101',
-        isExclusiveOutfit: true,
-        name: '👑 传说级服装 · 九天剑仙·御剑流光霓裳',
-        nameEn: '👑 5★ Legendary Outfit · Nine-Heavens Sword Immortal Robe',
-        nameJa: '👑 5★ 伝説衣装・九天剣仙の御剣流光衣',
-        icon: '🗡️',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '👑 环身飞剑仙霞霓裳直入衣橱！',
-        rewardTextEn: '👑 Orbiting Spirit-Swords Robe Unlocked!',
-        rewardTextJa: '👑 飛剣周回エフェクト仙衣を解放！',
-        desc: '传说级仙侠特效时装！周身三柄青霜灵剑自动环绕护体，漫步绿洲自带九天流光仙霞飘带！',
-        descEn: 'Celestial immortal vestments surrounded by orbiting cyan spirit-swords and flowing astral silk ribbons on map!',
-        descJa: '周囲を舞う霊剣と流光の羽衣エフェクトが輝く仙侠伝説コスチューム！',
-      },
-      {
-        id: 'outfit_107',
-        kind: 'outfit',
-        outfitId: 'outfit_107',
-        isExclusiveOutfit: true,
-        name: '👑 传说级服装 · 赛博神明·霓虹浮游炮战甲',
-        nameEn: '👑 5★ Legendary Outfit · Cyber Deity Neon Funnel Armor',
-        nameJa: '👑 5★ 伝説衣装・サイバー神明のネオンファンネル装甲',
-        icon: '🛸',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '👑 霓虹浮游炮神明战甲直入衣橱！',
-        rewardTextEn: '👑 Neon Funnel-Drone Mecha Armor Unlocked!',
-        rewardTextJa: '👑 浮遊砲ドローン搭載神明装甲を解放！',
-        desc: '传说级未来神装！双肩悬浮全息霓虹浮游炮阵列与量子神环，走到哪都是全场最靓焦点！',
-        descEn: 'Futuristic deity armor complete with autonomous hovering neon funnel-drones and a quantum holo-ring on map!',
-        descJa: '自立浮遊するネオンファンネルと量子ホログラムリングを備えた未来神話アーマー！',
-      },
-      {
-        id: 'ssr_pet_zen_capybara',
-        kind: 'pet',
-        petStar: 5,
-        raidBonusPct: 30,
-        petSpecies: 'capybara',
-        petEmoji: '🍊',
-        auraHex: '#f59e0b',
-        name: '5★ 传说灵宠 · 墨镜金柑水豚仙',
-        nameEn: '5★ Legendary Pet · Golden Yuzu Capybara',
-        nameJa: '5★ 伝説霊獣・金柑サングラスカピバラ',
-        icon: '🍊',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '🐾 SSR 灵宠（基础战力 225 · 采风 +30%✨）',
-        rewardTextEn: '🐾 SSR Pet (225 Base CP · +30% Raid ✨)',
-        rewardTextJa: '🐾 SSR 霊獣（基礎戦力225・探索+30%✨）',
-        desc: '头顶金柑的 SSR 传说级水豚灵宠！基础战力高达 225，派去隔壁部门 Skill 基地串门偷菜享 +30% 星光加成！',
-        descEn: 'SSR sunglasses capybara companion with 225 base CP and +30% Starlight bonus on neighbor Skill raids.',
-        descJa: '金柑を乗せたSSRカピバラ霊獣！基礎戦力225＆隣部門スキル基地探索でスターライト +30%！',
-      },
-      {
-        id: 'ssr_pet_star_corgi',
-        kind: 'pet',
-        petStar: 5,
-        raidBonusPct: 28,
-        petSpecies: 'shiba',
-        petEmoji: '🐶',
-        auraHex: '#fb923c',
-        name: '5★ 传说灵宠 · 星冕闪电小柯基',
-        nameEn: '5★ Legendary Pet · Starlight Crown Corgi',
-        nameJa: '5★ 伝説霊獣・星冠ライトニングコーギー',
-        icon: '🐶',
-        rarity: 'SSR',
-        stars: 5,
-        rewardText: '🐾 SSR 灵宠（基础战力 225 · 采风 +28%✨）',
-        rewardTextEn: '🐾 SSR Pet (225 Base CP · +28% Raid ✨)',
-        rewardTextJa: '🐾 SSR 霊獣（基礎戦力225・探索+28%✨）',
-        desc: '披着星光披风的 SSR 元气柯基灵宠！与 DIY 灵宠自由切换共存，跨部门基地采风享 +28% 星光加成！',
-        descEn: 'SSR caped Corgi pet with 225 base CP! Coexists with your DIY pet and boosts neighbor Skill raids by +28%.',
-        descJa: '星マントを纏ったSSRコーギー霊獣！DIYペットと共存し、隣基地探索スターライト +28%！',
-      },
+      GACHA_ITEMS.ssr_pet_ticket,
+      GACHA_ITEMS.ssr_gift_headphones,
+      GACHA_ITEMS.ssr_outfit_091,
+      GACHA_ITEMS.ssr_outfit_096,
+      GACHA_ITEMS.ssr_outfit_101,
+      GACHA_ITEMS.ssr_outfit_107,
+      GACHA_ITEMS.ssr_outfit_108,
+      GACHA_ITEMS.ssr_pet_star_fox,
+      GACHA_ITEMS.ssr_pet_capybara,
+      GACHA_ITEMS.ssr_pet_cloud_deer,
+      GACHA_ITEMS.ssr_gift_keyboard,
     ],
     SR: [
-      {
-        id: 'sr_pet_silver_fox',
-        kind: 'pet',
-        petStar: 4,
-        raidBonusPct: 20,
-        petSpecies: 'calico',
-        petEmoji: '🦊',
-        auraHex: '#c084fc',
-        name: '4★ 稀有灵宠 · 星辉银狐小侦探',
-        nameEn: '4★ Rare Pet · Starlight Silver Fox',
-        nameJa: '4★ レア霊獣・星輝シルバーフォックス',
-        icon: '🦊',
-        rarity: 'SR',
-        stars: 4,
-        rewardText: '🐾 4★ 灵宠（隔壁基地采风星光 +20%）',
-        rewardTextEn: '🐾 4★ Pet (+20% Neighbor Raid ✨)',
-        rewardTextJa: '🐾 4★ 霊獣（隣基地スキル探索 +20%✨）',
-        desc: '嗅觉敏锐的星辉小银狐，去隔壁部门 Skill 基地淘顺手工具享 +20% 星光加成（与 DIY 灵宠共存）！',
-        descEn: 'Clever silver fox companion granting +20% Starlight bonus on neighbor Skill raids!',
-        descJa: '鼻が利く銀狐の相棒。隣部門スキル基地の探索でスターライト +20% ボーナス！',
-      },
-      {
-        id: 'sr_pet_bamboo_panda',
-        kind: 'pet',
-        petStar: 4,
-        raidBonusPct: 16,
-        petSpecies: 'red_panda',
-        petEmoji: '🐼',
-        auraHex: '#34d399',
-        name: '4★ 稀有灵宠 · 暖竹小熊猫团团',
-        nameEn: '4★ Rare Pet · Cozy Bamboo Red Panda',
-        nameJa: '4★ レア霊獣・竹林レッサーパンダ',
-        icon: '🐼',
-        rarity: 'SR',
-        stars: 4,
-        rewardText: '🐾 4★ 灵宠（隔壁基地采风星光 +16%）',
-        rewardTextEn: '🐾 4★ Pet (+16% Neighbor Raid ✨)',
-        rewardTextJa: '🐾 4★ 霊獣（隣基地スキル探索 +16%✨）',
-        desc: '背着小竹篓的暖萌小熊猫，派去隔壁基地串门采风享 +16% 星光加成！',
-        descEn: 'Adorable bamboo-basket red panda granting +16% Starlight on neighbor Skill raids!',
-        descJa: '竹かごを背負った可愛いレッサーパンダ。隣基地探索でスターライト +16%！',
-      },
-      {
-        id: 'gacha_sr_outfit_021',
-        name: '4★ 限定穿搭 · 狮城星耀丝绒晚礼服',
-        nameEn: '4★ Outfit · Starlight Velvet Evening Wear',
-        nameJa: '4★ 限定衣装・スターライトベルベット',
-        icon: '✨',
-        rarity: 'SR',
-        stars: 4,
-        kind: 'outfit',
-        outfitId: 'outfit_021',
-        isExclusiveOutfit: true,
-        rewardText: '👗 4★ 限定穿搭已入衣橱！',
-        rewardTextEn: '👗 4★ Outfit Added to Wardrobe!',
-        rewardTextJa: '👗 4★ 限定衣装を獲得！',
-        desc: '4★ 祈愿限定高定礼服 · 午夜蓝丝绒镶嵌璀璨星钻，解锁后直入随身衣橱永久穿着！',
-        descEn: '4★ exclusive midnight-velvet outfit inlaid with starlight gems, unlocked in your wardrobe!',
-        descJa: '星粒が煌めくベルベットドレス。随身クローゼットでいつでも着替え可能！',
-      },
-      {
-        id: 'gacha_sr_outfit_025',
-        name: '4★ 限定穿搭 · 极昼冰晶圣羽衣',
-        nameEn: '4★ Outfit · Aurora Crystal Feather Coat',
-        nameJa: '4★ 限定衣装・オーロラクリスタル羽衣',
-        icon: '❄️',
-        rarity: 'SR',
-        stars: 4,
-        kind: 'outfit',
-        outfitId: 'outfit_025',
-        isExclusiveOutfit: true,
-        rewardText: '👗 4★ 限定穿搭已入衣橱！',
-        rewardTextEn: '👗 4★ Outfit Added to Wardrobe!',
-        rewardTextJa: '👗 4★ 限定衣装を獲得！',
-        desc: '4★ 祈愿限定高定礼服 · 层叠洁白羽饰散发柔和极光，解锁后直入随身衣橱！',
-        descEn: '4★ aurora feather coat with soft shimmer, unlocked permanently in your wardrobe!',
-        descJa: '柔らかなオーロラを纏う羽衣コーデ。クローゼットに永久解放！',
-      },
-      {
-        id: 'gacha_sr_outfit_029',
-        name: '4★ 限定穿搭 · 银河交响首席燕尾服',
-        nameEn: '4★ Outfit · Symphony Maestro Tuxedo',
-        nameJa: '4★ 限定衣装・シンフォニーマエストロ礼服',
-        icon: '🎻',
-        rarity: 'SR',
-        stars: 4,
-        kind: 'outfit',
-        outfitId: 'outfit_029',
-        isExclusiveOutfit: true,
-        rewardText: '👗 4★ 限定穿搭已入衣橱！',
-        rewardTextEn: '👗 4★ Outfit Added to Wardrobe!',
-        rewardTextJa: '👗 4★ 限定衣装を獲得！',
-        desc: '4★ 祈愿限定高定礼服 · 黑金丝绒燕尾礼服配星光指挥棒，直入随身衣橱！',
-        descEn: '4★ black-and-gold maestro tuxedo with starlight baton, unlocked in your wardrobe!',
-        descJa: '黒と金のマエストロタキシード。クローゼットに永久追加！',
-      },
-      {
-        id: 'sr_acc_sakura_headset',
-        kind: 'accessory',
-        outfitId: 'outfit_019',
-        name: '4★ 潮玩配饰 · 樱花降噪猫耳耳机',
-        nameEn: '4★ Accessory · Sakura Cat-Ear Headphones',
-        nameJa: '4★ アクセ・桜ネコミミヘッドホン',
-        icon: '🎧',
-        rarity: 'SR',
-        stars: 4,
-        rewardText: '🎀 4★ 配饰穿搭 + 💎紫水晶×1',
-        rewardTextEn: '🎀 4★ Accessory + 💎Amethyst×1',
-        rewardTextJa: '🎀 4★ アクセ + 💎アメジスト×1',
-        mats: { amber: 1, leaf: 2 },
-        desc: '沉浸攻坚必备的樱花粉发光猫耳耳机配饰，附赠世界树紫水晶建材！',
-        descEn: 'Glowing sakura cat-ear headphones for cozy deep-focus sessions, plus 1 Amethyst!',
-        descJa: '集中モードにぴったりの桜色ネコミミヘッドホン＋アメジスト×1！',
-      },
+      GACHA_ITEMS.sr_pet_shiba,
+      GACHA_ITEMS.sr_pet_panda,
+      GACHA_ITEMS.sr_outfit_velvet,
+      GACHA_ITEMS.sr_outfit_sakura,
+      GACHA_ITEMS.sr_outfit_tuxedo,
+      GACHA_ITEMS.sr_gift_coffee,
+      GACHA_ITEMS.sr_gift_totebag,
     ],
     R: [
-      {
-        id: 'r_pet_dew_duck',
-        kind: 'pet',
-        petStar: 3,
-        raidBonusPct: 10,
-        petSpecies: 'otter',
-        petEmoji: '🐤',
-        auraHex: '#38bdf8',
-        name: '3★ 萌宠伙伴 · 晨露荷叶小黄鸭',
-        nameEn: '3★ Companion · Lotus Leaf Duckling',
-        nameJa: '3★ 相棒ペット・蓮の葉アヒルちゃん',
-        icon: '🐤',
-        rarity: 'R',
-        stars: 3,
-        rewardText: '🐾 3★ 萌宠（隔壁基地采风星光 +10%）',
-        rewardTextEn: '🐾 3★ Pet (+10% Neighbor Raid ✨)',
-        rewardTextJa: '🐾 3★ ペット（隣基地探索 +10%✨）',
-        desc: '顶着翠绿荷叶的元气小黄鸭，陪你去隔壁 Skill 基地串门享 +10% 星光加成！',
-        descEn: 'Cute duckling wearing a lotus leaf hat! Grants +10% Starlight on neighbor Skill raids.',
-        descJa: '蓮の葉帽子をかぶった可愛いアヒル。隣基地探索でスターライト +10%！',
-      },
-      {
-        id: 'r_acc_sunglasses',
-        kind: 'accessory',
-        outfitId: 'outfit_007',
-        name: '3★ 趣味配饰 · 佛系像素小墨镜',
-        nameEn: '3★ Accessory · Chill Pixel Sunglasses',
-        nameJa: '3★ アクセ・ゆるピクセルサングラス',
-        icon: '🕶️',
-        rarity: 'R',
-        stars: 3,
-        mats: { wood: 2, leaf: 2 },
-        rewardText: '🕶️ 趣味配饰 + 🪵木头×2 · 🍃绿叶×2',
-        rewardTextEn: '🕶️ Pixel Shades + 🪵Wood×2 · 🍃Leaf×2',
-        rewardTextJa: '🕶️ サングラス + 🪵木材×2・🍃若葉×2',
-        desc: '水豚同款松弛感像素小墨镜，还附赠盖房造宠用的木头与绿叶建材！',
-        descEn: 'Capybara-style pixel sunglasses plus Wood & Leaf crafting materials!',
-        descJa: 'カピバラとお揃いのピクセルサングラス＋建築・ペット用素材セット！',
-      },
-      {
-        id: 'r_acc_beret',
-        kind: 'accessory',
-        outfitId: 'outfit_005',
-        name: '3★ 穿搭单品 · 暖杏色画家贝雷帽',
-        nameEn: '3★ Outfit Item · Warm Apricot Beret',
-        nameJa: '3★ コーデ小物・暖色ベレー帽',
-        icon: '🎨',
-        rarity: 'R',
-        stars: 3,
-        mats: { leaf: 3, dew: 1 },
-        rewardText: '🎨 穿搭单品 + 🍃绿叶×3 · 💧露水×1',
-        rewardTextEn: '🎨 Cozy Beret + 🍃Leaf×3 · 💧Dew×1',
-        rewardTextJa: '🎨 ベレー帽 + 🍃若葉×3・💧朝露×1',
-        desc: '温柔百搭的绘本风画家贝雷帽，顺手解锁衣橱穿搭并获赠绿叶与晨露！',
-        descEn: 'Storybook painter beret that unlocks a cozy look and grants Leaf & Dew materials!',
-        descJa: '絵本風の可愛いベレー帽。コーデ解放＆若葉と朝露のおまけ付き！',
-      },
-      {
-        id: 'r_acc_scarf',
-        kind: 'accessory',
-        outfitId: 'outfit_006',
-        name: '3★ 穿搭单品 · 晴空条纹针织围巾',
-        nameEn: '3★ Outfit Item · Sky-Blue Knit Scarf',
-        nameJa: '3★ コーデ小物・青空ニットマフラー',
-        icon: '🧣',
-        rarity: 'R',
-        stars: 3,
-        mats: { wood: 2, dew: 2 },
-        rewardText: '🧣 穿搭单品 + 🪵木头×2 · 💧露水×2',
-        rewardTextEn: '🧣 Knit Scarf + 🪵Wood×2 · 💧Dew×2',
-        rewardTextJa: '🧣 マフラー + 🪵木材×2・💧朝露×2',
-        desc: '空调房保暖又好看的针织小围巾，附赠木头与清晨露水建材！',
-        descEn: 'Cozy office knit scarf plus Wood & Morning Dew materials for your Skill base!',
-        descJa: 'オフィスで重宝するふんわりマフラー＋木材＆朝露の素材セット！',
-      },
-      {
-        id: 'r_acc_clover_pin',
-        kind: 'accessory',
-        outfitId: 'outfit_002',
-        name: '3★ 幸运胸针 · 世界树四叶草徽章',
-        nameEn: '3★ Lucky Pin · World-Tree Clover Badge',
-        nameJa: '3★ ラッキーピン・四つ葉クローバーバッジ',
-        icon: '🍀',
-        rarity: 'R',
-        stars: 3,
-        mats: { leaf: 2, dew: 2 },
-        rewardText: '🍀 幸运胸针 + 🍃绿叶×2 · 💧露水×2',
-        rewardTextEn: '🍀 Clover Pin + 🍃Leaf×2 · 💧Dew×2',
-        rewardTextJa: '🍀 四つ葉ピン + 🍃若葉×2・💧朝露×2',
-        desc: '别在衣领上的四叶草小胸针：“愿今天需求顺畅、代码零报错！”',
-        descEn: 'A four-leaf clover lapel pin wishing you zero bugs and smooth launches today!',
-        descJa: '襟元に飾る四つ葉のピンバッジ。「今日もバグゼロで定時退勤できますように！」',
-      },
+      GACHA_ITEMS.r_pet_duckling,
+      GACHA_ITEMS.r_tailor_shades,
+      GACHA_ITEMS.r_tailor_beret,
+      GACHA_ITEMS.r_tailor_scarf,
+      GACHA_ITEMS.r_garden_bundle,
     ],
   });
 
@@ -965,6 +966,7 @@
           rarity: petRarity,
           level: 1,
           icon: pick.petEmoji || pick.icon || '🐾',
+          artSrc: pick.artSrc || '',
           stars: pick.petStar || pick.stars || 4,
           raidBonusPct: bonusPct,
           species: pick.petSpecies || 'capybara',
@@ -984,9 +986,10 @@
       }
       const gachaPetObj = {
         id: `gacha_pet_${pick.id}`,
-        name: String(pick.name || '星光灵宠').replace(/^[345]★\s*[^·]+·\s*/, '').slice(0, 14),
+        name: String(pick.name || '星光灵宠').replace(/^(?:[^\s]+\s*)?[345]★\s*[^·]+·\s*/, '').slice(0, 14),
         species: pick.petSpecies || 'capybara',
         emoji: pick.petEmoji || pick.icon || '🐾',
+        artSrc: pick.artSrc || '',
         rarity: petRarity,
         level: 1,
         exp: 0,
@@ -3038,6 +3041,23 @@
 
         ctx.save();
         ctx.translate(camX, camY);
+
+        // Act 1 & Act 2 Bespoke Illustrated Keyframes (`anim_starlight_gate.webp` -> `anim_ssr_supernova.webp`) with Ken-Burns Motion!
+        const gateImg = getGachaArtImage(GACHA_CUTSCENE_ASSETS.gate);
+        const novaImg = getGachaArtImage(GACHA_CUTSCENE_ASSETS.supernova);
+        const activeCutImg = (phase === 'TREE_SHAKE' && dtSnap >= 0.36 && novaImg) ? novaImg : gateImg;
+        if (activeCutImg) {
+          ctx.save();
+          const zoom = phase === 'WAITING_PULL'
+            ? (1.03 + chargeIntensity * 0.06 + Math.sin(tSec * 1.5) * 0.015)
+            : (1.06 + Math.min(0.18, dtSnap * 0.14));
+          const scaleCov = Math.max(w / activeCutImg.naturalWidth, h / activeCutImg.naturalHeight) * zoom;
+          const dw = activeCutImg.naturalWidth * scaleCov;
+          const dh = activeCutImg.naturalHeight * scaleCov;
+          ctx.globalAlpha = 0.86;
+          ctx.drawImage(activeCutImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+          ctx.restore();
+        }
 
         // Cosmic starfield
         bgFireflies.forEach((f, idx) => {
@@ -5445,38 +5465,50 @@
     const pulls = [];
     let hasSrOrAbove = false;
 
-    const luckyTicketTemplate = SHOWCASE_POOL.SSR.find(x => x.isPhysicalTicket) || SHOWCASE_POOL.SSR[0];
-    const virtualSsrPool = SHOWCASE_POOL.SSR.filter(x => !x.isPhysicalTicket);
+    const poolKey = String((hallOpts && hallOpts.poolKey) || activeHallPoolKey || 'outfits').trim();
+    const activeBannerPool = BANNER_POOLS_BY_KEY[poolKey] || SHOWCASE_POOL;
+    const ssrPoolForBanner = (activeBannerPool.SSR && activeBannerPool.SSR.length > 0) ? activeBannerPool.SSR : SHOWCASE_POOL.SSR;
+    const srPoolForBanner = (activeBannerPool.SR && activeBannerPool.SR.length > 0) ? activeBannerPool.SR : SHOWCASE_POOL.SR;
+    const rPoolForBanner = (activeBannerPool.R && activeBannerPool.R.length > 0) ? activeBannerPool.R : SHOWCASE_POOL.R;
+    const physicalInBanner = ssrPoolForBanner.filter(x => x && x.isPhysicalTicket);
+    const virtualInBanner = ssrPoolForBanner.filter(x => x && !x.isPhysicalTicket);
+    const luckyTicketTemplate = physicalInBanner[0] || GACHA_ITEMS.ssr_gift_headphones || SHOWCASE_POOL.SSR[0];
+    const virtualSsrPool = virtualInBanner.length > 0 ? virtualInBanner : ssrPoolForBanner;
 
     for (let i = 0; i < count; i++) {
       pity += 1;
       let rarity = 'R';
       let pick = null;
 
-      // Super-rare 0.6% 5★ Physical Mini-Swag Lucky Ticket (`OASIS-GIFT-XXXX`), hard pity at 70 pulls (4,200✨)!
-      const ticketRatePct = pity >= pityMax ? 100 : (pity > 58 ? Math.min(45, 0.6 + (pity - 58) * 2.5) : 0.6);
-      const virtualSsrRatePct = 1.4;
+      const isMerchBanner = poolKey === 'merch_voucher';
+      const ticketRatePct = pity >= pityMax
+        ? 100
+        : (isMerchBanner ? (pity > 55 ? Math.min(50, 2.0 + (pity - 55) * 3.0) : 2.0) : (pity > 58 ? Math.min(45, 0.4 + (pity - 58) * 2.5) : 0.4));
+      const virtualSsrRatePct = isMerchBanner ? 0.0 : 1.8;
       const srRatePct = 15.0;
       const roll = Math.random() * 100;
 
-      if (pity >= pityMax || roll < ticketRatePct) {
+      if (pity >= pityMax || (physicalInBanner.length > 0 && roll < ticketRatePct)) {
         rarity = 'SSR';
         pity = 0;
         hasSrOrAbove = true;
-        pick = luckyTicketTemplate;
+        pick = physicalInBanner.length > 0
+          ? physicalInBanner[Math.floor(Math.random() * physicalInBanner.length)]
+          : (ssrPoolForBanner[Math.floor(Math.random() * ssrPoolForBanner.length)] || luckyTicketTemplate);
       } else if (roll < ticketRatePct + virtualSsrRatePct) {
         rarity = 'SSR';
+        pity = 0;
         hasSrOrAbove = true;
         const unowned = virtualSsrPool.filter(x => !wonGrandSet.has(x.id));
         const pool = unowned.length > 0 ? unowned : virtualSsrPool;
-        pick = pool[Math.floor(Math.random() * pool.length)] || virtualSsrPool[0] || SHOWCASE_POOL.SSR[0];
+        pick = pool[Math.floor(Math.random() * pool.length)] || virtualSsrPool[0] || ssrPoolForBanner[0];
       } else if (roll < ticketRatePct + virtualSsrRatePct + srRatePct || (count === 10 && i === 9 && !hasSrOrAbove)) {
         rarity = 'SR';
         hasSrOrAbove = true;
-        pick = SHOWCASE_POOL.SR[Math.floor(Math.random() * SHOWCASE_POOL.SR.length)];
+        pick = srPoolForBanner[Math.floor(Math.random() * srPoolForBanner.length)];
       } else {
         rarity = 'R';
-        pick = SHOWCASE_POOL.R[Math.floor(Math.random() * SHOWCASE_POOL.R.length)];
+        pick = rPoolForBanner[Math.floor(Math.random() * rPoolForBanner.length)];
       }
 
       if (rarity === 'SSR' && pick && pick.id) {
@@ -5487,14 +5519,25 @@
       let rewardTextEn = pick.rewardTextEn || pick.rewardText;
       let rewardTextJa = pick.rewardTextJa || pick.rewardText;
 
-      // 1) Physical Mini-Swag Lucky Ticket -> issue unique anonymous OASIS-GIFT-XXXX code
+      // Always grant attached materials (`DS.state.mats`) regardless of item kind!
+      if (pick.mats && global.DioramaState) {
+        try {
+          if (typeof global.DioramaState.addMaterials === 'function') {
+            global.DioramaState.addMaterials(pick.mats);
+          } else if (typeof global.DioramaState.updateMats === 'function') {
+            global.DioramaState.updateMats(pick.mats);
+          }
+        } catch (_) {}
+      }
+
+      // 1) Physical / Lifestyle Gift Voucher -> issue unique anonymous OASIS-GIFT-XXXX code
       if (pick.isPhysicalTicket || pick.kind === 'lucky_ticket') {
         const issuedCode = issueLuckyGiftVoucher(pick);
         rewardText = `🎁 匿名礼券码 ${issuedCode}`;
         rewardTextEn = `🎁 Voucher ${issuedCode}`;
         rewardTextJa = `🎁 匿名コード ${issuedCode}`;
       }
-      // 1b) Legendary Pet DIY Source-Code Ticket -> increment oasis_legendary_pet_tickets_v1
+      // 1b) Legendary Pet DIY Source-Code Ticket
       else if (pick.kind === 'legendary_pet_ticket' || pick.id === 'ssr_legendary_pet_diy_ticket') {
         let totalTickets = 1;
         try {
@@ -5506,31 +5549,31 @@
         rewardTextEn = `📜 Legendary Pet Ticket +1 (Owned: ${totalTickets})`;
         rewardTextJa = `📜 伝説ペット自作券 +1（所持: ${totalTickets}枚）`;
       }
-      // 2) 3★/4★/5★ Pet -> unlock & grant +10%~+30% Neighbor Raid Starlight bonus (coexists with DIY pets!)
+      // 2) 3★/4★/5★ Pet -> unlock & persist artSrc + raid bonus
       else if (pick.kind === 'pet') {
         const bonusPct = grantGachaPetReward(pick);
         rewardText = `🐾 +${bonusPct}% 隔壁基地采风星光`;
         rewardTextEn = `🐾 +${bonusPct}% Neighbor Raid ✨`;
         rewardTextJa = `🐾 隣基地探索 +${bonusPct}%✨`;
       }
-      // 3) Outfit / Accessory -> unlock in Wardrobe + grant materials if attached
+      // 3) Outfit / Accessory -> unlock in Wardrobe + record in oasis_earned_outfits_v1
       else if (pick.kind === 'outfit' || pick.kind === 'accessory') {
         if (pick.outfitId) {
           try {
             if (global.DioramaWardrobe && typeof global.DioramaWardrobe.grantGachaExclusiveOutfit === 'function') {
               global.DioramaWardrobe.grantGachaExclusiveOutfit(pick.outfitId);
-            } else if (global.DioramaState && typeof global.DioramaState.unlockOutfit === 'function') {
+            }
+            if (global.DioramaState && typeof global.DioramaState.unlockOutfit === 'function') {
               global.DioramaState.unlockOutfit(pick.outfitId, { free: true, source: 'starlight_gacha' });
             }
           } catch (_) {}
-        }
-        if (pick.mats && global.DioramaState && typeof global.DioramaState.updateMats === 'function') {
-          try { global.DioramaState.updateMats(pick.mats); } catch (_) {}
         }
       }
 
       pulls.push({
         ...pick,
+        poolKey,
+        artSrc: pick.artSrc || '',
         baseId: pick.id,
         id: `${pick.id}_${Date.now()}_${i}`,
         rewardText,
@@ -5769,7 +5812,39 @@
       }
       ctx.restore();
 
-      // Custom High-Detail Artwork per Item Kind!
+      // Custom High-Detail Artwork per Item Kind — Draw Bespoke Generated WebP Artwork First!
+      const itemArtImg = item.artSrc ? getGachaArtImage(item.artSrc) : null;
+      if (itemArtImg) {
+        ctx.save();
+        const pad = 10;
+        const boxW = w - pad * 2;
+        const boxH = h - pad * 2;
+        traceRoundRect(ctx, pad, pad, boxW, boxH, 12);
+        ctx.clip();
+        const scaleCover = Math.max(boxW / itemArtImg.naturalWidth, boxH / itemArtImg.naturalHeight) * (1.03 + Math.sin(t * 1.8) * 0.02);
+        const dw = itemArtImg.naturalWidth * scaleCover;
+        const dh = itemArtImg.naturalHeight * scaleCover;
+        ctx.drawImage(itemArtImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        // Holographic diagonal foil sweep
+        const sweepX = -w + ((t * 0.72) % 2.1) * (w * 1.9);
+        const sheen = ctx.createLinearGradient(sweepX, 0, sweepX + 64, h);
+        sheen.addColorStop(0, 'rgba(255,255,255,0)');
+        sheen.addColorStop(0.5, rar === 'SSR' ? 'rgba(254,240,138,0.34)' : 'rgba(255,255,255,0.22)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(pad, pad, boxW, boxH);
+        ctx.restore();
+        ctx.strokeStyle = rar === 'SSR' ? '#FACC15' : (rar === 'SR' ? '#C084FC' : '#38BDF8');
+        ctx.lineWidth = rar === 'SSR' ? 2.6 : 1.8;
+        traceRoundRect(ctx, 10, 10, w - 20, h - 20, 12);
+        ctx.stroke();
+        ctx.restore();
+        if (typeof global.requestAnimationFrame === 'function') {
+          rafId = global.requestAnimationFrame(frame);
+        }
+        return;
+      }
+
       if (idStr.includes('outfit_091')) {
         // 🪽 Six-Wing Golden Seraph Regalia + Radiant Halo + Celestial Robes!
         ctx.save();
@@ -6256,8 +6331,8 @@
     const pullPrompt = document.createElement('div');
     pullPrompt.className = 'ogc-pull-prompt';
     pullPrompt.innerHTML = `
-      <span class="ogc-pull-prompt-main">${esc(pickTrilingual('⚡ 滑动撕裂星界咒印！', '⚡ Swipe to Tear the Astral Seal!', '⚡ スワイプして星界呪印を解き放て！', lang))}</span>
-      <span class="ogc-pull-prompt-sub">${esc(pickTrilingual('向下滑动或一键点击 · 触发流星破界与黑闪金光', 'Swipe down or tap · Unleash Cosmic Meteors & Black-Flash Gold', '下へスワイプまたはタップ・流星破界＆黒閃ゴールド召喚', lang))}</span>
+      <span class="ogc-pull-prompt-main">${esc(pickTrilingual('✨ 轻触推开星光心愿之门！', '✨ Tap or Swipe to Open the Starlight Gate!', '✨ タップして星光ウィッシュゲートを開こう！', lang))}</span>
+      <span class="ogc-pull-prompt-sub">${esc(pickTrilingual('向下滑动或轻点屏幕 · 迎接漫天流星与心愿好礼', 'Swipe down or tap · Unleash Shooting Stars & Wish Treasures', 'スワイプまたはタップで流星と特別ギフトを召喚', lang))}</span>
     `;
     stage.appendChild(pullPrompt);
 
@@ -6611,22 +6686,22 @@
 
       const headline = ssrCount > 0
         ? pickTrilingual(
-            `⚡ ${meta.dispTitle} · 收获 ${ssrCount} 张 5★ SSR！`,
-            `⚡ ${meta.dispTitle} · Pulled ${ssrCount} × 5★ SSR!`,
-            `⚡ ${meta.dispTitle}・5★SSRを ${ssrCount} 枚獲得！`,
+            `✨ ${meta.dispTitle} · 惊喜收获 ${ssrCount} 件 5★ 臻藏大奖！`,
+            `✨ ${meta.dispTitle} · Pulled ${ssrCount} × 5★ Grand Prize!`,
+            `✨ ${meta.dispTitle}・5★特別賞を ${ssrCount} 個獲得！`,
             lang
           )
         : srCount > 0
           ? pickTrilingual(
-              `✦ 咒力闪耀 · 获得 ${srCount} 件 4★ SR 限定穿搭/灵宠！`,
-              `✦ Astral Spark · Got ${srCount} × 4★ SR Outfit / Pet!`,
-              `✦ 呪力煌めく・4★SR限定衣装/霊獣を ${srCount} 個獲得！`,
+              `✦ 星辉闪耀 · 收获 ${srCount} 件 4★ 限定穿搭 / 灵宠 / 礼券！`,
+              `✦ Starlight Shimmer · Got ${srCount} × 4★ Exclusive Item!`,
+              `✦ 星光きらめく・4★限定アイテムを ${srCount} 個獲得！`,
               lang
             )
           : pickTrilingual(
-              '✦ 星界祈愿完成 · 今日装扮与伙伴补给已入袋！',
-              '✦ Summon Complete · Cozy Outfit & Companion Claimed!',
-              '✦ 召喚完了・コーデ小物と相棒ギフトを獲得！',
+              '✦ 心愿达成 · 全部穿搭与园艺建材已同步至背包！',
+              '✦ Wish Complete · All Items & Materials Synced to Backpack!',
+              '✦ ウィッシュ完了・すべての報酬がバッグに同期されました！',
               lang
             );
 
@@ -6635,13 +6710,13 @@
       revealEl.className = 'ogc-reveal-stage';
 
       const cardsHtml = items.map((item, idx) => {
-        const backEmoji = item.rarity === 'SSR' ? '🌈' : (item.rarity === 'SR' ? '✦' : '❖');
+        const backEmoji = item.rarity === 'SSR' ? '🌟' : (item.rarity === 'SR' ? '✦' : '🍀');
         const backTitle = item.rarity === 'SSR'
-          ? pickTrilingual('5★ SSR 虹彩咒印', '5★ SSR Prismatic', '5★ SSR 虹彩呪印', lang)
+          ? pickTrilingual('5★ SSR 璀璨金卡', '5★ SSR Prismatic', '5★ SSR 虹彩カード', lang)
           : (item.rarity === 'SR'
-            ? pickTrilingual('4★ SR 金煌残滓', '4★ SR Golden', '4★ SR 黄金残滓', lang)
-            : pickTrilingual('3★ R 星辉残滓', '3★ R Silver', '3★ R 白銀残滓', lang));
-        const backHint = pickTrilingual('轻点揭晓', 'Tap to Flip', 'タップで開示', lang);
+            ? pickTrilingual('4★ SR 星辉紫卡', '4★ SR Starlight', '4★ SR 星光カード', lang)
+            : pickTrilingual('3★ R 暖心礼盒', '3★ R Cozy Gift', '3★ R ギフトカード', lang));
+        const backHint = pickTrilingual('轻点翻牌', 'Tap to Flip', 'タップで開示', lang);
         const pillarHtml = (item.rarity === 'SSR' || item.rarity === 'SR')
           ? `<div class="ogc-light-pillar pillar-${esc(item.rarity)}"></div>`
           : '';
@@ -6649,6 +6724,9 @@
           ? `<span class="ogc-pp-new-badge">NEW</span>`
           : '';
         const instantFlipCls = fastWave ? ' flipped' : '';
+        const frontArtHtml = item.artSrc
+          ? `<div style="width:68px;height:68px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,0.45);margin:2px auto 4px;box-shadow:0 3px 10px rgba(0,0,0,0.35);flex-shrink:0;"><img src="${esc(item.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
+          : `<div class="ogc-card-ico">${esc(item.icon)}</div>`;
         return `
           <button type="button" class="ogc-card-slot rarity-${esc(item.rarity)}${idx === selectedIdx ? ' selected' : ''}${instantFlipCls}" data-card-idx="${idx}">
             ${pillarHtml}
@@ -6661,7 +6739,7 @@
               </div>
               <div class="ogc-card-face ogc-card-front">
                 <span class="ogc-card-rarity">${esc(item.rarity)} · ${item.stars}★</span>
-                <div class="ogc-card-ico">${esc(item.icon)}</div>
+                ${frontArtHtml}
                 <div class="ogc-card-name">${esc(item.dispName || item.name)}</div>
                 <span class="ogc-card-qty-bar">×1</span>
               </div>
@@ -6710,10 +6788,10 @@
             ${cardsHtml}
           </div>
           <div class="ogc-pp-result-ptbar">
-            <span class="ogc-pp-result-ptlbl">${esc(pickTrilingual('専用祈愿pt', 'Gacha Pity Pt', '専用ガチャpt', lang))}</span>
+            <span class="ogc-pp-result-ptlbl">${esc(pickTrilingual('心愿保底进度', 'Wish Pity Progress', 'ウィッシュ天井進捗', lang))}</span>
             <div class="ogc-pp-result-ptvals">
               <span>${prevPityApprox} ▸ <strong style="color:#FDE047">${pityCount}</strong> / ${pityMax}</span>
-              <span style="color:#94A3B8;font-size:11px">${esc(pickTrilingual('70抽必得5★礼券', '70 Hard Pity', '70連天井', lang))}</span>
+              <span style="color:#94A3B8;font-size:11px">${esc(pickTrilingual('70次必得5★大奖', '70 Hard Pity', '70連天井確定', lang))}</span>
             </div>
           </div>
           <div class="ogc-detail-box" id="ogc-detail-box"></div>
@@ -6795,8 +6873,11 @@
         const it = items[idx] || items[0];
         if (!it || !detailBox) return;
         const destStr = getRewardDestinationLabel(it, lang);
+        const thumbHtml = it.artSrc
+          ? `<div style="width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #FACC15;flex-shrink:0;"><img src="${esc(it.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
+          : `<div class="ogc-detail-ico">${esc(it.icon)}</div>`;
         detailBox.innerHTML = `
-          <div class="ogc-detail-ico">${esc(it.icon)}</div>
+          ${thumbHtml}
           <div class="ogc-detail-body">
             <div class="ogc-detail-name">${esc(it.dispName || it.name)} <span style="font-size:12px;color:#38BDF8;font-weight:800">[${esc(it.rarity)} · ${'★'.repeat(it.stars)} · ${esc(it.dispReward || it.rewardText)}]</span></div>
             <div style="margin-top:3px;font-size:12px;font-weight:900;color:#67E8F9;">${esc(destStr)}</div>
@@ -6929,71 +7010,89 @@
       isStar: i % 5 === 0,
     }));
 
-    function drawHoloSsrPreviewCard(x, y, w, h, rot, titleTxt, iconGlyph, accentHex, tSec) {
+    function drawHoloSsrPreviewCard(x, y, w, h, rot, titleTxt, iconGlyph, accentHex, tSec, artSrc) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
 
-      // Soft outer rainbow bloom
       ctx.shadowColor = accentHex;
       ctx.shadowBlur = 18;
       const cardBg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-      cardBg.addColorStop(0, 'rgba(30, 18, 64, 0.92)');
-      cardBg.addColorStop(0.55, 'rgba(15, 23, 42, 0.94)');
-      cardBg.addColorStop(1, 'rgba(59, 12, 54, 0.92)');
+      cardBg.addColorStop(0, 'rgba(30, 27, 75, 0.94)');
+      cardBg.addColorStop(0.55, 'rgba(15, 23, 42, 0.96)');
+      cardBg.addColorStop(1, 'rgba(49, 46, 129, 0.94)');
       ctx.fillStyle = cardBg;
       ctx.beginPath();
-      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 8);
+      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 10);
       ctx.fill();
       ctx.shadowBlur = 0;
+
+      // Full-bleed bespoke artwork inside collector card
+      const artImg = artSrc ? getGachaArtImage(artSrc) : null;
+      if (artImg) {
+        ctx.save();
+        ctx.beginPath();
+        traceRoundRect(ctx, -w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 8);
+        ctx.clip();
+        const sc = Math.max((w - 6) / artImg.naturalWidth, (h - 6) / artImg.naturalHeight);
+        const dw = artImg.naturalWidth * sc;
+        const dh = artImg.naturalHeight * sc;
+        ctx.drawImage(artImg, -dw / 2, -dh / 2 - 4, dw, dh);
+        ctx.restore();
+      } else {
+        const innerGlow = ctx.createRadialGradient(0, -4, 4, 0, -4, w * 0.55);
+        innerGlow.addColorStop(0, accentHex);
+        innerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = innerGlow;
+        ctx.beginPath();
+        ctx.arc(0, -4, w * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.font = '30px "Apple Color Emoji", "Segoe UI Emoji", "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(iconGlyph, 0, -2);
+      }
 
       // Prismatic foil border
       const borderGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
       borderGrad.addColorStop(0, '#FDE047');
-      borderGrad.addColorStop(0.35, '#E879F9');
-      borderGrad.addColorStop(0.7, '#22D3EE');
+      borderGrad.addColorStop(0.35, '#F9A8D4');
+      borderGrad.addColorStop(0.7, '#38BDF8');
       borderGrad.addColorStop(1, '#FDE047');
       ctx.strokeStyle = borderGrad;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 10);
       ctx.stroke();
 
-      // Inner art glow
-      const innerGlow = ctx.createRadialGradient(0, -4, 4, 0, -4, w * 0.55);
-      innerGlow.addColorStop(0, accentHex);
-      innerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = innerGlow;
+      // Top 5★ header pill
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
       ctx.beginPath();
-      ctx.arc(0, -4, w * 0.55, 0, Math.PI * 2);
+      traceRoundRect(ctx, -w / 2 + 5, -h / 2 + 5, 62, 14, 5);
       ctx.fill();
-      ctx.globalAlpha = 1;
-
-      // Top 5★ SSR header
       ctx.fillStyle = '#FDE047';
-      ctx.font = '900 9px Georgia, serif';
+      ctx.font = '900 8.5px Georgia, serif';
       ctx.textAlign = 'left';
-      ctx.fillText('★★★★★ SSR', -w / 2 + 7, -h / 2 + 13);
-
-      // Center icon
-      ctx.font = '30px "Apple Color Emoji", "Segoe UI Emoji", "PingFang SC", sans-serif';
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(iconGlyph, 0, -2);
+      ctx.fillText('★★★★★ 5★', -w / 2 + 9, -h / 2 + 12);
 
       // Bottom title bar
-      ctx.fillStyle = 'rgba(5, 8, 18, 0.86)';
-      ctx.fillRect(-w / 2 + 3, h / 2 - 22, w - 6, 18);
+      ctx.fillStyle = 'rgba(9, 13, 28, 0.88)';
+      ctx.fillRect(-w / 2 + 3, h / 2 - 23, w - 6, 20);
       ctx.fillStyle = '#FFFBEB';
       ctx.font = '900 9.5px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
       ctx.fillText(titleTxt, 0, h / 2 - 12);
 
       // Live animated diagonal holographic foil sheen sweep
       ctx.save();
       ctx.beginPath();
-      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 8);
+      traceRoundRect(ctx, -w / 2, -h / 2, w, h, 10);
       ctx.clip();
       const sheenX = -w + ((tSec * 0.65) % 1.8) * (w * 1.8);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
       ctx.beginPath();
       ctx.moveTo(sheenX, -h);
       ctx.lineTo(sheenX + 20, -h);
@@ -7108,221 +7207,109 @@
       }
       ctx.restore();
 
-      // 3) Dramatic Diagonal Gold-Foil & Crimson Brush Banner Typography Watermark
+      // 3) Full-Bleed Illustrated Key-Visual Centerpiece per Banner + 4 Distinct Illustrated Collector Cards!
+      const kvSrc = GACHA_BANNER_KV_ASSETS[poolKey] || GACHA_BANNER_KV_ASSETS.outfits;
+      const kvImg = getGachaArtImage(kvSrc);
+      if (kvImg) {
+        ctx.save();
+        const kvW = Math.min(cw * 0.56, 620);
+        const kvH = Math.min(ch * 0.72, 430);
+        const kvX = cx - kvW * 0.5;
+        const kvY = cy - kvH * 0.5 - 12;
+        ctx.shadowColor = poolKey === 'merch_voucher' ? 'rgba(244,114,182,0.55)' : (poolKey === 'forge_pets' ? 'rgba(56,189,248,0.55)' : 'rgba(250,204,21,0.55)');
+        ctx.shadowBlur = 32;
+        ctx.beginPath();
+        traceRoundRect(ctx, kvX, kvY, kvW, kvH, 22);
+        ctx.fillStyle = '#0F172A';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.save();
+        ctx.beginPath();
+        traceRoundRect(ctx, kvX, kvY, kvW, kvH, 22);
+        ctx.clip();
+        const zoom = 1.03 + Math.sin(t * 1.1) * 0.02;
+        const sc = Math.max(kvW / kvImg.naturalWidth, kvH / kvImg.naturalHeight) * zoom;
+        const dw = kvImg.naturalWidth * sc;
+        const dh = kvImg.naturalHeight * sc;
+        ctx.drawImage(kvImg, cx - dw * 0.5, (kvY + kvH * 0.5) - dh * 0.5, dw, dh);
+        const vig = ctx.createLinearGradient(0, kvY, 0, kvY + kvH);
+        vig.addColorStop(0, 'rgba(15,23,42,0.12)');
+        vig.addColorStop(0.7, 'rgba(15,23,42,0.06)');
+        vig.addColorStop(1, 'rgba(9,13,28,0.68)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(kvX, kvY, kvW, kvH);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        traceRoundRect(ctx, kvX, kvY, kvW, kvH, 22);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Elegant ribbon plaque above KV
+      const ribbonTextByPool = {
+        outfits: '✦ STARLIGHT COUTURE · 流光高定飞行霓裳 ✦',
+        forge_pets: '✦ SPIRIT COMPANIONS · 灵宠伙伴奇遇季 ✦',
+        merch_voucher: '✦ OASIS LIFESTYLE · 星光心意实物好礼 ✦',
+        standard_all: '✦ WORLD TREE · 世界树万象常驻臻选 ✦',
+      };
       ctx.save();
-      ctx.translate(cx, cy - 156);
-      ctx.rotate(-0.075);
-      ctx.fillStyle = 'rgba(153, 27, 27, 0.72)';
+      ctx.translate(cx, cy - Math.min(ch * 0.36, 218));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
       ctx.beginPath();
-      ctx.moveTo(-195, -18);
-      ctx.lineTo(205, -22);
-      ctx.lineTo(192, 18);
-      ctx.lineTo(-208, 16);
-      ctx.closePath();
+      traceRoundRect(ctx, -196, -16, 392, 32, 16);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
+      ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.font = 'italic 900 18px "Hiragino Mincho ProN", "Songti SC", Georgia, serif';
+      ctx.font = '900 13.5px "PingFang SC", Georgia, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FEF08A';
-      ctx.fillText('★ LIMITED PICK UP · 特級星界祈願 ★', 0, -1);
+      ctx.fillText(ribbonTextByPool[poolKey] || ribbonTextByPool.outfits, 0, 0);
       ctx.restore();
 
-      // 4) Floating Holographic SSR Collector Preview Cards with Live Foil Sheen!
-      drawHoloSsrPreviewCard(cx - 172, cy - 72 + Math.sin(t * 1.6) * 8, 94, 132, -0.19, '六翼圣辉礼装', '🪽', '#38BDF8', t);
-      drawHoloSsrPreviewCard(cx + 176, cy - 64 + Math.cos(t * 1.5) * 8, 94, 132, 0.18, '黑闪咒力披风', '⚡', '#EF4444', t + 0.6);
-      drawHoloSsrPreviewCard(cx + 162, cy + 98 + Math.sin(t * 1.8 + 1) * 7, 90, 124, -0.11, '传说自制神券', '📜', '#FDE047', t + 1.2);
-      drawHoloSsrPreviewCard(cx - 160, cy + 96 + Math.cos(t * 1.7 + 2) * 7, 90, 124, 0.13, '实物欧皇礼券', '🎁', '#E879F9', t + 1.8);
+      // 4 Distinct Illustrated Collector Cards tailored to EACH Banner!
+      const previewCardsByPool = {
+        outfits: [
+          ['天鹅流光羽翼', '🪽', '#FDE047', GACHA_ITEMS.ssr_outfit_091.artSrc],
+          ['极夜星河披风', '🌌', '#818CF8', GACHA_ITEMS.ssr_outfit_096.artSrc],
+          ['云海青莲御剑', '🗡️', '#38BDF8', GACHA_ITEMS.ssr_outfit_101.artSrc],
+          ['极光流影光翼', '✨', '#F472B6', GACHA_ITEMS.ssr_outfit_107.artSrc],
+        ],
+        forge_pets: [
+          ['传说绘灵卷轴', '📜', '#FACC15', GACHA_ITEMS.ssr_pet_ticket.artSrc],
+          ['青丘星辉灵狐', '🦊', '#FB923C', GACHA_ITEMS.ssr_pet_star_fox.artSrc],
+          ['金柑温泉水豚', '🍊', '#34D399', GACHA_ITEMS.ssr_pet_capybara.artSrc],
+          ['云梦星角灵鹿', '🦌', '#38BDF8', GACHA_ITEMS.ssr_pet_cloud_deer.artSrc],
+        ],
+        merch_voucher: [
+          ['降噪耳机礼券', '🎧', '#F472B6', GACHA_ITEMS.ssr_gift_headphones.artSrc],
+          ['客制键盘礼券', '⌨️', '#38BDF8', GACHA_ITEMS.ssr_gift_keyboard.artSrc],
+          ['手冲咖啡礼券', '☕', '#FBBF24', GACHA_ITEMS.sr_gift_coffee.artSrc],
+          ['世界树托特包', '👜', '#34D399', GACHA_ITEMS.sr_gift_totebag.artSrc],
+        ],
+        standard_all: [
+          ['世界树星冕服', '🌿', '#34D399', GACHA_ITEMS.ssr_outfit_108.artSrc],
+          ['天鹅流光羽翼', '🪽', '#FDE047', GACHA_ITEMS.ssr_outfit_091.artSrc],
+          ['传说绘灵卷轴', '📜', '#C084FC', GACHA_ITEMS.ssr_pet_ticket.artSrc],
+          ['降噪耳机礼券', '🎧', '#F472B6', GACHA_ITEMS.ssr_gift_headphones.artSrc],
+        ],
+      };
+      const cards4 = previewCardsByPool[poolKey] || previewCardsByPool.outfits;
+      drawHoloSsrPreviewCard(cx - 216, cy - 78 + Math.sin(t * 1.6) * 7, 98, 134, -0.14, cards4[0][0], cards4[0][1], cards4[0][2], t, cards4[0][3]);
+      drawHoloSsrPreviewCard(cx + 216, cy - 72 + Math.cos(t * 1.5) * 7, 98, 134, 0.14, cards4[1][0], cards4[1][1], cards4[1][2], t + 0.6, cards4[1][3]);
+      drawHoloSsrPreviewCard(cx + 204, cy + 88 + Math.sin(t * 1.8 + 1) * 6, 94, 128, -0.09, cards4[2][0], cards4[2][1], cards4[2][2], t + 1.2, cards4[2][3]);
+      drawHoloSsrPreviewCard(cx - 204, cy + 86 + Math.cos(t * 1.7 + 2) * 6, 94, 128, 0.10, cards4[3][0], cards4[3][1], cards4[3][2], t + 1.8, cards4[3][3]);
 
-      // 5) Centerpiece AAA Key-Visual Stage
-      ctx.save();
-      ctx.translate(cx, cy - 6);
-      const pulse = 1 + Math.sin(t * 2.5) * 0.035;
-
-      // Dual Rotating Golden Astrolabe Rings
-      ctx.save();
-      ctx.rotate(t * 0.24);
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.62)';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([14, 7]);
-      ctx.beginPath();
-      ctx.arc(0, 0, 146 * pulse, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      ctx.save();
-      ctx.rotate(-t * 0.38);
-      ctx.strokeStyle = 'rgba(103, 232, 249, 0.52)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(0, 0, 114 * pulse, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Back-half of 6 Orbiting Glowing Spirit Rune-Blades (3D depth pass behind hero)
-      for (let s = 0; s < 6; s++) {
-        const ang = (s / 6) * Math.PI * 2 + t * 1.35;
-        if (Math.sin(ang) >= 0) continue;
-        const ox = Math.cos(ang) * 142;
-        const oy = Math.sin(ang) * 46 + 8;
-        drawOrbitingRuneSword(ox, oy, ang + Math.PI * 0.5, 0.78, s % 2 === 0 ? '#67E8F9' : '#E879F9');
-      }
-
-      if (poolKey === 'forge_pets') {
-        // Arcane Code-Soul Summon Altar + Golden Scroll + SSR Companions
-        const sealGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 118);
-        sealGrad.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
-        sealGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.35)');
-        sealGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
-        ctx.fillStyle = sealGrad;
-        ctx.beginPath();
-        ctx.arc(0, 0, 118, 0, Math.PI * 2);
-        ctx.fill();
-
-        const runes = ['async', 'SSR★5', '0x7F', '⚡雷切', 'soul()', '.zip'];
-        ctx.font = '900 12.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = '#FEF08A';
-        ctx.textAlign = 'center';
-        runes.forEach((rn, idx) => {
-          const a = (idx / runes.length) * Math.PI * 2 - t * 0.62;
-          ctx.fillText(rn, Math.cos(a) * 96, Math.sin(a) * 96);
-        });
-        ctx.font = '64px "PingFang SC", sans-serif';
-        ctx.fillText('📜', 0, -8 + Math.sin(t * 2.6) * 5);
-        ctx.font = '38px "PingFang SC", sans-serif';
-        ctx.fillText('🍊', -64, 42 + Math.cos(t * 2.2) * 5);
-        ctx.fillText('🐶', 64, 42 + Math.sin(t * 2.2) * 5);
-      } else if (poolKey === 'merch_voucher') {
-        // Giant Gleaming Golden VIP Ticket + Crown Aura
+      // If KV image is still loading on very first frame, show gentle glowing astrolabe placeholder
+      if (!kvImg) {
         ctx.save();
-        ctx.rotate(-0.09 + Math.sin(t * 1.9) * 0.04);
-        ctx.shadowColor = '#FACC15';
-        ctx.shadowBlur = 28;
-        const tg = ctx.createLinearGradient(-124, -58, 124, 58);
-        tg.addColorStop(0, '#FFFBEB');
-        tg.addColorStop(0.45, '#FDE047');
-        tg.addColorStop(0.8, '#F59E0B');
-        tg.addColorStop(1, '#EC4899');
-        ctx.fillStyle = tg;
-        ctx.beginPath();
-        traceRoundRect(ctx, -120, -54, 240, 108, 14);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = '#451A03';
-        ctx.font = '900 15px Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('★ OASIS-GIFT · 5★ GRAND VOUCHER ★', 0, -14);
-        ctx.font = '900 28px "PingFang SC", sans-serif';
-        ctx.fillText('🎁 70抽必出实物大奖', 0, 22);
+        ctx.translate(cx, cy - 6);
+        drawSparkleStar(ctx, 0, 0, 28, t * 1.4, '#FDE047', 0.9);
         ctx.restore();
-      } else {
-        // Flagship 6-Wing Golden Seraph Feathers Unfurling + Sovereign Regalia Centerpiece!
-        for (let side = -1; side <= 1; side += 2) {
-          for (let wTier = 0; wTier < 3; wTier++) {
-            for (let fIdx = 0; fIdx < 5; fIdx++) {
-              ctx.save();
-              ctx.scale(side, 1);
-              const flap = Math.sin(t * 2.6 + wTier * 0.5 + fIdx * 0.14) * 0.085;
-              const baseAng = -0.58 + wTier * 0.36 + fIdx * 0.068 + flap;
-              const len = (158 - wTier * 16 - fIdx * 9) * pulse;
-              ctx.rotate(baseAng);
-              const fg = ctx.createLinearGradient(12, 0, len, -14);
-              fg.addColorStop(0, '#FFFBEB');
-              fg.addColorStop(0.45, '#FDE047');
-              fg.addColorStop(0.82, wTier === 1 ? '#38BDF8' : '#E879F9');
-              fg.addColorStop(1, 'rgba(253, 224, 71, 0.08)');
-              ctx.fillStyle = fg;
-              ctx.beginPath();
-              ctx.moveTo(14, -4);
-              ctx.quadraticCurveTo(len * 0.58, -22, len, -4);
-              ctx.quadraticCurveTo(len * 0.56, 8, 14, 4);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
-            }
-          }
-        }
-
-        // Blazing Golden Starlight Crown Halo
-        ctx.save();
-        ctx.shadowColor = '#FDE047';
-        ctx.shadowBlur = 18;
-        ctx.strokeStyle = '#FFFBEB';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(0, -76 + Math.sin(t * 2.8) * 3, 34, 9, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        drawSparkleStar(ctx, 0, -92 + Math.sin(t * 2.8) * 3, 14, t * 1.8, '#FDE047', 0.98);
-        ctx.restore();
-
-        // Sovereign Regal Cape & Gilded Armor Silhouette
-        const capeGrad = ctx.createLinearGradient(0, -58, 0, 88);
-        capeGrad.addColorStop(0, '#FEF08A');
-        capeGrad.addColorStop(0.24, '#4C1D95');
-        capeGrad.addColorStop(0.68, '#7F1D1D');
-        capeGrad.addColorStop(1, '#DC2626');
-        ctx.fillStyle = capeGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, -56);
-        ctx.quadraticCurveTo(46, -18, 62 + Math.sin(t * 3.2) * 5, 84);
-        ctx.lineTo(18, 66);
-        ctx.lineTo(0, 82);
-        ctx.lineTo(-18, 66);
-        ctx.lineTo(-62 - Math.cos(t * 3.2) * 5, 84);
-        ctx.quadraticCurveTo(-46, -18, 0, -56);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#FDE047';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        // Hero Head & Gilded Shoulder Pauldrons
-        ctx.fillStyle = '#FFFBEB';
-        ctx.beginPath();
-        ctx.arc(0, -48, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FDE047';
-        ctx.beginPath();
-        ctx.moveTo(-34, -30);
-        ctx.lineTo(-10, -38);
-        ctx.lineTo(-14, -20);
-        ctx.closePath();
-        ctx.moveTo(34, -30);
-        ctx.lineTo(10, -38);
-        ctx.lineTo(14, -20);
-        ctx.closePath();
-        ctx.fill();
-
-        // Kokusen Crimson-Gold Lightning Arcs
-        for (let k = 0; k < 5; k++) {
-          const ka = t * 2.4 + (k / 5) * Math.PI * 2;
-          ctx.strokeStyle = k % 2 === 0 ? '#EF4444' : '#FDE047';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          const sx = Math.cos(ka) * 38;
-          const sy = Math.sin(ka) * 44;
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx * 1.55 + Math.sin(t * 11 + k) * 12, sy * 1.55 - 8);
-          ctx.lineTo(sx * 2.1, sy * 2.05);
-          ctx.stroke();
-        }
       }
-
-      // Front-half of 6 Orbiting Glowing Spirit Rune-Blades (3D depth pass in front of hero!)
-      for (let s = 0; s < 6; s++) {
-        const ang = (s / 6) * Math.PI * 2 + t * 1.35;
-        if (Math.sin(ang) < 0) continue;
-        const ox = Math.cos(ang) * 142;
-        const oy = Math.sin(ang) * 46 + 8;
-        drawOrbitingRuneSword(ox, oy, ang + Math.PI * 0.5, 1.05, s % 2 === 0 ? '#67E8F9' : '#FDE047');
-      }
-      ctx.restore();
 
       // 6) Rising Cursed-Astral Bloom Embers & 8-Point Stars
       embers.forEach((em) => {
@@ -7438,71 +7425,76 @@
     const POOL_CONFIGS = {
       outfits: {
         key: 'outfits',
-        ico: '👑',
-        kicker: pickTrilingual('★ PICK UP 礼装', '★ PICK UP REGALIA', '★ PICK UP 伝説衣装', lang),
-        tabName: pickTrilingual('幻影星装 · 领域展开', 'Astral Regalia Banner', '幻影星装・領域展開', lang),
-        tabFoot: pickTrilingual('5★传说特效时装 UP!', '5★ VFX Outfits UP!', '5★エフェクト衣装UP!', lang),
-        logoKicker: pickTrilingual('★ 幻影夜行 · 限定特选 ★', '★ PHANTOM PARADE PICK UP ★', '★ 幻影夜行・ピックアップ ★', lang),
-        logoMain: pickTrilingual('苍穹神装 · 黑闪领域', 'ASTRAL KOKUSEN REGALIA', '蒼穹神装・黒閃領域', lang),
-        logoSub: 'CURSED ASTRAL GACHA · v33.1',
+        ico: '🪽',
+        kicker: pickTrilingual('★ 飞行高定专题', '★ COUTURE SHOWCASE', '★ 飛行ドレス特集', lang),
+        tabName: pickTrilingual('流光高定 · 霓裳心愿', 'Starlight Couture Wish', '流光ドレス・星光ウィッシュ', lang),
+        tabFoot: pickTrilingual('5★飞行羽翼/御剑礼装专属池', '5★ Flying Couture Pool', '5★飛行衣装専用ガチャ', lang),
+        logoKicker: pickTrilingual('★ 星光高定馆 · 飞行霓裳特选 ★', '★ STARLIGHT COUTURE ATELIER ★', '★ 星光オートクチュール特集 ★', lang),
+        logoMain: pickTrilingual('流光羽翼 · 云海霓裳', 'DAWN WINGS & CLOUD SILK', '流光羽翼・雲海ドレス', lang),
+        logoSub: 'EXCLUSIVE 5★ FLYING OUTFITS · v33.2',
         infoText: pickTrilingual(
-          '5★ 传说特效时装（六翼圣辉 / 黑闪披风 / 御剑霓裳 / 赛博浮游炮）穿戴即享全图华丽粒子光环！十连必出 4★SR 以上！',
-          '5★ Legendary VFX Outfits unlock full-map wings, Kokusen lightning & spirit swords! 10× Summon guarantees 4★ SR+!',
-          '5★伝説エフェクト衣装（六翼聖輝・黒閃マント・飛剣仙衣・浮遊砲装甲）ピックアップ！10回で4★SR以上1枠確定！',
+          '本池专属产出 4 套 5★ 飞行高定礼服（天鹅流光羽翼 / 极夜星河披风 / 云海青莲御剑 / 极光流影套装），穿戴即可离地飞行漫步！',
+          'Exclusively drops the 4 signature 5★ Flying Couture Outfits! Equip to levitate & glide across all maps!',
+          '4種の5★飛行ドレス専用ガチャ！装備すると全マップで優雅に宙を舞いながら移動できます！',
           lang
         ),
-        items: [SHOWCASE_POOL.SSR[2], SHOWCASE_POOL.SSR[3], SHOWCASE_POOL.SSR[4], SHOWCASE_POOL.SSR[5]],
+        items: BANNER_POOLS_BY_KEY.outfits.SSR.slice(),
       },
       forge_pets: {
         key: 'forge_pets',
-        ico: '📜',
-        kicker: pickTrilingual('★ PICK UP 契约', '★ CODE-SOUL CONTRACT', '★ コード霊獣召喚', lang),
-        tabName: pickTrilingual('源码神宠 · 契约召唤', 'Code-Forge Pet Summon', 'コード神獣・契約召喚', lang),
-        tabFoot: pickTrilingual('自制券 & 225战力神宠', 'DIY Ticket & SSR Pets', '自作券＆SSR霊獣', lang),
-        logoKicker: pickTrilingual('★ 源码注入 · 契约降临 ★', '★ SOURCE-CODE CONTRACT ★', '★ ソースコード契約召喚 ★', lang),
-        logoMain: pickTrilingual('传说自制券 · 灵兽降临', 'LEGENDARY PET FORGE', '伝説自作券・霊獣降臨', lang),
-        logoSub: 'SOUL ANVIL & 5★ COMPANIONS',
+        ico: '🦊',
+        kicker: pickTrilingual('★ 萌宠伙伴专题', '★ SPIRIT COMPANIONS', '★ 霊獣パートナー特集', lang),
+        tabName: pickTrilingual('灵宠伙伴 · 奇遇召唤', 'Spirit Companion Wish', '霊獣相棒・ワンダー召喚', lang),
+        tabFoot: pickTrilingual('传说自制券 & 5★灵狐/水豚', 'DIY Scroll & 5★ Pets', '自作巻物＆5★キツネ/カピバラ', lang),
+        logoKicker: pickTrilingual('★ 绿洲萌宠屋 · 奇遇伙伴季 ★', '★ OASIS COMPANION SANCTUARY ★', '★ オアシス相棒コレクション ★', lang),
+        logoMain: pickTrilingual('青丘灵狐 · 绘灵契约', 'STARLIGHT FOX & CODE SCROLL', '星輝キツネ・創霊の巻物', lang),
+        logoSub: 'EXCLUSIVE 5★ PETS & DIY SCROLL',
         infoText: pickTrilingual(
-          '抽中「📜 传说级宠物自制券」即可上传任意源码文件，100% 锻造 SR/SSR 专属 16×16 像素神宠（与采风加成灵宠共存）！',
-          'Pull the 📜 Legendary Pet DIY Ticket to upload any code file and forge a guaranteed SR/SSR 16×16 pixel companion!',
-          '「📜伝説ペット自作券」で任意のコードからSR/SSR確定ドット霊獣を錬成！探索ボーナス霊獣とも共存可能！',
+          '本池专属产出「📜 传说宠物自制券」与三大 5★ 萌宠（青丘灵狐 / 金柑水豚 / 云梦灵鹿），全部实时同步至背包与灵宠中心！',
+          'Exclusively drops the 📜 Legendary Pet DIY Scroll and 5★ Companions (Star Fox, Yuzu Capybara, Cloud Fawn)!',
+          '「📜伝説ペット自作巻物」と5★相棒ペット（星輝キツネ・金柑カピバラ・雲夢バンビ）専用ピックアップ！',
           lang
         ),
-        items: [SHOWCASE_POOL.SSR[0], SHOWCASE_POOL.SSR[6], SHOWCASE_POOL.SSR[7], SHOWCASE_POOL.SR[0]],
+        items: BANNER_POOLS_BY_KEY.forge_pets.SSR.slice(),
       },
       merch_voucher: {
         key: 'merch_voucher',
         ico: '🎁',
-        kicker: pickTrilingual('★ 70抽硬保底', '★ 70-PULL PITY', '★ 70連天井確定', lang),
-        tabName: pickTrilingual('星光特赏 · 周边礼券', 'Lucky Physical Merch', '星光特賞・実物グッズ券', lang),
-        tabFoot: pickTrilingual('匿名 OASIS-GIFT 礼券', 'Anon Merch Voucher', '匿名 OASIS-GIFT 券', lang),
-        logoKicker: pickTrilingual('★ 零PII匿名兑奖 · 70抽保底 ★', '★ ANONYMOUS MERCH VOUCHER ★', '★ 完全匿名・70連天井確定 ★', lang),
-        logoMain: pickTrilingual('欧皇特赏 · 实物周边礼券', 'LUCKY MERCH VOUCHER', '星光特賞・実物引換券', lang),
-        logoSub: 'OASIS-GIFT-XXXX HARD PITY',
+        kicker: pickTrilingual('★ 70次心愿保底', '★ 70-WISH GUARANTEE', '★ 70回天井確定', lang),
+        tabName: pickTrilingual('星光心意 · 实物好礼', 'Oasis Lifestyle Gifts', '星光ギフト・実物引換券', lang),
+        tabFoot: pickTrilingual('耳机/键盘/咖啡匿名兑换券', 'Headphones, Keyboard & Coffee', 'ヘッドホン・珈琲ギフト券', lang),
+        logoKicker: pickTrilingual('★ 零工号匿名兑奖 · 70次必得大奖 ★', '★ ANONYMOUS REAL-WORLD GIFTS ★', '★ 完全匿名・実物ギフト特集 ★', lang),
+        logoMain: pickTrilingual('星光心意 · 惊喜实物礼盒', 'OASIS LIFESTYLE VOUCHERS', '星光ライフスタイル好礼', lang),
+        logoSub: 'HEADPHONES · KEYBOARD · COFFEE · TOTE',
         infoText: pickTrilingual(
-          `距离 70 抽硬保底必出「🎁 实物周边礼品礼券」还差 ${remainPity} 抽（58 抽起概率递增），自动签发唯一匿名码 OASIS-GIFT-XXXX！`,
-          `${remainPity} pulls until guaranteed 5★ Physical Merch Voucher (soft pity at 58)! Issues anonymous OASIS-GIFT-XXXX code.`,
-          `70連天井の「🎁実物グッズ引換券」確定まであと ${remainPity} 回！匿名コード OASIS-GIFT-XXXX を即時発行！`,
+          `本池专属产出「🎧 无线降噪耳机」「⌨️ 客制化机械键盘」「☕ 精品手冲咖啡」「👜 限定托特包」匿名实物礼券（还差 ${remainPity} 次必出 5★ 礼盒）！`,
+          `Exclusively drops anonymous physical gift vouchers for Wireless Headphones, Custom Keyboard, Specialty Coffee & Tote Bag (${remainPity} wishes to 5★ pity)!`,
+          `ワイヤレスヘッドホン・カスタムキーボード・珈琲・トートバッグの匿名実物引換券専用ガチャ（天井まであと ${remainPity} 回）！`,
           lang
         ),
-        items: [SHOWCASE_POOL.SSR[1], SHOWCASE_POOL.SSR[0], SHOWCASE_POOL.SSR[2], SHOWCASE_POOL.SSR[3]],
+        items: [
+          GACHA_ITEMS.ssr_gift_headphones,
+          GACHA_ITEMS.ssr_gift_keyboard,
+          GACHA_ITEMS.sr_gift_coffee,
+          GACHA_ITEMS.sr_gift_totebag,
+        ],
       },
       standard_all: {
         key: 'standard_all',
         ico: '🌳',
-        kicker: pickTrilingual('常驻祈愿池', 'STANDARD BANNER', '恒常ガチャ', lang),
-        tabName: pickTrilingual('世界树 · 万象共鸣', 'World-Tree Resonance', '世界樹・万象ガチャ', lang),
-        tabFoot: pickTrilingual('常驻开放 · 全奖池收录', 'Always Open · All Items', '常設開催・全ラインナップ', lang),
-        logoKicker: pickTrilingual('★ 绿洲世界树 · 常驻祈愿 ★', '★ OASIS WORLD-TREE ★', '★ オアシス世界樹・恒常 ★', lang),
-        logoMain: pickTrilingual('世界树 · 万象星辉祈愿', 'WORLD-TREE RESONANCE', '世界樹・万象星輝ガチャ', lang),
-        logoSub: 'ALL OUTFITS · PETS · VOUCHERS',
+        kicker: pickTrilingual('常驻心愿池', 'STANDARD WISH', '常設ウィッシュ', lang),
+        tabName: pickTrilingual('世界树 · 万象常驻', 'World-Tree Treasury', '世界樹・万象コレクション', lang),
+        tabFoot: pickTrilingual('星冕精灵华服 & 综合精选', 'Fairy Gown & All Highlights', '世界樹ドレス＆総合厳選', lang),
+        logoKicker: pickTrilingual('★ 绿洲世界树 · 四季常驻馆 ★', '★ OASIS WORLD-TREE TREASURY ★', '★ オアシス世界樹・常設館 ★', lang),
+        logoMain: pickTrilingual('世界树 · 万象星辉心愿', 'WORLD-TREE STARLIGHT WISH', '世界樹・万象星光ウィッシュ', lang),
+        logoSub: 'MONARCH FAIRY GOWN · PETS · VOUCHERS',
         infoText: pickTrilingual(
-          '完整收录四大 5★ 传说特效神装、📜 传说宠物自制券、🎁 匿名实物周边礼券及全系采风加成灵宠！',
-          'Includes all 4 Legendary VFX Outfits, 📜 Pet DIY Ticket, 🎁 Physical Merch Voucher, and all Raid Bonus Pets!',
-          '4大5★伝説衣装・📜伝説ペット自作券・🎁実物グッズ券・全探索ボーナス霊獣を完全収録！',
+          '常驻收录镇馆「🌿 万象星冕精灵华服」及精选飞行高定、传说自制券、实物耳机礼券与金柑水豚伙伴，每次抽取材料实时入包！',
+          'Features the signature 🌿 World-Tree Monarch Fairy Gown alongside curated outfits, DIY scroll, headphone voucher & pets!',
+          '常設限定の「🌿世界樹フェアリー礼服」をはじめ、人気衣装・自作巻物・実物ギフト券をバランスよく収録！',
           lang
         ),
-        items: [SHOWCASE_POOL.SSR[2], SHOWCASE_POOL.SSR[0], SHOWCASE_POOL.SSR[1], SHOWCASE_POOL.SSR[6]],
+        items: BANNER_POOLS_BY_KEY.standard_all.SSR.slice(0, 4),
       },
     };
 
@@ -7549,7 +7541,7 @@
         <div class="ogc-pp-topbar">
           <div class="ogc-pp-title-plaque">
             <button type="button" class="ogc-pp-back-ico" id="ogc-hall-back-btn" data-gacha-close="1" aria-label="${esc(pickTrilingual('返回', 'Back', '戻る', lang))}">◁</button>
-            <h2 class="ogc-pp-header-txt">${esc(pickTrilingual('祈愿召唤', 'SUMMON', 'ガチャ', lang))}</h2>
+            <h2 class="ogc-pp-header-txt">${esc(pickTrilingual('星光心愿馆', 'STARLIGHT WISH', '星光ウィッシュ', lang))}</h2>
           </div>
 
           <div class="ogc-pp-head-right">
@@ -7630,7 +7622,7 @@
               <div class="ogc-pp-pity-strip">
                 <div class="ogc-pp-pity-left">
                   <div class="ogc-pp-pity-text">
-                    <span>🎯 ${esc(pickTrilingual('専用祈愿pt（70抽礼券保底）', 'Pity Pt (70 Hard Pity)', '専用ガチャpt（70連天井）', lang))}</span>
+                    <span>🎯 ${esc(pickTrilingual('心愿保底进度（70次必得5★大奖）', 'Wish Pity (70 Guarantee)', 'ウィッシュ天井（70回確定）', lang))}</span>
                     <span class="ogc-pp-pity-num" id="ogc-hall-pity-num">${pityCount} / ${pityMax}</span>
                   </div>
                   <div class="ogc-pity-track">
@@ -7832,7 +7824,7 @@
         return;
       }
 
-      const res = executeStandalonePull(count, opts);
+      const res = executeStandalonePull(count, { ...(opts || {}), poolKey: activeHallPoolKey });
       if (!res.ok) {
         showWarn(res.reason);
         syncLiveHallState();
@@ -8341,6 +8333,10 @@
               SR 基础战力 <strong>195 CP</strong> · SSR 基础战力 <strong>225 CP</strong><br/>自带 3 个源码衍生专属技能！
             </div>
             <div id="ogc-forge-preview-skills" style="width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:12px;"></div>
+            <div id="ogc-forge-nav-actions" style="display:none;width:100%;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+              <button type="button" id="ogc-forge-open-pethub-btn" style="flex:1;min-width:118px;padding:7px 10px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:900;cursor:pointer;">🦊 去灵宠中心查看</button>
+              <button type="button" id="ogc-forge-open-backpack-btn" style="flex:1;min-width:108px;padding:7px 10px;border-radius:10px;border:2px solid #1E1B18;box-shadow:0 2px 0 #1E1B18;background:#DCFCE7;color:#166534;font-size:12px;font-weight:900;cursor:pointer;">🎒 打开背包查看</button>
+            </div>
           </div>
         </div>
       </div>
@@ -8363,6 +8359,92 @@
     const previewName = overlay.querySelector('#ogc-forge-preview-name');
     const previewStats = overlay.querySelector('#ogc-forge-preview-stats');
     const previewSkills = overlay.querySelector('#ogc-forge-preview-skills');
+    const forgeNavActions = overlay.querySelector('#ogc-forge-nav-actions');
+    const openPetHubBtn = overlay.querySelector('#ogc-forge-open-pethub-btn');
+    const openForgeBpBtn = overlay.querySelector('#ogc-forge-open-backpack-btn');
+    const previewStageBox = previewCvs ? previewCvs.parentElement : null;
+
+    if (openPetHubBtn) {
+      openPetHubBtn.addEventListener('click', () => {
+        closeLegendaryPetForgeModal();
+        closeHallModal();
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openPetHub === 'function') {
+          global.OasisBackpackUI.openPetHub();
+        } else {
+          openBackpackFromGacha();
+        }
+      });
+    }
+    if (openForgeBpBtn) {
+      openForgeBpBtn.addEventListener('click', () => {
+        closeLegendaryPetForgeModal();
+        openBackpackFromGacha();
+      });
+    }
+
+    const loadSavedForgedCodePets = () => {
+      try {
+        const raw = global.localStorage && global.localStorage.getItem(FORGED_CODE_PETS_LS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr) && arr.length > 0) return arr.filter(Boolean);
+      } catch (_) {}
+      const curActive = ds && typeof ds.getCustomAiPet === 'function' ? ds.getCustomAiPet() : (ds && ds.state && ds.state.customAiPet);
+      if (curActive && (curActive.codeFileName || String(curActive.id || '').startsWith('pet_code_'))) {
+        return [curActive];
+      }
+      return [];
+    };
+
+    const persistForgedCodePet = (petObj) => {
+      if (!petObj || typeof petObj !== 'object') return;
+      try {
+        if (global.localStorage) {
+          const prev = loadSavedForgedCodePets().filter(p => p && p.id !== petObj.id && p.name !== petObj.name);
+          prev.unshift({ ...petObj, forgedAt: Date.now() });
+          global.localStorage.setItem(FORGED_CODE_PETS_LS_KEY, JSON.stringify(prev.slice(0, 20)));
+        }
+      } catch (_) {}
+    };
+
+    const renderForgedPetCardInModal = (forgedPet, isRestored = false) => {
+      if (!forgedPet) return;
+      startPreviewLoop(forgedPet);
+      if (previewStageBox) {
+        previewStageBox.style.boxShadow = '0 0 0 3px #FACC15, 0 0 24px rgba(250,204,21,0.75), 0 4px 0 #1E1B18';
+      }
+      const cStats = (pg && typeof pg.computePetCombatStats === 'function')
+        ? pg.computePetCombatStats(forgedPet)
+        : { rarity: forgedPet.rarity || 'SSR', combatPower: forgedPet.rarity === 'SSR' ? 225 : 195, maxHp: 240, atk: 60, def: 34, spd: 42 };
+      if (previewRarity) {
+        previewRarity.textContent = `${forgedPet.rarity || 'SSR'} · 已契约`;
+        previewRarity.style.background = forgedPet.rarity === 'SSR' ? '#FDE68A' : '#F3E8FF';
+        previewRarity.style.color = forgedPet.rarity === 'SSR' ? '#9A3412' : '#6B21A8';
+      }
+      if (previewName) {
+        previewName.textContent = `${forgedPet.emoji || '⚡'} ${forgedPet.name} (${forgedPet.rarity || 'SSR'})`;
+      }
+      if (previewStats) {
+        previewStats.innerHTML = `⚔️ 战力 <strong>CP ${cStats.combatPower}</strong> · HP ${cStats.maxHp} · ATK ${cStats.atk} · SPD ${cStats.spd}<br/><span style="color:#15803D">✅ 已同步至右上角【🦊 灵宠中心】与【🎒 背包】并出战守护！</span>`;
+      }
+      if (previewSkills) {
+        const skArr = Array.isArray(forgedPet.skills) && forgedPet.skills.length > 0
+          ? forgedPet.skills
+          : [{ name: forgedPet.skillName || '⚡ 源码觉醒斩', desc: forgedPet.skillDesc || '' }];
+        previewSkills.innerHTML = skArr.map(sk => `
+          <div style="padding:6px 9px;border-radius:9px;background:#FAF0DC;border:1.5px solid #1E1B18;">
+            <div style="font-weight:900;color:#6B21A8;">${esc(sk.name || sk)}</div>
+            ${sk.desc ? `<div style="font-size:11px;color:#574B3F;margin-top:2px;">${esc(sk.desc)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+      if (forgeNavActions) {
+        forgeNavActions.style.display = 'flex';
+      }
+      if (isRestored && statusEl) {
+        statusEl.style.color = '#15803D';
+        statusEl.textContent = `✨ 上次锻造的专属灵宠【${forgedPet.rarity || 'SSR'} · ${forgedPet.name}】已在工区与菜园守护中！可点右侧按钮随时查看或对话～`;
+      }
+    };
 
     bindImeStopPropagation(codeArea);
     bindImeStopPropagation(promptInput);
@@ -8396,7 +8478,12 @@
         if (forgePreviewAnimTimer && typeof forgePreviewAnimTimer.unref === 'function') forgePreviewAnimTimer.unref();
       }
     };
-    startPreviewLoop(activePreviewPet);
+    const savedForgedList = loadSavedForgedCodePets();
+    if (savedForgedList.length > 0 && !opts.initialPrompt) {
+      renderForgedPetCardInModal(savedForgedList[0], true);
+    } else {
+      startPreviewLoop(activePreviewPet);
+    }
 
     const refreshTicketDisplay = () => {
       const n = getTicketsNow();
@@ -8554,13 +8641,22 @@
 
         forgingBusy = true;
         submitBtn.disabled = true;
-        submitBtn.textContent = '⚡ 正在解析源码 AST 与凝聚像素灵核…';
+        submitBtn.textContent = '⚡ ① 正在解析源码结构 (1/3)…';
+        if (previewStageBox) {
+          previewStageBox.style.transition = 'all 0.25s ease';
+          previewStageBox.style.boxShadow = '0 0 0 3px #C084FC, 0 0 28px rgba(192,38,211,0.85), 0 4px 0 #1E1B18';
+          previewStageBox.style.transform = 'scale(1.06)';
+        }
+        if (previewName) previewName.textContent = '🔮 正在熔炼源码符文…';
         if (statusEl) {
           statusEl.style.color = '#6B21A8';
-          statusEl.textContent = '🔮 星界符文铁砧正在将源代码编译为传说级像素神宠…';
+          statusEl.textContent = '🔮 第 1/3 步：正在拆解源码结构与提取核心函数…';
         }
 
         try {
+          await new Promise(r => setTimeout(r, 260));
+          submitBtn.textContent = '✨ ② 正在凝聚像素灵核 (2/3)…';
+          if (statusEl) statusEl.textContent = '✨ 第 2/3 步：正在注入星辉灵核并绘制专属像素神宠…';
           const cleanedPrompt = (global.DioramaAI && typeof global.DioramaAI.extractCleanCharacterOrPetName === 'function')
             ? (global.DioramaAI.extractCleanCharacterOrPetName(promptVal, uploadedFileName) || promptVal)
             : promptVal;
@@ -8571,50 +8667,40 @@
             spriteDataUrls: uploadedSpriteDataUrls,
             useLegendaryTicket: true,
           });
+          await new Promise(r => setTimeout(r, 220));
+          if (previewStageBox) previewStageBox.style.transform = 'scale(1)';
 
           if (ds && typeof ds.consumeLegendaryPetTicket === 'function') {
             ds.consumeLegendaryPetTicket();
           }
+          persistForgedCodePet(forgedPet);
           if (ds && typeof ds.saveCustomAiPet === 'function') {
             ds.saveCustomAiPet(forgedPet);
           }
           if (ds && typeof ds.addPetToRoster === 'function') {
             ds.addPetToRoster(forgedPet);
           }
+          if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordGachaBatch === 'function') {
+            try {
+              global.OasisBackpackUI.recordGachaBatch([{
+                id: forgedPet.id,
+                name: `${forgedPet.emoji || '⚡'} 源码锻造灵宠 · ${forgedPet.name}`,
+                rarity: forgedPet.rarity || 'SSR',
+                stars: forgedPet.rarity === 'SSR' ? 5 : 4,
+                kind: 'pet',
+                icon: forgedPet.emoji || '⚡',
+              }]);
+            } catch (_) {}
+          }
           if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
             try { global.dispatchEvent(new global.CustomEvent('pet:forged', { detail: forgedPet })); } catch (_) {}
           }
 
           refreshTicketDisplay();
-          startPreviewLoop(forgedPet);
-
-          const cStats = (pg && typeof pg.computePetCombatStats === 'function')
-            ? pg.computePetCombatStats(forgedPet)
-            : { rarity: forgedPet.rarity, combatPower: forgedPet.rarity === 'SSR' ? 225 : 195, maxHp: 240, atk: 60, def: 34, spd: 42 };
-
-          if (previewRarity) {
-            previewRarity.textContent = `${forgedPet.rarity} · Lv.1`;
-            previewRarity.style.background = forgedPet.rarity === 'SSR' ? '#FDE68A' : '#F3E8FF';
-            previewRarity.style.color = forgedPet.rarity === 'SSR' ? '#9A3412' : '#6B21A8';
-          }
-          if (previewName) {
-            previewName.textContent = `${forgedPet.emoji || '⚡'} ${forgedPet.name} (${forgedPet.rarity})`;
-          }
-          if (previewStats) {
-            previewStats.innerHTML = `⚔️ 初始战力 <strong>CP ${cStats.combatPower}</strong> · HP ${cStats.maxHp} · ATK ${cStats.atk} · SPD ${cStats.spd}`;
-          }
-          if (previewSkills) {
-            const skArr = Array.isArray(forgedPet.skills) ? forgedPet.skills : [{ name: forgedPet.skillName, desc: forgedPet.skillDesc }];
-            previewSkills.innerHTML = skArr.map(sk => `
-              <div style="padding:6px 9px;border-radius:9px;background:#FAF0DC;border:1.5px solid #1E1B18;">
-                <div style="font-weight:900;color:#6B21A8;">${esc(sk.name || sk)}</div>
-                ${sk.desc ? `<div style="font-size:11px;color:#574B3F;margin-top:2px;">${esc(sk.desc)}</div>` : ''}
-              </div>
-            `).join('');
-          }
+          renderForgedPetCardInModal(forgedPet, false);
           if (statusEl) {
             statusEl.style.color = '#15803D';
-            statusEl.textContent = `🎉 锻造大成功！恭喜获得【${forgedPet.rarity} · ${forgedPet.name}】（战力 CP ${cStats.combatPower}），已设为出战灵宠并收入灵宠图鉴！`;
+            statusEl.textContent = `🎉 锻造大成功！恭喜获得【${forgedPet.rarity} · ${forgedPet.name}】，已永久保存至【🦊 灵宠中心】与【🎒 背包】并上阵守护！`;
           }
           if (typeof opts.onForged === 'function') {
             try { opts.onForged(forgedPet); } catch (_) {}
@@ -8642,6 +8728,7 @@
     if (initialized) return GachaCinema;
     initialized = true;
     injectStyles();
+    preloadAllGachaArtworks();
 
     if (typeof document !== 'undefined' && !hallEscListenerBound) {
       hallEscListenerBound = true;
@@ -8704,12 +8791,15 @@
   }
 
   const GachaCinema = {
-    VERSION: '33.1.0-jjk-phantom-parade-cinema',
+    VERSION: '33.2.0-starlight-wish-hall',
     SINGLE_COST: MVP_SINGLE_COST,
     TEN_COST: MVP_TEN_COST,
     PITY_MAX: MVP_PITY_MAX,
     VARIANT_META,
     SHOWCASE_POOL,
+    BANNER_POOLS_BY_KEY,
+    GACHA_BANNER_KV_ASSETS,
+    GACHA_CUTSCENE_ASSETS,
     JJK_GACHA_BGM_SRC,
     GACHA_SUMMON_BGM_SRC,
     GACHA_REVEAL_SFX,

@@ -19,11 +19,12 @@
   const CAMERA_DEFAULTS = Object.freeze({ defaultZoom: 1.08, minZoom: 0.85, maxZoom: 1.25, lerp: 0.12 });
   const TRANSITION_MS = 720;
   const TOTAL_OUTFITS = 108;
-  const DEFAULT_UNLOCKED_OUTFITS = 68;
+  const DEFAULT_UNLOCKED_OUTFITS = 4;
 
   const LEGENDARY_PET_TICKETS_KEY = 'oasis_legendary_pet_tickets_v1';
   const LEGENDARY_STARTER_CLAIMED_KEY = 'oasis_legendary_pet_starter_claimed_v1';
   const PET_ROSTER_KEY = 'oasis_pet_roster_v1';
+  const EARNED_OUTFITS_KEY = 'oasis_earned_outfits_v1';
 
   const ACTIVE_MAP_IDS = Object.freeze(['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen']);
   const MAP_IDS = ['studio', 'plaza', 'sanctuary', 'gallery', 'gallery_pizza', 'gallery_architect', 'gallery_prod', 'gallery_biz', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'gacha_hall', 'courtyard', 'courtyard_cn', 'courtyard_jp', 'courtyard_sg', 'courtyard_us', 'pizza_kitchen'];
@@ -317,7 +318,7 @@
       desc: '超值三连契约宝匣！直领 3 张传说级宠物自制券，打造你的专属 SSR 神宠编队！',
     }),
 
-    // === Category: 'outfits' — 👑 传说特效时装（穿戴自带全图流光羽翼/飞剑光环！） ===
+    // === Category: 'outfits' — 👑 5★ 皇室典藏高定礼服（穿戴自带全图流光羽翼/星辉光环！） ===
     Object.freeze({
       id: 'g_ssr_outfit_091',
       category: 'outfits',
@@ -325,19 +326,19 @@
       outfitId: 'outfit_091',
       rarity: 'SSR',
       tier: 'daily',
-      tierLabel: '5★ 传说神装',
+      tierLabel: '5★ 限定礼服',
       icon: '🪽',
-      name: '🪽 苍穹星神 · 六翼圣辉传说礼装',
+      name: '🪽 晨曦天鹅绒 · 流光羽翼礼服',
       cost: 680,
       estDays: 18,
       levelReq: 'L1',
       badgeReqLabel: '🌱 1阶·新芽',
       actionReq: 0,
-      actionReqLabel: '👑 5★ 皇室典藏特效神装 · 全图六翼圣辉',
-      badge: '5★ 传说神装',
+      actionReqLabel: '👑 5★ 皇室典藏高定礼服 · 全图舒展流光羽翼',
+      badge: '5★ 限定礼服',
       codePrefix: 'OASIS',
-      venueHint: '兑换后永久解锁 5★ 神装并收入背包，支持一键立即穿戴！',
-      desc: '5★ 皇室典藏神装！穿戴后在全地图绽放舒展六翼圣辉羽翼与黄金星冕光环！',
+      venueHint: '兑换后永久解锁 5★ 限定礼服并收入背包，支持一键立即穿戴！',
+      desc: '5★ 皇室典藏高定礼服！温润天鹅绒剪裁，穿戴后在全地图绽放轻盈流光羽翼与晨曦光环！',
     }),
     Object.freeze({
       id: 'g_ssr_outfit_096',
@@ -346,19 +347,19 @@
       outfitId: 'outfit_096',
       rarity: 'SSR',
       tier: 'daily',
-      tierLabel: '5★ 传说神装',
-      icon: '⚔️',
-      name: '⚔️ 九天剑仙 · 御剑流光传说礼装',
+      tierLabel: '5★ 限定礼装',
+      icon: '🌌',
+      name: '🌌 极夜星河 · 织金披风礼装',
       cost: 680,
       estDays: 18,
       levelReq: 'L1',
       badgeReqLabel: '🌱 1阶·新芽',
       actionReq: 0,
-      actionReqLabel: '👑 5★ 东方剑仙典藏神装 · 流光飞剑环身',
-      badge: '5★ 传说神装',
+      actionReqLabel: '👑 5★ 极夜星河织金高定 · 深邃星辉披风环绕',
+      badge: '5★ 限定礼装',
       codePrefix: 'OASIS',
-      venueHint: '兑换后永久解锁 5★ 御剑礼装并收入背包，支持一键立即穿戴！',
-      desc: '5★ 东方剑仙典藏神装！周身环绕流光飞剑阵与青莲剑气特效！',
+      venueHint: '兑换后永久解锁 5★ 织金披风礼装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 极夜星河织金高定礼装！深海丝绒垂坠披风缀满细碎星辉流光！',
     }),
     Object.freeze({
       id: 'g_ssr_outfit_101',
@@ -367,19 +368,19 @@
       outfitId: 'outfit_101',
       rarity: 'SSR',
       tier: 'daily',
-      tierLabel: '5★ 传说神装',
-      icon: '🌌',
-      name: '🌌 银河星冕 · 极光幻翼传说礼装',
+      tierLabel: '5★ 国风高定',
+      icon: '🗡️',
+      name: '🗡️ 云海青莲 · 国风雅韵礼装',
       cost: 760,
       estDays: 20,
       levelReq: 'L1',
       badgeReqLabel: '🌱 1阶·新芽',
       actionReq: 0,
-      actionReqLabel: '👑 5★ 星界皇室礼装 · 极光蝶翼与星尘拖尾',
-      badge: '5★ 传说神装',
+      actionReqLabel: '👑 5★ 东方雅韵典藏礼装 · 云海青莲流光相伴',
+      badge: '5★ 限定礼装',
       codePrefix: 'OASIS',
-      venueHint: '兑换后永久解锁 5★ 极光幻翼神装并收入背包，支持一键立即穿戴！',
-      desc: '5★ 星界皇室礼装！自带璀璨极光蝶翼与星尘拖尾！',
+      venueHint: '兑换后永久解锁 5★ 国风雅韵礼装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 东方云海青莲雅韵高定！素雅流云剪裁搭配清逸青莲流光环绕！',
     }),
     Object.freeze({
       id: 'g_ssr_outfit_107',
@@ -388,19 +389,19 @@
       outfitId: 'outfit_107',
       rarity: 'SSR',
       tier: 'daily',
-      tierLabel: '5★ 传说神装',
-      icon: '🔥',
-      name: '🔥 炽金凰羽 · 不灭曜光传说礼装',
+      tierLabel: '5★ 至臻高定',
+      icon: '✨',
+      name: '✨ 极光流影 · 轻机能套装',
       cost: 820,
       estDays: 22,
       levelReq: 'L1',
       badgeReqLabel: '🌱 1阶·新芽',
       actionReq: 0,
-      actionReqLabel: '👑 5★ 殿堂至臻神装 · 金焰凰羽环身',
-      badge: '5★ 至臻神装',
+      actionReqLabel: '👑 5★ 都市轻机能高定 · 柔和极光流影环身',
+      badge: '5★ 至臻套装',
       codePrefix: 'OASIS',
-      venueHint: '兑换后永久解锁 5★ 炽金凰羽神装并收入背包，支持一键立即穿戴！',
-      desc: '5★ 殿堂至臻神装！金焰凰羽环身，工区与广场回头率 100%！',
+      venueHint: '兑换后永久解锁 5★ 极光流影套装并收入背包，支持一键立即穿戴！',
+      desc: '5★ 都市极光流影轻机能套装！利落高定剪裁搭配柔和极光流影特效，工区与广场回头率拉满！',
     }),
 
     // === Virtual Utility Props & Physical Gifts ===
@@ -986,17 +987,28 @@
     }),
   });
 
-  // 10 Cute Avatar Species (`st.avatarSpecies`, default `'otter'`)
+  // 21 Cute Avatar Species: Full 12 Chinese Zodiac (`十二生肖`) + `🦊 青丘灵狐` + Oasis Originals (`st.avatarSpecies`, default `'otter'`)
   const AVATAR_SPECIES_LIST = Object.freeze([
     Object.freeze({ id: 'otter',       icon: '🦦', emoji: '🦦', shortZh: '小水獭',     labelZh: '小水獭',     name: '摸鱼小水獭',   nameZh: '摸鱼小水獭',   label: '🦦 摸鱼小水獭',   spriteKey: 'char_otter',    desc: '圆滚滚抱贝壳的治愈系绿洲原住民' }),
     Object.freeze({ id: 'capybara',    icon: '🦫', emoji: '🦫', shortZh: '卡皮巴拉',   labelZh: '卡皮巴拉',   name: '佛系卡皮巴拉', nameZh: '佛系卡皮巴拉', label: '🦫 佛系卡皮巴拉', spriteKey: 'char_capybara', desc: '头顶金柑情绪超稳定的松弛感大师' }),
-    Object.freeze({ id: 'shiba',       icon: '🐕', emoji: '🐕', shortZh: '元气柴犬',   labelZh: '元气柴犬',   name: '元气小柴犬',   nameZh: '元气小柴犬',   label: '🐕 元气小柴犬',   spriteKey: 'char_shiba',    desc: '飞机耳摇卷尾的活力行动派' }),
-    Object.freeze({ id: 'redpanda',    icon: '🦊', emoji: '🦊', shortZh: '小熊猫',     labelZh: '小熊猫',     name: '蓬蓬小熊猫',   nameZh: '蓬蓬小熊猫',   label: '🦊 蓬蓬小熊猫',   spriteKey: 'char_redpanda', desc: '毛茸茸环纹大尾巴的暖心甜品控' }),
+    Object.freeze({ id: 'fox',         icon: '🦊', emoji: '🦊', shortZh: '青丘灵狐',   labelZh: '青丘灵狐',   name: '青丘小灵狐',   nameZh: '青丘小灵狐',   label: '🦊 青丘小灵狐',   spriteKey: 'char_redpanda', desc: '尖耳蓬松白尾尖的星辉小灵狐' }),
+    Object.freeze({ id: 'rat',         icon: '🐭', emoji: '🐭', shortZh: '生肖·机灵鼠', labelZh: '生肖·机灵鼠', name: '生肖·机灵小鼠', nameZh: '生肖·机灵小鼠', label: '🐭 生肖·机灵鼠', spriteKey: 'char_otter',    desc: '十二生肖·子鼠：粉圆大耳灵巧敏锐' }),
+    Object.freeze({ id: 'ox',          icon: '🐮', emoji: '🐮', shortZh: '生肖·奶香牛', labelZh: '生肖·奶香牛', name: '生肖·奶香小牛', nameZh: '生肖·奶香小牛', label: '🐮 生肖·奶香牛', spriteKey: 'char_capybara', desc: '十二生肖·丑牛：弯弯金角踏实可靠' }),
+    Object.freeze({ id: 'tiger',       icon: '🐯', emoji: '🐯', shortZh: '生肖·威风虎', labelZh: '生肖·威风虎', name: '生肖·威风小虎', nameZh: '生肖·威风小虎', label: '🐯 生肖·威风虎', spriteKey: 'char_cat',      desc: '十二生肖·寅虎：额印王字的奶凶萌虎' }),
+    Object.freeze({ id: 'bunny',       icon: '🐰', emoji: '🐰', shortZh: '生肖·玉兔',   labelZh: '生肖·玉兔',   name: '生肖·粉耳玉兔', nameZh: '生肖·粉耳玉兔', label: '🐰 生肖·粉耳兔', spriteKey: 'char_bunny',    desc: '十二生肖·卯兔：软乎乎长耳与雪白绒球尾' }),
+    Object.freeze({ id: 'dragon',      icon: '🐲', emoji: '🐲', shortZh: '生肖·碧海龙', labelZh: '生肖·碧海龙', name: '生肖·碧海青龙', nameZh: '生肖·碧海青龙', label: '🐲 生肖·碧海龙', spriteKey: 'char_otter',    desc: '十二生肖·辰龙：珊瑚金角瑞气盈门' }),
+    Object.freeze({ id: 'snake',       icon: '🐍', emoji: '🐍', shortZh: '生肖·白素蛇', labelZh: '生肖·白素蛇', name: '生肖·瑶池白蛇', nameZh: '生肖·瑶池白蛇', label: '🐍 生肖·白素蛇', spriteKey: 'char_cat',      desc: '十二生肖·巳蛇：头戴小金冠的翡翠灵蛇' }),
+    Object.freeze({ id: 'horse',       icon: '🐴', emoji: '🐴', shortZh: '生肖·追风马', labelZh: '生肖·追风马', name: '生肖·追风小马', nameZh: '生肖·追风小马', label: '🐴 生肖·追风马', spriteKey: 'char_shiba',    desc: '十二生肖·午马：额印白星日行千里' }),
+    Object.freeze({ id: 'goat',         icon: '🐑', emoji: '🐑', shortZh: '生肖·云朵羊', labelZh: '生肖·云朵羊', name: '生肖·云朵绵羊', nameZh: '生肖·云朵绵羊', label: '🐑 生肖·云朵羊', spriteKey: 'char_bunny',    desc: '十二生肖·未羊：软绵绒毛温暖治愈' }),
+    Object.freeze({ id: 'monkey',      icon: '🐵', emoji: '🐵', shortZh: '生肖·齐天猴', labelZh: '生肖·齐天猴', name: '生肖·齐天小猴', nameZh: '生肖·齐天小猴', label: '🐵 生肖·齐天猴', spriteKey: 'char_otter',    desc: '十二生肖·申猴：头戴金箍机智百变' }),
+    Object.freeze({ id: 'rooster',     icon: '🐔', emoji: '🐔', shortZh: '生肖·晨曦鸡', labelZh: '生肖·晨曦鸡', name: '生肖·晨曦小鸡', nameZh: '生肖·晨曦小鸡', label: '🐔 生肖·晨曦鸡', spriteKey: 'char_bunny',    desc: '十二生肖·酉鸡：金羽红冠元气报晓' }),
+    Object.freeze({ id: 'shiba',       icon: '🐕', emoji: '🐕', shortZh: '生肖·元气犬', labelZh: '生肖·元气犬', name: '生肖·元气柴犬', nameZh: '生肖·元气柴犬', label: '🐕 生肖·元气犬', spriteKey: 'char_shiba',    desc: '十二生肖·戌狗：飞机耳摇卷尾的活力行动派' }),
+    Object.freeze({ id: 'pig',         icon: '🐷', emoji: '🐷', shortZh: '生肖·福气猪', labelZh: '生肖·福气猪', name: '生肖·福气小猪', nameZh: '生肖·福气小猪', label: '🐷 生肖·福气猪', spriteKey: 'char_capybara', desc: '十二生肖·亥猪：粉扑扑福气满满' }),
+    Object.freeze({ id: 'redpanda',    icon: '🐾', emoji: '🐾', shortZh: '小熊猫',     labelZh: '小熊猫',     name: '蓬蓬小熊猫',   nameZh: '蓬蓬小熊猫',   label: '🐾 蓬蓬小熊猫',   spriteKey: 'char_redpanda', desc: '毛茸茸环纹大尾巴的暖心甜品控' }),
     Object.freeze({ id: 'cat',         icon: '🐱', emoji: '🐱', shortZh: '奶糖三花猫', labelZh: '奶糖三花猫', name: '奶糖三花猫',   nameZh: '奶糖三花猫',   label: '🐱 奶糖三花猫',   spriteKey: 'char_cat',      desc: '粉肉垫轻巧猫步的灵感捕手' }),
-    Object.freeze({ id: 'bunny',       icon: '🐰', emoji: '🐰', shortZh: '粉耳兔',     labelZh: '粉耳兔',     name: '粉耳垂耳兔',   nameZh: '粉耳垂耳兔',   label: '🐰 粉耳垂耳兔',   spriteKey: 'char_bunny',    desc: '软乎乎长垂耳与雪白绒球尾' }),
     Object.freeze({ id: 'corgi',       icon: '🐶', emoji: '🐶', shortZh: '短腿柯基',   labelZh: '短腿柯基',   name: '短腿小柯基',   nameZh: '短腿小柯基',   label: '🐶 短腿小柯基',   spriteKey: 'char_corgi',    desc: '蜜桃面包臀迈着快乐小短腿' }),
     Object.freeze({ id: 'goose',       icon: '🦢', emoji: '🦢', shortZh: '大白鹅',     labelZh: '大白鹅',     name: '昂首大白鹅',   nameZh: '昂首大白鹅',   label: '🦢 昂首大白鹅',   spriteKey: 'prop_goose',    desc: '曲项向天歌的园区巡逻小霸王' }),
-    Object.freeze({ id: 'nailong',     icon: '🐲', emoji: '🐲', shortZh: '软萌小奶龙', labelZh: '软萌小奶龙', name: '软萌小奶龙',   nameZh: '软萌小奶龙',   label: '🐲 软萌小奶龙',   spriteKey: 'char_redpanda', desc: '暖黄圆肚皮奶凶可爱的快乐幼龙' }),
+    Object.freeze({ id: 'nailong',     icon: '🦕', emoji: '🦕', shortZh: '软萌小奶龙', labelZh: '软萌小奶龙', name: '软萌小奶龙',   nameZh: '软萌小奶龙',   label: '🦕 软萌小奶龙',   spriteKey: 'char_redpanda', desc: '暖黄圆肚皮奶凶可爱的快乐幼龙' }),
     Object.freeze({ id: 'cloudspirit', icon: '☁️', emoji: '☁️', shortZh: '棉花糖云团', labelZh: '棉花糖云团', name: '棉花糖云团',   nameZh: '棉花糖云团',   label: '☁️ 棉花糖云团',   spriteKey: 'char_otter',    desc: '无脚轻飘飘悬浮的软绵星光云精灵' }),
   ]);
   const AVATAR_SPECIES_IDS = Object.freeze(AVATAR_SPECIES_LIST.map(s => s.id));
@@ -1005,6 +1017,17 @@
     otter:       Object.freeze(['水獭摸鱼侠', '水獭拉茶客', '水獭造物师']),
     shiba:       Object.freeze(['柴犬追风侠', '柴犬阳光官', '柴犬巡园长']),
     capybara:    Object.freeze(['水豚松弛王', '水豚泡汤客', '水豚淡定哥']),
+    fox:         Object.freeze(['灵狐摘星客', '青丘小灵狐', '灵狐漫游官']),
+    rat:         Object.freeze(['机灵小鼠侠', '星光小鼠官', '子鼠寻宝客']),
+    ox:          Object.freeze(['奶香小牛官', '稳健金牛侠', '丑牛耕云客']),
+    tiger:       Object.freeze(['威风小虎王', '元气萌虎侠', '寅虎巡山官']),
+    dragon:      Object.freeze(['碧海青龙侠', '辰龙腾云官', '星辰小青龙']),
+    snake:       Object.freeze(['瑶池小白蛇', '灵蛇睿智官', '巳蛇摘星客']),
+    horse:       Object.freeze(['追风小马侠', '千里良驹官', '午马踏云客']),
+    goat:        Object.freeze(['云朵小绵羊', '暖绒未羊官', '软绵甜梦侠']),
+    monkey:      Object.freeze(['齐天小猴王', '机智灵猴侠', '申猴筋斗云']),
+    rooster:     Object.freeze(['晨曦报晓鸡', '金羽小鸡官', '酉鸡追光侠']),
+    pig:         Object.freeze(['福气小猪官', '锦鲤福猪侠', '亥猪团圆客']),
     redpanda:    Object.freeze(['小熊猫甜品官', '小熊猫炼金师', '小熊猫抱竹客']),
     cat:         Object.freeze(['三花猫拿铁官', '三花猫灵感王', '三花猫夜航侠']),
     bunny:       Object.freeze(['粉耳兔星光侠', '粉耳兔花艺师', '粉耳兔跳跳糖']),
@@ -1013,7 +1036,7 @@
     nailong:     Object.freeze(['奶龙贪吃王', '奶龙喷火崽', '奶龙小肚皮']),
     cloudspirit: Object.freeze(['云朵棉花糖', '云朵摘星客', '云朵小精灵']),
   });
-  const AUTO_NICKNAME_RE = /^(水獭|柴犬|水豚|小熊猫|三花猫|粉耳兔|柯基|大白鹅|奶龙|云朵|绿洲).*(#\d{2,4})?$/;
+  const AUTO_NICKNAME_RE = /^(水獭|柴犬|水豚|灵狐|青丘|机灵小鼠|星光小鼠|子鼠|奶香小牛|稳健金牛|丑牛|威风小虎|元气萌虎|寅虎|碧海青龙|辰龙|星辰小青龙|瑶池小白蛇|灵蛇|巳蛇|追风小马|千里良驹|午马|云朵小绵羊|暖绒未羊|软绵|齐天小猴|机智灵猴|申猴|晨曦报晓鸡|金羽小鸡|酉鸡|福气小猪|锦鲤福猪|亥猪|小熊猫|三花猫|粉耳兔|柯基|大白鹅|奶龙|云朵|绿洲).*(#\d{2,4})?$/;
 
   const BOSS_SCENARIO_POOL = Object.freeze([
     Object.freeze({
@@ -3031,6 +3054,61 @@
     return out;
   }
 
+  function loadEarnedOutfitsSet() {
+    const set = new Set();
+    const raw = safeStorageGet(EARNED_OUTFITS_KEY);
+    if (!raw || typeof raw !== 'string') return set;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        parsed.forEach(id => {
+          const validId = resolveStrictOutfitId(id);
+          if (validId) set.add(validId);
+        });
+      }
+    } catch (_) {}
+    return set;
+  }
+
+  function recordEarnedOutfitId(rawId) {
+    const validId = resolveStrictOutfitId(rawId);
+    if (!validId) return false;
+    const num = parseInt(validId.slice(7), 10) || 0;
+    if (num <= DEFAULT_UNLOCKED_OUTFITS) return false;
+    const set = loadEarnedOutfitsSet();
+    if (!set.has(validId)) {
+      set.add(validId);
+      safeStorageSet(EARNED_OUTFITS_KEY, JSON.stringify(Array.from(set)));
+    }
+    return true;
+  }
+
+  function sanitizeHydratedUnlockedOutfits(rawList, equippedId) {
+    const allowed = new Set(buildDefaultUnlockedOutfits());
+    const earnedSet = loadEarnedOutfitsSet();
+    earnedSet.forEach(id => allowed.add(id));
+    const eqCid = resolveStrictOutfitId(equippedId) || 'outfit_001';
+    const eqNum = parseInt(eqCid.slice(7), 10) || 1;
+    if (Array.isArray(rawList)) {
+      rawList.forEach(id => {
+        const validId = resolveStrictOutfitId(id);
+        if (!validId) return;
+        const n = parseInt(validId.slice(7), 10) || 0;
+        if (n >= 1 && n <= DEFAULT_UNLOCKED_OUTFITS) {
+          allowed.add(validId);
+        } else if (earnedSet.has(validId)) {
+          allowed.add(validId);
+        } else if (validId === eqCid && eqNum >= 1 && eqNum <= 68) {
+          allowed.add(validId);
+        }
+      });
+    }
+    if (eqNum >= 1 && eqNum <= 68) {
+      allowed.add(eqCid);
+    }
+    return Array.from(allowed);
+  }
+
   function resolveDailyWardrobeTheme(ymdStr) {
     const clean = String(ymdStr || '2026-11-24');
     let sum = 0;
@@ -3611,13 +3689,16 @@
       : rawPetInput;
     const rawName = typeof rawPet.name === 'string' ? rawPet.name.trim() : '';
     if (!rawName && !rawPet.species && !rawPet.promptPreview) return null;
-    const cleanName = (rawName || '赛博大肥鱼').slice(0, 24);
+    const isLegacyTerminatorCat = rawName.includes('终结者') && (rawPet.emoji === '🐱' || rawPet.icon === '🐱');
+    const cleanName = isLegacyTerminatorCat ? '终结者 T-800' : (rawName || '赛博大肥鱼').slice(0, 24);
     const species = typeof rawPet.species === 'string' && rawPet.species.trim()
       ? rawPet.species.trim().slice(0, 24)
       : 'puffer';
-    const emoji = typeof rawPet.emoji === 'string' && rawPet.emoji.trim()
-      ? rawPet.emoji.trim().slice(0, 12)
-      : '🐡';
+    const emoji = isLegacyTerminatorCat
+      ? '🕶️'
+      : (typeof rawPet.emoji === 'string' && rawPet.emoji.trim()
+          ? rawPet.emoji.trim().slice(0, 12)
+          : '🐡');
     const spriteKey = typeof rawPet.spriteKey === 'string' && rawPet.spriteKey.trim()
       ? rawPet.spriteKey.trim().slice(0, 32)
       : 'char_otter';
@@ -3630,9 +3711,11 @@
     const dlgObj = (rawPet.dialogues && typeof rawPet.dialogues === 'object' && !Array.isArray(rawPet.dialogues)) ? rawPet.dialogues : null;
 
     const rawSkillName = rawPet.skillName || (skillObj && skillObj.name) || (typeof rawPet.skill === 'string' ? rawPet.skill : '');
-    const skillName = typeof rawSkillName === 'string' && rawSkillName.trim()
-      ? rawSkillName.trim().slice(0, 32)
-      : '🫧 全息星泡反伤护盾';
+    const skillName = isLegacyTerminatorCat
+      ? '🕶️ 钛合金重装护卫'
+      : (typeof rawSkillName === 'string' && rawSkillName.trim()
+          ? rawSkillName.trim().slice(0, 32)
+          : '🫧 全息星泡反伤护盾');
     const rawSkillDesc = rawPet.skillDesc || (skillObj && skillObj.desc) || '';
     const skillDesc = typeof rawSkillDesc === 'string' && rawSkillDesc.trim()
       ? rawSkillDesc.trim().slice(0, 160)
@@ -3735,12 +3818,17 @@
       };
     }
 
+    const cleanArtSrc = typeof rawPet.artSrc === 'string' && rawPet.artSrc.trim() && !/[<>"'`]/.test(rawPet.artSrc)
+      ? rawPet.artSrc.trim().slice(0, 240)
+      : '';
+
     return {
       id: String(rawPet.id || ('pet_' + Date.now().toString(36))).slice(0, 48),
       name: cleanName,
       title,
       species,
       emoji,
+      ...(cleanArtSrc ? { artSrc: cleanArtSrc } : {}),
       spriteKey,
       auraHex,
       rarity,
@@ -4003,7 +4091,7 @@
           accId: 'acc_01',
           dyeId: 'dye_01',
         },
-        unlockedOutfits: buildDefaultUnlockedOutfits(), // 68 free outfits unlocked at start!
+        unlockedOutfits: buildDefaultUnlockedOutfits(), // 4 everyday starter casual outfits unlocked at start!
         favoriteIds: [],
         favorites: [],
         presets: {
@@ -4765,12 +4853,12 @@
           });
         }
         if (Array.isArray(w.unlockedOutfits)) {
-          const mergedSet = new Set(buildDefaultUnlockedOutfits());
-          w.unlockedOutfits.forEach(id => {
-            const validId = resolveStrictOutfitId(id);
-            if (validId) mergedSet.add(validId);
-          });
-          target.wardrobe.unlockedOutfits = Array.from(mergedSet);
+          target.wardrobe.unlockedOutfits = sanitizeHydratedUnlockedOutfits(w.unlockedOutfits, target.wardrobe.equippedOutfitId);
+        } else {
+          target.wardrobe.unlockedOutfits = sanitizeHydratedUnlockedOutfits([], target.wardrobe.equippedOutfitId);
+        }
+        if (!target.wardrobe.unlockedOutfits.includes(target.wardrobe.equippedOutfitId)) {
+          target.wardrobe.equippedOutfitId = 'outfit_001';
         }
         const rawFavs = Array.isArray(w.favoriteIds)
           ? w.favoriteIds
@@ -5518,6 +5606,16 @@
         report.wardrobeHealed = true;
         storageResilienceStats.corruptedHeals += 1;
         safeStorageSet('DIORAMA_WARDROBE_V4', JSON.stringify(target.wardrobe));
+      }
+    }
+
+    if (target.wardrobe) {
+      target.wardrobe.unlockedOutfits = sanitizeHydratedUnlockedOutfits(
+        target.wardrobe.unlockedOutfits,
+        target.wardrobe.equippedOutfitId
+      );
+      if (!target.wardrobe.unlockedOutfits.includes(target.wardrobe.equippedOutfitId)) {
+        target.wardrobe.equippedOutfitId = 'outfit_001';
       }
     }
 
@@ -7003,21 +7101,29 @@
 
   function updateMats(patch) {
     if (!patch || typeof patch !== 'object') return false;
-    for (const [k, delta] of Object.entries(patch)) {
+    for (const [k, rawDelta] of Object.entries(patch)) {
       if (!ITEMS[k] || ITEMS[k].kind !== 'mat') continue;
+      const delta = Number(rawDelta) || 0;
       if ((rawState.mats[k] || 0) + delta < 0) return false;
     }
     batch(st => {
-      for (const [k, delta] of Object.entries(patch)) {
+      for (const [k, rawDelta] of Object.entries(patch)) {
         if (!ITEMS[k] || ITEMS[k].kind !== 'mat') continue;
-        st.mats[k] = Math.max(0, (st.mats[k] || 0) + delta);
+        const delta = Number(rawDelta) || 0;
+        if (delta === 0) continue;
+        st.mats[k] = Math.max(0, Math.floor((Number(st.mats[k]) || 0) + delta));
       }
     });
     if (rawState.currentMap === 'sanctuary') {
       completeDailyTask('visit_tree');
     }
+    saveNow({ immediate: true });
     emit('economy:mats', { patch, mats: { ...rawState.mats } });
     return true;
+  }
+
+  function addMaterials(deltaObj) {
+    return updateMats(deltaObj);
   }
 
   function switchMap(toMap, opts = {}) {
@@ -7397,6 +7503,7 @@
     liveCoworkerHintCache.clear();
     safeStorageRemove(STORAGE_KEY);
     safeStorageRemove('DIORAMA_WARDROBE_V4');
+    safeStorageRemove(EARNED_OUTFITS_KEY);
     if (reloadPage && typeof location !== 'undefined' && typeof location.reload === 'function') {
       location.reload();
       return;
@@ -7657,6 +7764,7 @@
 
   function unlockOutfit(idOrNum, opts = {}) {
     const cid = normalizeOutfitId(idOrNum);
+    recordEarnedOutfitId(cid);
     if (isOutfitUnlocked(cid)) {
       return { ok: true, alreadyUnlocked: true, outfitId: cid };
     }
@@ -8962,6 +9070,7 @@
       }
     });
 
+    recordEarnedOutfitId(pickedId);
     safeStorageSet('DIORAMA_WARDROBE_V4', JSON.stringify(rawState.wardrobe));
 
     const nextUnlockedCount = rawState.wardrobe.unlockedOutfits.length;
@@ -13007,6 +13116,9 @@
     addPoints,
     spendPoints,
     updateMats,
+    addMaterials,
+    EARNED_OUTFITS_KEY,
+    recordEarnedOutfitId,
     switchMap,
     setCurrentMap: switchMap,
     useDecoyPotion,

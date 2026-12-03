@@ -5970,6 +5970,15 @@
     sg_kopiuncle: 'kopi_tarik'
   });
 
+  // Signature v33.0 full-screen bespoke Ultimates (especially Gojo's full-screen Infinite Void!)
+  // use the rich built-in full-screen domain renderer below; the remaining 36 characters delegate to OasisCameoVfx52.
+  const PRESERVE_V33_FULLSCREEN_ULT_IDS = new Set([
+    'jp_gojo', 'jp_luffy', 'jp_jotaro', 'jp_naruto',
+    'us_ironman', 'us_terminator', 'us_bond007', 'us_indy',
+    'cn_wukong', 'cn_nezha', 'cn_laozi', 'cn_libai',
+    'sg_jjlin', 'sg_merlion', 'sg_nyonya', 'sg_kopiuncle',
+  ]);
+
   // ==========================================================================
   // WORLD-SPACE DOMAIN EXPANSION & ULTIMATE UNDERLAY (`0..MAP_W`, `0..MAP_H`)
   // ==========================================================================
@@ -5978,7 +5987,9 @@
     const curWing = normalizeWing(ctMeta && ctMeta.id ? ctMeta.id : 'cn');
     if (ultState.wing !== curWing) return;
 
+    const activeCameoId = ultState && ultState.cameo && ultState.cameo.id;
     if (
+      !PRESERVE_V33_FULLSCREEN_ULT_IDS.has(activeCameoId) &&
       global.OasisCameoVfx52 &&
       typeof global.OasisCameoVfx52.drawCameoUltimateWorld === 'function'
     ) {

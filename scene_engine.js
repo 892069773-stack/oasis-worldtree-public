@@ -37,16 +37,36 @@
   }
 
   function setOasisTreeVisualState(rawState) {
+    const ds = getDS();
     if (rawState == null || String(rawState).trim() === '' || String(rawState).trim().toLowerCase() === 'auto' || String(rawState).trim().toLowerCase() === 'reset') {
       global.__oasisTreeVisualOverride = null;
     } else {
-      global.__oasisTreeVisualOverride = normalizeTreeVisualState(rawState);
+      const nextVis = normalizeTreeVisualState(rawState);
+      global.__oasisTreeVisualOverride = nextVis;
+      try {
+        if (ds && typeof ds.setTreeMode === 'function') {
+          ds.setTreeMode(nextVis);
+        } else if (ds && ds.state) {
+          ds.state.treeMode = nextVis;
+        }
+      } catch (_) {}
       if (sanctuaryMode !== 'tree') {
         setOasisSanctuaryMode('tree', { closePicker: true, silent: true });
       }
     }
+    const resolvedVis = resolveSanctuaryTreeVisualState();
     try { syncSanctuaryOverlayUI(); } catch (_) {}
-    return resolveSanctuaryTreeVisualState();
+    try {
+      if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('oasis:tree-visual-changed', { detail: { state: resolvedVis } }));
+      }
+    } catch (_) {}
+    try {
+      if (global.OasisBgmEngine && typeof global.OasisBgmEngine.syncToCurrentMap === 'function') {
+        global.OasisBgmEngine.syncToCurrentMap();
+      }
+    } catch (_) {}
+    return resolvedVis;
   }
 
   function getOasisTreeVisualState() {
@@ -265,7 +285,7 @@
     COUNTRY_WINGS_4.jp,
   ]);
   const COURTYARD_CTRL_ID = 'oasis-courtyard-ctrl';
-  const COURTYARD_CTRL_COLLAPSED_KEY = 'oasis_courtyard_ctrl_collapsed_v1';
+  const COURTYARD_CTRL_COLLAPSED_KEY = 'oasis_courtyard_ctrl_collapsed_v2';
   const SANCTUARY_CTRL_COLLAPSED_KEY = 'oasis_sanctuary_ctrl_collapsed_v1';
 
   // v32.6 2.58x Expanded Panoramic Country Courtyards (`2200x1240` world area vs `1376x768` = 2.58x!)
@@ -954,13 +974,24 @@
   const AVATAR_SPECIES_META_LIST = Object.freeze([
     Object.freeze({ id: 'otter',       icon: '🦦', nameZh: '小水獭',     nameEn: 'Otter',        sprite: 'char_otter',    seatSprite: 'seat_otter',    wardrobeSpecies: 'otter' }),
     Object.freeze({ id: 'capybara',    icon: '🦫', nameZh: '卡皮巴拉',   nameEn: 'Capybara',     sprite: 'char_capybara', seatSprite: 'seat_otter',    wardrobeSpecies: 'capybara' }),
-    Object.freeze({ id: 'shiba',       icon: '🐕', nameZh: '元气柴犬',   nameEn: 'Shiba Inu',    sprite: 'char_shiba',    seatSprite: 'seat_shiba',    wardrobeSpecies: 'shiba' }),
-    Object.freeze({ id: 'redpanda',    icon: '🦊', nameZh: '小熊猫',     nameEn: 'Red Panda',    sprite: 'char_redpanda', seatSprite: 'seat_redpanda', wardrobeSpecies: 'redpanda' }),
+    Object.freeze({ id: 'fox',         icon: '🦊', nameZh: '青丘灵狐',   nameEn: 'Spirit Fox',   sprite: null,            seatSprite: null,            wardrobeSpecies: 'redpanda', zodiac: 'fox' }),
+    Object.freeze({ id: 'bunny',       icon: '🐰', nameZh: '生肖·玉兔',  nameEn: 'Zodiac Bunny', sprite: 'char_stylist',  seatSprite: 'seat_cat',      wardrobeSpecies: 'bunny' }),
+    Object.freeze({ id: 'rat',         icon: '🐭', nameZh: '生肖·机灵鼠', nameEn: 'Zodiac Rat',   sprite: null,            seatSprite: null,            wardrobeSpecies: 'otter',    zodiac: 'rat' }),
+    Object.freeze({ id: 'ox',          icon: '🐮', nameZh: '生肖·奶香牛', nameEn: 'Zodiac Ox',    sprite: null,            seatSprite: null,            wardrobeSpecies: 'capybara', zodiac: 'ox' }),
+    Object.freeze({ id: 'tiger',       icon: '🐯', nameZh: '生肖·威风虎', nameEn: 'Zodiac Tiger', sprite: null,            seatSprite: null,            wardrobeSpecies: 'cat',      zodiac: 'tiger' }),
+    Object.freeze({ id: 'dragon',      icon: '🐲', nameZh: '生肖·碧海龙', nameEn: 'Zodiac Dragon',sprite: null,            seatSprite: null,            wardrobeSpecies: 'otter',    zodiac: 'dragon' }),
+    Object.freeze({ id: 'snake',       icon: '🐍', nameZh: '生肖·白素蛇', nameEn: 'Zodiac Snake', sprite: null,            seatSprite: null,            wardrobeSpecies: 'cat',      zodrobe: true, zodiac: 'snake' }),
+    Object.freeze({ id: 'horse',       icon: '🐴', nameZh: '生肖·追风马', nameEn: 'Zodiac Horse', sprite: null,            seatSprite: null,            wardrobeSpecies: 'shiba',    zodiac: 'horse' }),
+    Object.freeze({ id: 'goat',        icon: '🐑', nameZh: '生肖·云朵羊', nameEn: 'Zodiac Goat',  sprite: null,            seatSprite: null,            wardrobeSpecies: 'bunny',    zodiac: 'goat' }),
+    Object.freeze({ id: 'monkey',      icon: '🐵', nameZh: '生肖·齐天猴', nameEn: 'Zodiac Monkey',sprite: null,            seatSprite: null,            wardrobeSpecies: 'otter',    zodiac: 'monkey' }),
+    Object.freeze({ id: 'rooster',     icon: '🐔', nameZh: '生肖·晨曦鸡', nameEn: 'Zodiac Rooster',sprite: null,           seatSprite: null,            wardrobeSpecies: 'bunny',    zodiac: 'rooster' }),
+    Object.freeze({ id: 'shiba',       icon: '🐕', nameZh: '生肖·元气柴犬', nameEn: 'Shiba Inu',  sprite: 'char_shiba',    seatSprite: 'seat_shiba',    wardrobeSpecies: 'shiba' }),
+    Object.freeze({ id: 'pig',         icon: '🐷', nameZh: '生肖·福气猪', nameEn: 'Zodiac Pig',   sprite: null,            seatSprite: null,            wardrobeSpecies: 'capybara', zodiac: 'pig' }),
+    Object.freeze({ id: 'redpanda',    icon: '🐾', nameZh: '小熊猫',     nameEn: 'Red Panda',    sprite: 'char_redpanda', seatSprite: 'seat_redpanda', wardrobeSpecies: 'redpanda' }),
     Object.freeze({ id: 'cat',         icon: '🐱', nameZh: '奶糖三花猫', nameEn: 'Calico Cat',   sprite: 'char_cat',      seatSprite: 'seat_cat',      wardrobeSpecies: 'cat' }),
-    Object.freeze({ id: 'bunny',       icon: '🐰', nameZh: '粉耳兔',     nameEn: 'Pink Bunny',   sprite: 'char_stylist',  seatSprite: 'seat_cat',      wardrobeSpecies: 'bunny' }),
     Object.freeze({ id: 'corgi',       icon: '🐶', nameZh: '短腿柯基',   nameEn: 'Short Corgi',  sprite: 'pet_corgi_walk1', seatSprite: 'pet_corgi_sit', wardrobeSpecies: null }),
     Object.freeze({ id: 'goose',       icon: '🦢', nameZh: '大白鹅',     nameEn: 'White Goose',  sprite: 'prop_goose',    seatSprite: 'prop_goose',    wardrobeSpecies: null }),
-    Object.freeze({ id: 'nailong',     icon: '🐲', nameZh: '软萌小奶龙', nameEn: 'Baby Nailong', sprite: null,            seatSprite: null,            wardrobeSpecies: null }),
+    Object.freeze({ id: 'nailong',     icon: '🦕', nameZh: '软萌小奶龙', nameEn: 'Baby Nailong', sprite: null,            seatSprite: null,            wardrobeSpecies: null }),
     Object.freeze({ id: 'cloudspirit', icon: '☁️', nameZh: '棉花糖云团', nameEn: 'Cloud Spirit', sprite: null,            seatSprite: null,            wardrobeSpecies: null }),
   ]);
   const AVATAR_SPECIES_META_BY_ID = Object.freeze(
@@ -10683,7 +10714,380 @@
     ctx.restore();
   }
 
-  // v33.0 Universal Outfit Trim + Jaw-Dropping 5★ SSR Legendary Outfits (`outfit_091`, `outfit_096`, `outfit_101`, `outfit_107`)
+  const ZODIAC_CHIBI_SPECIES_CFG = Object.freeze({
+    fox:     { fur: '#F97316', belly: '#FFFBEB', earIn: '#FEF3C7', accent: '#FACC15', paw: '#7C2D12' },
+    rat:     { fur: '#94A3B8', belly: '#F8FAFC', earIn: '#FDA4AF', accent: '#F472B6', paw: '#FBCFE8' },
+    ox:      { fur: '#FFFBEB', belly: '#FEF3C7', earIn: '#FDA4AF', accent: '#F59E0B', paw: '#451A03' },
+    tiger:   { fur: '#FB923C', belly: '#FFF7ED', earIn: '#FED7AA', accent: '#1E1B18', paw: '#FFF7ED' },
+    dragon:  { fur: '#38BDF8', belly: '#E0F2FE', earIn: '#BAE6FD', accent: '#F59E0B', paw: '#7DD3FC' },
+    snake:   { fur: '#A7F3D0', belly: '#ECFDF5', earIn: '#D1FAE5', accent: '#FACC15', paw: '#6EE7B7' },
+    horse:   { fur: '#B45309', belly: '#FEF3C7', earIn: '#FDE68A', accent: '#451A03', paw: '#292524' },
+    goat:    { fur: '#FFFBEB', belly: '#FFFFFF', earIn: '#FBCFE8', accent: '#D97706', paw: '#78350F' },
+    monkey:  { fur: '#92400E', belly: '#FDE68A', earIn: '#FDBA74', accent: '#FACC15', paw: '#FDE68A' },
+    rooster: { fur: '#FDE047', belly: '#FEF9C3', earIn: '#EF4444', accent: '#DC2626', paw: '#F97316' },
+    pig:     { fur: '#FBCFE8', belly: '#FDF2F8', earIn: '#F472B6', accent: '#EC4899', paw: '#F472B6' },
+  });
+
+  function drawCuteZodiacChibiAvatarOnCtx(targetCtx, px, py, size, speciesId, opts = {}) {
+    const c = targetCtx || ctx;
+    if (!c) return false;
+    const sp = String(speciesId || 'fox').trim().toLowerCase();
+    const pal = ZODIAC_CHIBI_SPECIES_CFG[sp];
+    if (!pal) return false;
+    const s = Math.max(24, Number(size) || 54);
+    const isSeated = opts.pose === 'seated';
+    const dirX = (opts.facing != null ? Number(opts.facing) : (opts.flip != null ? Number(opts.flip) : 1)) < 0 ? -1 : 1;
+    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001;
+    const bobVal = Number(opts.bob) || 0;
+    const wp = Number(opts.walkPhase) || 0;
+    const isWalk = !isSeated && opts.pose === 'walk' && wp > 0;
+    const swing = isWalk ? Math.sin(wp * 2.4) : Math.sin(t * 2.5) * 0.18;
+
+    c.save();
+    c.translate(Math.round(px), Math.round(py));
+    if (!opts.noShadow && !isSeated) {
+      c.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      c.beginPath();
+      c.ellipse(0, 0, s * 0.28, s * 0.10, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.translate(0, (isSeated ? 4 : 0) - bobVal);
+    c.scale(dirX, 1);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    const strokeDark = '#2A1E17';
+    const lw = Math.max(1.5, s * 0.036);
+
+    // 1. Animated Species Tail behind torso
+    c.save();
+    const wag = Math.sin(t * 4.2) * 0.14;
+    c.translate(-0.14 * s, -0.24 * s);
+    c.rotate(wag);
+    c.lineWidth = lw;
+    c.strokeStyle = strokeDark;
+    if (sp === 'fox') {
+      c.fillStyle = pal.fur;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(-0.28 * s, -0.18 * s, -0.22 * s, 0.06 * s);
+      c.quadraticCurveTo(-0.12 * s, 0.14 * s, 0, 0.05 * s);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#FFFBEB';
+      c.beginPath();
+      c.arc(-0.20 * s, -0.04 * s, 0.065 * s, 0, Math.PI * 2);
+      c.fill();
+    } else if (sp === 'tiger' || sp === 'monkey' || sp === 'rat' || sp === 'dragon' || sp === 'snake') {
+      c.strokeStyle = strokeDark;
+      c.lineWidth = lw + 2.4;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(-0.22 * s, -0.06 * s, -0.20 * s, -0.22 * s);
+      c.stroke();
+      c.strokeStyle = sp === 'rat' ? '#FDA4AF' : pal.fur;
+      c.lineWidth = lw + 0.8;
+      c.stroke();
+    } else if (sp === 'horse' || sp === 'rooster') {
+      c.fillStyle = sp === 'horse' ? '#451A03' : '#F59E0B';
+      c.beginPath();
+      c.ellipse(-0.14 * s, -0.05 * s, 0.11 * s, 0.06 * s, -0.4, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    } else {
+      c.fillStyle = pal.belly;
+      c.beginPath();
+      c.arc(-0.10 * s, -0.02 * s, 0.065 * s, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+    c.restore();
+
+    // 2. Cute Stepping Feet (when standing/walking)
+    if (!isSeated) {
+      const lFootY = Math.max(-4, swing * 3.2);
+      const rFootY = Math.max(-4, -swing * 3.2);
+      c.fillStyle = pal.paw;
+      c.strokeStyle = strokeDark;
+      c.lineWidth = lw;
+      c.beginPath();
+      c.ellipse(-0.09 * s, -0.06 * s - lFootY * 0.4, 0.072 * s, 0.055 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.ellipse(0.10 * s, -0.06 * s - rFootY * 0.4, 0.072 * s, 0.055 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+
+    // 3. Plump Chibi Torso & Belly Patch
+    c.fillStyle = pal.fur;
+    c.strokeStyle = strokeDark;
+    c.lineWidth = lw;
+    c.beginPath();
+    c.ellipse(0, -0.31 * s, 0.20 * s, 0.21 * s, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = pal.belly;
+    c.beginPath();
+    c.ellipse(0.02 * s, -0.29 * s, 0.12 * s, 0.13 * s, 0, 0, Math.PI * 2);
+    c.fill();
+
+    if (sp === 'ox') {
+      c.fillStyle = '#292524';
+      c.beginPath();
+      c.ellipse(-0.11 * s, -0.33 * s, 0.055 * s, 0.042 * s, 0.3, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // 4. Ears / Horns / Antlers / Comb behind & atop Head
+    const headY = -0.68 * s;
+    c.lineWidth = lw;
+    c.strokeStyle = strokeDark;
+    if (sp === 'fox') {
+      for (const sgn of [-1, 1]) {
+        c.fillStyle = pal.fur;
+        c.beginPath();
+        c.moveTo(sgn * 0.08 * s, headY - 0.12 * s);
+        c.lineTo(sgn * 0.24 * s, headY - 0.34 * s);
+        c.lineTo(sgn * 0.23 * s, headY - 0.04 * s);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.fillStyle = pal.earIn;
+        c.beginPath();
+        c.moveTo(sgn * 0.11 * s, headY - 0.12 * s);
+        c.lineTo(sgn * 0.21 * s, headY - 0.27 * s);
+        c.lineTo(sgn * 0.20 * s, headY - 0.08 * s);
+        c.closePath();
+        c.fill();
+      }
+    } else if (sp === 'rat') {
+      for (const sgn of [-1, 1]) {
+        c.fillStyle = pal.fur;
+        c.beginPath();
+        c.arc(sgn * 0.20 * s, headY - 0.16 * s, 0.115 * s, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = pal.earIn;
+        c.beginPath();
+        c.arc(sgn * 0.20 * s, headY - 0.16 * s, 0.068 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else if (sp === 'ox' || sp === 'goat') {
+      for (const sgn of [-1, 1]) {
+        c.fillStyle = pal.accent;
+        c.beginPath();
+        c.moveTo(sgn * 0.10 * s, headY - 0.15 * s);
+        c.quadraticCurveTo(sgn * 0.23 * s, headY - 0.30 * s, sgn * 0.16 * s, headY - 0.32 * s);
+        c.quadraticCurveTo(sgn * 0.13 * s, headY - 0.21 * s, sgn * 0.06 * s, headY - 0.16 * s);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      }
+    } else if (sp === 'dragon') {
+      for (const sgn of [-1, 1]) {
+        c.strokeStyle = strokeDark;
+        c.lineWidth = lw + 2.2;
+        c.beginPath();
+        c.moveTo(sgn * 0.10 * s, headY - 0.15 * s);
+        c.lineTo(sgn * 0.19 * s, headY - 0.33 * s);
+        c.moveTo(sgn * 0.15 * s, headY - 0.25 * s);
+        c.lineTo(sgn * 0.23 * s, headY - 0.26 * s);
+        c.stroke();
+        c.strokeStyle = '#F59E0B';
+        c.lineWidth = lw + 0.4;
+        c.stroke();
+      }
+    } else if (sp === 'rooster') {
+      c.fillStyle = '#EF4444';
+      c.strokeStyle = strokeDark;
+      c.lineWidth = lw;
+      for (let k = -1; k <= 1; k++) {
+        c.beginPath();
+        c.ellipse(k * 0.055 * s, headY - (0.21 + (k === 0 ? 0.03 : 0)) * s, 0.042 * s, 0.065 * s, k * 0.22, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      }
+    } else if (sp === 'monkey') {
+      for (const sgn of [-1, 1]) {
+        c.fillStyle = pal.fur;
+        c.beginPath();
+        c.arc(sgn * 0.24 * s, headY + 0.01 * s, 0.075 * s, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = pal.earIn;
+        c.beginPath();
+        c.arc(sgn * 0.24 * s, headY + 0.01 * s, 0.042 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else if (sp !== 'snake') {
+      for (const sgn of [-1, 1]) {
+        c.fillStyle = pal.fur;
+        c.beginPath();
+        c.ellipse(sgn * 0.16 * s, headY - 0.16 * s, 0.068 * s, 0.088 * s, sgn * 0.28, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = pal.earIn;
+        c.beginPath();
+        c.ellipse(sgn * 0.16 * s, headY - 0.16 * s, 0.036 * s, 0.050 * s, sgn * 0.28, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    // 5. Kawaii Round Chibi Head
+    c.fillStyle = pal.fur;
+    c.strokeStyle = strokeDark;
+    c.lineWidth = lw;
+    c.beginPath();
+    c.ellipse(0.01 * s, headY, 0.24 * s, 0.20 * s, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Species Face Masks / Forehead Crests
+    if (sp === 'monkey') {
+      c.fillStyle = pal.belly;
+      c.beginPath();
+      c.ellipse(0.02 * s, headY + 0.03 * s, 0.17 * s, 0.13 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      // Golden Sun Wukong circlet
+      c.strokeStyle = '#FACC15';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.arc(0.01 * s, headY - 0.06 * s, 0.21 * s, Math.PI * 1.12, Math.PI * 1.88);
+      c.stroke();
+    } else if (sp === 'goat') {
+      c.fillStyle = '#FFFFFF';
+      for (const dx of [-0.07, 0, 0.07]) {
+        c.beginPath();
+        c.arc((0.01 + dx) * s, headY - 0.17 * s, 0.06 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else if (sp === 'tiger') {
+      c.strokeStyle = '#1E1B18';
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.moveTo(-0.05 * s, headY - 0.13 * s); c.lineTo(0.07 * s, headY - 0.13 * s);
+      c.moveTo(-0.04 * s, headY - 0.09 * s); c.lineTo(0.06 * s, headY - 0.09 * s);
+      c.moveTo(0.01 * s, headY - 0.15 * s);  c.lineTo(0.01 * s, headY - 0.06 * s);
+      c.stroke();
+    } else if (sp === 'fox') {
+      c.fillStyle = '#FDE047';
+      c.beginPath();
+      c.arc(0.02 * s, headY - 0.11 * s, 0.032 * s, 0, Math.PI * 2);
+      c.fill();
+    } else if (sp === 'horse') {
+      c.fillStyle = '#451A03';
+      c.beginPath();
+      c.ellipse(0.01 * s, headY - 0.18 * s, 0.08 * s, 0.045 * s, -0.15, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#FFFBEB';
+      c.beginPath();
+      c.moveTo(0.02 * s, headY - 0.12 * s);
+      c.lineTo(0.048 * s, headY - 0.06 * s);
+      c.lineTo(0.02 * s, headY - 0.01 * s);
+      c.lineTo(-0.008 * s, headY - 0.06 * s);
+      c.closePath();
+      c.fill();
+    } else if (sp === 'snake') {
+      c.fillStyle = '#FACC15';
+      c.strokeStyle = strokeDark;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(-0.06 * s, headY - 0.18 * s);
+      c.lineTo(-0.04 * s, headY - 0.25 * s);
+      c.lineTo(0.01 * s, headY - 0.20 * s);
+      c.lineTo(0.06 * s, headY - 0.25 * s);
+      c.lineTo(0.08 * s, headY - 0.18 * s);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    }
+
+    // 6. Rosy Cheeks, Eyes & Cute Snout/Beak
+    c.fillStyle = 'rgba(244, 114, 182, 0.56)';
+    c.beginPath();
+    c.arc(-0.11 * s, headY + 0.04 * s, 0.044 * s, 0, Math.PI * 2);
+    c.arc(0.15 * s, headY + 0.04 * s, 0.044 * s, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#1E1B18';
+    c.beginPath();
+    c.arc(-0.05 * s, headY - 0.01 * s, 0.036 * s, 0, Math.PI * 2);
+    c.arc(0.10 * s, headY - 0.01 * s, 0.036 * s, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#FFFFFF';
+    c.beginPath();
+    c.arc(-0.06 * s, headY - 0.022 * s, 0.013 * s, 0, Math.PI * 2);
+    c.arc(0.09 * s, headY - 0.022 * s, 0.013 * s, 0, Math.PI * 2);
+    c.fill();
+
+    if (sp === 'pig' || sp === 'ox') {
+      c.fillStyle = '#FDA4AF';
+      c.strokeStyle = strokeDark;
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.ellipse(0.03 * s, headY + 0.055 * s, 0.068 * s, 0.044 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#881337';
+      c.beginPath();
+      c.arc(0.01 * s, headY + 0.055 * s, 0.013 * s, 0, Math.PI * 2);
+      c.arc(0.05 * s, headY + 0.055 * s, 0.013 * s, 0, Math.PI * 2);
+      c.fill();
+    } else if (sp === 'rooster') {
+      c.fillStyle = '#F97316';
+      c.strokeStyle = strokeDark;
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.moveTo(0.00 * s, headY + 0.03 * s);
+      c.lineTo(0.08 * s, headY + 0.055 * s);
+      c.lineTo(0.01 * s, headY + 0.085 * s);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    } else {
+      c.strokeStyle = strokeDark;
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(0.00 * s, headY + 0.055 * s);
+      c.quadraticCurveTo(0.018 * s, headY + 0.08 * s, 0.035 * s, headY + 0.05 * s);
+      c.quadraticCurveTo(0.052 * s, headY + 0.08 * s, 0.070 * s, headY + 0.055 * s);
+      c.stroke();
+      if (sp === 'rat') {
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(-0.14 * s, headY + 0.03 * s); c.lineTo(-0.23 * s, headY + 0.01 * s);
+        c.moveTo(0.16 * s, headY + 0.03 * s);  c.lineTo(0.25 * s, headY + 0.01 * s);
+        c.stroke();
+      }
+    }
+
+    // 7. Cute Waving / Typing Little Paws
+    const armTap = isSeated ? Math.sin(t * 10) * 0.02 * s : swing * 0.03 * s;
+    c.fillStyle = pal.fur;
+    c.strokeStyle = strokeDark;
+    c.lineWidth = lw;
+    c.beginPath();
+    c.arc(-0.18 * s, -0.34 * s - armTap, 0.046 * s, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.arc(0.19 * s, -0.34 * s + armTap, 0.046 * s, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.restore();
+    return true;
+  }
+
+  const LEGENDARY_FLYING_OUTFIT_SET = new Set([
+    'outfit_091', 'outfit_092', 'outfit_096', 'outfit_100',
+    'outfit_101', 'outfit_102', 'outfit_107', 'outfit_108',
+  ]);
+
+  // v33.2 Universal Outfit Trim + Flying Walk (`飞着走路`) + Enlarged Glamorous 5★ SSR Outfits
   function drawLegendaryAndEnhancedOutfitVfx(px, py, size, outfitId, app, facing, t, layer, bob = 0) {
     const oid = String(outfitId || (app && (app.outfitId || app.id)) || '');
     if (!oid && !app) return;
@@ -10694,53 +11098,357 @@
     ctx.translate(px, py);
     ctx.scale(sc, sc);
 
-    // 1. 5★ SSR Legendary Outfit #1: `outfit_091` — 苍穹星神·六翼圣辉礼装 (6 Animated Feathered Seraph Wings + Starlight Magic Circle + Golden Halo)
-    if (oid === 'outfit_091') {
+    // 1. 5★ SSR #1: `outfit_091` / `outfit_092` — 晨曦天鹅绒·流光羽翼礼服 (Giant 96px 6-Wing Swan/Seraph Wings + Celestial Magic Circle)
+    if (oid === 'outfit_091' || oid === 'outfit_092') {
       if (layer === 'under') {
-        // Rotating celestial starlight magic circle on ground
+        // Large rotating golden starlight magic circle anchored on floor
         ctx.save();
         ctx.translate(0, 2);
         ctx.scale(1, 0.44);
-        ctx.rotate(t * 0.85);
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.82)';
-        ctx.lineWidth = 2.0;
+        ctx.rotate(t * 0.9);
+        const rg = ctx.createRadialGradient(0, 0, 6, 0, 0, 44);
+        rg.addColorStop(0, 'rgba(254, 240, 138, 0.38)');
+        rg.addColorStop(0.7, 'rgba(250, 204, 21, 0.16)');
+        rg.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = rg;
         ctx.beginPath();
-        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.92)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(254, 249, 195, 0.65)';
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = 'rgba(255, 251, 235, 0.78)';
+        ctx.lineWidth = 1.5;
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3;
           const a2 = ((i + 2) * Math.PI) / 3;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 32, Math.sin(a) * 32);
-          ctx.lineTo(Math.cos(a2) * 32, Math.sin(a2) * 32);
+          ctx.moveTo(Math.cos(a) * 40, Math.sin(a) * 40);
+          ctx.lineTo(Math.cos(a2) * 40, Math.sin(a2) * 40);
           ctx.stroke();
         }
         ctx.restore();
 
-        // 6 Animated Feathered Ivory-Gold Seraph Wings (3 pairs fanning behind torso!)
+        // 6 Giant Articulated Feathered Ivory-Gold Wings (`spanX = 48px` -> 96px total wingspan!)
         ctx.save();
         ctx.translate(0, -28 - bob);
         for (let pair = 0; pair < 3; pair++) {
-          const flap = Math.sin(t * 3.4 - pair * 0.55) * 0.16;
-          const spanX = 32 - pair * 5;
-          const baseY = -8 + pair * 9;
-          const liftY = -18 + pair * 8;
+          const flap = Math.sin(t * 3.8 - pair * 0.52) * 0.22;
+          const spanX = 48 - pair * 8;
+          const baseY = -10 + pair * 10;
+          const liftY = -28 + pair * 11;
           for (const sgn of [-1, 1]) {
             ctx.save();
-            ctx.rotate(sgn * (0.12 + flap - pair * 0.14));
+            ctx.rotate(sgn * (0.14 + flap - pair * 0.15));
             const wg = ctx.createLinearGradient(0, baseY, sgn * spanX, liftY);
-            wg.addColorStop(0, '#FFFBEB');
-            wg.addColorStop(0.65, '#FEF08A');
+            wg.addColorStop(0, '#FFFFFF');
+            wg.addColorStop(0.55, '#FEF9C3');
+            wg.addColorStop(0.85, '#FDE047');
             wg.addColorStop(1, '#F59E0B');
             ctx.fillStyle = wg;
-            ctx.strokeStyle = '#B45309';
-            ctx.lineWidth = 1.35;
+            ctx.strokeStyle = '#92400E';
+            ctx.lineWidth = 1.65;
             ctx.beginPath();
             ctx.moveTo(sgn * 4, baseY);
-            ctx.quadraticCurveTo(sgn * (spanX * 0.72), liftY - 10, sgn * spanX, liftY);
-            ctx.quadraticCurveTo(sgn * (spanX * 0.68), baseY + 8, sgn * 5, baseY + 6);
+            ctx.quadraticCurveTo(sgn * (spanX * 0.65), liftY - 14, sgn * spanX, liftY);
+            ctx.quadraticCurveTo(sgn * (spanX * 0.82), baseY + 4, sgn * (spanX * 0.52), baseY + 12);
+            ctx.quadraticCurveTo(sgn * (spanX * 0.28), baseY + 10, sgn * 5, baseY + 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Crisp inner feather quills
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(sgn * 10, baseY + 1);
+            ctx.quadraticCurveTo(sgn * (spanX * 0.55), liftY - 5, sgn * (spanX * 0.84), liftY + 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      } else if (layer === 'over') {
+        const hy = -59 - bob + Math.sin(t * 3.0) * 2.2;
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.ellipse(0, hy, 16, 5.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(0, hy, 11.5, 3.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const p = (t * 0.62 + i * 0.17) % 1;
+          const fx = Math.sin(t * 2.3 + i * 1.4) * 34;
+          const fy = -8 - bob * 0.7 - p * 48;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.92;
+          ctx.fillStyle = i % 2 === 0 ? '#FFFFFF' : '#FDE047';
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, 4.2, 1.8, t + i, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 2. 5★ SSR #2: `outfit_096` — 极夜星河·织金披风礼装 (Midnight Galaxy Cloak + Giant Golden Astrolabe Back-Ring + Crescent Crown; ZERO face-covering red zigzags!)
+    if (oid === 'outfit_096') {
+      if (layer === 'under') {
+        // Deep-space starlight nebula vortex on floor
+        const pulse = 0.92 + Math.sin(t * 3.6) * 0.08;
+        const g = ctx.createRadialGradient(0, 2, 4, 0, 2, 44 * pulse);
+        g.addColorStop(0, 'rgba(99, 102, 241, 0.52)');
+        g.addColorStop(0.55, 'rgba(30, 27, 75, 0.45)');
+        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 44 * pulse, 18 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rotating 38px Golden Celestial Astrolabe Wheel behind shoulders!
+        ctx.save();
+        ctx.translate(0, -32 - bob);
+        ctx.rotate(t * 0.75);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.92)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(165, 180, 252, 0.78)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 29, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          ctx.fillStyle = k % 2 === 0 ? '#FEF08A' : '#C7D2FE';
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 36, Math.sin(a) * 36, k % 2 === 0 ? 3.2 : 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Grand billowing midnight-indigo & woven-gold cloak behind avatar
+        const wave = Math.sin(t * 3.8) * 6.5;
+        const cg = ctx.createLinearGradient(0, -38 - bob, -dir * 32, 4 - bob);
+        cg.addColorStop(0, '#1E1B4B');
+        cg.addColorStop(0.6, '#312E81');
+        cg.addColorStop(1, '#4338CA');
+        ctx.fillStyle = cg;
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-14, -35 - bob);
+        ctx.lineTo(14, -35 - bob);
+        ctx.quadraticCurveTo(dir * 26 + wave * 0.4, -14 - bob, dir * 22, 2 - bob);
+        ctx.quadraticCurveTo(0, 7 - bob, -dir * 30 + wave, 1 - bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (layer === 'over') {
+        // Orbiting outer starlight diamonds (strictly at radius 34px so face stays 100% clean!) + Golden Crescent Crown
+        for (let i = 0; i < 4; i++) {
+          const a = t * 2.1 + i * (Math.PI / 2);
+          const sx = Math.cos(a) * 35;
+          const sy = -30 - bob + Math.sin(a) * 11;
+          if (Math.abs(sx) < 18 && sy > -48 - bob) continue;
+          ctx.fillStyle = i % 2 === 0 ? '#FEF08A' : '#E0E7FF';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 4.5);
+          ctx.lineTo(sx + 3.2, sy);
+          ctx.lineTo(sx, sy + 4.5);
+          ctx.lineTo(sx - 3.2, sy);
+          ctx.closePath();
+          ctx.fill();
+        }
+        const cy = -59 - bob + Math.sin(t * 3.2) * 1.8;
+        ctx.fillStyle = '#FDE047';
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-10, cy + 4);
+        ctx.lineTo(-11, cy - 4);
+        ctx.lineTo(-4, cy + 1);
+        ctx.lineTo(0, cy - 7);
+        ctx.lineTo(4, cy + 1);
+        ctx.lineTo(11, cy - 4);
+        ctx.lineTo(10, cy + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 3. 5★ SSR #3: `outfit_101` / `outfit_102` — 云海青莲·御剑雅韵礼装 (True Sword-Flight `御剑飞行` Under Feet + 5 Lotus Spirit Swords + Flowing Silk Ribbons!)
+    if (oid === 'outfit_101' || oid === 'outfit_102') {
+      if (layer === 'under') {
+        // Cyan-gold lotus cloud aura on ground
+        ctx.save();
+        ctx.translate(0, 2);
+        ctx.scale(1, 0.44);
+        ctx.rotate(-t * 0.9);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 40, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let p = 0; p < 8; p++) {
+          ctx.save();
+          ctx.rotate((p * Math.PI) / 4);
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(24, 0, 13, 5.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // 5 Radiant Spirit Swords fanned in a grand lotus arc behind back!
+        ctx.save();
+        ctx.translate(0, -32 - bob);
+        for (let k = -2; k <= 2; k++) {
+          ctx.save();
+          ctx.rotate(k * 0.34 + Math.sin(t * 2.6 + k) * 0.05);
+          ctx.translate(0, -26);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 5.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -16);
+          ctx.lineTo(0, 8);
+          ctx.stroke();
+          ctx.fillStyle = '#E0F2FE';
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.lineTo(3.2, 4);
+          ctx.lineTo(-3.2, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-5, 4); ctx.lineTo(5, 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Large Flowing Celestial Silk Ribbon (`混天流光仙绶`)
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.92)';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(-26, -16 - bob);
+        ctx.bezierCurveTo(-44, -54 - bob + Math.sin(t * 3.2) * 6, 44, -54 - bob - Math.sin(t * 3.2) * 6, 26, -16 - bob);
+        ctx.stroke();
+
+        // Giant Flying Immortal Sword (`御剑踏空`, length 64px!) directly beneath the levitating character's feet!
+        ctx.save();
+        ctx.translate(0, 3 - bob);
+        ctx.scale(dir, 1);
+        const sq = ctx.createLinearGradient(-34, 0, 34, 0);
+        sq.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
+        sq.addColorStop(0.35, '#BAE6FD');
+        sq.addColorStop(0.85, '#FFFFFF');
+        sq.addColorStop(1, '#FEF08A');
+        ctx.shadowColor = '#38BDF8';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = sq;
+        ctx.strokeStyle = '#0369A1';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-24, -3.5);
+        ctx.lineTo(22, -4.2);
+        ctx.lineTo(34, 0);
+        ctx.lineTo(22, 4.2);
+        ctx.lineTo(-24, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        // Golden sword guard & pommel tassel
+        ctx.fillStyle = '#FACC15';
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 1.3;
+        roundedPath(ctx, -28, -6.5, 5.5, 13, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-28, 0);
+        ctx.quadraticCurveTo(-38, 4 + Math.sin(t * 6) * 3, -44, 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (layer === 'over') {
+        // Shimmering jade-lotus crown pin & sword-qi sparkles
+        for (let i = 0; i < 4; i++) {
+          const p = (t * 0.8 + i * 0.25) % 1;
+          const sx = -dir * (10 + p * 32);
+          const sy = 3 - bob + Math.sin(t * 5 + i) * 3;
+          ctx.globalAlpha = (1 - p) * 0.85;
+          ctx.fillStyle = '#BAE6FD';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 4. 5★ SSR #4: `outfit_107` — 极光流影·轻机能套装 (6 Giant Prismatic Aurora Energy Wings + Holo Hex Floor Ring!)
+    if (oid === 'outfit_107') {
+      if (layer === 'under') {
+        ctx.save();
+        ctx.translate(0, 2);
+        ctx.scale(1, 0.44);
+        ctx.rotate(t * 1.35);
+        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          const hx = Math.cos(a) * 41;
+          const hy = Math.sin(a) * 41;
+          if (k === 0) ctx.moveTo(hx, hy);
+          else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        // 6 Giant Prismatic Aurora Energy Wing-Blades (`92px` wingspan!) behind torso
+        ctx.save();
+        ctx.translate(0, -29 - bob);
+        for (let pair = 0; pair < 3; pair++) {
+          const pulseRot = Math.sin(t * 4.2 - pair * 0.4) * 0.14;
+          const spanX = 46 - pair * 7;
+          const tipY = -26 + pair * 13;
+          for (const sgn of [-1, 1]) {
+            ctx.save();
+            ctx.rotate(sgn * (0.10 + pulseRot));
+            const ag = ctx.createLinearGradient(sgn * 6, -4, sgn * spanX, tipY);
+            ag.addColorStop(0, 'rgba(34, 211, 238, 0.95)');
+            ag.addColorStop(0.55, 'rgba(168, 85, 247, 0.88)');
+            ag.addColorStop(1, 'rgba(244, 114, 182, 0.92)');
+            ctx.fillStyle = ag;
+            ctx.strokeStyle = '#E0F2FE';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(sgn * 7, -4 + pair * 5);
+            ctx.lineTo(sgn * spanX, tipY);
+            ctx.lineTo(sgn * (spanX * 0.72), tipY + 9);
+            ctx.lineTo(sgn * 8, 2 + pair * 5);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
@@ -10749,90 +11457,11 @@
         }
         ctx.restore();
       } else if (layer === 'over') {
-        // Floating radiant golden seraph halo above head + drifting feather motes
-        const hy = -58 - bob + Math.sin(t * 2.8) * 2.0;
-        ctx.strokeStyle = '#FEF08A';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.ellipse(0, hy, 13, 4.2, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let i = 0; i < 4; i++) {
-          const p = (t * 0.55 + i * 0.25) % 1;
-          const fx = Math.sin(t * 2.1 + i * 1.7) * 24;
-          const fy = -10 - p * 44;
-          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
-          ctx.fillStyle = i % 2 === 0 ? '#FEF9C3' : '#FDE047';
-          ctx.beginPath();
-          ctx.ellipse(fx, fy, 3.2, 1.4, t + i, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-      return;
-    }
-
-    // 2. 5★ SSR Legendary Outfit #2: `outfit_096` — 暗夜君王·黑闪咒力披风 (Billowing Abyssal Crimson Cloak + Black-Flash Lightning + Obsidian Crown)
-    if (oid === 'outfit_096') {
-      if (layer === 'under') {
-        // Dark-crimson abyssal aura vortex under feet
-        const pulse = 0.90 + Math.sin(t * 5.2) * 0.10;
-        const g = ctx.createRadialGradient(0, 2, 4, 0, 2, 34 * pulse);
-        g.addColorStop(0, 'rgba(220, 38, 38, 0.45)');
-        g.addColorStop(0.6, 'rgba(15, 23, 42, 0.42)');
-        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 34 * pulse, 14 * pulse, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Billowing dark-crimson monarch cloak behind avatar
-        const wave = Math.sin(t * 4.4) * 5.5;
-        const cg = ctx.createLinearGradient(0, -36 - bob, -dir * 26, 2);
-        cg.addColorStop(0, '#09090B');
-        cg.addColorStop(0.55, '#7F1D1D');
-        cg.addColorStop(1, '#DC2626');
-        ctx.fillStyle = cg;
-        ctx.strokeStyle = '#EF4444';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-10, -34 - bob);
-        ctx.lineTo(10, -34 - bob);
-        ctx.quadraticCurveTo(-dir * 22 + wave, -14 - bob, -dir * 24 + wave, -1);
-        ctx.lineTo(dir * 11, -2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (layer === 'over') {
-        // Crackling Black-Flash (`黒閃`) crimson-black lightning arcs + obsidian monarch crown
-        for (let i = 0; i < 4; i++) {
-          const a = t * 6.2 + i * 1.57;
-          const lx = Math.cos(a) * 22;
-          const ly = -26 - bob + Math.sin(a * 1.3) * 16;
-          ctx.strokeStyle = '#EF4444';
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.moveTo(lx - 4, ly - 6);
-          ctx.lineTo(lx + 2, ly - 1);
-          ctx.lineTo(lx - 2, ly + 2);
-          ctx.lineTo(lx + 4, ly + 7);
-          ctx.stroke();
-          ctx.strokeStyle = '#09090B';
-          ctx.lineWidth = 1.3;
-          ctx.stroke();
-        }
-        const cy = -58 - bob + Math.sin(t * 3.4) * 1.8;
-        ctx.fillStyle = '#09090B';
-        ctx.strokeStyle = '#EF4444';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-9, cy + 4);
-        ctx.lineTo(-10, cy - 4);
-        ctx.lineTo(-4, cy + 1);
-        ctx.lineTo(0, cy - 6);
-        ctx.lineTo(4, cy + 1);
-        ctx.lineTo(10, cy - 4);
-        ctx.lineTo(9, cy + 4);
-        ctx.closePath();
+        // Sleek translucent aurora halo visor (positioned cleanly at forehead/brow without covering cute mouth!)
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.42)';
+        ctx.strokeStyle = '#F472B6';
+        ctx.lineWidth = 1.3;
+        roundedPath(ctx, dir > 0 ? -5 : -10, -43 - bob, 15, 4.5, 2.2);
         ctx.fill();
         ctx.stroke();
       }
@@ -10840,135 +11469,48 @@
       return;
     }
 
-    // 3. 5★ SSR Legendary Outfit #3: `outfit_101` — 九天剑仙·御剑流光霓裳 (3 Orbiting Spirit Swords + Celestial Silk Ribbon + Lotus Sigil)
-    if (oid === 'outfit_101') {
+    // 5. 5★ SSR #5: `outfit_100` / `outfit_108` — 世界树·万象星冕精灵华服 (Emerald-Gold Monarch Fairy Wings + Orbiting Golden Leaves!)
+    if (oid === 'outfit_100' || oid === 'outfit_108') {
       if (layer === 'under') {
-        // Cyan-gold celestial lotus sigil under feet
         ctx.save();
         ctx.translate(0, 2);
         ctx.scale(1, 0.44);
-        ctx.rotate(-t * 0.9);
-        ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)';
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.88)';
+        ctx.lineWidth = 2.3;
         ctx.beginPath();
-        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.arc(0, 0, 40, 0, Math.PI * 2);
         ctx.stroke();
-        for (let p = 0; p < 8; p++) {
-          ctx.save();
-          ctx.rotate((p * Math.PI) / 4);
-          ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.ellipse(20, 0, 10, 4.5, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
         ctx.restore();
 
-        // Flowing translucent celestial silk ribbon (`流光仙绶`)
-        ctx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(-16, -24 - bob);
-        ctx.bezierCurveTo(-28, -46 - bob + Math.sin(t * 3.0) * 5, 28, -46 - bob - Math.sin(t * 3.0) * 5, 16, -24 - bob);
-        ctx.stroke();
-      } else if (layer === 'over') {
-        // 3 Orbiting Cyan-Gold Immortal Spirit Swords (`御剑`)
-        for (let i = 0; i < 3; i++) {
-          const ang = t * 2.4 + (i * Math.PI * 2) / 3;
-          const sx = Math.cos(ang) * 28;
-          const sy = -28 - bob + Math.sin(ang) * 10;
-          ctx.save();
-          ctx.translate(sx, sy);
-          ctx.rotate(Math.sin(t * 2.0 + i) * 0.18);
-          // Sword-qi cyan glow
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-          ctx.lineWidth = 4.5;
-          ctx.beginPath();
-          ctx.moveTo(0, -11);
-          ctx.lineTo(0, 9);
-          ctx.stroke();
-          // Crisp jade-cyan blade + gold hilt
-          ctx.strokeStyle = '#E0F2FE';
-          ctx.lineWidth = 2.0;
-          ctx.beginPath();
-          ctx.moveTo(0, -12);
-          ctx.lineTo(0, 6);
-          ctx.stroke();
-          ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(-4, 4);
-          ctx.lineTo(4, 4);
-          ctx.moveTo(0, 4);
-          ctx.lineTo(0, 9);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-      return;
-    }
-
-    // 4. 5★ SSR Legendary Outfit #4: `outfit_107` — 赛博神明·霓虹浮游炮战甲 (4 Neon Funnel Drones + Cyber Hex Ring + Holo Visor)
-    if (oid === 'outfit_107') {
-      if (layer === 'under') {
-        // Rotating neon cyan-magenta cyber hex ring under feet
         ctx.save();
-        ctx.translate(0, 2);
-        ctx.scale(1, 0.44);
-        ctx.rotate(t * 1.25);
-        ctx.strokeStyle = '#22D3EE';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = (k * Math.PI) / 3;
-          const hx = Math.cos(a) * 33;
-          const hy = Math.sin(a) * 33;
-          if (k === 0) ctx.moveTo(hx, hy);
-          else ctx.lineTo(hx, hy);
-        }
-        ctx.closePath();
-        ctx.stroke();
-        ctx.restore();
-      } else if (layer === 'over') {
-        // 4 Floating Neon Holographic Funnel Drones (`浮游炮`)
-        const droneSlots = [
-          [-25, -42],
-          [25, -42],
-          [-29, -22],
-          [29, -22],
-        ];
-        droneSlots.forEach(([dx, dy], idx) => {
-          const hover = Math.sin(t * 4.2 + idx * 1.3) * 3.0;
-          const fx = dx;
-          const fy = dy - bob + hover;
+        ctx.translate(0, -28 - bob);
+        const flap = Math.sin(t * 4.0) * 0.20;
+        for (const sgn of [-1, 1]) {
           ctx.save();
-          ctx.translate(fx, fy);
-          ctx.fillStyle = '#0F172A';
-          ctx.strokeStyle = idx % 2 === 0 ? '#22D3EE' : '#F472B6';
+          ctx.rotate(sgn * flap);
+          const fg = ctx.createLinearGradient(0, -8, sgn * 44, -24);
+          fg.addColorStop(0, 'rgba(236, 253, 245, 0.92)');
+          fg.addColorStop(0.6, 'rgba(110, 231, 183, 0.85)');
+          fg.addColorStop(1, 'rgba(250, 204, 21, 0.90)');
+          ctx.fillStyle = fg;
+          ctx.strokeStyle = '#065F46';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(0, -6);
-          ctx.lineTo(5, 0);
-          ctx.lineTo(0, 6);
-          ctx.lineTo(-5, 0);
+          ctx.moveTo(sgn * 4, -6);
+          ctx.bezierCurveTo(sgn * 28, -36, sgn * 48, -20, sgn * 38, -2);
+          ctx.bezierCurveTo(sgn * 42, 12, sgn * 20, 18, sgn * 4, 4);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          // Glowing thruster core
-          ctx.fillStyle = '#FEF08A';
-          ctx.beginPath();
-          ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
-          ctx.fill();
           ctx.restore();
-        });
-        // Translucent cyber neon holo visor across eyes
-        ctx.fillStyle = 'rgba(34, 211, 238, 0.58)';
-        ctx.strokeStyle = '#F472B6';
-        ctx.lineWidth = 1.2;
-        roundedPath(ctx, dir > 0 ? -4 : -10, -42 - bob, 14, 4.8, 2.2);
-        ctx.fill();
+        }
+        ctx.restore();
+      } else if (layer === 'over') {
+        const hy = -58 - bob + Math.sin(t * 2.8) * 2.0;
+        ctx.strokeStyle = '#6EE7B7';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, hy, 15, 4.8, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -11119,6 +11661,9 @@
     const activeOutfitId = effOutfitOverride || (resolvedApp && (resolvedApp.outfitId || resolvedApp.id)) || '';
     const coatOnlyOutfit = resolvedApp ? { ...resolvedApp, headId: 'head_none', accId: 'acc_none' } : effOpts.outfit;
     const seatBaseY = isSeated ? py + 6 : py;
+    const isFlyingOutfit = !isSeated && !opts.disableFlyLift && LEGENDARY_FLYING_OUTFIT_SET.has(activeOutfitId);
+    const flyLift = isFlyingOutfit ? (16 + Math.sin(t * 3.8) * 4.5) : 0;
+    const effBob = bob + flyLift;
 
     // Check if local player has equipped a custom AI-crafted pixel character (`window.OasisAiCharStudio.getEquippedPlayerAvatar()`)
     if (opts.isLocalPlayer && global.OasisAiCharStudio && typeof global.OasisAiCharStudio.getEquippedPlayerAvatar === 'function') {
@@ -11129,15 +11674,15 @@
           drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'back', t);
           drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'seat', t);
         }
-        drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'under', bob);
+        drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'under', effBob);
         const drewCustom = drawCustomAiPixelCharacterWorld(px, py, size, customAvatar, {
           ...effOpts,
           facing,
-          bob,
+          bob: effBob,
           timeSec: t,
         });
         if (drewCustom) {
-          drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', bob);
+          drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', effBob);
           return;
         }
       }
@@ -11147,22 +11692,46 @@
       drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'back', t);
       drawErgonomicSwivelChair(px, seatBaseY, size, facing, 'seat', t);
     }
-    drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'under', bob);
+    drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'under', effBob);
+
+    if (ZODIAC_CHIBI_SPECIES_CFG[species]) {
+      const overlayY = isSeated ? py + 5 : py;
+      drawEquippedOutfitIfAvailable(px, overlayY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob, layer: 'back' });
+      drawCuteZodiacChibiAvatarOnCtx(ctx, px, overlayY, size, species, { ...effOpts, facing, bob: effBob, noShadow: isSeated || isFlyingOutfit });
+      if (resolvedApp) {
+        drawEquippedOutfitIfAvailable(px, overlayY, Math.round(size * 1.02), {
+          ...effOpts,
+          outfit: coatOnlyOutfit,
+          pose: effOpts.pose || 'stand',
+          facing,
+          bob: effBob,
+          layer: 'front',
+        });
+        drawSpeciesFittedHeadwearAndAcc(px, overlayY - effBob, size, 'otter', resolvedApp, t, isSeated, facing);
+      } else {
+        drawEquippedOutfitIfAvailable(px, overlayY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob, layer: 'front' });
+      }
+      if (isSeated) {
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, ZODIAC_CHIBI_SPECIES_CFG[species].paw, effBob);
+      }
+      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', effBob);
+      return;
+    }
 
     if (species === 'nailong' || species === 'cloudspirit') {
       const sbArt = global.OasisModules && global.OasisModules.StorybookArt;
       const csHover = species === 'cloudspirit'
-        ? (sbArt && typeof sbArt.getCloudSpiritHoverFloat === 'function' ? sbArt.getCloudSpiritHoverFloat(t, bob) : Math.sin(t * 3.1) * 2.8 + bob)
-        : bob;
+        ? (sbArt && typeof sbArt.getCloudSpiritHoverFloat === 'function' ? sbArt.getCloudSpiritHoverFloat(t, effBob) : Math.sin(t * 3.1) * 2.8 + effBob)
+        : effBob;
       const overlayY = isSeated ? py + (species === 'cloudspirit' ? 5 : 6) : (species === 'cloudspirit' ? py - 3 : py);
       drawEquippedOutfitIfAvailable(px, overlayY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: csHover, layer: 'back' });
       let drewStory = false;
       if (sbArt && typeof sbArt.drawStorybookAvatar === 'function') {
-        drewStory = Boolean(sbArt.drawStorybookAvatar(ctx, species, px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob }));
+        drewStory = Boolean(sbArt.drawStorybookAvatar(ctx, species, px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob: effBob }));
       }
       if (!drewStory) {
-        if (species === 'nailong') drawCuteNailongAvatar(px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob });
-        else drawCuteCloudSpiritAvatar(px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob });
+        if (species === 'nailong') drawCuteNailongAvatar(px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob: effBob });
+        else drawCuteCloudSpiritAvatar(px, isSeated ? py + 5 : py, size, { ...effOpts, facing, bob: effBob });
       }
       if (resolvedApp) {
         if (species === 'nailong') {
@@ -11180,7 +11749,7 @@
         drawEquippedOutfitIfAvailable(px, overlayY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: csHover, layer: 'front' });
       }
       if (isSeated) {
-        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, species === 'nailong' ? '#FDE047' : '#E0F2FE', bob);
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, species === 'nailong' ? '#FDE047' : '#E0F2FE', effBob);
       }
       drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', csHover);
       return;
@@ -11188,58 +11757,59 @@
     if (species === 'corgi') {
       const overlayY = isSeated ? py + 6 : py;
       const corgiH = isSeated ? 48 : 46;
-      drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'back' });
+      drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob, layer: 'back' });
       const wp = Number(effOpts.walkPhase) || 0;
       const isWalk = !isSeated && effOpts.pose === 'walk' && wp > 0;
       const corgiKey = isSeated
         ? 'pet_corgi_sit'
         : (isWalk ? (Math.floor(wp * 0.7) % 2 === 0 ? 'pet_corgi_walk1' : 'pet_corgi_walk2') : 'pet_corgi_sit');
       drawSprite(corgiKey, px, overlayY, corgiH, {
-        bob,
+        bob: effBob,
         flip: facing,
-        noShadow: isSeated,
+        noShadow: isSeated || isFlyingOutfit,
         shadowWidthRatio: 0.34,
       });
       if (resolvedApp) {
-        drawSpeciesFittedHeadwearAndAcc(px, overlayY - bob, corgiH, 'corgi', resolvedApp, t, isSeated, facing, { isWalking: isWalk });
+        drawSpeciesFittedHeadwearAndAcc(px, overlayY - effBob, corgiH, 'corgi', resolvedApp, t, isSeated, facing, { isWalking: isWalk });
       } else {
-        drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'front' });
+        drawEquippedOutfitIfAvailable(px, overlayY, corgiH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob, layer: 'front' });
       }
       if (isSeated) {
-        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, corgiH, facing, t, '#FDBA74', bob);
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, corgiH, facing, t, '#FDBA74', effBob);
       }
-      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, corgiH, activeOutfitId, resolvedApp, facing, t, 'over', bob);
+      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, corgiH, activeOutfitId, resolvedApp, facing, t, 'over', effBob);
       return;
     }
     if (species === 'goose') {
       const overlayY = isSeated ? py + 6 : py;
       const gooseH = 54;
-      drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'back' });
+      drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob, layer: 'back' });
       drawSprite('prop_goose', px, overlayY, gooseH, {
-        bob,
+        bob: effBob,
         flip: facing,
-        noShadow: isSeated,
+        noShadow: isSeated || isFlyingOutfit,
         shadowWidthRatio: 0.30,
       });
       if (resolvedApp) {
-        drawSpeciesFittedHeadwearAndAcc(px, overlayY - bob, gooseH, 'goose', resolvedApp, t, isSeated, facing);
+        drawSpeciesFittedHeadwearAndAcc(px, overlayY - effBob, gooseH, 'goose', resolvedApp, t, isSeated, facing);
       } else {
-        drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob, layer: 'front' });
+        drawEquippedOutfitIfAvailable(px, overlayY, gooseH, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob, layer: 'front' });
       }
       if (isSeated) {
-        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, gooseH, facing, t, '#FDBA74', bob);
+        drawSeatedBentLegsAndTypingPaws(px, seatBaseY, gooseH, facing, t, '#FDBA74', effBob);
       }
-      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, gooseH, activeOutfitId, resolvedApp, facing, t, 'over', bob);
+      drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, gooseH, activeOutfitId, resolvedApp, facing, t, 'over', effBob);
       return;
     }
 
     const meta = getAvatarSpeciesMeta(species);
     drawWorldAvatarOrFallback(
       px,
-      seatBaseY,
+      seatBaseY - flyLift,
       size,
       {
         ...effOpts,
+        bob,
         facing,
         species: meta.wardrobeSpecies || 'otter',
       },
@@ -11249,31 +11819,32 @@
           if (im && im.complete && im.naturalWidth) {
             const w = size * (im.naturalWidth / im.naturalHeight);
             ctx.save();
-            ctx.translate(px, seatBaseY + 2 - bob);
+            ctx.translate(px, seatBaseY + 2 - effBob);
             ctx.scale(-facing, 1);
             ctx.drawImage(im, -w / 2, -size, w, size);
             ctx.restore();
           } else {
             drawSprite(meta.sprite || 'char_otter', px, seatBaseY - 4, size - 6, {
-              bob,
+              bob: effBob,
               flip: facing,
               noShadow: true,
             });
           }
         } else {
           drawSprite(meta.sprite || 'char_otter', px, py, size - 2, {
-            bob,
+            bob: effBob,
             flip: facing,
+            noShadow: isFlyingOutfit,
             shadow: 'rgba(12, 18, 30, 0.28)',
           });
         }
-        drawEquippedOutfitIfAvailable(px, seatBaseY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob });
+        drawEquippedOutfitIfAvailable(px, seatBaseY, size, { ...effOpts, pose: effOpts.pose || 'stand', facing, bob: effBob });
       }
     );
     if (isSeated) {
-      drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, '#FDE68A', bob);
+      drawSeatedBentLegsAndTypingPaws(px, seatBaseY, size, facing, t, '#FDE68A', effBob);
     }
-    drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', bob);
+    drawLegendaryAndEnhancedOutfitVfx(px, seatBaseY, size, activeOutfitId, resolvedApp, facing, t, 'over', effBob);
   }
 
   function drawPlantedSkillPlotWorld(px, py, planted, hasReady, t, seedIdx = 0) {
@@ -11548,12 +12119,17 @@
   let lastPetHudPillSig = '';
   function syncPetDashboardHudPill() {
     if (typeof document === 'undefined' || !document.body) return;
+    let pill = document.getElementById('oasis-pet-hud-pill');
+    // Top-right compact Fox-Head button (#oasis-pet-hub-fab) replaces the legacy bottom-right pill cleanly!
+    if (global.OasisBackpackUI) {
+      if (pill) pill.style.display = 'none';
+      return;
+    }
     const ds = getDS();
     const st = getState();
     const dlgOpen = Boolean(global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen());
     const petObj = resolveCustomPetState(ds, st);
     const shouldShow = Boolean(petObj && st && !transition.active && !dlgOpen && st.currentMap !== 'neighbor');
-    let pill = document.getElementById('oasis-pet-hud-pill');
     if (!shouldShow) {
       if (pill) pill.style.display = 'none';
       return;
@@ -16121,7 +16697,9 @@
     const curMap = st?.currentMap || 'studio';
     const dlgOpen = Boolean(
       (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) ||
-      isCourtyardMomentsOpen()
+      isCourtyardMomentsOpen() ||
+      (global.OasisCourtyardCameos && typeof global.OasisCourtyardCameos.isOpen === 'function' && global.OasisCourtyardCameos.isOpen()) ||
+      (global.OasisBgmEngine && typeof global.OasisBgmEngine.isJukeboxModalOpen === 'function' && global.OasisBgmEngine.isJukeboxModalOpen())
     );
     const shouldShow = Boolean(curMap === 'courtyard' && !dlgOpen && !transition.active);
     let bar = document.getElementById(COURTYARD_CTRL_ID);
@@ -16138,7 +16716,11 @@
     const stats = global.OasisCourtyardMoments?.getFeedStats?.() || { total: 6 };
     const activeCameo = global.OasisCourtyardCameos?.getActiveCameoForWing?.(ct.id) || null;
     const sig = `${ct.id}|${curLang}|${stats.total}|${activeCameo ? activeCameo.id : ''}|${collapsed ? 1 : 0}`;
-    if (bar && lastCourtyardCtrlSig === sig) return;
+    if (bar && lastCourtyardCtrlSig === sig) {
+      const wantDisp = collapsed ? 'inline-flex' : 'flex';
+      if (bar.style.display !== wantDisp) bar.style.display = wantDisp;
+      return;
+    }
     lastCourtyardCtrlSig = sig;
 
     if (!bar) {
@@ -17867,16 +18449,62 @@
             ctx.textBaseline = 'middle';
             ctx.fillText('🌍', 0, -30);
 
-            // Tiny active country flag pill at bottom edge
+            // Crisp Safari-safe vector mini-flag + centered code pill (zero Regional-Indicator emoji drift!)
             ctx.fillStyle = '#FEF3C7';
             ctx.strokeStyle = '#1E1B18';
-            ctx.lineWidth = 1.4;
-            roundedPath(ctx, -20, -18, 40, 14, 7);
+            ctx.lineWidth = 1.5;
+            roundedPath(ctx, -23, -18, 46, 15, 7.5);
             ctx.fill();
             ctx.stroke();
+
+            // Draw crisp 12x8.5 country mini-flag at (-16.5, -14.75)
+            const fx = -16.5;
+            const fy = -14.75;
+            const fw = 12;
+            const fh = 8.5;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(fx, fy, fw, fh);
+            ctx.clip();
+            if (curWingMeta.id === 'jp') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(fx, fy, fw, fh);
+              ctx.fillStyle = '#DC2626';
+              ctx.beginPath();
+              ctx.arc(fx + fw / 2, fy + fh / 2, 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (curWingMeta.id === 'cn') {
+              ctx.fillStyle = '#DC2626';
+              ctx.fillRect(fx, fy, fw, fh);
+              ctx.fillStyle = '#FACC15';
+              ctx.beginPath();
+              ctx.arc(fx + 3.4, fy + 3.0, 1.6, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (curWingMeta.id === 'us') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(fx, fy, fw, fh);
+              ctx.fillStyle = '#DC2626';
+              ctx.fillRect(fx, fy, fw, 1.8);
+              ctx.fillRect(fx, fy + 3.4, fw, 1.8);
+              ctx.fillRect(fx, fy + 6.8, fw, 1.8);
+              ctx.fillStyle = '#1D4ED8';
+              ctx.fillRect(fx, fy, 5.5, 4.6);
+            } else {
+              ctx.fillStyle = '#DC2626';
+              ctx.fillRect(fx, fy, fw, fh / 2);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(fx, fy + fh / 2, fw, fh / 2);
+            }
+            ctx.restore();
+            ctx.strokeStyle = 'rgba(30,27,24,0.65)';
+            ctx.lineWidth = 0.9;
+            ctx.strokeRect(fx, fy, fw, fh);
+
             ctx.fillStyle = '#1E1B18';
-            ctx.font = '900 9px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-            ctx.fillText(`${curWingMeta.flag}${curWingMeta.codePrefix}`, 0, -10.5);
+            ctx.font = '900 9.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(curWingMeta.codePrefix || 'CN'), 7.5, -10.2);
             ctx.restore();
 
             if (!focused) {
@@ -21982,6 +22610,12 @@
     getEntities: (mapId) => getEntitiesForMap(mapId || getState()?.currentMap || 'studio'),
     worldNormToScreenPx,
     getGoose: () => ({ ...goose }),
+    getTreeVisualState: getOasisTreeVisualState,
+    setTreeVisualState: setOasisTreeVisualState,
+    getAvatarSpeciesCatalog: () => AVATAR_SPECIES_META_LIST.slice(),
+    drawSpeciesPreview: (targetCtx, speciesId, cx, cy, sz, opts) =>
+      drawCuteZodiacChibiAvatarOnCtx(targetCtx, cx, cy, sz, speciesId, opts || {}),
+    isLegendaryFlyingOutfit: (oid) => LEGENDARY_FLYING_OUTFIT_SET.has(String(oid || '')),
   };
 
   global.DioramaEngine = DioramaEngine;

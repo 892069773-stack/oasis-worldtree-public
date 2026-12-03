@@ -746,7 +746,7 @@
     return String(raw || '')
       .toLowerCase()
       .replace(/[\u200B-\u200D\uFEFF]/g, '')
-      .replace(/[\s.,!?;:'"()[\]{}<>\/\\|`~@#$%^&*+=_-，。！？；：、“”‘’（）【】《》、·…—～★☆✨🔥📦📥📤🚀🏗️📈🌱🌟👑]+/g, '');
+      .replace(/[\s.,!?;:'"()[\]{}<>\/\\|`~@#$%^&*+=_\-，。！？；：、“”‘’（）【】《》、·…—～★☆✨🔥📦📥📤🚀🏗️📈🌱🌟👑]+/g, '');
   }
 
   function normalizeSkillCategory(rawCat) {
@@ -788,13 +788,77 @@
     return union > 0 ? inter / union : 0;
   }
 
+  function char3GramContainment(normA, normB) {
+    if (!normA || !normB) return 0;
+    if (normA === normB) return 1;
+    const setA = buildChar3Grams(normA);
+    const setB = buildChar3Grams(normB);
+    const minSz = Math.min(setA.size, setB.size);
+    if (minSz === 0) return 0;
+    let inter = 0;
+    const smaller = setA.size <= setB.size ? setA : setB;
+    const larger = setA.size <= setB.size ? setB : setA;
+    smaller.forEach(g => {
+      if (larger.has(g)) inter++;
+    });
+    return inter / minSz;
+  }
+
+  function buildSkillStructuralSkeleton(rawStr) {
+    const s = String(rawStr || '')
+      .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*/g, ' ')
+      .toLowerCase()
+      // Normalize code identifiers (variable/function renames) while keeping CJK semantic core
+      .replace(/\b[a-z_][a-z0-9_]{1,30}\b/g, '$v')
+      .replace(/\d+/g, '$n')
+      // Strip common superficial wrapper / synonym-padding words cheaters add when reskinning
+      .replace(/(请帮我|帮我|自动|快速|高效|一键|全新|升级版|优化版|增强版|进阶版|本部门|我们组|专用|工具包|工作流|模板|实战|的|了|呢|吧|呀|哦)/g, '')
+      .replace(/[^\u4e00-\u9fa5$vn]+/g, '');
+    return s;
+  }
+
+  function countSharedLongChunks(normA, normB, chunkLen = 8) {
+    if (!normA || !normB || normA.length < chunkLen || normB.length < chunkLen) return 0;
+    const refChunks = new Set();
+    for (let i = 0; i <= normB.length - chunkLen; i += 3) {
+      refChunks.add(normB.slice(i, i + chunkLen));
+    }
+    let hits = 0;
+    let i = 0;
+    while (i <= normA.length - chunkLen) {
+      if (refChunks.has(normA.slice(i, i + chunkLen))) {
+        hits += 1;
+        i += chunkLen; // non-overlapping verbatim chunk match
+      } else {
+        i += 2;
+      }
+    }
+    return hits;
+  }
+
+  function cjkBigramOverlap(normA, normB) {
+    if (!normA || !normB || normA.length < 4 || normB.length < 4) return 0;
+    const biA = new Set();
+    const biB = new Set();
+    for (let i = 0; i < normA.length - 1; i++) biA.add(normA.slice(i, i + 2));
+    for (let i = 0; i < normB.length - 1; i++) biB.add(normB.slice(i, i + 2));
+    const minSz = Math.min(biA.size, biB.size);
+    if (!minSz) return 0;
+    let inter = 0;
+    const sm = biA.size <= biB.size ? biA : biB;
+    const lg = biA.size <= biB.size ? biB : biA;
+    sm.forEach(x => { if (lg.has(x)) inter++; });
+    return inter / minSz;
+  }
   function extractSkillFields(work) {
     const w = (work && typeof work === 'object') ? work : {};
-    const title = String(w.title || w.name || '').trim();
+    const title = String(w.title || w.name || w.topPrompt || '').trim();
+    const deptName = String(w.deptName || w.dept || w.gardenName || '').trim();
+    const deptId = String(w.deptId || '').trim();
     const category = normalizeSkillCategory(w.category || w.role || w.roleId || w.trackId || '');
     const summary = String(w.summary || w.desc || w.errorFlowHighlight || '').trim();
     const promptOrContent = String(
-      w.prompt || w.content || w.body || w.skillMd || w.template || w.contentPreview || w.downloadContent || ''
+      w.prompt || w.content || w.body || w.skillMd || w.template || w.contentPreview || w.downloadContent || w.topPromptBody || ''
     ).trim();
 
     let fileContent = String(w.fileContent || '').trim();
@@ -820,18 +884,23 @@
     const promptNorm = normalizeSkillText([distinctSummary, promptOrContent].filter(Boolean).join('\n'));
     const combinedNorm = normalizeSkillText([title, distinctSummary, distinctFile].filter(Boolean).join('\n'));
 
+    const skeletonNorm = buildSkillStructuralSkeleton([distinctSummary, distinctFile].filter(Boolean).join('\n'));
     return {
       workId: String(w.workId || w.id || '').trim(),
       title,
+      deptId,
+      deptName,
       category,
       titleNorm,
       bodyNorm,
       promptNorm,
       combinedNorm,
+      skeletonNorm,
       nonSpaceLen: nonSpaceCombined.length,
       hash: fnv1aHex(combinedNorm),
       bodyHash: bodyNorm ? fnv1aHex(bodyNorm) : '',
-      rawSummaryPreview: (summary || promptOrContent || strippedFile).slice(0, 180),
+      rawSummaryPreview: (summary || promptOrContent || strippedFile).slice(0, 320),
+      rawFullPreview: [title, summary, promptOrContent, strippedFile].filter(Boolean).join('\n').slice(0, 1200),
     };
   }
 
@@ -905,7 +974,74 @@
     if (cand.promptNorm.length >= 8 && ref.bodyNorm && ref.bodyNorm.length >= 8) {
       best = Math.max(best, char3GramJaccard(cand.promptNorm, ref.bodyNorm));
     }
+    // Anti-reskin / copy-plus-padding / variable-rename detection across departments:
+    const candCore = cand.bodyNorm || cand.combinedNorm || '';
+    const refCore = ref.bodyNorm || ref.combinedNorm || '';
+    if (candCore.length >= 16 && refCore.length >= 16) {
+      const contain = char3GramContainment(candCore, refCore);
+      if (contain >= 0.56) {
+        best = Math.max(best, Math.min(0.96, contain * 1.12));
+      }
+      const chunkHits = countSharedLongChunks(candCore, refCore, 8);
+      if (chunkHits >= 3) {
+        best = Math.max(best, Math.min(0.92, 0.52 + chunkHits * 0.08));
+      }
+    }
+    const candSkel = cand.skeletonNorm || buildSkillStructuralSkeleton(candCore);
+    const refSkel = ref.skeletonNorm || buildSkillStructuralSkeleton(refCore);
+    if (candSkel.length >= 14 && refSkel.length >= 14) {
+      const skelJac = char3GramJaccard(candSkel, refSkel);
+      const skelCon = char3GramContainment(candSkel, refSkel);
+      if (skelJac >= 0.50 || skelCon >= 0.60) {
+        best = Math.max(best, Math.min(0.95, Math.max(skelJac * 1.18, skelCon * 1.05)));
+      }
+    }
     return best;
+  }
+
+  function collectAutoCrossDeptCorpus(existingWorks) {
+    const merged = Array.isArray(existingWorks) ? existingWorks.slice() : [];
+    try {
+      if (global && global.OasisGalleryMuseum && typeof global.OasisGalleryMuseum.getAllRanked === 'function') {
+        const galRanked = global.OasisGalleryMuseum.getAllRanked('all');
+        if (Array.isArray(galRanked)) galRanked.forEach(g => merged.push(g));
+      }
+    } catch (_) {}
+    try {
+      const ds = global && global.DioramaState;
+      if (ds && Array.isArray(ds.NEIGHBOR_DEPTS)) {
+        ds.NEIGHBOR_DEPTS.forEach(d => {
+          if (d && (d.topPrompt || d.topPromptBody)) {
+            merged.push({
+              workId: `dept_seed_${d.id}`,
+              deptId: d.id,
+              deptName: d.deptName || d.shortLabel || '',
+              title: d.topPrompt || '',
+              body: d.topPromptBody || '',
+              category: '技术',
+            });
+          }
+        });
+      }
+    } catch (_) {}
+    try {
+      const econ = global && global.DioramaEconomy;
+      if (econ && typeof econ.getShelfWorks === 'function') {
+        const shelfAll = econ.getShelfWorks('all', '');
+        if (Array.isArray(shelfAll)) shelfAll.forEach(w => merged.push(w));
+      }
+    } catch (_) {}
+    return merged;
+  }
+
+  function formatCrossDeptBlockReason(matchedDept, matchedTitle, aiReason, modelLabel) {
+    const deptPrefix = matchedDept ? `【${matchedDept}】` : '其他部门/货架';
+    const titleStr = matchedTitle ? `《${matchedTitle}》` : '已有 Skill';
+    const tag = modelLabel ? `（${modelLabel} 查重审定）` : '';
+    if (aiReason) {
+      return `🛡️ 防抄袭微改拦截${tag}：检测到与${deptPrefix}${titleStr}核心逻辑高度雷同——${aiReason} 本次不允许上传（+0✨），请提交你自己的原创实践！`;
+    }
+    return `🛡️ 防抄袭微改拦截${tag}：检测到与${deptPrefix}${titleStr}内容或代码骨架高度重合（疑似复制微调搬运），禁止上传刷分（+0✨）！`;
   }
 
   function verifySkillUploadOriginalitySync(candidate, existingWorks = []) {
@@ -941,75 +1077,80 @@
       };
     }
 
+    const SIM_BLOCK_THRESHOLD = 0.48;
     const downloadedFps = loadDownloadedSkillFingerprints();
     let maxSim = 0;
     for (let i = 0; i < downloadedFps.length; i++) {
       const fp = downloadedFps[i];
       const sim = computeCandidateVsRefSimilarity(cand, fp);
       if (sim > maxSim) maxSim = sim;
-      if (sim >= 0.68) {
+      if (sim >= SIM_BLOCK_THRESHOLD) {
         return {
           allowed: false,
           duplicate: true,
+          plagiarized: true,
           matchType: 'downloaded_fingerprint',
           matchedTitle: fp.title || '',
+          matchedDept: fp.deptName || '',
           similarity: Number(sim.toFixed(3)),
           hash: cand.hash,
-          reason: dupReason,
+          reason: formatCrossDeptBlockReason(fp.deptName, fp.title, '与你下载/采风获取过的其他部门 Skill 高度相似'),
           source: 'local_fingerprint',
         };
       }
     }
 
-    const combinedExisting = Array.isArray(existingWorks) ? existingWorks.slice() : [];
-    try {
-      if (global && global.OasisGalleryMuseum && typeof global.OasisGalleryMuseum.getAllRanked === 'function') {
-        const galRanked = global.OasisGalleryMuseum.getAllRanked('all');
-        if (Array.isArray(galRanked)) {
-          galRanked.forEach(g => combinedExisting.push(g));
-        }
-      }
-    } catch (_) {}
-
+    const combinedExisting = collectAutoCrossDeptCorpus(existingWorks);
+    const seenKeys = new Set();
     const scoredRefs = [];
+
     for (let i = 0; i < combinedExisting.length; i++) {
       const item = combinedExisting[i];
       if (!item || typeof item !== 'object') continue;
       const ref = extractSkillFields(item);
       if (!ref.combinedNorm && !ref.titleNorm) continue;
+      if (cand.workId && ref.workId && cand.workId === ref.workId) continue;
+      const dedupKey = `${ref.titleNorm}::${ref.bodyHash || ref.hash}`;
+      if (seenKeys.has(dedupKey)) continue;
+      seenKeys.add(dedupKey);
 
-      const sameCategory = !cand.category || !ref.category || cand.category === ref.category;
-      if (cand.titleNorm.length >= 2 && cand.titleNorm === ref.titleNorm && sameCategory) {
+      if (cand.titleNorm.length >= 3 && cand.titleNorm === ref.titleNorm) {
         return {
           allowed: false,
           duplicate: true,
-          matchType: 'same_title_category',
+          plagiarized: true,
+          matchType: 'same_title_cross_dept',
           matchedTitle: ref.title || '',
+          matchedDept: ref.deptName || '',
           similarity: 1,
           hash: cand.hash,
-          reason: dupReason,
+          reason: formatCrossDeptBlockReason(ref.deptName, ref.title, '与已有部门 Skill 标题完全一致'),
           source: 'local_existing',
         };
       }
 
       const sim = computeCandidateVsRefSimilarity(cand, ref);
       if (sim > maxSim) maxSim = sim;
-      if (sim >= 0.68) {
+      if (sim >= SIM_BLOCK_THRESHOLD) {
         return {
           allowed: false,
           duplicate: true,
+          plagiarized: true,
           matchType: 'existing_similarity',
           matchedTitle: ref.title || '',
+          matchedDept: ref.deptName || '',
           similarity: Number(sim.toFixed(3)),
           hash: cand.hash,
-          reason: dupReason,
+          reason: formatCrossDeptBlockReason(ref.deptName, ref.title, ''),
           source: 'local_existing',
         };
       }
+      const biOverlap = cjkBigramOverlap(cand.combinedNorm, ref.combinedNorm);
       scoredRefs.push({
-        sim,
-        title: ref.title.slice(0, 60),
-        summary: ref.rawSummaryPreview.slice(0, 120),
+        sim: Math.max(sim, biOverlap * 0.85),
+        deptName: ref.deptName || '兄弟部门',
+        title: ref.title.slice(0, 72),
+        summary: (ref.rawFullPreview || ref.rawSummaryPreview || '').slice(0, 260),
       });
     }
 
@@ -1020,7 +1161,7 @@
       similarity: Number(maxSim.toFixed(3)),
       hash: cand.hash,
       cand,
-      topRefs: scoredRefs.slice(0, 5),
+      topRefs: scoredRefs.slice(0, 8),
       source: 'local_verified',
     };
   }
@@ -1031,40 +1172,71 @@
       return {
         allowed: false,
         duplicate: Boolean(syncRes.duplicate),
+        plagiarized: Boolean(syncRes.plagiarized),
         reason: syncRes.reason || getSkillDupReason(),
         similarity: syncRes.similarity,
         matchType: syncRes.matchType,
         matchedTitle: syncRes.matchedTitle,
+        matchedDept: syncRes.matchedDept,
         source: syncRes.source,
       };
     }
 
     const { cand, topRefs, similarity } = syncRes;
-    const looksShortOrSimilar = cand.combinedNorm.length < 48 || similarity >= 0.34;
-    if (looksShortOrSimilar && hasCloudModelSdk() && runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true) {
+    const canRunLiveGpt = runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasCloudModelSdk() || Boolean(getActiveKey()));
+    if (canRunLiveGpt) {
       const sys = [
-        '你是绿洲 Skill 仓库防套壳/防刷分审核器。',
-        '判断待上传候选 Skill 是否属于：①无意义乱码/水字数敷衍内容，或 ②把已有作品改名/微调同义词后重复上传套壳。',
-        '若真实原创且有实际用途则放行(allowed:true)；若套壳抄袭或乱码水贴则拦截(allowed:false)。',
-        '只输出紧凑JSON：{"allowed":true,"reason":""} 或 {"allowed":false,"reason":"拦截原因(<=36字)"}',
+        `你是《绿洲工区》全公司跨部门 Skill 原创度与防洗稿审计官（驱动模型：${DEFAULT_MODEL}）。`,
+        '请仔细对比【待上传候选 Skill】与【其他部门/全库最相近的已有 Skill 列表】，严格拦截以下行为：',
+        '1. 复制其他部门或同事的 Skill 后仅做微调（例如：改个标题、替换同义词、调换步骤顺序、重命名代码函数/变量名、首尾加两句套话的“洗稿/微改搬运”）；',
+        '2. 毫无实际业务/技术步骤、纯水字数或乱码敷衍刷星光的内容。',
+        '注意：如果只是大方向领域相似（如都是写周报或查日志），但具体方法、提示词结构或脚本实现完全独立原创，则应正常放行（allowed:true）。',
+        '严格只输出单行 JSON：{"allowed":true,"plagiarized":false,"reason":""} 或 {"allowed":false,"plagiarized":true,"matchedDept":"原部门名","matchedTitle":"原作品名","similarityPct":85,"reason":"简明指出哪里是微改搬运(<=38字)"}',
       ].join('\n');
       const usr = JSON.stringify({
         candidate: {
-          title: cand.title.slice(0, 80),
-          content: cand.rawSummaryPreview.slice(0, 260),
+          title: cand.title.slice(0, 96),
+          dept: cand.deptName || '当前部门',
+          content: (cand.rawFullPreview || cand.rawSummaryPreview || '').slice(0, 1100),
         },
-        topExisting: (topRefs || []).map(r => ({ title: r.title, summary: r.summary })),
+        topExistingCrossDeptSkills: (topRefs || []).slice(0, 8).map(r => ({
+          dept: r.deptName,
+          title: r.title,
+          content: r.summary,
+        })),
       });
-      const popRes = await callPopSdkChatJson(sys, usr, { timeoutMs: 3200, maxTokens: 90 });
-      if (popRes && popRes.ok && popRes.data && popRes.data.allowed === false) {
+
+      const llmRes = await callai_gatewayJson(sys, usr, 5500, { maxTokens: 180 });
+      if (llmRes && llmRes.ok && llmRes.data && llmRes.data.allowed === false) {
+        const modelUsed = llmRes.modelUsed || DEFAULT_MODEL;
+        const mDept = String(llmRes.data.matchedDept || (topRefs[0] && topRefs[0].deptName) || '').slice(0, 32);
+        const mTitle = String(llmRes.data.matchedTitle || (topRefs[0] && topRefs[0].title) || '').slice(0, 72);
+        const aiReason = String(llmRes.data.reason || '核心步骤与提示词结构高度一致，仅做了表面词汇微调').slice(0, 90);
+        const simPct = Number(llmRes.data.similarityPct);
+        const finalSim = Number.isFinite(simPct) && simPct > 0 ? Math.min(0.99, Math.max(similarity, simPct / 100)) : Math.max(similarity, 0.78);
         return {
           allowed: false,
           duplicate: true,
-          reason: getSkillDupReason(),
-          aiNote: String(popRes.data.reason || '').slice(0, 80),
+          plagiarized: true,
+          modelUsed,
+          reason: formatCrossDeptBlockReason(mDept, mTitle, aiReason, modelUsed),
+          aiNote: aiReason,
+          similarity: Number(finalSim.toFixed(3)),
+          matchedDept: mDept,
+          matchedTitle: mTitle,
+          matchType: 'gpt62_semantic_plagiarism',
+          source: (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + modelUsed,
+        };
+      }
+      if (llmRes && llmRes.ok) {
+        return {
+          allowed: true,
+          duplicate: false,
+          reason: '',
           similarity,
-          matchType: 'popsdk_originality',
-          source: 'popsdk:' + (popRes.modelUsed || 'ai_gateway'),
+          hash: cand.hash,
+          modelUsed: llmRes.modelUsed || DEFAULT_MODEL,
+          source: (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + (llmRes.modelUsed || DEFAULT_MODEL),
         };
       }
     }

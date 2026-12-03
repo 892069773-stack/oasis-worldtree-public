@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>绿洲工区 · 世界树 — v33.1 MVP 暖色绘本版</title>
+  <title>绿洲工区 · 世界树 — v33.2 MVP 暖色绘本版</title>
   <script>window.OASIS_MVP_MODE = true;</script>
-  <link rel="stylesheet" href="styles.css?v=33.1">
+  <link rel="stylesheet" href="styles.css?v=33.2">
   <style>
     .hud-edit-nick-ico {
       display: inline-flex;
@@ -134,8 +134,8 @@
         </div>
         <div style="min-width:0;flex:1">
           <div style="font-weight:800;color:#fbcfe8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="bag-outfit-name">👗 当前穿搭：#001 绿洲萌熊蓝连帽卫衣</div>
-          <div style="font-size:11.5px;color:#fde68a;margin-top:2px" id="bag-outfit-theme">已集齐 68/108 套 · 🎰 今日免费扭蛋待抽</div>
-          <div class="bag-collect-bar"><div class="bag-collect-fill" id="bag-collect-fill" style="width:63%"></div></div>
+          <div style="font-size:11.5px;color:#fde68a;margin-top:2px" id="bag-outfit-theme">已集齐 4/108 套 · 🎰 今日免费扭蛋待抽</div>
+          <div class="bag-collect-bar"><div class="bag-collect-fill" id="bag-collect-fill" style="width:4%"></div></div>
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap">
@@ -446,10 +446,10 @@
   </div>
 
   <!-- Shared Trilingual Dictionary (`window.OasisI18n`) Loaded Before `core_state.js` -->
-  <script src="modules/cloud_runtime_bridge.js?v=33.1"></script>
-  <script src="modules/i18n.js?v=33.1"></script>
+  <script src="modules/cloud_runtime_bridge.js?v=33.2"></script>
+  <script src="modules/i18n.js?v=33.2"></script>
   <!-- Core Modules (v33.1 MVP — cameo_ult_vfx_52, courtyard_moments, courtyard_cameos & oasis_bgm_engine loaded before scene_engine.js) -->
-  <script src="core_state.js?v=33.1"></script>
+  <script src="core_state.js?v=33.2"></script>
   <script>
     (function () {
       try {
@@ -463,7 +463,7 @@
       var p = (loc && loc.protocol) || '';
       var isStaticHost = !loc || p === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
       if (isStaticHost || typeof window.fetch !== 'function') return;
-      window.fetch('local_env.js?v=33.1', { method: 'GET', cache: 'no-store' })
+      window.fetch('local_env.js?v=33.2', { method: 'GET', cache: 'no-store' })
         .then(function (res) {
           var ct = (res && res.headers && res.headers.get('content-type')) || '';
           if (!res || !res.ok || !/javascript/i.test(ct)) return null;
@@ -482,36 +482,36 @@
         .catch(function () {});
     })();
   </script>
-  <script src="ai_gateway.js?v=33.1"></script>
-  <script src="particle_vfx.js?v=33.1"></script>
-  <script src="economy_bazaar.js?v=33.1"></script>
-  <script src="modules/gacha_cinema.js?v=33.1"></script>
-  <script src="modules/office_jukebox.js?v=33.1"></script>
-  <script src="modules/pizza_kitchen.js?v=33.1"></script>
-  <script src="modules/gallery_museum.js?v=33.1"></script>
-  <script src="modules/creative_forge_social.js?v=33.1"></script>
-  <script src="biz_workbench.js?v=33.1"></script>
-  <script src="hrbp_lighthouse.js?v=33.1"></script>
-  <script src="wardrobe_system.js?v=33.1"></script>
-  <script src="modules/oasis_ai_char_studio.js?v=33.1"></script>
-  <script src="modules/oasis_backpack_and_pets_ui.js?v=33.1"></script>
-  <script src="rpg_dialogue.js?v=33.1"></script>
-  <script src="modules/daily_checkin_mvp.js?v=33.1"></script>
-  <script src="modules/visual_guide_carousel.js?v=33.1"></script>
-  <script src="modules/courtyard_moments.js?v=33.1"></script>
-  <script src="modules/cameo_ult_vfx_52.js?v=33.1"></script>
-  <script src="modules/courtyard_cameos.js?v=33.1"></script>
-  <script src="modules/oasis_bgm_engine.js?v=33.1"></script>
-  <script src="scene_engine.js?v=33.1"></script>
+  <script src="ai_gateway.js?v=33.2"></script>
+  <script src="particle_vfx.js?v=33.2"></script>
+  <script src="economy_bazaar.js?v=33.2"></script>
+  <script src="modules/gacha_cinema.js?v=33.2"></script>
+  <script src="modules/office_jukebox.js?v=33.2"></script>
+  <script src="modules/pizza_kitchen.js?v=33.2"></script>
+  <script src="modules/gallery_museum.js?v=33.2"></script>
+  <script src="modules/creative_forge_social.js?v=33.2"></script>
+  <script src="biz_workbench.js?v=33.2"></script>
+  <script src="hrbp_lighthouse.js?v=33.2"></script>
+  <script src="wardrobe_system.js?v=33.2"></script>
+  <script src="modules/oasis_ai_char_studio.js?v=33.2"></script>
+  <script src="modules/oasis_backpack_and_pets_ui.js?v=33.2"></script>
+  <script src="rpg_dialogue.js?v=33.2"></script>
+  <script src="modules/daily_checkin_mvp.js?v=33.2"></script>
+  <script src="modules/visual_guide_carousel.js?v=33.2"></script>
+  <script src="modules/courtyard_moments.js?v=33.2"></script>
+  <script src="modules/cameo_ult_vfx_52.js?v=33.2"></script>
+  <script src="modules/courtyard_cameos.js?v=33.2"></script>
+  <script src="modules/oasis_bgm_engine.js?v=33.2"></script>
+  <script src="scene_engine.js?v=33.2"></script>
   <!-- v33.1 Clean Modular Feature Layer (`window.OasisModules.*`) -->
-  <script src="modules/world_pathfinder.js?v=33.1"></script>
-  <script src="modules/storybook_renderer.js?v=33.1"></script>
-  <script src="modules/garden_loot_trophies.js?v=33.1"></script>
-  <script src="modules/pet_garden_ai.js?v=33.1"></script>
-  <script src="modules/cozy_onboarding.js?v=33.1"></script>
-  <script src="modules/office_zones.js?v=33.1"></script>
-  <script src="modules/live_coop_sync.js?v=33.1"></script>
-  <script src="modules/module_registry.js?v=33.1"></script>
+  <script src="modules/world_pathfinder.js?v=33.2"></script>
+  <script src="modules/storybook_renderer.js?v=33.2"></script>
+  <script src="modules/garden_loot_trophies.js?v=33.2"></script>
+  <script src="modules/pet_garden_ai.js?v=33.2"></script>
+  <script src="modules/cozy_onboarding.js?v=33.2"></script>
+  <script src="modules/office_zones.js?v=33.2"></script>
+  <script src="modules/live_coop_sync.js?v=33.2"></script>
+  <script src="modules/module_registry.js?v=33.2"></script>
 
   <!-- v25.0 6-Map Star-Hub Shell, Opening 3-Role Onboarding, Live Friends & Instant Wardrobe Controller -->
   <script>
@@ -1195,7 +1195,7 @@
         const st = DS ? DS.state : null;
         let outfitName = '绿洲萌熊蓝连帽卫衣';
         let outfitCode = '#001';
-        let unlockedCount = 68;
+        let unlockedCount = 4;
         let totalCount = 108;
         let themeName = '';
         let canClaimTheme = false;
@@ -1813,10 +1813,10 @@
             return DS.getCountryWings();
           }
           return [
-            { id: 'cn', zone: 1, flag: '🇨🇳', mapBg: 'maps/map_studio_cn.webp?v=33.1', fallbackBg: 'maps/map_studio.webp?v=33.1', capacity: 80, accent: '#D97706', nameI18n: { zh: '中国工区 · 新中式竹韵', en: 'China Hub · Neo-Bamboo', ja: '中国オフィス・新中式竹韻' }, shortI18n: { zh: '中国工区', en: 'China Hub', ja: '中国工区' }, descI18n: { zh: '80+ 工位超大空间 · 青瓷竹林采光中庭', en: '80+ seats · Sunlit bamboo & celadon atrium', ja: '80席以上・竹林と青磁の陽光アトリウム' } },
-            { id: 'us', zone: 2, flag: '🇺🇸', mapBg: 'maps/map_studio_us.webp?v=33.1', fallbackBg: 'maps/map_studio_wing2.webp?v=33.1', capacity: 80, accent: '#B91C1C', nameI18n: { zh: '美国工区 · 硅谷红砖工业', en: 'US Hub · Silicon Brick Loft', ja: '米国オフィス・赤レンガロフト' }, shortI18n: { zh: '美国工区', en: 'US Hub', ja: '米国工区' }, descI18n: { zh: '80+ 工位超大空间 · 加州阳光拱窗红砖阁楼', en: '80+ seats · Sunlit California red-brick loft', ja: '80席以上・カリフォルニア陽光赤レンガ空間' } },
-            { id: 'sg', zone: 3, flag: '🇸🇬', mapBg: 'maps/map_studio_sg.webp?v=33.1', fallbackBg: 'maps/map_studio_wing3.webp?v=33.1', capacity: 80, accent: '#0D9488', nameI18n: { zh: '新加坡工区 · 热带花园露台', en: 'Singapore Hub · Sky Garden', ja: 'シンガポール・熱帯スカイガーデン' }, shortI18n: { zh: '新加坡工区', en: 'SG Hub', ja: 'SG工区' }, descI18n: { zh: '80+ 工位超大空间 · 棕榈绿植与翡翠水景中庭', en: '80+ seats · Tropical palms & turquoise water court', ja: '80席以上・熱帯ヤシと翡翠水景の空中庭園' } },
-            { id: 'jp', zone: 4, flag: '🇯🇵', mapBg: 'maps/map_studio_jp.webp?v=33.1', fallbackBg: 'maps/map_studio_wing4.webp?v=33.1', capacity: 80, accent: '#DB2777', nameI18n: { zh: '日本工区 · 侘寂原木樱庭', en: 'Japan Hub · Sakura Hinoki', ja: '日本オフィス・侘び寂び桜庭' }, shortI18n: { zh: '日本工区', en: 'Japan Hub', ja: '日本工区' }, descI18n: { zh: '80+ 工位超大空间 · 桧木障子与樱花枯山水庭院', en: '80+ seats · Hinoki wood, shoji & sakura courtyard', ja: '80席以上・檜と障子・桜の枯山水コート' } },
+            { id: 'cn', zone: 1, flag: '🇨🇳', mapBg: 'maps/map_studio_cn.webp?v=33.2', fallbackBg: 'maps/map_studio.webp?v=33.2', capacity: 80, accent: '#D97706', nameI18n: { zh: '中国工区 · 新中式竹韵', en: 'China Hub · Neo-Bamboo', ja: '中国オフィス・新中式竹韻' }, shortI18n: { zh: '中国工区', en: 'China Hub', ja: '中国工区' }, descI18n: { zh: '80+ 工位超大空间 · 青瓷竹林采光中庭', en: '80+ seats · Sunlit bamboo & celadon atrium', ja: '80席以上・竹林と青磁の陽光アトリウム' } },
+            { id: 'us', zone: 2, flag: '🇺🇸', mapBg: 'maps/map_studio_us.webp?v=33.2', fallbackBg: 'maps/map_studio_wing2.webp?v=33.2', capacity: 80, accent: '#B91C1C', nameI18n: { zh: '美国工区 · 硅谷红砖工业', en: 'US Hub · Silicon Brick Loft', ja: '米国オフィス・赤レンガロフト' }, shortI18n: { zh: '美国工区', en: 'US Hub', ja: '米国工区' }, descI18n: { zh: '80+ 工位超大空间 · 加州阳光拱窗红砖阁楼', en: '80+ seats · Sunlit California red-brick loft', ja: '80席以上・カリフォルニア陽光赤レンガ空間' } },
+            { id: 'sg', zone: 3, flag: '🇸🇬', mapBg: 'maps/map_studio_sg.webp?v=33.2', fallbackBg: 'maps/map_studio_wing3.webp?v=33.2', capacity: 80, accent: '#0D9488', nameI18n: { zh: '新加坡工区 · 热带花园露台', en: 'Singapore Hub · Sky Garden', ja: 'シンガポール・熱帯スカイガーデン' }, shortI18n: { zh: '新加坡工区', en: 'SG Hub', ja: 'SG工区' }, descI18n: { zh: '80+ 工位超大空间 · 棕榈绿植与翡翠水景中庭', en: '80+ seats · Tropical palms & turquoise water court', ja: '80席以上・熱帯ヤシと翡翠水景の空中庭園' } },
+            { id: 'jp', zone: 4, flag: '🇯🇵', mapBg: 'maps/map_studio_jp.webp?v=33.2', fallbackBg: 'maps/map_studio_wing4.webp?v=33.2', capacity: 80, accent: '#DB2777', nameI18n: { zh: '日本工区 · 侘寂原木樱庭', en: 'Japan Hub · Sakura Hinoki', ja: '日本オフィス・侘び寂び桜庭' }, shortI18n: { zh: '日本工区', en: 'Japan Hub', ja: '日本工区' }, descI18n: { zh: '80+ 工位超大空间 · 桧木障子与樱花枯山水庭院', en: '80+ seats · Hinoki wood, shoji & sakura courtyard', ja: '80席以上・檜と障子・桜の枯山水コート' } },
           ];
         }
 

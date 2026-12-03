@@ -8,7 +8,8 @@
   'use strict';
 
   const WARDROBE_CACHE_KEY = 'DIORAMA_WARDROBE_V4';
-  const DEFAULT_UNLOCKED_COUNT = 68;
+  const EARNED_OUTFITS_LS_KEY = 'oasis_earned_outfits_v1';
+  const DEFAULT_UNLOCKED_COUNT = 4;
   const DAILY_THEME_BONUS = 25;
 
   function esc(str) {
@@ -772,6 +773,78 @@
     return list;
   }
 
+  function loadEarnedOutfitsSet() {
+    const set = new Set();
+    try {
+      const ls = typeof localStorage !== 'undefined' ? localStorage : null;
+      if (ls && typeof ls.getItem === 'function') {
+        const raw = ls.getItem(EARNED_OUTFITS_LS_KEY);
+        if (raw && typeof raw === 'string') {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(id => {
+              if (typeof id === 'string' || typeof id === 'number') {
+                const cid = normalizeOutfitId(id);
+                if (OUTFIT_BY_ID.has(cid)) set.add(cid);
+              }
+            });
+          }
+        }
+      }
+    } catch (_) {}
+    return set;
+  }
+
+  function recordEarnedOutfitId(anyId) {
+    if (!anyId) return false;
+    const cid = normalizeOutfitId(anyId);
+    if (!OUTFIT_BY_ID.has(cid)) return false;
+    const num = parseInt(cid.slice(7), 10) || 0;
+    if (num <= DEFAULT_UNLOCKED_COUNT) return false;
+    const ds = getDS();
+    if (ds && typeof ds.recordEarnedOutfitId === 'function') {
+      try { ds.recordEarnedOutfitId(cid); } catch (_) {}
+    }
+    try {
+      const ls = typeof localStorage !== 'undefined' ? localStorage : null;
+      if (ls && typeof ls.setItem === 'function') {
+        const earned = loadEarnedOutfitsSet();
+        if (!earned.has(cid)) {
+          earned.add(cid);
+          ls.setItem(EARNED_OUTFITS_LS_KEY, JSON.stringify(Array.from(earned)));
+        }
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  function sanitizeWardrobeUnlockedList(rawCandidates, equippedId) {
+    const allowed = new Set(buildDefaultUnlockedList());
+    const earnedSet = loadEarnedOutfitsSet();
+    earnedSet.forEach(cid => allowed.add(cid));
+    const eqCid = normalizeOutfitId(equippedId || 'outfit_001');
+    const eqNum = parseInt(eqCid.slice(7), 10) || 1;
+    if (Array.isArray(rawCandidates)) {
+      rawCandidates.forEach(id => {
+        if (typeof id !== 'string' && typeof id !== 'number') return;
+        const cid = normalizeOutfitId(id);
+        if (!OUTFIT_BY_ID.has(cid)) return;
+        const n = parseInt(cid.slice(7), 10) || 0;
+        if (n >= 1 && n <= DEFAULT_UNLOCKED_COUNT) {
+          allowed.add(cid);
+        } else if (earnedSet.has(cid)) {
+          allowed.add(cid);
+        } else if (cid === eqCid && eqNum >= 1 && eqNum <= 68) {
+          allowed.add(cid);
+        }
+      });
+    }
+    if (eqNum >= 1 && eqNum <= 68 && OUTFIT_BY_ID.has(eqCid)) {
+      allowed.add(eqCid);
+    }
+    return Array.from(allowed).slice(0, OUTFIT_CATALOG.length);
+  }
+
   function loadStoredWardrobe() {
     let raw = null;
     try {
@@ -830,6 +903,7 @@
     if (
       w &&
       w._v13Ready === ymd &&
+      w._v332Sanitized === ymd &&
       Array.isArray(w.unlockedOutfits) &&
       w.unlockedOutfits.length >= DEFAULT_UNLOCKED_COUNT &&
       Array.isArray(w.favoriteIds) &&
@@ -873,23 +947,21 @@
     initObj.equippedOutfitId = normalizeOutfitId(typeof initObj.equippedOutfitId === 'string' || typeof initObj.equippedOutfitId === 'number' ? initObj.equippedOutfitId : 'outfit_001');
     initObj.mode = initObj.mode === 'custom' ? 'custom' : 'set';
 
-    const mergedSet = new Set(buildDefaultUnlockedList());
+    const rawUnlockedPool = [];
     if (Array.isArray(initObj.unlockedOutfits)) {
-      initObj.unlockedOutfits.forEach(id => {
-        if (typeof id === 'string' || typeof id === 'number') {
-          const cid = normalizeOutfitId(id);
-          if (OUTFIT_BY_ID.has(cid)) mergedSet.add(cid);
-        }
-      });
+      rawUnlockedPool.push(...initObj.unlockedOutfits);
     } else if (isPlainObj(initObj.unlockedOutfits)) {
       Object.keys(initObj.unlockedOutfits).forEach(id => {
-        if (initObj.unlockedOutfits[id]) {
-          const cid = normalizeOutfitId(id);
-          if (OUTFIT_BY_ID.has(cid)) mergedSet.add(cid);
-        }
+        if (initObj.unlockedOutfits[id]) rawUnlockedPool.push(id);
       });
     }
-    initObj.unlockedOutfits = Array.from(mergedSet).slice(0, OUTFIT_CATALOG.length);
+    if (stored && Array.isArray(stored.unlockedOutfits)) {
+      rawUnlockedPool.push(...stored.unlockedOutfits);
+    }
+    initObj.unlockedOutfits = sanitizeWardrobeUnlockedList(rawUnlockedPool, initObj.equippedOutfitId);
+    if (!initObj.unlockedOutfits.includes(initObj.equippedOutfitId)) {
+      initObj.equippedOutfitId = 'outfit_001';
+    }
 
     const rawCp = isPlainObj(initObj.customParts) ? initObj.customParts : (isPlainObj(initObj.customCombo) ? initObj.customCombo : {});
     initObj.customParts = {
@@ -984,12 +1056,19 @@
     initObj._v11Ready = ymd;
     initObj._v12Ready = ymd;
     initObj._v13Ready = ymd;
+    initObj._v332Sanitized = ymd;
 
     if (backing) {
       backing.wardrobe = initObj;
     } else {
       localFallbackWardrobe = initObj;
     }
+    try {
+      const ls = typeof localStorage !== 'undefined' ? localStorage : null;
+      if (ls && typeof ls.setItem === 'function' && stored) {
+        ls.setItem(WARDROBE_CACHE_KEY, JSON.stringify(initObj));
+      }
+    } catch (_) {}
     return initObj;
   }
 
@@ -1172,8 +1251,13 @@
     const w = ensureWardrobeState();
     const cid = normalizeOutfitId(outfitId);
     const outfit = getOutfitById(cid);
+    recordEarnedOutfitId(cid);
     if (!w.unlockedOutfits.includes(cid)) {
       w.unlockedOutfits.push(cid);
+    }
+    const ds = getDS();
+    if (ds && ds.raw && ds.raw.wardrobe && Array.isArray(ds.raw.wardrobe.unlockedOutfits) && !ds.raw.wardrobe.unlockedOutfits.includes(cid)) {
+      ds.raw.wardrobe.unlockedOutfits.push(cid);
     }
     saveStoredWardrobe(w);
     emitWardrobeEvents('wardrobe:unlocked', { outfitId: cid, outfit, source: opts.source || 'unlock' });
@@ -1285,6 +1369,9 @@
   function grantGachaExclusiveOutfit(preferredId) {
     const w = ensureWardrobeState();
     const prefNorm = preferredId ? normalizeOutfitId(preferredId) : '';
+    if (prefNorm) {
+      recordEarnedOutfitId(prefNorm);
+    }
     if (prefNorm && !w.unlockedOutfits.includes(prefNorm)) {
       const target = getOutfitById(prefNorm);
       if (target) {
@@ -4600,22 +4687,44 @@
   }
 
   const DEFAULT_AVATAR_SPECIES_LIST = Object.freeze([
-    Object.freeze({ id: 'otter',       icon: '🦦', name: '小水獭',     label: '🦦 小水獭' }),
-    Object.freeze({ id: 'capybara',    icon: '🦫', name: '卡皮巴拉',   label: '🦫 卡皮巴拉' }),
-    Object.freeze({ id: 'shiba',       icon: '🐕', name: '元气柴犬',   label: '🐕 元气柴犬' }),
-    Object.freeze({ id: 'redpanda',    icon: '🦊', name: '小熊猫',     label: '🦊 小熊猫' }),
-    Object.freeze({ id: 'cat',         icon: '🐱', name: '奶糖三花猫', label: '🐱 奶糖三花猫' }),
-    Object.freeze({ id: 'bunny',       icon: '🐰', name: '粉耳兔',     label: '🐰 粉耳兔' }),
-    Object.freeze({ id: 'corgi',       icon: '🐶', name: '短腿柯基',   label: '🐶 短腿柯基' }),
-    Object.freeze({ id: 'goose',       icon: '🦢', name: '大白鹅',     label: '🦢 大白鹅' }),
-    Object.freeze({ id: 'nailong',     icon: '🐲', name: '软萌小奶龙', label: '🐲 软萌小奶龙' }),
-    Object.freeze({ id: 'cloudspirit', icon: '☁️', name: '棉花糖云团', label: '☁️ 棉花糖云团' }),
+    Object.freeze({ id: 'otter',       icon: '🦦', name: '小水獭',       label: '🦦 小水獭' }),
+    Object.freeze({ id: 'capybara',    icon: '🦫', name: '卡皮巴拉',     label: '🦫 卡皮巴拉' }),
+    Object.freeze({ id: 'fox',         icon: '🦊', name: '青丘灵狐',     label: '🦊 青丘灵狐' }),
+    Object.freeze({ id: 'rat',         icon: '🐭', name: '生肖·机灵鼠',  label: '🐭 生肖·机灵鼠' }),
+    Object.freeze({ id: 'ox',          icon: '🐮', name: '生肖·奶香牛',  label: '🐮 生肖·奶香牛' }),
+    Object.freeze({ id: 'tiger',       icon: '🐯', name: '生肖·威风虎',  label: '🐯 生肖·威风虎' }),
+    Object.freeze({ id: 'bunny',       icon: '🐰', name: '生肖·玉兔',    label: '🐰 生肖·玉兔' }),
+    Object.freeze({ id: 'dragon',      icon: '🐲', name: '生肖·碧海龙',  label: '🐲 生肖·碧海龙' }),
+    Object.freeze({ id: 'snake',       icon: '🐍', name: '生肖·白素蛇',  label: '🐍 生肖·白素蛇' }),
+    Object.freeze({ id: 'horse',       icon: '🐴', name: '生肖·追风马',  label: '🐴 生肖·追风马' }),
+    Object.freeze({ id: 'goat',        icon: '🐑', name: '生肖·云朵羊',  label: '🐑 生肖·云朵羊' }),
+    Object.freeze({ id: 'monkey',      icon: '🐵', name: '生肖·齐天猴',  label: '🐵 生肖·齐天猴' }),
+    Object.freeze({ id: 'rooster',     icon: '🐔', name: '生肖·晨曦鸡',  label: '🐔 生肖·晨曦鸡' }),
+    Object.freeze({ id: 'shiba',       icon: '🐕', name: '生肖·元气柴犬', label: '🐕 生肖·元气柴犬' }),
+    Object.freeze({ id: 'pig',         icon: '🐷', name: '生肖·福气猪',  label: '🐷 生肖·福气猪' }),
+    Object.freeze({ id: 'redpanda',    icon: '🐾', name: '小熊猫',       label: '🐾 小熊猫' }),
+    Object.freeze({ id: 'cat',         icon: '🐱', name: '奶糖三花猫',   label: '🐱 奶糖三花猫' }),
+    Object.freeze({ id: 'corgi',       icon: '🐶', name: '短腿柯基',     label: '🐶 短腿柯基' }),
+    Object.freeze({ id: 'goose',       icon: '🦢', name: '大白鹅',       label: '🦢 大白鹅' }),
+    Object.freeze({ id: 'nailong',     icon: '🦕', name: '软萌小奶龙',   label: '🦕 软萌小奶龙' }),
+    Object.freeze({ id: 'cloudspirit', icon: '☁️', name: '棉花糖云团',   label: '☁️ 棉花糖云团' }),
   ]);
 
   const SPECIES_FUR_PALETTE = Object.freeze({
     otter:       { main: '#8c5e3c', shade: '#6f472b', muzzle: '#f5dec3', ear: '#6f472b', innerEar: '#f9a8d4', nose: '#3b2314' },
     capybara:    { main: '#a16207', shade: '#713f12', muzzle: '#e7d5c4', ear: '#713f12', innerEar: '#fcd34d', nose: '#3b2314' },
+    fox:         { main: '#f97316', shade: '#c2410c', muzzle: '#fffbeb', ear: '#ea580c', innerEar: '#fef3c7', nose: '#291d16' },
+    rat:         { main: '#94a3b8', shade: '#64748b', muzzle: '#f8fafc', ear: '#94a3b8', innerEar: '#fda4af', nose: '#f472b6' },
+    ox:          { main: '#fffbeb', shade: '#fde68a', muzzle: '#fda4af', ear: '#f59e0b', innerEar: '#fda4af', nose: '#881337' },
+    tiger:       { main: '#fb923c', shade: '#ea580c', muzzle: '#fff7ed', ear: '#ea580c', innerEar: '#fed7aa', nose: '#291d16' },
+    dragon:      { main: '#38bdf8', shade: '#0284c7', muzzle: '#e0f2fe', ear: '#f59e0b', innerEar: '#bae6fd', nose: '#0369a1' },
+    snake:       { main: '#a7f3d0', shade: '#34d399', muzzle: '#ecfdf5', ear: '#facc15', innerEar: '#d1fae5', nose: '#065f46' },
+    horse:       { main: '#b45309', shade: '#78350f', muzzle: '#fef3c7', ear: '#78350f', innerEar: '#fde68a', nose: '#292524' },
+    goat:        { main: '#fffbeb', shade: '#e7e5e4', muzzle: '#ffffff', ear: '#d97706', innerEar: '#fbcfe8', nose: '#78350f' },
+    monkey:      { main: '#92400e', shade: '#78350f', muzzle: '#fde68a', ear: '#92400e', innerEar: '#fdba74', nose: '#451a03' },
+    rooster:     { main: '#fde047', shade: '#eab308', muzzle: '#fef9c3', ear: '#ef4444', innerEar: '#dc2626', nose: '#f97316' },
     shiba:       { main: '#d97706', shade: '#b45309', muzzle: '#fef3c7', ear: '#b45309', innerEar: '#fde68a', nose: '#291d16' },
+    pig:         { main: '#fbcfe8', shade: '#f472b6', muzzle: '#fda4af', ear: '#f472b6', innerEar: '#ec4899', nose: '#be185d' },
     redpanda:    { main: '#c2410c', shade: '#7c2d12', muzzle: '#ffedd5', ear: '#431407', innerEar: '#fed7aa', nose: '#291d16' },
     cat:         { main: '#f8fafc', shade: '#e2e8f0', muzzle: '#fffbeb', ear: '#fb923c', innerEar: '#fbcfe8', nose: '#ec4899' },
     bunny:       { main: '#fff7ed', shade: '#fed7aa', muzzle: '#ffffff', ear: '#fbcfe8', innerEar: '#f472b6', nose: '#f472b6' },
@@ -4631,11 +4740,22 @@
     const raw = String(rawStr || '').trim().toLowerCase();
     if (!raw) return '';
     if (SPECIES_FUR_PALETTE[raw]) return raw;
+    if (raw.includes('fox') || raw.includes('狐')) return 'fox';
+    if (raw.includes('rat') || raw.includes('mouse') || raw.includes('鼠')) return 'rat';
+    if (raw.includes('ox') || raw.includes('cow') || raw.includes('牛')) return 'ox';
+    if (raw.includes('tiger') || raw.includes('虎')) return 'tiger';
+    if (raw.includes('nailong') || raw.includes('奶龙') || raw.includes('dino')) return 'nailong';
+    if (raw.includes('dragon') || raw.includes('青龙') || raw.includes('辰龙')) return 'dragon';
+    if (raw.includes('snake') || raw.includes('蛇')) return 'snake';
+    if (raw.includes('horse') || raw.includes('马')) return 'horse';
+    if (raw.includes('goat') || raw.includes('sheep') || raw.includes('羊')) return 'goat';
+    if (raw.includes('monkey') || raw.includes('猴')) return 'monkey';
+    if (raw.includes('rooster') || raw.includes('chick') || raw.includes('鸡')) return 'rooster';
+    if (raw.includes('pig') || raw.includes('猪')) return 'pig';
     if (raw.includes('corgi') || raw.includes('柯')) return 'corgi';
-    if (raw.includes('shiba') || raw.includes('柴')) return 'shiba';
+    if (raw.includes('shiba') || raw.includes('柴') || raw.includes('犬')) return 'shiba';
     if (raw.includes('goose') || raw.includes('鹅') || raw.includes('duck')) return 'goose';
-    if (raw.includes('nailong') || raw.includes('奶龙') || raw.includes('dragon') || raw.includes('dino')) return 'nailong';
-    if (raw.includes('cloud') || raw.includes('云') || raw.includes('棉花糖')) return 'cloudspirit';
+    if (raw.includes('cloud') || raw.includes('棉花糖')) return 'cloudspirit';
     if (raw.includes('cat') || raw.includes('猫')) return 'cat';
     if (raw.includes('panda') || raw.includes('熊')) return 'redpanda';
     if (raw.includes('capy') || raw.includes('豚') || raw.includes('巴拉')) return 'capybara';
