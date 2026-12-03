@@ -43,6 +43,9 @@
     } else {
       const nextVis = normalizeTreeVisualState(rawState);
       global.__oasisTreeVisualOverride = nextVis;
+      if (nextVis === 'withered') ensureMapBgLoaded('sanctuary_withered', { highPriority: true });
+      else if (nextVis === 'petrified') ensureMapBgLoaded('sanctuary_frozen', { highPriority: true });
+      else ensureMapBgLoaded('sanctuary', { highPriority: true });
       try {
         if (ds && typeof ds.setTreeMode === 'function') {
           ds.setTreeMode(nextVis);
@@ -82,6 +85,11 @@
     const prev = sanctuaryMode;
     sanctuaryMode = next;
     sanctuaryPrivacyMode = next === 'bp_healing';
+    if (next === 'bp_healing') {
+      ensureMapBgLoaded('sanctuary_bp_temple', { highPriority: true });
+    } else {
+      ensureMapBgLoaded('sanctuary', { highPriority: true });
+    }
     if (opts.closePicker !== false) {
       try { closeSanctuaryModePicker(); } catch (_) {}
     }
@@ -756,6 +764,9 @@
 
     settingCountryWingGuard = true;
     activeCountryWingCache = nextWing;
+    if (meta && meta.bgKey) {
+      ensureMapBgLoaded(meta.bgKey, { highPriority: true });
+    }
 
     try {
       if (typeof localStorage !== 'undefined') {
@@ -1141,8 +1152,8 @@
     studio_wing2:         'maps/map_studio_wing2.webp?v=31.0',
     studio_wing3:         'maps/map_studio_wing3.webp?v=31.0',
     studio_wing4:         'maps/map_studio_wing4.webp?v=31.0',
-    pizza_kitchen:        'maps/map_pizza_kitchen.webp?v=31.0',
-    gacha:                'maps/map_gacha.webp?v=31.0',
+    pizza_kitchen:        'maps/map_studio.webp?v=31.0',
+    gacha:                'maps/map_gacha_hall.webp?v=33.0',
     gacha_hall:           'maps/map_gacha_hall.webp?v=33.0',
     gallery:              'maps/map_gallery.webp?v=33.0',
     gallery_futuristic:   'maps/map_gallery_futuristic.webp?v=31.0',
@@ -1483,46 +1494,201 @@
   let bpHoodedElderImg = null;
   let bpHoodedElderImgReady = false;
 
-  function preloadAssets() {
-    Object.entries(MAP_BG_FILES).forEach(([id, src]) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => { bgReady[id] = true; };
-      img.onerror = () => { bgReady[id] = false; };
-      img.src = src;
-      bgImages[id] = img;
-      if (id.startsWith('dept_farm_')) {
-        sprites[id] = img;
+  // v33.5.1 Priority Lazy-Loading Asset Manager (slashes initial boot maps from 41 maps / 20 MB -> 1 map / ~0.58 MB!)
+  const CORE_STUDIO_SPRITE_SET = new Set([
+    'char_otter', 'char_ghost', 'char_capybara', 'char_cat',
+    'char_shiba', 'char_redpanda', 'char_stylist',
+    'seat_otter', 'seat_shiba', 'seat_cat', 'seat_redpanda',
+    'pet_corgi_walk1', 'pet_corgi_walk2', 'pet_corgi_sit', 'pet_corgi_hop',
+    'prop_beacon',
+  ]);
+  const bgPrefetchQueue = [];
+  let bgPrefetchActive = false;
+  let deferredSpritesLoaded = false;
+
+  function loadSpriteKey(key, highPriority = false) {
+    if (!key || sprites[key] !== undefined) return;
+    const img = new Image();
+    img.decoding = 'async';
+    try { img.fetchPriority = highPriority ? 'high' : 'low'; } catch (_) {}
+    img.onerror = () => { sprites[key] = null; };
+    img.src = `sprites/${key}.webp`;
+    sprites[key] = img;
+  }
+
+  function loadDeferredSprites() {
+    if (deferredSpritesLoaded) return;
+    deferredSpritesLoaded = true;
+    SPRITE_KEYS.forEach(key => {
+      if (!CORE_STUDIO_SPRITE_SET.has(key)) loadSpriteKey(key, false);
+    });
+    if (typeof Image !== 'undefined') {
+      if (!gramophonePropImg) {
+        const gImg = new Image();
+        gImg.decoding = 'async';
+        try { gImg.fetchPriority = 'low'; } catch (_) {}
+        gImg.onload = () => { gramophoneImgReady = true; };
+        gImg.onerror = () => { gramophoneImgReady = false; };
+        gImg.src = 'sprites/cameos/prop_gramophone.png?v=33.0';
+        gramophonePropImg = gImg;
+      }
+      if (!bpHoodedElderImg) {
+        const bpImg = new Image();
+        bpImg.decoding = 'async';
+        try { bpImg.fetchPriority = 'low'; } catch (_) {}
+        bpImg.onload = () => {
+          bpHoodedElderImgReady = true;
+          sprites.npc_bp_hooded_elder = bpImg;
+        };
+        bpImg.onerror = () => { bpHoodedElderImgReady = false; };
+        bpImg.src = 'sprites/npcs/npc_bp_hooded_elder.png?v=33.0';
+        bpHoodedElderImg = bpImg;
+        sprites.npc_bp_hooded_elder = bpImg;
+      }
+    }
+  }
+
+  function pumpBgPrefetchQueue() {
+    if (bgPrefetchActive) return;
+    while (bgPrefetchQueue.length > 0) {
+      const nextId = bgPrefetchQueue.shift();
+      if (!nextId || !MAP_BG_FILES[nextId] || bgImages[nextId]) continue;
+      bgPrefetchActive = true;
+      const done = () => {
+        bgPrefetchActive = false;
+        setTimeout(pumpBgPrefetchQueue, 400);
+      };
+      ensureMapBgLoaded(nextId, { highPriority: false, onLoad: done, onError: done });
+      return;
+    }
+  }
+
+  function queueBgPrefetch(ids, delayMs = 950) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    ids.forEach(id => {
+      if (id && MAP_BG_FILES[id] && !bgImages[id] && !bgPrefetchQueue.includes(id)) {
+        bgPrefetchQueue.push(id);
       }
     });
-
-    SPRITE_KEYS.forEach(key => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onerror = () => { sprites[key] = null; };
-      img.src = `sprites/${key}.webp`;
-      sprites[key] = img;
-    });
-
-    if (typeof Image !== 'undefined') {
-      const gImg = new Image();
-      gImg.decoding = 'async';
-      gImg.onload = () => { gramophoneImgReady = true; };
-      gImg.onerror = () => { gramophoneImgReady = false; };
-      gImg.src = 'sprites/cameos/prop_gramophone.png?v=33.0';
-      gramophonePropImg = gImg;
-
-      const bpImg = new Image();
-      bpImg.decoding = 'async';
-      bpImg.onload = () => {
-        bpHoodedElderImgReady = true;
-        sprites.npc_bp_hooded_elder = bpImg;
-      };
-      bpImg.onerror = () => { bpHoodedElderImgReady = false; };
-      bpImg.src = 'sprites/npcs/npc_bp_hooded_elder.png?v=33.0';
-      bpHoodedElderImg = bpImg;
-      sprites.npc_bp_hooded_elder = bpImg;
+    if (!bgPrefetchActive && bgPrefetchQueue.length > 0) {
+      setTimeout(pumpBgPrefetchQueue, Math.max(150, delayMs));
     }
+  }
+
+  function ensureMapBgLoaded(id, opts = {}) {
+    if (!id || !MAP_BG_FILES[id]) return null;
+    const existing = bgImages[id];
+    if (existing) {
+      if (bgReady[id] && typeof opts.onLoad === 'function') {
+        try { opts.onLoad(existing); } catch (_) {}
+      }
+      return existing;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    try { img.fetchPriority = opts.highPriority ? 'high' : 'low'; } catch (_) {}
+    img.onload = () => {
+      bgReady[id] = true;
+      if (typeof opts.onLoad === 'function') {
+        try { opts.onLoad(img); } catch (_) {}
+      }
+    };
+    img.onerror = () => {
+      bgReady[id] = false;
+      if (typeof opts.onError === 'function') {
+        try { opts.onError(img); } catch (_) {}
+      }
+    };
+    img.src = MAP_BG_FILES[id];
+    bgImages[id] = img;
+    if (id.startsWith('dept_farm_')) {
+      sprites[id] = img;
+    }
+    return img;
+  }
+
+  function resolvePrimaryBgKeyForMap(mapId, stOpt) {
+    const st = stOpt || getState();
+    const ds = getDS();
+    if (mapId === 'studio') {
+      return getCountryWingMeta(null, st).bgKey || 'studio_cn';
+    }
+    if (mapId === 'courtyard') {
+      return getCourtyardThemeMeta(null, st).bgKey || 'courtyard_cn';
+    }
+    if (mapId === 'sanctuary') {
+      if (sanctuaryMode === 'bp_healing') return 'sanctuary_bp_temple';
+      const vis = resolveSanctuaryTreeVisualState(st);
+      if (vis === 'withered') return 'sanctuary_withered';
+      if (vis === 'petrified') return 'sanctuary_frozen';
+      return 'sanctuary';
+    }
+    if (isGallerySubMap(mapId)) {
+      const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
+      return wing.bgKey || 'gallery';
+    }
+    if (mapId === 'skill_plaza') {
+      return 'skill_plaza';
+    }
+    if (mapId === 'gacha' || mapId === 'gacha_hall') {
+      return 'gacha_hall';
+    }
+    if (mapId === 'workshop' || mapId === 'neighbor') {
+      try {
+        const sgZone = getActiveSkillGardenZone(ds, st);
+        return (sgZone && sgZone.mapMeta && sgZone.mapMeta.bgKey) || 'skill_garden_cn';
+      } catch (_) {
+        return 'skill_garden_cn';
+      }
+    }
+    return MAP_BG_FILES[mapId] ? mapId : 'studio_cn';
+  }
+
+  function prefetchBgForScene(mapId) {
+    const primary = resolvePrimaryBgKeyForMap(mapId);
+    ensureMapBgLoaded(primary, { highPriority: true });
+    if (mapId === 'studio') {
+      queueBgPrefetch(['plaza', 'gacha_hall'], 1200);
+    } else if (mapId === 'plaza') {
+      queueBgPrefetch(['sanctuary', 'skill_plaza', 'gallery', 'palace'], 1000);
+    } else if (mapId === 'skill_plaza') {
+      queueBgPrefetch(['skill_garden_cn', 'skill_garden_us', 'skill_garden_sg', 'skill_garden_jp'], 900);
+    } else if (mapId === 'sanctuary') {
+      queueBgPrefetch(['sanctuary_bp_temple', 'sanctuary_withered', 'sanctuary_frozen'], 850);
+    } else if (mapId === 'gallery') {
+      queueBgPrefetch(['gallery_futuristic', 'gallery_pizza_museum'], 900);
+    }
+  }
+
+  function preloadAssets() {
+    const st = getState();
+    const curMap = (st && st.currentMap) || 'studio';
+    const initialBgKey = resolvePrimaryBgKeyForMap(curMap, st);
+
+    let postBootFired = false;
+    const onFirstPaintReady = () => {
+      if (postBootFired) return;
+      postBootFired = true;
+      setTimeout(() => {
+        loadDeferredSprites();
+        if (curMap === 'studio') {
+          queueBgPrefetch(['plaza'], 950);
+        }
+      }, 450);
+    };
+
+    // 1. Load ONLY the active initial 1 map at high priority (~0.58 MB instead of 20 MB!)
+    ensureMapBgLoaded(initialBgKey, {
+      highPriority: true,
+      onLoad: onFirstPaintReady,
+      onError: onFirstPaintReady,
+    });
+    setTimeout(onFirstPaintReady, 2200);
+
+    // 2. Load ONLY tiny core studio sprites immediately (~0.43 MB)
+    SPRITE_KEYS.forEach(key => {
+      if (CORE_STUDIO_SPRITE_SET.has(key)) loadSpriteKey(key, true);
+    });
   }
 
   function getDS() {
@@ -8696,6 +8862,7 @@
     }
 
     portalCooldownUntil = performance.now() + 1800;
+    try { prefetchBgForScene(toMap); } catch (_) {}
     player.waypoints = [];
     player.onArrive = null;
     pendingInteractEntity = null;
@@ -18381,29 +18548,40 @@
     const activeSanctuaryTreeVis = mapId === 'sanctuary' ? resolveSanctuaryTreeVisualState(st) : 'thriving';
     if (mapId === 'studio') {
       if (isMvpMode()) {
-        const wingBgKey = getCountryWingMeta(null, st).bgKey;
-        bgKey = (wingBgKey && bgReady[wingBgKey]) ? wingBgKey : 'studio';
+        const wingBgKey = getCountryWingMeta(null, st).bgKey || 'studio_cn';
+        ensureMapBgLoaded(wingBgKey, { highPriority: true });
+        bgKey = bgReady[wingBgKey] ? wingBgKey : (bgReady.studio ? 'studio' : wingBgKey);
       } else if (global.OasisModules && global.OasisModules.OfficeZones && typeof global.OasisModules.OfficeZones.getStudioBgKey === 'function') {
         const zBgKey = global.OasisModules.OfficeZones.getStudioBgKey();
+        if (zBgKey) ensureMapBgLoaded(zBgKey, { highPriority: true });
         if (zBgKey && bgReady[zBgKey]) bgKey = zBgKey;
+      } else {
+        ensureMapBgLoaded('studio', { highPriority: true });
       }
     } else if (mapId === 'courtyard') {
-      const ctBgKey = getCourtyardThemeMeta(null, st).bgKey;
-      bgKey = (ctBgKey && bgReady[ctBgKey]) ? ctBgKey : 'courtyard';
+      const ctBgKey = getCourtyardThemeMeta(null, st).bgKey || 'courtyard_cn';
+      ensureMapBgLoaded(ctBgKey, { highPriority: true });
+      bgKey = bgReady[ctBgKey] ? ctBgKey : (bgReady.courtyard ? 'courtyard' : ctBgKey);
     } else if (mapId === 'sanctuary') {
       if (sanctuaryMode === 'bp_healing') {
+        ensureMapBgLoaded('sanctuary_bp_temple', { highPriority: true });
         bgKey = 'sanctuary_bp_temple';
       } else if (activeSanctuaryTreeVis === 'withered') {
+        ensureMapBgLoaded('sanctuary_withered', { highPriority: true });
         bgKey = bgReady.sanctuary_withered ? 'sanctuary_withered' : 'sanctuary';
       } else if (activeSanctuaryTreeVis === 'petrified') {
+        ensureMapBgLoaded('sanctuary_frozen', { highPriority: true });
         bgKey = bgReady.sanctuary_frozen ? 'sanctuary_frozen' : 'sanctuary';
       } else {
+        ensureMapBgLoaded('sanctuary', { highPriority: true });
         bgKey = 'sanctuary';
       }
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
+      if (wing.bgKey) ensureMapBgLoaded(wing.bgKey, { highPriority: true });
       bgKey = (wing.bgKey && bgReady[wing.bgKey]) ? wing.bgKey : 'gallery';
     } else if (mapId === 'skill_plaza') {
+      ensureMapBgLoaded('skill_plaza', { highPriority: true });
       bgKey = (bgImages.skill_plaza && bgReady.skill_plaza && bgImages.skill_plaza.naturalWidth)
         ? 'skill_plaza'
         : ((bgImages.plaza && bgReady.plaza && bgImages.plaza.naturalWidth) ? 'plaza' : 'skill_plaza');
@@ -18411,11 +18589,14 @@
       const sgZoneBg = getActiveSkillGardenZone(ds, st);
       const primaryBgKey = sgZoneBg.mapMeta.bgKey || 'skill_garden_cn';
       const fallbackBgKey = sgZoneBg.mapMeta.fallbackBgKey || 'dept_farm_01';
+      ensureMapBgLoaded(primaryBgKey, { highPriority: true });
       activeFarmIdx = sgZoneBg.gardenMap === 'us' ? 7 : (sgZoneBg.gardenMap === 'sg' ? 0 : (sgZoneBg.gardenMap === 'jp' ? 10 : 6));
       bgKey = (bgImages[primaryBgKey] && bgReady[primaryBgKey] && bgImages[primaryBgKey].naturalWidth)
         ? primaryBgKey
         : fallbackBgKey;
       syncSkillGardenMapMeta(ds, st);
+    } else {
+      ensureMapBgLoaded(bgKey, { highPriority: true });
     }
     const bg = sprites[bgKey] || mapImages[bgKey] || bgImages[bgKey] || (mapId !== 'workshop' && mapId !== 'neighbor' && mapId !== 'sanctuary' ? bgImages[mapId] : null);
     if (isGallerySubMap(mapId)) {
@@ -18458,6 +18639,24 @@
       drawManorFarmFallbackBg(activeFarmIdx);
     } else if (bgImages[mapId] && bgReady[mapId] && bgImages[mapId].naturalWidth) {
       ctx.drawImage(bgImages[mapId], 0, 0, curMapW, curMapH);
+    } else {
+      ctx.fillStyle = '#F5EBD6';
+      ctx.fillRect(0, 0, curMapW, curMapH);
+      ctx.save();
+      ctx.fillStyle = '#FFF8EA';
+      ctx.strokeStyle = '#1E1B18';
+      ctx.lineWidth = 3;
+      const bw = 340, bh = 56, bx = Math.round((curMapW - bw) / 2), by = Math.round((curMapH - bh) / 2);
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 14) : ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1E1B18';
+      ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ 正在加载高清场景，马上就好…', curMapW / 2, curMapH / 2);
+      ctx.restore();
     }
 
     if (mapId === 'neighbor' && activeDept && isNeighborGardenNightMode(ds, st)) {

@@ -576,7 +576,7 @@
   <script src="modules/cameo_ult_vfx_52.js?v=33.2"></script>
   <script src="modules/courtyard_cameos.js?v=33.2"></script>
   <script src="modules/oasis_bgm_engine.js?v=33.3"></script>
-  <script src="scene_engine.js?v=33.5"></script>
+  <script src="scene_engine.js?v=33.5.1"></script>
   <script src="modules/world_pathfinder.js?v=33.2"></script>
   <script src="modules/storybook_renderer.js?v=33.2"></script>
   <script src="modules/pet_garden_ai.js?v=33.2"></script>
@@ -2252,7 +2252,7 @@
             return `
               <div class="cwp-card ${isAct ? 'is-active' : ''}" data-cwp-wing="${esc(w.id)}" style="border-top:5px solid ${esc(w.accent || '#1E1B18')}">
                 <div class="cwp-thumb-wrap">
-                  <img src="${esc(w.mapBg)}" alt="${esc(title)}" loading="eager" onerror="this.onerror=null;this.src='${esc(fbBg)}'">
+                  <img src="${esc(w.mapBg)}" alt="${esc(title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(fbBg)}'">
                   <div class="cwp-badges-overlay">
                     <span class="cwp-cap-badge">🪑 ${esc(seatsTxt)}</span>
                     <span class="cwp-online-badge"><i class="cwp-online-dot"></i> ${onlineCnt} ${esc(onlineUnit)}</span>
