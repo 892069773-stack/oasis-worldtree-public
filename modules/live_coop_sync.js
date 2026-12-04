@@ -3904,7 +3904,7 @@
       : `
         <div style="margin-bottom:9px">
           <div style="font-size:12px;font-weight:900;color:#166534;margin-bottom:5px">💌 待你审批的好友申请 (${incomingReqs.length})</div>
-          <div style="display:grid;gap:6px;max-height:135px;overflow-y:auto">
+          <div style="display:flex;flex-direction:column;gap:6px">
             ${incomingReqs.map(req => {
               const srid = safeAttrId(req.id || req.requestId);
               return `
@@ -4001,12 +4001,12 @@
 
         <div style="margin-bottom:9px">
           <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:5px">💛 我的联机真好友 (${myFriends.length})</div>
-          <div style="display:grid;gap:6px;max-height:155px;overflow-y:auto">${mutualRowsHtml}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">${mutualRowsHtml}</div>
         </div>
 
         <div>
           <div style="font-size:12px;font-weight:900;color:#0369A1;margin-bottom:5px">🟢 当前在线队友 · 发起好友申请 (${unaddedOnline.length})</div>
-          <div style="display:grid;gap:6px;max-height:155px;overflow-y:auto">${onlineStrangerRowsHtml}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">${onlineStrangerRowsHtml}</div>
         </div>
       </div>
     `;

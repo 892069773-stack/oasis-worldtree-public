@@ -36,7 +36,7 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=33.8">
+  <link rel="stylesheet" href="styles.css?v=33.8.3">
   <style>
     @keyframes oasisCurtainAutoFade {
       0%, 82% { opacity: 1; visibility: visible; }
@@ -189,16 +189,16 @@
   <section class="cwp-overlay" id="oasis-country-wing-modal" role="dialog" aria-modal="true" aria-label="自由切换四大国家主题超大工区" onclick="if(event.target === this && window.OasisCountryWingPicker) window.OasisCountryWingPicker.close()"></section>
 
   <!-- Tiny 2-Second Inline Nickname Popover (`✏️ 改我的昵称`, Zero window.prompt!) -->
-  <section class="nickname-popover" id="nickname-popover" role="dialog" aria-label="修改我的绿洲昵称"></section>
+  <section class="nickname-popover" id="nickname-popover" role="dialog" aria-label="修改我的绿洲昵称" onpointerdown="event.stopPropagation()"></section>
 
   <!-- Cozy Centered Popover Card for `📅 每日 5–10 分钟轻量三件套 + 心愿大奖双进度条` -->
-  <section class="daily-popover" id="daily-popover" aria-label="每日轻量三件套与兑奖进度浮层"></section>
+  <section class="daily-popover" id="daily-popover" aria-label="每日轻量三件套与兑奖进度浮层" onpointerdown="event.stopPropagation()"></section>
 
   <!-- Cozy Centered 2-Tab Popover Card for `💛 好友与 Pizza 自由组队看板` -->
-  <section class="friends-popover" id="friends-popover" aria-label="好友与 Pizza 自由组队看板"></section>
+  <section class="friends-popover" id="friends-popover" aria-label="好友与 Pizza 自由组队看板" onpointerdown="event.stopPropagation()"></section>
 
   <!-- Cozy Centered Popover Card for `🎒 随身百宝箱` (Clean Hierarchy · 6-Map Star-Hub Nav · Zero Clutter) -->
-  <section class="bag-popover" id="bag-popover" aria-label="随身百宝箱与六图星枢导航">
+  <section class="bag-popover" id="bag-popover" aria-label="随身百宝箱与六图星枢导航" onpointerdown="event.stopPropagation()">
     <div class="daily-head">
       <div class="daily-head-title">
         <span>🎒 <span id="bag-title-lbl">随身百宝箱</span></span>
@@ -615,7 +615,7 @@
   <script src="modules/pet_garden_ai.js?v=33.8"></script>
   <script src="modules/cozy_onboarding.js?v=33.8"></script>
   <script src="modules/office_zones.js?v=33.2"></script>
-  <script src="modules/live_coop_sync.js?v=33.8.2"></script>
+  <script src="modules/live_coop_sync.js?v=33.8.3"></script>
   <script src="modules/module_registry.js?v=33.2"></script>
   <script>
     (function () {
@@ -2682,7 +2682,9 @@
         `;
       }
 
-      function renderFriendsPopover() {
+      let lastFriendsPopoverSig = '';
+
+      function renderFriendsPopover(forceRender) {
         const pop = document.getElementById('friends-popover');
         const DS = window.DioramaState;
         if (!pop || !DS) return;
@@ -2692,12 +2694,33 @@
         const friends = getSafeFriendsList();
         const liveCoop = window.OasisModules && window.OasisModules.LiveCoop;
         const liveFriends = (liveCoop && typeof liveCoop.getLiveFriends === 'function') ? liveCoop.getLiveFriends() : [];
+        const onlinePeers = (liveCoop && typeof liveCoop.getOnlinePeersAll === 'function') ? liveCoop.getOnlinePeersAll() : [];
+        const incomingReqs = (liveCoop && typeof liveCoop.getPendingIncomingRequests === 'function') ? liveCoop.getPendingIncomingRequests() : [];
         const totalFriendsCount = friends.length + liveFriends.length;
         const squad = getSafePizzaSquad(DS);
         const tokens = Math.max(0, Math.floor(st.friendTokens || 0));
         const hasKiosk = typeof DS.hasBuiltFriendKiosk === 'function' ? DS.hasBuiltFriendKiosk() : false;
         const canDrawAvatar = Boolean(window.DioramaWardrobe && typeof window.DioramaWardrobe.renderAvatarPreviewCanvas === 'function');
         const activeTab = (!window.OASIS_MVP_MODE && friendsTab === 'squad') ? 'squad' : 'friends';
+
+        // Skip redundant innerHTML rebuilds on background syncHud ticks so scrolling & clicks NEVER reset or detach DOM targets!
+        const nextSig = [
+          activeTab,
+          isEn ? 'en' : 'zh',
+          tokens,
+          hasKiosk ? 1 : 0,
+          friends.map(f => `${f.cwId}:${f.affinity || 0}:${f.giftedTeaToday ? 1 : 0}`).join(','),
+          liveFriends.map(f => `${f.peerId}:${f.online ? 1 : 0}:${f.unreadCount || 0}:${f.displayName || ''}`).join(','),
+          onlinePeers.map(p => `${p.peerId}:${p.locationLabel || ''}:${liveCoop?.isOutgoingRequestPending?.(p.peerId) ? 1 : 0}`).join(','),
+          incomingReqs.map(r => r.id || r.requestId || r.fromPeer).join(','),
+          (squad.teammates || []).map(t => t && t.cwId).join(','),
+        ].join('|');
+        if (!forceRender && pop.childElementCount > 0 && nextSig === lastFriendsPopoverSig) {
+          return;
+        }
+        const prevScrollEl = pop.querySelector('#friends-body-scroll') || pop.querySelector('.squad-scroll');
+        const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+        lastFriendsPopoverSig = nextSig;
 
         const tabBarHtml = window.OASIS_MVP_MODE ? '' : `
           <div class="friends-tab-bar" role="tablist" aria-label="好友与自由组队切换">
@@ -2871,7 +2894,7 @@
               <div class="friend-list-scroll">${rows}</div>
             `;
           }
-          tabContentHtml = `<div style="max-height:54vh;overflow-y:auto;padding-right:2px">${liveSectionHtml}${npcBodyHtml}</div>`;
+          tabContentHtml = `<div class="friends-body-scroll" id="friends-body-scroll">${liveSectionHtml}${npcBodyHtml}</div>`;
           footerHtml = `
             <div class="daily-foot">
               <div style="font-size:12px;color:#fecdd3">🤝 常驻伙伴信物：<b>${tokens} 枚</b> ${hasKiosk ? '<span class="tag emerald">小铺已建</span>' : '<span class="tag amber">真人队友免信物直加</span>'}</div>
@@ -2902,6 +2925,10 @@
               window.DioramaWardrobe.renderAvatarPreviewCanvas(cvs, cvs.getAttribute('data-cwid'), 0.22);
             } catch (_) {}
           });
+        }
+        if (prevScrollTop > 0) {
+          const nextScrollEl = pop.querySelector('#friends-body-scroll') || pop.querySelector('.squad-scroll');
+          if (nextScrollEl) nextScrollEl.scrollTop = prevScrollTop;
         }
       }
 
@@ -3484,6 +3511,7 @@
           friendsOpen = false;
           bagOpen = false;
           nickOpen = false;
+          lastFriendsPopoverSig = '';
           document.getElementById('daily-popover')?.classList.remove('show');
           document.getElementById('friends-popover')?.classList.remove('show');
           document.getElementById('bag-popover')?.classList.remove('show');
@@ -3827,7 +3855,7 @@
           if (window.OasisDialogue && typeof window.OasisDialogue.isOpen === 'function' && window.OasisDialogue.isOpen()) {
             window.OasisDialogue.close();
           }
-          renderFriendsPopover();
+          renderFriendsPopover(true);
           pop.classList.add('show');
         },
 
@@ -5506,15 +5534,27 @@
           const bBtn = document.getElementById('hud-bag-btn');
           const nPop = document.getElementById('nickname-popover');
           const iBtn = document.getElementById('hud-identity');
+          const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+          const hitElOrBox = (el, checkRect) => {
+            if (!el) return false;
+            if (el.contains(e.target) || path.includes(el)) return true;
+            if (checkRect && el.classList && el.classList.contains('show') && typeof el.getBoundingClientRect === 'function' && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+              const r = el.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+                return true;
+              }
+            }
+            return false;
+          };
           const inside =
-            (dPop && dPop.contains(e.target)) ||
-            (dBtn && dBtn.contains(e.target)) ||
-            (fPop && fPop.contains(e.target)) ||
-            (fBtn && fBtn.contains(e.target)) ||
-            (bPop && bPop.contains(e.target)) ||
-            (bBtn && bBtn.contains(e.target)) ||
-            (nPop && nPop.contains(e.target)) ||
-            (iBtn && iBtn.contains(e.target));
+            hitElOrBox(dPop, true) ||
+            hitElOrBox(dBtn, false) ||
+            hitElOrBox(fPop, true) ||
+            hitElOrBox(fBtn, false) ||
+            hitElOrBox(bPop, true) ||
+            hitElOrBox(bBtn, false) ||
+            hitElOrBox(nPop, true) ||
+            hitElOrBox(iBtn, false);
           if (!inside) {
             DioramaUI.closePopovers();
           }

@@ -1482,6 +1482,16 @@ body:has(.diorama-stage[data-scene="palace"]) .store-gate-badge {
   border-top: 1px solid rgba(252, 211, 141, 0.30);
 }
 
+.friends-body-scroll {
+  max-height: min(64vh, calc(100vh - 185px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .friend-list-scroll {
   max-height: 280px;
   overflow-y: auto;
@@ -1493,9 +1503,19 @@ body:has(.diorama-stage[data-scene="palace"]) .store-gate-badge {
   padding-right: 3px;
 }
 
+.friends-popover .friend-list-scroll {
+  max-height: none !important;
+  overflow: visible !important;
+  margin-bottom: 8px;
+  padding-right: 0;
+}
+
 .friend-row-card {
   width: 100%;
-  overflow: hidden;
+  flex-shrink: 0;
+  min-height: auto;
+  overflow-x: hidden;
+  overflow-y: visible;
   display: flex;
   align-items: center;
   justify-content: space-between;
