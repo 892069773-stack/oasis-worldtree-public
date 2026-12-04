@@ -3167,7 +3167,7 @@
     ensureFloatingButtons();
     closePetHub();
     try {
-      global.DioramaUI?.closePopovers?.();
+      global.DioramaUI?.closeCloudvers?.();
       document.getElementById('bag-popover')?.classList.remove('show');
     } catch (_) {}
     if (typeof tabOrEvent === 'string' && tabOrEvent) {
@@ -3206,7 +3206,7 @@
   function openPetHub(tabOrOpts, focusOrderId) {
     ensureFloatingButtons();
     closeBackpack();
-    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    try { global.DioramaUI?.closeCloudvers?.(); } catch (_) {}
     if (typeof tabOrOpts === 'string' && tabOrOpts) {
       state.petHubTab = normalizePetHubTab(tabOrOpts);
     } else if (tabOrOpts && typeof tabOrOpts === 'object') {

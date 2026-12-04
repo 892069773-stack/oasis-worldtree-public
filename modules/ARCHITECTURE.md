@@ -28,8 +28,8 @@ flowchart TD
 
 | Layer | File | Global Namespace | Core Responsibility |
 | :--- | :--- | :--- | :--- |
-| **State Core** | `core_state.js` | `window.DioramaState` | Canonical state store, `localStorage` auto-heal, event bus (`on/emit`), anonymous `ANON-GBU-XXXX` claim codes |
-| **AI Gateway** | `ai_gateway.js` | `window.DioramaAI` | Enterprise OneAPI / public gateway client with `4.5s Promise.race` timeout + deterministic local fallback |
+| **State Core** | `core_state.js` | `window.DioramaState` | Canonical state store, `localStorage` auto-heal, event bus (`on/emit`), anonymous `ANON-OASIS-XXXX` claim codes |
+| **AI Gateway** | `ai_gateway.js` | `window.DioramaAI` | Enterprise AI Gateway / public gateway client with `4.5s Promise.race` timeout + deterministic local fallback |
 | **Economy** | `economy_bazaar.js` | `window.DioramaEconomy` | 8 workshop pads, Skill `.zip` planting, Lao Mo iAgent sync, 6 sibling department gardens, iron-law material checks |
 | **Scene Loop** | `scene_engine.js` | `window.DioramaEngine` | 6-world star-hub 2.5D renderer, camera follow, input routing, entity proximity & depth-sorted draw queue |
 | **Navigation** | `modules/world_pathfinder.js` | `OasisModules.Pathfinder`<br/>`OasisModules.QuickInteract` | Obstacle-aware waypoint pathfinding + zero-popup `[E]` quick harvest/water interactions |
@@ -108,6 +108,6 @@ Every function below has **zero callers anywhere in the repository** (verified v
 
 > [!IMPORTANT]
 > The following legacy-named blocks look historical at first glance, but are **actively required** by save-migration healing and `auditCorruptedStorageResilience()` (`6/6` QA gate):
-> - **`core_state.js` `L3132–L3705` & `L10005–L10355`**: `LEGACY_MAP_IDS` (`['wardrobe', 'bazaar']`), `migrateLegacySaveFields`, and `open_blindbox` / `blindboxOpened` daily task IDs (reused internally as Task #1 *"同步如流状态开启元气一天"* and asserted by `auditCorruptedStorageResilience` at `L10314`).
+> - **`core_state.js` `L3132–L3705` & `L10005–L10355`**: `LEGACY_MAP_IDS` (`['wardrobe', 'bazaar']`), `migrateLegacySaveFields`, and `open_blindbox` / `blindboxOpened` daily task IDs (reused internally as Task #1 *"同步团队IM状态开启元气一天"* and asserted by `auditCorruptedStorageResilience` at `L10314`).
 > - **`economy_bazaar.js` `L1412–L1424` & `L8848–L8890`**: `LEGACY_TO_DEPT_ID` (`n1..n6` -> `dept_*`) ensuring older snapshots preserve neighbor garden raid flags.
 > - **`scene_engine.js` `L3773–L3845`**: Seamless `switchScene('wardrobe' | 'bazaar')` redirects to self-wardrobe overlay and East Base Lao Mo.

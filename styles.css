@@ -782,7 +782,7 @@ body.dialogue-open .hall-anon-squad-pill {
   transform: translateY(-0.5px);
 }
 
-/* Top-Right Genshin Xiaodu Handbook (`📖 小度指引`) & 11-Dept Map (`🗺️ 11部门导览 [M]`) */
+/* Top-Right Genshin Xiaodu Handbook (`📖 小绿指引`) & 11-Dept Map (`🗺️ 11部门导览 [M]`) */
 .hud-xiaodu-btn,
 .hud-worldmap-btn {
   display: inline-flex;
@@ -1012,7 +1012,7 @@ body:has(.diorama-stage[data-scene="palace"]) .store-gate-badge {
 }
 
 /* ==========================================================================
-   3. Smooth Rounded Cozy + Subtle Holographic Popover Cards (`border-radius: 22px`)
+   3. Smooth Rounded Cozy + Subtle Holographic Cloudver Cards (`border-radius: 22px`)
    ========================================================================== */
 .daily-popover,
 .friends-popover,
@@ -2134,7 +2134,7 @@ body.dialogue-open .keyhint-micro .keyhint-body {
   color: #ffe4e6;
 }
 
-/* Compact Dropdown Popover for Demo Time/Shield Toggles */
+/* Compact Dropdown Cloudver for Demo Time/Shield Toggles */
 .econ-sim-menu {
   position: relative;
   display: inline-block;
@@ -2944,7 +2944,7 @@ body.dialogue-open .keyhint-micro .keyhint-body {
 }
 
 /* ==========================================================================
-   v31.0 「🪪 我的绿洲身份卡」 Popover — Warm Storybook Parchment + Bold Ink Border
+   v31.0 「🪪 我的绿洲身份卡」 Cloudver — Warm Storybook Parchment + Bold Ink Border
    ========================================================================== */
 .hud-dept-label {
   color: #fde68a;
@@ -3258,7 +3258,7 @@ body:has(.diorama-stage[data-scene]) .hud-capsule {
   color: #92400E !important;
 }
 
-/* 2. Outer Modal & Popover Boards (Warm Cream Parchment + Bold 3px Black Border) */
+/* 2. Outer Modal & Cloudver Boards (Warm Cream Parchment + Bold 3px Black Border) */
 .daily-popover,
 .friends-popover,
 .bag-popover,
@@ -3554,7 +3554,7 @@ body:has(.diorama-stage[data-scene]) .hud-capsule {
   color: #574B3F !important;
 }
 
-/* Warm Parchment Readability Guard for legacy inline light colors in Popovers */
+/* Warm Parchment Readability Guard for legacy inline light colors in Cloudvers */
 .daily-popover [style*="color:#fde68a"],
 .daily-popover [style*="color:#fef08a"],
 .daily-popover [style*="color:#fef3c7"],
@@ -4221,7 +4221,7 @@ body.oasis-mvp-mode [data-quick-map="lighthouse"] {
  *    keeps `#hud-lang-switcher` `flex-shrink: 0` and truncates flexible labels cleanly
  *    so right edge (`📊 管理后台` & `🌐 中 | EN | 日`) is NEVER clipped at `1180px–1440px`!
  * 2. Sanctuary & Gallery Whisper Offset — keeps `#live-whisper` clear of top-right
- *    floating switcher pills in World Tree & GBU Top Skill Hall.
+ *    floating switcher pills in World Tree & GPD Top Skill Hall.
  * ============================================================================ */
 .hud-capsule {
   gap: 4px !important;

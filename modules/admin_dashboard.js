@@ -65,7 +65,7 @@
     lockBtn: { zh: '🔒 锁定/切换账号', en: '🔒 Lock / Switch', ja: '🔒 ロック・切替' },
     gateTitle: { zh: '🔐 世界树 · 管理后台权限验证', en: '🔐 World Tree · Admin Access Gate', ja: '🔐 世界樹 · 管理画面アクセス認証' },
     gateSubtitle: {
-      zh: '请选择你的管理视角并输入对应密码（后续接入如流 SSO 自动鉴权）',
+      zh: '请选择你的管理视角并输入对应密码（后续接入团队IM SSO 自动鉴权）',
       en: 'Select your management role and enter its password (SSO integration coming next)',
       ja: '管理ロールを選択し、対応パスワードを入力してください（今後SSO自動認証に対応予定）'
     },

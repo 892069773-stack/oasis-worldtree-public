@@ -7,7 +7,7 @@
  * - Phase B: Pure CSS/Canvas Shooting-Star & Golden-Card Reveal Animations (ZERO external media files, 0 HTTP 404s!)
  * - 3 Original 5★ Signature Celebrations (Pure 2D Storybook Canvas + Procedural Web Audio):
  *     1. `capybara`   — 🍊 水豚大仙·金果天降 (Zen Fortune: sunglasses capybara on pastel rainbow cloud nods calmly -> giant golden yuzu splits!)
- *     2. `corgi_crit` — 🐶 小度暴击·紫变金逆转！(Hilarious Fake-Out: calm 4★ purple fruit -> record scratch -> lobby Corgi 小度 headbutts it to gold!)
+ *     2. `corgi_crit` — 🐶 小绿暴击·紫变金逆转！(Hilarious Fake-Out: calm 4★ purple fruit -> record scratch -> lobby Corgi 小绿 headbutts it to gold!)
  *     3. `tehtaric`   — ☕ 南洋拉茶·金杯倾泻 (Workplace Chill Epic: golden kopitiam teapot slow-mo pours liquid-gold starlight teh tarik -> golden fireworks!)
  * - Tactile 3D Flipping Blind-Box Fruit Card Reveal Stage (`世界树盲盒果实卡`) with staggered wave flip & Volcengine Ark 5★ blessing banner
  * - Zero CSS blur overlay filters, strict `esc()` XSS escaping, honors `DioramaState.isAudioMuted()`, clean legacy alias mapping
@@ -79,16 +79,16 @@
     corgi_crit: {
       id: 'corgi_crit',
       emoji: '🐶',
-      shortLabel: '🐶 小度暴击·紫变金逆转',
+      shortLabel: '🐶 小绿暴击·紫变金逆转',
       shortLabelEn: '🐶 Corgi Crit · Purple-to-Gold Flip',
       shortLabelJa: '🐶 コーギー会心・紫から金へ大逆転',
-      fullTitle: '小度暴击 · 紫变金逆转！',
+      fullTitle: '小绿暴击 · 紫变金逆转！',
       fullTitleEn: 'Xiaodu Corgi Crit · Golden Reversal!',
       fullTitleJa: 'シャオドゥ会心・黄金大逆転！',
-      subtitle: '本来只是紫果…小度闪电头槌护主改命成金卡！',
+      subtitle: '本来只是紫果…小绿闪电头槌护主改命成金卡！',
       subtitleEn: 'Looks like 4★ purple... until Corgi Xiaodu headbutts it into 5★ Gold!',
       subtitleJa: '4★紫かと思いきや…コーギーの頭突きで5★黄金カードへ大逆転！',
-      calloutSub: '小度护主 · 紫变金暴击！',
+      calloutSub: '小绿护主 · 紫变金暴击！',
       calloutSubEn: 'Corgi Crit · Purple to 5★ Gold!',
       calloutSubJa: 'シャオドゥ会心の一撃・5★黄金確定！',
       badge: '5★ 绿洲彩蛋 · 紫变金暴击',
@@ -896,9 +896,9 @@
       '心静自然出金！踩着彩云路过的水豚大仙把今日份头等奖轻轻放在你工位上啦！',
     ],
     corgi_crit: [
-      '本来以为只是紫果，大厅小度一个闪电头槌直接帮你撞出 5★ 金光！护主改命太顶了！',
-      '紫变金暴击触发！小度绝不允许自家同事当非酋，今天必须给小度加双份鸡腿！',
-      '刚准备叹气就被小度闪电截胡——一记快乐头槌劈开漫天金烟花，工区欧皇就是你！',
+      '本来以为只是紫果，大厅小绿一个闪电头槌直接帮你撞出 5★ 金光！护主改命太顶了！',
+      '紫变金暴击触发！小绿绝不允许自家同事当非酋，今天必须给小绿加双份鸡腿！',
+      '刚准备叹气就被小绿闪电截胡——一记快乐头槌劈开漫天金烟花，工区欧皇就是你！',
     ],
     tehtaric: [
       '南洋金壶高空慢拉星光茶瀑，绵密金泡炸开满屏好运——这波出金像头道拉茶一样丝滑！',
@@ -1425,7 +1425,7 @@
 
   function getPlayerContext() {
     let playerName = '绿洲探索者';
-    let deptName = '国际化事业部工区';
+    let deptName = '全球产品事业群工区';
     let points = 0;
     let pityCount = 0;
     let pityMax = MVP_PITY_MAX;
@@ -2474,7 +2474,7 @@
     ctx.restore();
   }
 
-  // Illustrated Lobby Corgi 小度 (`🐶`) — Flying Hero Dive & Triumphant Wag Pose!
+  // Illustrated Lobby Corgi 小绿 (`🐶`) — Flying Hero Dive & Triumphant Wag Pose!
   function drawLobbyCorgiHero(ctx, x, y, scale, mode, tSec) {
     ctx.save();
     ctx.translate(x, y);
@@ -3820,7 +3820,7 @@
           ctx.restore();
         }
       } else if (variant === 'corgi_crit') {
-        // 🐶 小度暴击·紫变金逆转！(Hilarious Fake-Out Twist!)
+        // 🐶 小绿暴击·紫变金逆转！(Hilarious Fake-Out Twist!)
         const isFreeze = tStory >= 0.80 && tStory < 1.10;
         const isCharge = tStory >= 1.10 && tStory < 1.62;
         const isImpact = tStory >= 1.62;
@@ -3917,7 +3917,7 @@
           }
         }
 
-        // ACT III: Corgi 小度 streaks in from the left and HEADBUTTS the purple fruit!
+        // ACT III: Corgi 小绿 streaks in from the left and HEADBUTTS the purple fruit!
         if (isCharge) {
           const ct = easeInOutCubic((tStory - 1.10) / 0.52);
           const corgiX = lerp(-w * 0.14, cushionX - 58 * scale, ct);
@@ -3925,12 +3925,12 @@
           drawLobbyCorgiHero(ctx, corgiX, corgiY, scale * 1.12, 'dive', tSec);
         }
 
-        // ACT IV: IMPACT! Purple shell shatters into BLINDING GOLDEN FIREWORKS & 小度 celebrates!
+        // ACT IV: IMPACT! Purple shell shatters into BLINDING GOLDEN FIREWORKS & 小绿 celebrates!
         if (isImpact) {
           const ti = tStory - 1.62;
           if (!calledComicBanner && typeof opts.onShowComicBanner === 'function') {
             calledComicBanner = true;
-            opts.onShowComicBanner('🐶 小度护主暴击 · 紫变金！！');
+            opts.onShowComicBanner('🐶 小绿护主暴击 · 紫变金！！');
           }
           if (ti >= 0.45 && !calledCallout && typeof opts.onShowCallout === 'function') {
             calledCallout = true;
@@ -3996,7 +3996,7 @@
             }
           });
 
-          // Triumphant Corgi 小度 lands proudly beside the golden core wagging its tail!
+          // Triumphant Corgi 小绿 lands proudly beside the golden core wagging its tail!
           const landX = lerp(cushionX - 64 * scale, cushionX - 96 * scale, easeOutCubic(clamp(ti / 0.45, 0, 1)));
           drawLobbyCorgiHero(ctx, landX, cushionY - 10 * scale, scale * 1.08, 'happy', tSec);
         }
@@ -7227,7 +7227,7 @@
       const blessingTagLabel = variant === 'capybara'
         ? pickTrilingual('🍊 水豚大仙祝词', '🍊 Capybara Blessing', '🍊 カピバラ仙人の祝福', lang)
         : (variant === 'corgi_crit'
-          ? pickTrilingual('🐶 小度暴击祝词', '🐶 Corgi Crit Blessing', '🐶 シャオドゥの祝福', lang)
+          ? pickTrilingual('🐶 小绿暴击祝词', '🐶 Corgi Crit Blessing', '🐶 シャオドゥの祝福', lang)
           : pickTrilingual('☕ 流星金杯祝词', '☕ Starlight Blessing', '☕ スターライト祝福', lang));
 
       const blessingHtml = firstSsr

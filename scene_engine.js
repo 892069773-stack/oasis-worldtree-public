@@ -1,5 +1,5 @@
 /* ============================================================================
- * 《绿洲 · 世界树（v22.0 极简清朗视觉减负版）》 2.5x/4K 超清同轴纸娃娃、如流在线与跨部资产复用引擎
+ * 《绿洲 · 世界树（v22.0 极简清朗视觉减负版）》 2.5x/4K 超清同轴纸娃娃、团队IM在线与跨部资产复用引擎
  * File: scene_engine.js
  * Global Export: window.DioramaEngine
  * Owner: @scene-engine
@@ -1180,7 +1180,7 @@
     dept_farm_11:         'maps/dept_farm_11.webp',
   };
 
-  // v32.6 GBU Top Skill Museum Sub-Galleries (`gallery_pizza`, `gallery_architect`, `gallery_prod`, `gallery_biz`)
+  // v32.6 GPD Top Skill Museum Sub-Galleries (`gallery_pizza`, `gallery_architect`, `gallery_prod`, `gallery_biz`)
   const GALLERY_TILE_SLOTS = Object.freeze([0.135, 0.378, 0.622, 0.865]);
   const GALLERY_SUB_WINGS = Object.freeze({
     gallery_pizza: Object.freeze({
@@ -1190,9 +1190,9 @@
       shortZh: '披萨共创馆',
       shortEn: 'Pizza Co-Creation Wing',
       shortJa: 'ピザ共創館',
-      titleZh: '🍕 披萨共创馆 · GBU Top Skill',
-      titleEn: '🍕 Pizza Co-Creation Wing · GBU Top Skill',
-      titleJa: '🍕 ピザ共創館・GBU Top Skill',
+      titleZh: '🍕 披萨共创馆 · GPD Top Skill',
+      titleEn: '🍕 Pizza Co-Creation Wing · GPD Top Skill',
+      titleJa: '🍕 ピザ共創館・GPD Top Skill',
       bgKey: 'gallery_pizza_museum',
       bg: 'maps/map_gallery_pizza_museum.webp?v=31.0',
       tintRgba: 'rgba(249, 115, 22, 0.06)',
@@ -1208,9 +1208,9 @@
       shortZh: '技术架构馆',
       shortEn: 'Architecture Wing',
       shortJa: '技術アーキ館',
-      titleZh: '🏗️ 技术架构馆 · GBU Top Skill',
-      titleEn: '🏗️ Architecture Wing · GBU Top Skill',
-      titleJa: '🏗️ 技術アーキ館・GBU Top Skill',
+      titleZh: '🏗️ 技术架构馆 · GPD Top Skill',
+      titleEn: '🏗️ Architecture Wing · GPD Top Skill',
+      titleJa: '🏗️ 技術アーキ館・GPD Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(56, 189, 248, 0.09)',
@@ -1226,9 +1226,9 @@
       shortZh: '产品创造馆',
       shortEn: 'Product Wing',
       shortJa: 'プロダクト館',
-      titleZh: '🚀 产品创造馆 · GBU Top Skill',
-      titleEn: '🚀 Product Wing · GBU Top Skill',
-      titleJa: '🚀 プロダクト館・GBU Top Skill',
+      titleZh: '🚀 产品创造馆 · GPD Top Skill',
+      titleEn: '🚀 Product Wing · GPD Top Skill',
+      titleJa: '🚀 プロダクト館・GPD Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(168, 85, 247, 0.09)',
@@ -1244,9 +1244,9 @@
       shortZh: '业务增长馆',
       shortEn: 'Growth Wing',
       shortJa: 'グロース館',
-      titleZh: '📈 业务增长馆 · GBU Top Skill',
-      titleEn: '📈 Growth Wing · GBU Top Skill',
-      titleJa: '📈 グロース館・GBU Top Skill',
+      titleZh: '📈 业务增长馆 · GPD Top Skill',
+      titleEn: '📈 Growth Wing · GPD Top Skill',
+      titleJa: '📈 グロース館・GPD Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(16, 185, 129, 0.09)',
@@ -1291,7 +1291,7 @@
       { id: 'art_p1', wing: 'gallery_pizza', roleKey: 'pizza', title: '跨海全栈智能工单披萨', author: '林哲 × 吴奈 × 周敏', rating: 5.0, aiTag: '🍕 披萨满配', badge: 'AI First', summary: '研发搭流式Agent + 产品定体验卡 + 业务控ROI，工单解决提速4.2倍！', palette: ['#f97316', '#fde047', '#7c2d12'] },
       { id: 'art_p2', wing: 'gallery_pizza', roleKey: 'pizza', title: '狮城多语种极速客服披萨', author: '王凯 × 郑洁', rating: 4.9, aiTag: 'Agent 5★', badge: '🍕 披萨满配', summary: '中英马来三语毫秒级意图识别与知识库自动更新闭环。', palette: ['#ea580c', '#fed7aa', '#431407'] },
       { id: 'art_p3', wing: 'gallery_pizza', roleKey: 'pizza', title: '大促黄金爆款素材炉', author: '陈默 × 周敏', rating: 4.9, aiTag: 'AI First', badge: 'Prompt 精选', summary: '多模态视觉生成 + 海外合规秒检 + 投放归因一条龙。', palette: ['#d97706', '#fef08a', '#78350f'] },
-      { id: 'art_p4', wing: 'gallery_pizza', roleKey: 'pizza', title: '如流群聊30秒拍板神器', author: '孙悦 × 吴奈', rating: 4.8, aiTag: 'Prompt 精选', badge: '🍕 披萨满配', summary: '免开会决策卡自动提炼、风险打标、一键抄送责任人。', palette: ['#f59e0b', '#ffedd5', '#713f12'] },
+      { id: 'art_p4', wing: 'gallery_pizza', roleKey: 'pizza', title: '团队IM群聊30秒拍板神器', author: '孙悦 × 吴奈', rating: 4.8, aiTag: 'Prompt 精选', badge: '🍕 披萨满配', summary: '免开会决策卡自动提炼、风险打标、一键抄送责任人。', palette: ['#f59e0b', '#ffedd5', '#713f12'] },
       { id: 'art_p5', wing: 'gallery_pizza', roleKey: 'pizza', title: '东南亚新品冷启动引擎', author: '赵阳 × 郑洁 × 瑞灿', rating: 4.8, aiTag: 'Agent 5★', badge: 'AI First', summary: '用户洞察抓取到落地页A/B测试自动发布。', palette: ['#fb923c', '#fef3c7', '#7c2d12'] },
       { id: 'art_p6', wing: 'gallery_pizza', roleKey: 'pizza', title: '代码评审与PRD对齐披萨', author: '瑞灿 × 吴奈', rating: 4.8, aiTag: 'AI First', badge: '🍕 披萨满配', summary: 'PR提交自动对照需求文档验收标准，遗漏项标红提醒。', palette: ['#c2410c', '#fde68a', '#451a03'] },
       { id: 'art_p7', wing: 'gallery_pizza', roleKey: 'pizza', title: '数据波动自动归因厨房', author: '赵阳 × 周敏', rating: 4.7, aiTag: 'Prompt 精选', badge: 'Agent 5★', summary: '晨间指标异动自动下钻8个维度并输出人话复盘建议。', palette: ['#f97316', '#fef9c3', '#78350f'] },
@@ -3221,18 +3221,18 @@
 
     const mvp = isMvpMode();
 
-    // 1A. Ensure `gallery` (`🏆 GBU Top Skill` in MVP: 3 Centered Role TOP 1 + 3 Architectural Sub-Gallery Wings)
+    // 1A. Ensure `gallery` (`🏆 GPD Top Skill` in MVP: 3 Centered Role TOP 1 + 3 Architectural Sub-Gallery Wings)
     if (!ds.MAPS.gallery) {
       ds.MAPS.gallery = {
         id: 'gallery',
         bg: 'maps/map_gallery.webp?v=33.0',
         icon: mvp ? '🏆' : '🏛️',
-        shortZh: mvp ? 'GBU Top Skill' : '知识画廊',
-        shortEn: mvp ? 'GBU Top Skill' : 'Knowledge Gallery',
-        shortJa: mvp ? 'GBU Top Skill' : 'ナレッジギャラリー',
-        titleZh: mvp ? '🏆 GBU Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆',
-        titleEn: mvp ? '🏆 GBU Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings',
-        titleJa: mvp ? '🏆 GBU Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー',
+        shortZh: mvp ? 'GPD Top Skill' : '知识画廊',
+        shortEn: mvp ? 'GPD Top Skill' : 'Knowledge Gallery',
+        shortJa: mvp ? 'GPD Top Skill' : 'ナレッジギャラリー',
+        titleZh: mvp ? '🏆 GPD Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆',
+        titleEn: mvp ? '🏆 GPD Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings',
+        titleJa: mvp ? '🏆 GPD Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー',
         subtitleZh: mvp ? '点击中央 3 座大理石 TOP 1 展台，或步入北侧 3 座拱门展馆直接逛展复用' : '中央 4 座巅峰 TOP 1 精品 · 推门步入四大未来科技长廊展馆',
         subtitleEn: mvp ? 'Click 3 Marble TOP 1 Pedestals or Walk Through the 3 North Archways' : '4 Pinnacle TOP 1 Pedestals · 4 Futuristic Museum Wings',
         curatorPos: mvp
@@ -3246,12 +3246,12 @@
     }
     ds.MAPS.gallery.bg = 'maps/map_gallery.webp?v=33.0';
     ds.MAPS.gallery.icon = mvp ? '🏆' : '🏛️';
-    ds.MAPS.gallery.shortZh = mvp ? 'GBU Top Skill' : '知识画廊';
-    ds.MAPS.gallery.shortEn = mvp ? 'GBU Top Skill' : 'Knowledge Gallery';
-    ds.MAPS.gallery.shortJa = mvp ? 'GBU Top Skill' : 'ナレッジギャラリー';
-    ds.MAPS.gallery.titleZh = mvp ? '🏆 GBU Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆';
-    ds.MAPS.gallery.titleEn = mvp ? '🏆 GBU Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings';
-    ds.MAPS.gallery.titleJa = mvp ? '🏆 GBU Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー';
+    ds.MAPS.gallery.shortZh = mvp ? 'GPD Top Skill' : '知识画廊';
+    ds.MAPS.gallery.shortEn = mvp ? 'GPD Top Skill' : 'Knowledge Gallery';
+    ds.MAPS.gallery.shortJa = mvp ? 'GPD Top Skill' : 'ナレッジギャラリー';
+    ds.MAPS.gallery.titleZh = mvp ? '🏆 GPD Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆';
+    ds.MAPS.gallery.titleEn = mvp ? '🏆 GPD Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings';
+    ds.MAPS.gallery.titleJa = mvp ? '🏆 GPD Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー';
     ds.MAPS.gallery.subtitleZh = mvp ? '点击中央 3 座大理石 TOP 1 展台，或步入北侧 3 座拱门展馆直接逛展复用' : '中央 4 座巅峰 TOP 1 精品 · 推门步入四大未来科技长廊展馆';
     ds.MAPS.gallery.curatorPos = mvp
       ? { x: 0.145, y: 0.650, standPos: { x: 0.215, y: 0.680 }, r: 0.100 }
@@ -3305,9 +3305,9 @@
             y: 0.730,
             r: 0.048,
             targetSpawn: { x: activeWing.standX, y: activeWing.standY },
-            labelZh: mvp ? '🚪 返回 GBU Top Skill 主厅' : '🚪 返回知识画廊大厅',
-            labelEn: '🚪 Back to GBU Top Skill Hall',
-            labelJa: '🚪 GBU Top Skill ホールへ戻る',
+            labelZh: mvp ? '🚪 返回 GPD Top Skill 主厅' : '🚪 返回知识画廊大厅',
+            labelEn: '🚪 Back to GPD Top Skill Hall',
+            labelJa: '🚪 GPD Top Skill ホールへ戻る',
             color: wing.glowHex,
             vfx: 'return_arch',
           },
@@ -3390,7 +3390,7 @@
       titleZh: '🏛️ 绿洲中央广场 · 5大标志入口',
       titleEn: '🏛️ Oasis Central Plaza · 5 Iconic Gateways',
       titleJa: '🏛️ オアシス中央プラザ · 5大ランドマーク入口',
-      subtitleZh: '点击或走近四周 5 座标志建筑大门，一键畅游世界树、GBU Top Skill、部门 Skill 基地与星光兑换',
+      subtitleZh: '点击或走近四周 5 座标志建筑大门，一键畅游世界树、GPD Top Skill、部门 Skill 基地与星光兑换',
       subtitleEn: 'Click or walk into any of the 5 iconic gateways around the sunlit plaza',
       defaultSpawn: { x: 0.500, y: 0.520 },
       walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.880 },
@@ -3421,9 +3421,9 @@
           standY: 0.320,
           r: 0.074,
           targetSpawn: { x: 0.500, y: 0.740 },
-          labelZh: '🏆 GBU Top Skill',
-          labelEn: '🏆 GBU Top Skill',
-          labelJa: '🏆 GBU Top Skill',
+          labelZh: '🏆 GPD Top Skill',
+          labelEn: '🏆 GPD Top Skill',
+          labelJa: '🏆 GPD Top Skill',
           color: '#38bdf8',
           vfx: 'holo_arch',
         },
@@ -3469,9 +3469,9 @@
           standY: 0.500,
           r: 0.074,
           returnToOwnDesk: true,
-          labelZh: '🏢 回我的工区（国际化事业部）',
-          labelEn: '🏢 Back to My Hub (GBU)',
-          labelJa: '🏢 マイオフィスへ戻る（GBU）',
+          labelZh: '🏢 回我的工区（全球产品事业群）',
+          labelEn: '🏢 Back to My Hub (GPD)',
+          labelJa: '🏢 マイオフィスへ戻る（GPD）',
           color: '#a78bfa',
           vfx: 'office_arch',
         },
@@ -3657,7 +3657,7 @@
       ],
     };
 
-    // 2. Patch `studio` (`🏢 我的工区（国际化事业部）` — 4 Mega Country Wings CN/US/SG/JP × 80 seats = 320 seats!):
+    // 2. Patch `studio` (`🏢 我的工区（全球产品事业群）` — 4 Mega Country Wings CN/US/SG/JP × 80 seats = 320 seats!):
     // In MVP mode: Calm enclosed office wing with 80 desks, colleagues, Country Wing Globe Signpost, and ONE grand North doorway `(0.500, 0.145)` to `plaza`!
     if (ds.MAPS.studio) {
       const wingMeta = getCountryWingMeta(null, st);
@@ -4135,10 +4135,10 @@
 
   const COWORKER_TEMPLATES = [
     { seatSprite: 'seat_shiba',    standSprite: 'char_capybara', species: '水豚阿呆',   num: '089', role: 'Architect',       state: 'focus',   bubble: '🟢 正盯着双屏查接口响应耗时呢' },
-    { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫小橘', num: '512', role: 'Business Driver', state: 'collab',  bubble: '🟡 刚在如流跟新加坡同事对齐完排期表' },
+    { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫小橘', num: '512', role: 'Business Driver', state: 'collab',  bubble: '🟡 刚在团队IM跟新加坡同事对齐完排期表' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬旺财',   num: '607', role: 'Product Builder', state: 'ai_pair', bubble: '🟣 结对跑通 AI 提问词，省了半天活！' },
     { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫团子', num: '315', role: 'Business Driver', state: 'focus',   bubble: '🟢 开着番茄钟清爽整理本周进展呢' },
-    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭阿泽',   num: '204', role: 'Product Builder', state: 'collab',  bubble: '🟡 写张免开会拍板卡发如流，今晚准点溜' },
+    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭阿泽',   num: '204', role: 'Product Builder', state: 'collab',  bubble: '🟡 写张免开会拍板卡发团队IM，今晚准点溜' },
     { seatSprite: 'seat_cat',      standSprite: 'char_capybara', species: '水豚慢吞吞', num: '418', role: 'Architect',       state: 'ai_pair', bubble: '🟣 正跟 AI 助手结对重构推理模块呢' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫咪咪', num: '731', role: 'Product Builder', state: 'focus',   bubble: '🟢 中午去吃亚坤咖椰吐司还是海南鸡饭呢' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬小黄',   num: '146', role: 'Architect',       state: 'focus',   bubble: '🟢 冰美式续命成功，手感丝滑火热！' },
@@ -4147,12 +4147,12 @@
     { seatSprite: 'seat_shiba',    standSprite: 'char_capybara', species: '水豚波波',   num: '256', role: 'Business Driver', state: 'collab',  bubble: '🟡 正在给亚太伙伴回双语协作邮件呢' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫花花', num: '394', role: 'Architect',       state: 'ai_pair', bubble: '🟣 AI 结对攒星光，准备去南门珍宝殿兑键盘' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬阿柴',   num: '571', role: 'Product Builder', state: 'focus',   bubble: '🟢 东门基地空木框还能种上传的作品灵田！' },
-    { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫栗子', num: '662', role: 'Business Driver', state: 'collab',  bubble: '🟡 帮新同学在如流同步狮城安家指南呢' },
-    { seatSprite: 'seat_otter',    standSprite: 'char_capybara', species: '水豚阿噗',   num: '708', role: 'Product Builder', state: 'ai_pair', bubble: '🟣 如流群消息一键总结，30秒理清待办啦' },
+    { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫栗子', num: '662', role: 'Business Driver', state: 'collab',  bubble: '🟡 帮新同学在团队IM同步狮城安家指南呢' },
+    { seatSprite: 'seat_otter',    standSprite: 'char_capybara', species: '水豚阿噗',   num: '708', role: 'Product Builder', state: 'ai_pair', bubble: '🟣 团队IM群消息一键总结，30秒理清待办啦' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫年糕', num: '185', role: 'Architect',       state: 'break',   bubble: '🔵 茶歇充个电，伸个懒腰活动下肩膀～' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬豆丁',   num: '440', role: 'Business Driver', state: 'focus',   bubble: '🟢 核对多语言文案有没有超长截断' },
     { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫松果', num: '952', role: 'Architect',       state: 'ai_pair', bubble: '🟣 AI 结对跑完上线前隐私自检，稳稳当当' },
-    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭泡泡',   num: '337', role: 'Product Builder', state: 'focus',   bubble: '🟢 刚去北门给世界树浇了水，领到木头啦' },
+    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭云泡',   num: '337', role: 'Product Builder', state: 'focus',   bubble: '🟢 刚去北门给世界树浇了水，领到木头啦' },
     { seatSprite: 'seat_cat',      standSprite: 'char_capybara', species: '水豚橘子',   num: '619', role: 'Architect',       state: 'collab',  bubble: '🟡 刚从中央广场东门逛遍了 6 大兄弟 Skill 基地！' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫布丁', num: '804', role: 'Business Driver', state: 'focus',   bubble: '🟢 打算去东门基地找游走商人老墨换图纸' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬麦麦',   num: '293', role: 'Product Builder', state: 'break',   bubble: '🔵 喝口热拉茶茶歇充电两分钟～' },
@@ -4481,8 +4481,8 @@
         species: tpl.species,
         alias: (profBase && profBase.alias) || tpl.species.slice(-2),
         anonName: (profBase && profBase.anonName) || name,
-        trueDept: (profBase && profBase.trueDept) || '百度国际 GBU · 搜索策略组',
-        trueDeptShort: (profBase && profBase.trueDeptShort) || 'GBU 搜索组',
+        trueDept: (profBase && profBase.trueDept) || '绿洲国际 GPD · 搜索策略组',
+        trueDeptShort: (profBase && profBase.trueDeptShort) || 'GPD 搜索组',
         deskIdx: d.idx,
         deskCode: d.code,
         zoneLabel: d.zoneLabel,
@@ -4547,8 +4547,8 @@
     );
     const alias = (profile && profile.alias) || cw.alias || cw.species || cw.name;
     const anonName = (profile && profile.anonName) || cw.anonName || cw.name;
-    const dept = (profile && (profile.trueDept || profile.dept)) || cw.trueDept || '百度国际 GBU · 搜索策略组';
-    const deptShort = (profile && (profile.trueDeptShort || profile.deptShort)) || cw.trueDeptShort || 'GBU 搜索组';
+    const dept = (profile && (profile.trueDept || profile.dept)) || cw.trueDept || '绿洲国际 GPD · 搜索策略组';
+    const deptShort = (profile && (profile.trueDeptShort || profile.deptShort)) || cw.trueDeptShort || 'GPD 搜索组';
     const infMeta = resolveInfoflowStatusMeta(profile?.infoflowStatus || cw.infoflowStatus || cw.state);
     const roleMeta = resolveCoworkerRoleMeta(cw.role, cw.idx || 0, profile);
     return {
@@ -4572,7 +4572,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 3. RUNTIME ENGINE, SMOOTH CAMERA-FOLLOW WORLD & CORGI GUIDE "小度" STATE
+  // 3. RUNTIME ENGINE, SMOOTH CAMERA-FOLLOW WORLD & CORGI GUIDE "小绿" STATE
   // --------------------------------------------------------------------------
   let canvas = null;
   let ctx = null;
@@ -4652,7 +4652,7 @@
   };
 
   const pet = {
-    name: '小度',
+    name: '小绿',
     x: 0.542,
     y: 0.492,
     facing: -1,
@@ -6557,7 +6557,7 @@
         id: 'pet_guide_xiaodu',
         kind: 'pet_guide',
         mapId: 'studio',
-        name: triScene('领路小犬 · 小度', 'Xiaodu · Guide Corgi', '案内犬・シャオドゥ', curLang),
+        name: triScene('领路小犬 · 小绿', 'Xiaodu · Guide Corgi', '案内犬・シャオドゥ', curLang),
         sprite: 'portrait_pet',
         x: pet.x,
         y: pet.y,
@@ -6566,7 +6566,7 @@
         interactionRadius: 0.095,
         priority: greeted ? 4 : 5,
         promptLabel: triScene(
-          '🐶 领路小犬小度 · 点击或按 [E] 聊聊',
+          '🐶 领路小犬小绿 · 点击或按 [E] 聊聊',
           '🐶 Ask Xiaodu · Click or [E]',
           '🐶 案内犬シャオドゥと話す・クリック / [E]',
           curLang
@@ -7650,7 +7650,7 @@
         });
       });
     } else if (mapId === 'gallery') {
-      // Central GBU Top Skill Hall (MVP: 3 Centered Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways!)
+      // Central GPD Top Skill Hall (MVP: 3 Centered Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways!)
       const curPos = (mapMeta && mapMeta.curatorPos) || (mvp
         ? { x: 0.145, y: 0.650, standPos: { x: 0.215, y: 0.680 } }
         : { x: 0.500, y: 0.255, standPos: { x: 0.500, y: 0.335 } });
@@ -7751,16 +7751,16 @@
       const tiles = getGalleryWingTiles(mapId);
       const artworks = getGalleryWingArtworks(mapId);
 
-      // Left Return Doorway to Central GBU Top Skill Hall
+      // Left Return Doorway to Central GPD Top Skill Hall
       list.push({
         id: 'gallery_sub_exit_left',
         kind: 'gallery_sub_exit_left',
         mapId,
         wingDef: wing,
         name: triScene(
-          mvp ? '🚪 返回 GBU Top Skill 主厅' : '🚪 返回知识画廊大厅',
-          '🚪 Return to GBU Top Skill Hall',
-          '🚪 GBU Top Skill ホールへ戻る',
+          mvp ? '🚪 返回 GPD Top Skill 主厅' : '🚪 返回知识画廊大厅',
+          '🚪 Return to GPD Top Skill Hall',
+          '🚪 GPD Top Skill ホールへ戻る',
           curLang
         ),
         sprite: 'prop_beacon',
@@ -7772,9 +7772,9 @@
         interactionRadius: 0.105,
         priority: 6,
         promptLabel: triScene(
-          mvp ? '🚪 返回 GBU Top Skill 主厅 · 点我返回' : '🚪 返回知识画廊大厅 · 点我返回',
-          '🚪 Return to GBU Top Skill Hall · Click',
-          '🚪 GBU Top Skill ホールへ戻る・クリック',
+          mvp ? '🚪 返回 GPD Top Skill 主厅 · 点我返回' : '🚪 返回知识画廊大厅 · 点我返回',
+          '🚪 Return to GPD Top Skill Hall · Click',
+          '🚪 GPD Top Skill ホールへ戻る・クリック',
           curLang
         ),
       });
@@ -8697,7 +8697,7 @@
     pendingInteractEntity = null;
     try { global.OasisModules?.LiveCoop?.closeLivePeerInteractModal?.(); } catch (_) {}
     try { global.OasisDialogue?.close?.(); } catch (_) {}
-    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    try { global.DioramaUI?.closeCloudvers?.(); } catch (_) {}
 
     // Seamless legacy redirects (`wardrobe` -> Self Overlay, `bazaar` -> Merchant in `workshop`); `neighbor` is a genuine 6-map archipelago!
     if (toMap === 'wardrobe') {
@@ -8976,7 +8976,7 @@
     }
   }
 
-  // Corgi Guide Pet "小度" True Lead-The-Way Escort (v20.0 5-Map Cardinal Architecture!)
+  // Corgi Guide Pet "小绿" True Lead-The-Way Escort (v20.0 5-Map Cardinal Architecture!)
   function leadPlayerWithPet(rawTarget) {
     patchV4WorldLayout();
     const ds = getDS();
@@ -9039,7 +9039,7 @@
 
       let petGoal = { x: 0.462, y: 0.235 };
       let playerGoal = { x: 0.498, y: 0.178 };
-      let bark = '🐾 汪汪！跟紧小度摇尾巴的小屁股～';
+      let bark = '🐾 汪汪！跟紧小绿摇尾巴的小屁股～';
       let onPlayerReach = null;
       let keepSeatedTarget = false;
 
@@ -9143,7 +9143,7 @@
       pet.waypoints = computeMapWaypoints('studio', pet.x, pet.y, petGoal.x, petGoal.y, false);
       pet.barkBubble = bark;
       pet.barkTimer = 4.4;
-      spawnFloatText(pet.x, pet.y - 0.06, '🐾 汪汪！小度带你去！', '#fde047');
+      spawnFloatText(pet.x, pet.y - 0.06, '🐾 汪汪！小绿带你去！', '#fde047');
 
       walkTo(playerGoal.x, playerGoal.y, onPlayerReach, { keepSeatedTarget });
     };
@@ -9174,7 +9174,7 @@
       tryRandomOutfit: true,
       titleZh: '💻 第 1/6 站 · 阳光AI原生大厅 · Pizza小队与随身换装',
       titleEn: '💻 Stop 1/6 · AI-Native Office Hall · Pizza Squad & Wardrobe',
-      narrationZh: '🐶 小度：D-08 是你的专属转椅！4大特色工区自由切换，右上角大门直通【🍕 披萨共创厨房】～',
+      narrationZh: '🐶 小绿：D-08 是你的专属转椅！4大特色工区自由切换，右上角大门直通【🍕 披萨共创厨房】～',
       narrationEn: '🐶 Xiaodu: D-08 is your fixed desk! Switch 4 Studio Wings & enter the Pizza Co-Creation Kitchen!',
       barkZh: '🐾 第1站：专属工位 D-08！随时组队去披萨厨房拼出满配大作哟～',
       durationSec: 7.2,
@@ -9188,7 +9188,7 @@
       petOffsetY: -0.012,
       titleZh: '🌳 第 2/6 站 · 北门世界树 · 公开心声与BP私聊',
       titleEn: '🌳 Stop 2/6 · Sacred World Tree & BP Private Guardian',
-      narrationZh: '🐶 小度：点击中央世界树留公开心声，点击树下BP守护者私聊，右侧木牌看部门公告！',
+      narrationZh: '🐶 小绿：点击中央世界树留公开心声，点击树下BP守护者私聊，右侧木牌看部门公告！',
       narrationEn: '🐶 Xiaodu: Click the World Tree for public voices, BP Guardian for private chat, and the right board for announcements!',
       barkZh: '🌳 北门世界树超温馨！公开心声和BP私聊都在这儿～',
       durationSec: 7.2,
@@ -9202,7 +9202,7 @@
       petOffsetY: 0.015,
       titleZh: '🏆 第 3/6 站 · 东北门部门 Top Skill 展馆',
       titleEn: '🏆 Stop 3/6 · Dept Top Skill Museum',
-      narrationZh: '🐶 小度：主大厅精选技术架构、产品创造、业务增长 3 座 TOP 1 展台，点击进馆细赏同事大作！',
+      narrationZh: '🐶 小绿：主大厅精选技术架构、产品创造、业务增长 3 座 TOP 1 展台，点击进馆细赏同事大作！',
       narrationEn: '🏆 Xiaodu: Main Hall showcases 3 role TOP-1 pedestals plus 3 futuristic museum corridors!',
       barkZh: '🏆 部门 Top Skill 展馆！点击任意展台或大门直接逛展～',
       durationSec: 7.6,
@@ -9216,7 +9216,7 @@
       petOffsetY: -0.022,
       titleZh: '🌱 第 4/6 站 · 部门 Skill 基地 · 上传 Skill 与灵宠偷菜',
       titleEn: '🌱 Stop 4/6 · Dept Skill Base · Skills & Pet Stealing',
-      narrationZh: '🐶 小度：点击掌柜上传 Skill 种田，点击炼金炉领养守田灵宠，去隔壁 Skill 基地切磋偷 Skill！',
+      narrationZh: '🐶 小绿：点击掌柜上传 Skill 种田，点击炼金炉领养守田灵宠，去隔壁 Skill 基地切磋偷 Skill！',
       narrationEn: '🐶 Xiaodu: Click Boss to upload Skills, adopt a Pet, and clash across all 11 dept Skill bases!',
       barkZh: '🌱 部门 Skill 基地！上传 Skill、养灵宠、去隔壁偷菜全在这儿～',
       durationSec: 8.0,
@@ -9230,7 +9230,7 @@
       petOffsetY: 0.015,
       titleZh: '🎁 第 5/6 站 · 南门星光兑换（换实物好礼）',
       titleEn: '🎁 Stop 5/6 · South Gate Starlight Exchange',
-      narrationZh: '🐶 小度：南门直通星光兑换！用日常攒的星光免费换咖啡券、度熊周边与旗舰好礼！',
+      narrationZh: '🐶 小绿：南门直通星光兑换！用日常攒的星光免费换咖啡券、绿洲萌熊周边与旗舰好礼！',
       narrationEn: '🐶 Xiaodu: South Gate leads to Starlight Exchange — redeem coffee vouchers, merch & flagship rewards!',
       barkZh: '🎁 南门星光兑换！攒够星光直接免费换真礼物～',
       durationSec: 7.4,
@@ -9244,7 +9244,7 @@
       petOffsetY: -0.015,
       titleZh: '🗼 第 6/6 站 · 海边守塔老者与私密倾诉',
       titleEn: '🗼 Stop 6/6 · Seaside Lighthouse & Keeper',
-      narrationZh: '🐶 小度：随时点击地面就能自由接管探索全岛，逛完马上回大厅咯！',
+      narrationZh: '🐶 小绿：随时点击地面就能自由接管探索全岛，逛完马上回大厅咯！',
       narrationEn: '🐶 Xiaodu: Click anywhere on the floor anytime to take over freely!',
       barkZh: '🌊 海风好舒服！随时点击地面就能自由逛啦～',
       durationSec: 7.4,
@@ -9295,7 +9295,7 @@
       switchWorkshopDepartment('home', { silent: true });
       switchScene('studio', null, { force: true });
       spawnAchievementHaloBurst(player.x, player.y - 0.02);
-      spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎉 小度六图星枢全景导览圆满完成！', '#fde047');
+      spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎉 小绿六图星枢全景导览圆满完成！', '#fde047');
       if (typeof ds.emit === 'function') {
         ds.emit('tour:completed', { totalSteps: GRAND_TOUR_STOPS.length });
       }
@@ -9372,7 +9372,7 @@
 
     setCameraZoom(1.04);
     spawnPolaroidSparkleBurst(player.x, player.y - 0.03);
-    spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎬 小度全景导览开启！（点击地面随时自由接管）', '#fde047');
+    spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎬 小绿全景导览开启！（点击地面随时自由接管）', '#fde047');
 
     if (typeof ds.emit === 'function') {
       ds.emit('tour:started', { totalSteps: GRAND_TOUR_STOPS.length });
@@ -9395,7 +9395,7 @@
       ds.emit('tour:stopped', { reason, stepIndex: prevIdx });
     }
     if (reason !== 'silent') {
-      spawnFloatText(player.x, Math.max(0.08, player.y - 0.13), '🐾 已自由接管！随时找小度继续逛～', '#6ee7b7');
+      spawnFloatText(player.x, Math.max(0.08, player.y - 0.13), '🐾 已自由接管！随时找小绿继续逛～', '#6ee7b7');
     }
     return true;
   }
@@ -9663,13 +9663,13 @@
       }
       playSceneSfx('tea');
 
-      spawnFloatText(0.500, 0.255, '🍵 水镜大树全组茶话会开启！小度欢快绕树伴舞～', '#fde68a');
+      spawnFloatText(0.500, 0.255, '🍵 水镜大树全组茶话会开启！小绿欢快绕树伴舞～', '#fde68a');
 
       if (emitEvent && typeof ds.emit === 'function') {
         ds.emit('sanctuary:teaParty', {
           ok: true,
           mapId: 'sanctuary',
-          petName: '小度',
+          petName: '小绿',
           durationSec: treeTeaParty.duration,
           x: 0.500,
           y: 0.520,
@@ -9683,7 +9683,7 @@
         ds.emit('sanctuary:teaParty', {
           ok: true,
           mapId: 'sanctuary',
-          petName: '小度',
+          petName: '小绿',
           durationSec: treeTeaParty.duration,
           x: 0.500,
           y: 0.520,
@@ -9703,8 +9703,8 @@
     return {
       ok: true,
       mapId: 'sanctuary',
-      petName: '小度',
-      message: '🍵 水镜大树茶话会花雨已开启！小度正围着大树欢快转圈伴舞呢～',
+      petName: '小绿',
+      message: '🍵 水镜大树茶话会花雨已开启！小绿正围着大树欢快转圈伴舞呢～',
     };
   }
 
@@ -10003,8 +10003,8 @@
     if (pointInScreenHitbox(pt, selfNameplateHitbox)) {
       if (shiftKey) {
         openSelfWardrobe();
-      } else if (global.DioramaUI && typeof global.DioramaUI.toggleNicknamePopover === 'function') {
-        global.DioramaUI.toggleNicknamePopover();
+      } else if (global.DioramaUI && typeof global.DioramaUI.toggleNicknameCloudver === 'function') {
+        global.DioramaUI.toggleNicknameCloudver();
       }
       return;
     }
@@ -15651,7 +15651,7 @@
     }
   }
 
-  // v32.6 GBU Top Skill Central Hall — Subtle Real-Archway Threshold Glow (ZERO tacky colored boxes!)
+  // v32.6 GPD Top Skill Central Hall — Subtle Real-Archway Threshold Glow (ZERO tacky colored boxes!)
   function drawGalleryWingDoorWorld(px, py, wing, isFocused, t) {
     const pulse = 0.90 + Math.sin(t * 2.8 + (wing.doorX || 0) * 6) * 0.10;
     const accent = wing.accentHex || '#F59E0B';
@@ -15684,7 +15684,7 @@
     ctx.restore();
   }
 
-  // v32.6 GBU Top Skill TOP-1 Marble Pedestal Shimmer (ZERO oversized cards over domes; compact pill queued separately!)
+  // v32.6 GPD Top Skill TOP-1 Marble Pedestal Shimmer (ZERO oversized cards over domes; compact pill queued separately!)
   function drawGalleryTop1PedestalCrown(px, py, sc, isFocused, t) {
     const pulse = 0.90 + Math.sin(t * 2.6 + px * 0.02) * 0.10;
     const accent = sc.accentHex || '#F59E0B';
@@ -17538,7 +17538,7 @@
         const welcomeSpot = computeXiaoduWelcomeSpot(st);
         pet.waypoints = computeMapWaypoints('studio', pet.x, pet.y, welcomeSpot.x, welcomeSpot.y, false);
         pet.mode = 'welcome_trot';
-        pet.barkBubble = '🐶 小度：点我带你逛！';
+        pet.barkBubble = '🐶 小绿：点我带你逛！';
         pet.barkTimer = 3.2;
       }
       return;
@@ -19207,7 +19207,7 @@
         });
       }
 
-      // Wandering Guide Corgi Pet "🐶 小度" (Supports `CozyOnboarding.getXiaoduLeadState` golden trail escort!)
+      // Wandering Guide Corgi Pet "🐶 小绿" (Supports `CozyOnboarding.getXiaoduLeadState` golden trail escort!)
       const studioLeadState = global.OasisModules?.CozyOnboarding?.getXiaoduLeadState?.('studio', player, t);
       const hasStudioLeadOverride = Boolean(
         studioLeadState &&
@@ -19267,7 +19267,7 @@
               glow: 'rgba(251, 191, 36, 0.35)',
             });
           } else if (!isPetFocused && isWorldPtHovered(effPetX, effPetY, 0.052)) {
-            const msg = pet.barkTimer > 0 && pet.barkBubble ? pet.barkBubble : '🐶 小度 · 点我带你逛';
+            const msg = pet.barkTimer > 0 && pet.barkBubble ? pet.barkBubble : '🐶 小绿 · 点我带你逛';
             queueWorldBadge(effPetX, effPetY, -50, msg, {
               minimal: true,
               border: '#f59e0b',
@@ -20146,7 +20146,7 @@
                 treeTeaParty.petX,
                 treeTeaParty.petY,
                 -56,
-                triScene('🐶 小度：大树茶话会转圈圈咯～🌸', '🐶 Xiaodu Tea Dance!', '🐶 シャオドゥ：お茶会ダンスだよ～🌸', curLang),
+                triScene('🐶 小绿：大树茶话会转圈圈咯～🌸', '🐶 Xiaodu Tea Dance!', '🐶 シャオドゥ：お茶会ダンスだよ～🌸', curLang),
                 {
                   border: '#fbbf24',
                   color: '#fef3c7',
@@ -20847,7 +20847,7 @@
         });
       });
     } else if (mapId === 'gallery') {
-      // Central GBU Top Skill Hall: Curator + 3 Compact Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways
+      // Central GPD Top Skill Hall: Curator + 3 Compact Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways
       const mvpGallery = isMvpMode();
       const curPos = (mapMeta && mapMeta.curatorPos) || (mvpGallery ? { x: 0.145, y: 0.650 } : { x: 0.500, y: 0.255 });
       drawQueue.push({
@@ -20949,7 +20949,7 @@
       });
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
-      // Left Exit Doorway back to Central GBU Top Skill Hall
+      // Left Exit Doorway back to Central GPD Top Skill Hall
       drawQueue.push({
         y: 0.720,
         draw: () => {
@@ -20961,9 +20961,9 @@
               0.720,
               -68,
               triScene(
-                isMvpMode() ? '🚪 返回 GBU Top Skill 主厅 · 点我' : '🚪 返回知识画廊大厅 · 点我',
-                '🚪 Back to GBU Top Skill Hall · Click',
-                '🚪 GBU Top Skill ホールへ戻る・クリック',
+                isMvpMode() ? '🚪 返回 GPD Top Skill 主厅 · 点我' : '🚪 返回知识画廊大厅 · 点我',
+                '🚪 Back to GPD Top Skill Hall · Click',
+                '🚪 GPD Top Skill ホールへ戻る・クリック',
                 curLang
               ),
               {
@@ -21332,14 +21332,14 @@
       }
     }
 
-    // Genshin Golden Guidance Companion: Render `🐶 小度` Trotting Ahead on Any Non-Studio Map (`CozyOnboarding.getXiaoduLeadState`)!
+    // Genshin Golden Guidance Companion: Render `🐶 小绿` Trotting Ahead on Any Non-Studio Map (`CozyOnboarding.getXiaoduLeadState`)!
     if (mapId !== 'studio') {
       const xiaoduLead = global.OasisModules?.CozyOnboarding?.getXiaoduLeadState?.(mapId, player, t);
       if (xiaoduLead && xiaoduLead.active !== false && Number.isFinite(Number(xiaoduLead.x)) && Number.isFinite(Number(xiaoduLead.y))) {
         const lx = Number(xiaoduLead.x);
         const ly = Number(xiaoduLead.y);
         const lFace = xiaoduLead.facing ? (xiaoduLead.facing < 0 ? -1 : 1) : (lx >= player.x ? 1 : -1);
-        const lBubble = String(xiaoduLead.bubble || xiaoduLead.speech || xiaoduLead.text || triScene('🐶 小度：顺着地上金光跟我走哟～', '🐶 Xiaodu: Follow the golden trail!', '🐶 シャオドゥ：金の光についてきてね～', curLang)).trim();
+        const lBubble = String(xiaoduLead.bubble || xiaoduLead.speech || xiaoduLead.text || triScene('🐶 小绿：顺着地上金光跟我走哟～', '🐶 Xiaodu: Follow the golden trail!', '🐶 シャオドゥ：金の光についてきてね～', curLang)).trim();
         drawQueue.push({
           y: ly,
           draw: () => {
@@ -21382,7 +21382,7 @@
             flip: grandTour.companionFacing,
             shadowWidthRatio: 0.34,
           });
-          queueWorldBadge(grandTour.companionX, grandTour.companionY, -54, stop ? stop.barkZh : '🐶 小度全景领航中', {
+          queueWorldBadge(grandTour.companionX, grandTour.companionY, -54, stop ? stop.barkZh : '🐶 小绿全景领航中', {
             border: '#fbbf24',
             font: '700 10.5px -apple-system, "PingFang SC", sans-serif',
             height: 21,
@@ -21678,7 +21678,7 @@
           y2: drawnNorm.y2 * viewH,
         };
       }
-      if (drawnNorm && String(b.text || '').includes('小度')) {
+      if (drawnNorm && String(b.text || '').includes('小绿')) {
         framePetBadgeRect = {
           x1: drawnNorm.x1 * viewW,
           y1: drawnNorm.y1 * viewH,

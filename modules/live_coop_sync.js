@@ -3239,7 +3239,7 @@
   function visitFriendNeighborFarm(peerOrId) {
     const target = resolvePeerOrFriendSnapshot(peerOrId);
     closeLivePeerInteractModal();
-    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    try { global.DioramaUI?.closeCloudvers?.(); } catch (_) {}
     const ds = getDS();
     const eng = getEngine();
     if (global.DioramaUI && typeof global.DioramaUI.quickTeleport === 'function') {
@@ -3257,7 +3257,7 @@
     const target = resolvePeerOrFriendSnapshot(peerOrId);
     if (!target.peerId) return false;
     closeLivePeerInteractModal();
-    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    try { global.DioramaUI?.closeCloudvers?.(); } catch (_) {}
 
     const ds = getDS();
     const eng = getEngine();
@@ -3375,7 +3375,7 @@
     const pid = target.peerId;
     if (!pid || pid === myPeerId) return false;
 
-    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    try { global.DioramaUI?.closeCloudvers?.(); } catch (_) {}
     if (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) {
       try { global.OasisDialogue.close('open_live_peer_modal'); } catch (_) {}
     }
@@ -3801,8 +3801,8 @@
             unreadChatCount = Math.max(0, unreadChatCount - prevUnread);
             updateHudOnlineIndicator();
           }
-          if (global.DioramaUI && typeof global.DioramaUI.toggleFriendsPopover === 'function') {
-            global.DioramaUI.toggleFriendsPopover(null, 'friends');
+          if (global.DioramaUI && typeof global.DioramaUI.toggleFriendsCloudver === 'function') {
+            global.DioramaUI.toggleFriendsCloudver(null, 'friends');
           } else {
             openLivePeerInteractModal(pid);
           }

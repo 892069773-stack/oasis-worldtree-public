@@ -32,7 +32,7 @@
   const MY_MOMENT_IDS_KEY = 'oasis_my_moment_ids_v1';
   const DELETED_MOMENT_IDS_KEY = 'oasis_deleted_moment_ids_v1';
 
-  const SENSITIVE_MOMENT_RE = /(工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|薪酬明细|payroll|payslip|salary\s*sheet|Bearer\s+|ark-[0-9a-f-]{16,}|\bsk-[A-Za-z0-9_-]{14,}|ghp_[A-Za-z0-9]{20,}|AKIA|uuap[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|嫖娼|赌博|网赌|百家乐|冰毒|大麻(?![辣婆花球圆薯糍团糖饼油酱虾鸡鱼锅豆腐])|海洛因|吸毒|毒品|\b(porn|xxx|nsfw|cocaine|heroin|meth)\b|傻逼|煞笔|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|他妈的|滚蛋|去死|草泥马|垃圾公司|傻X|sb领导|\b(fuck|shit|bitch|asshole)\b|クソ会社|死ね|バカ野郎|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班|摆烂辞职|仕事したくない|会社辞めたい)/i;
+  const SENSITIVE_MOMENT_RE = /(工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|薪酬明细|payroll|payslip|salary\s*sheet|Bearer\s+|ark-[0-9a-f-]{16,}|\bsk-[A-Za-z0-9_-]{14,}|ghp_[A-Za-z0-9]{20,}|AKIA|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|嫖娼|赌博|网赌|百家乐|冰毒|大麻(?![辣婆花球圆薯糍团糖饼油酱虾鸡鱼锅豆腐])|海洛因|吸毒|毒品|\b(porn|xxx|nsfw|cocaine|heroin|meth)\b|傻逼|煞笔|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|他妈的|滚蛋|去死|草泥马|垃圾公司|傻X|sb领导|\b(fuck|shit|bitch|asshole)\b|クソ会社|死ね|バカ野郎|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班|摆烂辞职|仕事したくない|会社辞めたい)/i;
 
   const COURTYARD_META = Object.freeze({
     jp: Object.freeze({

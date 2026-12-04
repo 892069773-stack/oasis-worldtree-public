@@ -1071,7 +1071,7 @@
             </button>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
               <button type="button" class="odc-btn-secondary" id="odc-btn-go-skills">
-                ${esc(tr('🏆 ③ 去 GBU Top Skill 淘工具 & 打分 (+8✨)', '🏆 ③ GBU Top Skill & Rate (+8✨)', '🏆 ③ GBU Top Skill で探して評価 (+8✨)', lang))}
+                ${esc(tr('🏆 ③ 去 GPD Top Skill 淘工具 & 打分 (+8✨)', '🏆 ③ GPD Top Skill & Rate (+8✨)', '🏆 ③ GPD Top Skill で探して評価 (+8✨)', lang))}
               </button>
               <button type="button" class="odc-btn-secondary" id="odc-btn-stay-hall">
                 ${esc(tr('跳过本步 · 留在我的工区', 'Skip · Stay in My Workspace', 'スキップ・自分の工区に留まる', lang))}
@@ -1145,7 +1145,7 @@
       <div class="odc-card" onclick="event.stopPropagation()">
         <div class="odc-head">
           <div>
-            <div class="odc-title">${esc(tr('☀️ 国际化事业部工区 · 挂上今日头顶状态', '☀️ GBU Workspace · Set Today\'s Overhead Status', '☀️ 国際化事業部工区・今日の頭上ステータス設定', lang))}</div>
+            <div class="odc-title">${esc(tr('☀️ 全球产品事业群工区 · 挂上今日头顶状态', '☀️ GPD Workspace · Set Today\'s Overhead Status', '☀️ 国際化事業部工区・今日の頭上ステータス設定', lang))}</div>
             <div class="odc-sub">${esc(tr('像微信状态一样选张卡片挂在头顶，全站纯匿名体验 · 不记录姓名工号', 'Pick a WeChat-style overhead status bubble · 100% Anonymous, zero name/ID recorded', 'WeChatステータスのように頭上アイコンを設定・完全匿名（氏名/社員番号記録なし）', lang))}</div>
             <div class="odc-badge-row">
               <span class="odc-pill">📅 ${esc(today)} (UTC+8)</span>
@@ -1276,7 +1276,7 @@
     runtime.errorMsg = '';
     runtime.step = 'form';
     runtime.isOpen = true;
-    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+    try { global.DioramaUI?.closeCloudvers?.(); } catch (_) {}
     renderModal();
     return true;
   }

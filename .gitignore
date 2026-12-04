@@ -29,3 +29,4 @@ local_secrets/
 *org_roster*.runtime.*
 !config/org_roster_mock.xlsx
 !sprites/**/*.png
+.surge/

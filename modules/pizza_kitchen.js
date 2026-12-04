@@ -75,8 +75,8 @@
 
   const ROLE_ORDER = Object.freeze(['architect', 'prod_builder', 'biz_driver']);
 
-  // 3 GBU Recommended Real-World Workflow Missions
-  const GBU_MISSIONS = Object.freeze([
+  // 3 GPD Recommended Real-World Workflow Missions
+  const GPD_MISSIONS = Object.freeze([
     Object.freeze({
       id: 'mission_resume_flow',
       indexLabel: '①',
@@ -94,7 +94,7 @@
         },
         biz_driver: {
           title: '狮城高潜人才画像与录用转化跟进 SOP',
-          summary: '1. 拆解 GBU 重点岗位必看特质与加分信号；2. 设定 48 小时暖心反馈节点与薪资期望对齐话术；3. 联动用人团队复盘渠道转化率，提升 Offer 接单率。',
+          summary: '1. 拆解 GPD 重点岗位必看特质与加分信号；2. 设定 48 小时暖心反馈节点与薪资期望对齐话术；3. 联动用人团队复盘渠道转化率，提升 Offer 接单率。',
         },
       }),
     }),
@@ -217,7 +217,7 @@
   let modalOpen = false;
   let stage = 'intro'; // 'intro' | 'workspace' | 'baking' | 'baked_celebration'
   let activeTab = 'contribute'; // 'contribute' | 'team' | 'gallery'
-  let selectedMissionId = GBU_MISSIONS[0].id;
+  let selectedMissionId = GPD_MISSIONS[0].id;
   let selectedRoleId = 'prod_builder';
   let draftTitle = '';
   let draftSummary = '';
@@ -230,7 +230,7 @@
   let audioCtx = null;
 
   let kitchenState = {
-    missionId: GBU_MISSIONS[0].id,
+    missionId: GPD_MISSIONS[0].id,
     layers: {
       architect: null,
       prod_builder: null,
@@ -437,7 +437,7 @@
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return;
-      if (parsed.missionId && GBU_MISSIONS.some(m => m.id === parsed.missionId)) {
+      if (parsed.missionId && GPD_MISSIONS.some(m => m.id === parsed.missionId)) {
         kitchenState.missionId = parsed.missionId;
         selectedMissionId = parsed.missionId;
       }
@@ -475,7 +475,7 @@
   }
 
   function getActiveMission() {
-    return GBU_MISSIONS.find(m => m.id === selectedMissionId) || GBU_MISSIONS[0];
+    return GPD_MISSIONS.find(m => m.id === selectedMissionId) || GPD_MISSIONS[0];
   }
 
   function computeSynergyStats() {
@@ -604,7 +604,7 @@
         species: cw.idx % 4 === 0 ? 'capybara' : (cw.idx % 4 === 1 ? 'cat' : (cw.idx % 4 === 2 ? 'shiba' : 'redpanda')),
         isRealFriend: false,
         online: true,
-        deptName: cw.trueDeptShort || 'GBU 协同组',
+        deptName: cw.trueDeptShort || 'GPD 协同组',
         bio: cw.bio || '擅长跨角色协同拼工作流披萨',
       });
     });
@@ -1912,7 +1912,7 @@
       `;
     }).join('');
 
-    const missionsHtml = GBU_MISSIONS.map(m => {
+    const missionsHtml = GPD_MISSIONS.map(m => {
       const isAct = m.id === selectedMissionId;
       return `
         <div class="opk-mission-item ${isAct ? 'active' : ''}" data-opk-mission="${m.id}">
@@ -1934,7 +1934,7 @@
       <div class="opk-bonus-tip">${esc(spec.bonusTip)}</div>
 
       <div class="opk-section-label">
-        <span>🌟 GBU 精选真实业务链路任务（3 选 1 或自由上传）</span>
+        <span>🌟 GPD 精选真实业务链路任务（3 选 1 或自由上传）</span>
       </div>
       <div class="opk-mission-list">${missionsHtml}</div>
 
@@ -2431,7 +2431,7 @@
   function openOvenModal(opts = {}) {
     if (!initialized) init();
     const o = opts && typeof opts === 'object' ? opts : {};
-    if (o.missionId && GBU_MISSIONS.some(m => m.id === o.missionId)) {
+    if (o.missionId && GPD_MISSIONS.some(m => m.id === o.missionId)) {
       selectedMissionId = o.missionId;
       kitchenState.missionId = o.missionId;
     }
@@ -2476,7 +2476,7 @@
     const src = payload.kitchen && typeof payload.kitchen === 'object' ? payload.kitchen : payload;
     let changed = false;
 
-    if (src.missionId && GBU_MISSIONS.some(m => m.id === src.missionId)) {
+    if (src.missionId && GPD_MISSIONS.some(m => m.id === src.missionId)) {
       kitchenState.missionId = src.missionId;
       selectedMissionId = src.missionId;
       changed = true;
@@ -2554,7 +2554,7 @@
     VERSION: MODULE_VERSION,
     version: MODULE_VERSION,
     ROLE_SPECS,
-    GBU_MISSIONS,
+    GPD_MISSIONS,
     init,
     openOvenModal,
     closeOvenModal,

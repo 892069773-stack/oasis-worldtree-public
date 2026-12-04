@@ -1,14 +1,14 @@
 /* ============================================================================
- * 《绿洲工区 · 世界树 v32.1 MVP》 Popo Cloud Runtime Bridge
+ * 《绿洲工区 · 世界树 v32.1 MVP》 Cloud Runtime Bridge
  * File: modules/cloud_runtime_bridge.js
  *
  * When running locally (`!window.OasisCloudSDK`), this module is a complete no-op so
  * `oasis_sync_server.py` runs natively without any interference.
  *
- * When deployed on Baidu intranet Popo (`window.OasisCloudSDK` present):
+ * When deployed on Oasis Studio Cloud Runtime (`window.OasisCloudSDK` present):
  *   1. Authenticates visitor via `OasisCloudSDK.user.info()` + zero-PII salted SHA-256
- *      lookup in `org_member_map` (GBU-only access gate + auto O-3 & Manager binding).
- *   2. Persists all shared grayscale data in Popo Runtime (`OasisCloudSDK.data`):
+ *      lookup in `org_member_map` (GPD-only access gate + auto O-3 & Manager binding).
+ *   2. Persists all shared grayscale data in Cloud Runtime (`OasisCloudSDK.data`):
  *      - World Tree anonymous voices (`tree_voice`) & +1 resonance & replies (`admin_reply`)
  *      - HRBP Private Echo Box (`bp_whisper`)
  *      - Anonymous daily mood check-ins (`mood_checkin`)
@@ -42,7 +42,7 @@
 
   // Salted SHA-256 (32-hex) for person-based HRBP admin auto-isolation (Zero plaintext PII!)
   const HRBP_ISOLATED_HASH_32 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
-  const UGC_GUARDRAIL_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|uuap[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻(?![花辣将仁子薯团球饼糕油雀袋布绳])|海洛因|傻逼|煞笔|傻叉|傻[xXbB](?![a-zA-Z])|sb领导|他妈的|你妈的|去你妈的|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|卧槽|去死|草泥马|滚蛋|(?<!固体|回收|厨余|医疗|工业|电子)废物|垃圾公司|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班)/i;
+  const UGC_GUARDRAIL_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻(?![花辣将仁子薯团球饼糕油雀袋布绳])|海洛因|傻逼|煞笔|傻叉|傻[xXbB](?![a-zA-Z])|sb领导|他妈的|你妈的|去你妈的|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|卧槽|去死|草泥马|滚蛋|(?<!固体|回收|厨余|医疗|工业|电子)废物|垃圾公司|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班)/i;
   const localCourtyardJukeboxByWing = Object.create(null);
   const COURTYARD_JUKEBOX_TTL_MS = 2 * 3600 * 1000;
 
@@ -95,11 +95,11 @@
     return parts.length > 0 ? parts[0] : '';
   }
 
-  function hasPopoSdk() {
+  function hasCloudSdk() {
     return Boolean(global.OasisCloudSDK && global.OasisCloudSDK.data && global.OasisCloudSDK.user);
   }
 
-  if (!hasPopoSdk()) {
+  if (!hasCloudSdk()) {
     global.OasisCloudBridge = { active: false, mode: 'local_server' };
     return;
   }
@@ -121,7 +121,7 @@
     });
   }
 
-  // Active SSE emulation bridge for `/api/oasis/events` on Popo (pushes sub-second `peer_walk` ticks!)
+  // Active SSE emulation bridge for `/api/oasis/events` on Cloud Runtime (pushes sub-second `peer_walk` ticks!)
   global.EventSource = function PatchedEventSource(url, config) {
     if (String(url || '').includes('/api/oasis/events')) {
       const listeners = {};
@@ -195,7 +195,7 @@
   const PRESENCE_IDLE_WRITE_MS = 16000; // 16s keep-alive when sitting/standing still
   const PRESENCE_POLL_VISIBLE_MS = 420; // Fast ~420ms baseline on healthy intranet; auto-throttles on slow RTT
   const PRESENCE_POLL_HIDDEN_MS = 9000; // 9s cloud read when tab is hidden
-  const POP_BOOT_CACHE_KEY = 'oasis_popo_boot_cache_v3';
+  const POP_BOOT_CACHE_KEY = 'oasis_cloud_boot_cache_v3';
   const POP_BOOT_CACHE_TTL_MS = 15 * 60 * 1000;
   let lastPresenceFetchTookMs = 0;
   let lastPresenceWriteTookMs = 0;
@@ -320,7 +320,7 @@
     );
     lastPresenceFetchTookMs = Math.max(0, Date.now() - t0);
     global.__OASIS_SYNC_TELEMETRY__ = {
-      transport: 'popo_baas_http_polling_plus_60fps_dead_reckoning',
+      transport: 'cloud_baas_http_polling_plus_60fps_dead_reckoning',
       writeIntervalMs: PRESENCE_MOVE_WRITE_MS,
       pollBaselineMs: PRESENCE_POLL_VISIBLE_MS,
       lastPollRttMs: lastPresenceFetchTookMs,
@@ -549,21 +549,21 @@
     };
   }
 
-  function showGbuAccessGate(userName) {
-    if (typeof document === 'undefined' || document.getElementById('oasis-gbu-access-gate')) return;
+  function showGpdAccessGate(userName) {
+    if (typeof document === 'undefined' || document.getElementById('oasis-gpd-access-gate')) return;
     const mount = () => {
-      if (document.getElementById('oasis-gbu-access-gate')) return;
+      if (document.getElementById('oasis-gpd-access-gate')) return;
       const div = document.createElement('div');
-      div.id = 'oasis-gbu-access-gate';
+      div.id = 'oasis-gpd-access-gate';
       div.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0f1c36;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;';
       div.innerHTML = `
         <div style="max-width:460px;width:100%;background:#1e293b;border:2px solid #34d399;border-radius:18px;padding:28px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)">
           <div style="font-size:40px;margin-bottom:10px">🌿🔒</div>
-          <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;color:#fef08a">仅面向国际化事业部（GBU）灰度开放</h2>
+          <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;color:#fef08a">仅面向全球产品事业群（GPD）灰度开放</h2>
           <p style="margin:0 0 12px;font-size:13.5px;line-height:1.65;color:#cbd5e1">
-            当前版本为国际化事业部内部保密灰度测试，仅对组织名单内的国际化同学开放访问。<br/>
-            <span style="opacity:.85">This grayscale pilot is restricted to Global Business Unit (GBU) members only.</span><br/>
-            <span style="opacity:.85">本パイロット版はグローバル事業部（GBU）メンバー限定です。</span>
+            当前版本为全球产品事业群内部保密灰度测试，仅对组织名单内的国际化同学开放访问。<br/>
+            <span style="opacity:.85">This grayscale pilot is restricted to Global Business Unit (GPD) members only.</span><br/>
+            <span style="opacity:.85">本パイロット版はグローバル事業部（GPD）メンバー限定です。</span>
           </p>
           <div style="font-size:12px;color:#94a3b8;padding:8px 12px;border-radius:10px;background:#0f172a">
             当前账号：${String(userName || '未知').replace(/[<>&"]/g, '')} · 如需开通体验权限，请联系国际化组织 HRBP
@@ -677,7 +677,7 @@
           leadI18n: { zh: '部门负责人', en: 'Dept Lead', ja: '部門責任者' },
         }));
 
-      // Only query admin-only manager directory when visitor has `admin` Popo role
+      // Only query admin-only manager directory when visitor has `admin` Cloud role
       if (isAdminRole) {
         try {
           const dirRows = await findActive('org_manager_dir', null, [{ expression: 'created_at ASC' }], 30);
@@ -725,26 +725,26 @@
           };
           // Auto-bind employee's default O-3 dept on first visit
           try {
-            if (!global.localStorage.getItem('oasis_gbu_dept_autobound_v1') && rec.canonicalSlotId) {
+            if (!global.localStorage.getItem('oasis_gpd_dept_autobound_v1') && rec.canonicalSlotId) {
               global.localStorage.setItem('oasis_my_dept_id_v1', rec.canonicalSlotId);
               global.localStorage.setItem('oasis_my_dept_id', rec.canonicalSlotId);
-              global.localStorage.setItem('oasis_gbu_dept_autobound_v1', '1');
+              global.localStorage.setItem('oasis_gpd_dept_autobound_v1', '1');
             }
           } catch (_) {}
         }
       }
 
       if (memberQueryTimedOut || (deptRows.length === 0 && !hashSalt)) {
-        // Cloud DB temporarily unreachable/slow — allow retry on next request without locking out valid GBU colleague!
+        // Cloud DB temporarily unreachable/slow — allow retry on next request without locking out valid GPD colleague!
         bootPromise = null;
         return false;
       }
 
-      // Open internal access by default (strict GBU roster gate disabled so all logged-in colleagues can enter immediately)
-      const strictGbuGate = Boolean(global.__OASIS_STRICT_GBU_GATE__ === true);
-      if (!myResolvedOrg.matched && !isAdminRole && strictGbuGate) {
+      // Open internal access by default (strict GPD roster gate disabled so all logged-in colleagues can enter immediately)
+      const strictGpdGate = Boolean(global.__OASIS_STRICT_GPD_GATE__ === true);
+      if (!myResolvedOrg.matched && !isAdminRole && strictGpdGate) {
         accessDenied = true;
-        showGbuAccessGate(uLower);
+        showGpdAccessGate(uLower);
       } else {
         if (!myResolvedOrg.matched) {
           myResolvedOrg.matched = true;
@@ -1118,7 +1118,7 @@
     }
 
     if (accessDenied) {
-      return jsonResponse({ ok: false, error: 'gbu_access_required' }, 403);
+      return jsonResponse({ ok: false, error: 'gpd_access_required' }, 403);
     }
     let body = {};
     if (method !== 'GET' && init.body && typeof init.body === 'string') {
@@ -1127,7 +1127,7 @@
 
     // 1. Health & Departments
     if (path === '/api/oasis/health') {
-      return jsonResponse({ ok: true, version: '32.1-mvp-popo', mode: 'cloud_runtime', activePeers: presenceCache.peers.length });
+      return jsonResponse({ ok: true, version: '33.9-mvp-cloud', mode: 'cloud_runtime', activePeers: presenceCache.peers.length });
     }
     if (path === '/api/oasis/departments') {
       const totalAll = orgDepts.reduce((s, d) => s + Number(d.memberCount || 0), 0);
@@ -2089,7 +2089,7 @@
     if (path === '/api/oasis/daily_checkin/status') {
       const today = todayStr();
       let saved = null;
-      try { saved = safeJsonParse(global.localStorage.getItem('oasis_popo_mood_' + today), null); } catch (_) {}
+      try { saved = safeJsonParse(global.localStorage.getItem('oasis_cloud_mood_' + today), null); } catch (_) {}
       return jsonResponse({
         ok: true,
         todayDate: today,
@@ -2106,7 +2106,7 @@
       const mMeta = DAILY_MOOD_META[mood] || DAILY_MOOD_META.good;
       const deptId = resolveO3DeptId(body.deptId || myResolvedOrg.deptId);
       const mgrId = myResolvedOrg.mgrId || '';
-      const alreadyKey = 'oasis_popo_mood_' + today;
+      const alreadyKey = 'oasis_cloud_mood_' + today;
       const already = safeJsonParse(global.localStorage.getItem(alreadyKey), null);
       if (!already) {
         await global.OasisCloudSDK.data.create('mood_checkin', {
@@ -2161,7 +2161,7 @@
         return jsonResponse({ ok: true, action: String(body.action), padIdx: Number(body.padIdx ?? 0) });
       }
       const psObj = (body.plantedSkill && typeof body.plantedSkill === 'object') ? body.plantedSkill : null;
-      const SENSITIVE_SKILL_RE = /(薪酬|薪资|工资条|年终奖明细|底薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{16,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|uuap[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,})/i;
+      const SENSITIVE_SKILL_RE = /(薪酬|薪资|工资条|年终奖明细|底薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{16,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,})/i;
       const scanBlob = [
         body.title, body.name, body.workTitle, body.summary, body.desc,
         body.body, body.contentPreview, body.content_preview, body.content,
@@ -2243,7 +2243,7 @@
         }
       }
 
-      // Live gpt-6.2-sol semantic anti-plagiarism check on PoPo Cloud Bridge
+      // Live gpt-6.2-sol semantic anti-plagiarism check on Cloud Cloud Bridge
       if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginality === 'function') {
         try {
           const aiOrig = await global.DioramaAI.verifySkillUploadOriginality(
@@ -2679,7 +2679,7 @@
       return jsonResponse({
         ok: true,
         role,
-        token: `popo_sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
+        token: `cloud_sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
         expiresAt: Math.floor(Date.now() / 1000) + 12 * 3600,
       });
     }
@@ -3130,7 +3130,7 @@
   }
 
   // Intercept `/api/oasis/*` calls cleanly
-  global.fetch = function patchedPopoFetch(input, init) {
+  global.fetch = function patchedCloudFetch(input, init) {
     const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
     if (urlStr.startsWith('/api/oasis/') || urlStr.includes('/api/oasis/')) {
       return handleOasisApi(urlStr, init || {});

@@ -166,7 +166,7 @@
       shortName: '大厂潮牌',
       range: '#001~#018',
       accent: '#38bdf8',
-      desc: '度熊蓝连帽卫衣、极客防风冲锋衣、白领摩卡西装、松弛感卫衣套装',
+      desc: '绿洲萌熊蓝连帽卫衣、极客防风冲锋衣、白领摩卡西装、松弛感卫衣套装',
     }),
     Object.freeze({
       idx: 2,
@@ -258,7 +258,7 @@
   // --------------------------------------------------------------------------
   const DYE_PALETTE = Object.freeze([
     { id: 'dye_default',  name: '原版高定色', primary: null,      secondary: null,      accent: null,      glow: null,                     swatch: 'linear-gradient(135deg,#38bdf8,#f472b6,#fbbf24)' },
-    { id: 'dye_ocean',    name: '度熊晴空蓝', primary: '#2563eb', secondary: '#60a5fa', accent: '#fde047', glow: 'rgba(56,189,248,0.42)',  swatch: '#3b82f6' },
+    { id: 'dye_ocean',    name: '绿洲萌熊晴空蓝', primary: '#2563eb', secondary: '#60a5fa', accent: '#fde047', glow: 'rgba(56,189,248,0.42)',  swatch: '#3b82f6' },
     { id: 'dye_jade',     name: '世界树翠玉', primary: '#059669', secondary: '#6ee7b7', accent: '#fef08a', glow: 'rgba(52,211,153,0.42)',  swatch: '#10b981' },
     { id: 'dye_sakura',   name: '蜜桃落樱粉', primary: '#ec4899', secondary: '#fbcfe8', accent: '#fffbeb', glow: 'rgba(244,114,182,0.42)', swatch: '#f472b6' },
     { id: 'dye_mocha',    name: '燕麦摩卡咖', primary: '#78553a', secondary: '#e7d5c4', accent: '#fbbf24', glow: 'rgba(217,119,6,0.34)',   swatch: '#a16207' },
@@ -299,7 +299,7 @@
   ]);
 
   const TOP_CATALOG = Object.freeze([
-    { id: 'top_bear_hoodie',     name: '度熊袋鼠兜连帽卫衣', icon: '🧥', style: 'hoodie',      motif: 'bear' },
+    { id: 'top_bear_hoodie',     name: '绿洲萌熊袋鼠兜连帽卫衣', icon: '🧥', style: 'hoodie',      motif: 'bear' },
     { id: 'top_windbreaker',     name: '极客撞色立领冲锋衣', icon: '🧥', style: 'windbreaker', motif: 'slash' },
     { id: 'top_plaid_flannel',   name: '幸运红蓝格纹开衫',   icon: '👔', style: 'cardigan',    motif: 'plaid' },
     { id: 'top_mocha_blazer',    name: '燕麦摩卡翻领西装',   icon: '🤵', style: 'blazer',      motif: 'tie' },
@@ -360,7 +360,7 @@
     { id: 'acc_dino_tail',       name: '背后Q弹摇摆萌宠尾', icon: '🦖', slot: 'back' },
     { id: 'acc_floating_ribbons',name: '绕肩无重力仙气飘带', icon: '🎗️', slot: 'aura' },
     { id: 'acc_jetpack',         name: '背后深空星尘推进包', icon: '🚀', slot: 'back' },
-    { id: 'acc_shoulder_pet',    name: '肩头趴趴迷你小度偶', icon: '🐶', slot: 'shoulder' },
+    { id: 'acc_shoulder_pet',    name: '肩头趴趴迷你小绿偶', icon: '🐶', slot: 'shoulder' },
     { id: 'acc_worldtree_aura',  name: '环身世界树金叶星环', icon: '🌟', slot: 'aura' },
   ]);
 
@@ -370,7 +370,7 @@
   // --------------------------------------------------------------------------
   const RAW_OUTFITS = [
     // === SERIES 1: `casual` (#001 ~ #018) 大厂日常与潮牌 ===
-    [1,  'casual', '度熊蓝连帽卫衣',     'head_bear_hood',    'top_bear_hoodie',     'acc_lanyard_badge', '#2563eb', '#60a5fa', '#fde047', 0,  '胸口圆润小熊章配袋鼠兜，舒服得像裹着阳光上班'],
+    [1,  'casual', '绿洲萌熊蓝连帽卫衣',     'head_bear_hood',    'top_bear_hoodie',     'acc_lanyard_badge', '#2563eb', '#60a5fa', '#fde047', 0,  '胸口圆润小熊章配袋鼠兜，舒服得像裹着阳光上班'],
     [2,  'casual', '极客防风冲锋衣',     'head_headphones',   'top_windbreaker',     'acc_iced_kopi',     '#0f766e', '#2dd4bf', '#f59e0b', 0,  '办公室冷气开到十八度也不怕，戴上耳机专心写神作'],
     [3,  'casual', '红蓝格子幸运战袍',   'head_none',         'top_plaid_flannel',   'acc_round_glasses', '#dc2626', '#1d4ed8', '#fef08a', 0,  '老一辈研发传下来的玄学战衣，穿上今天一行报错都没有'],
     [4,  'casual', '白领摩卡休闲西装',   'head_none',         'top_mocha_blazer',    'acc_iced_kopi',     '#78553a', '#e7d5c4', '#fbbf24', 0,  '周三过会体面又不紧绷，手捧热拿铁气定神闲讲方案'],
@@ -387,7 +387,7 @@
     [15, 'casual', '街头落日渐变潮T',    'head_beanie',       'top_oat_sweatshirt',  'acc_sunglasses',    '#ec4899', '#fb923c', '#fde047', 0,  '粉橙晚霞渐变宽松短袖，下班直接约好友去听音乐会'],
     [16, 'casual', '金融街卡其长风衣',   'head_none',         'top_trench_coat',     'acc_plaid_scarf',   '#b48a60', '#f5ebe0', '#dc2626', 0,  '双排扣束腰长风衣配英伦格纹围巾，走路自带潇洒清风'],
     [17, 'casual', '云朵软糯羽绒马甲',   'head_beanie',       'top_puffer_vest',     'acc_boba_jumbo',    '#f8fafc', '#bae6fd', '#f43f5e', 0,  '蓬松奶油白羽绒背心叠穿卫衣，暖手又暖心还不耽误敲字'],
-    [18, 'casual', '周年转正学院礼服',   'head_none',         'top_mocha_blazer',    'acc_sparkle_wand',  '#1e3a8a', '#dbeafe', '#fbbf24', 0,  '藏蓝金边纪念款小西装，记录在绿洲和小度相伴的好时光'],
+    [18, 'casual', '周年转正学院礼服',   'head_none',         'top_mocha_blazer',    'acc_sparkle_wand',  '#1e3a8a', '#dbeafe', '#fbbf24', 0,  '藏蓝金边纪念款小西装，记录在绿洲和小绿相伴的好时光'],
 
     // === SERIES 2: `hanfu` (#019 ~ #036) 国风锦绣与古韵 ===
     [19, 'hanfu',  '青玉流云广袖汉服',   'head_jade_hairpin', 'top_hanfu_cross',     'acc_folding_fan',   '#0d9488', '#ccfbf1', '#fef08a', 0,  '天青色交领广袖长衫配温润白玉簪，摇扇漫步如沐春风'],
@@ -426,7 +426,7 @@
     [50, 'nanyang','宝蓝沙笼蜡染礼服',   'head_jade_hairpin', 'top_nyonya_kebaya',   'acc_tote_canvas',   '#1d4ed8', '#93c5fd', '#fbbf24', 0,  '经典宝蓝金花蜡染修身剪裁，温柔优雅宛如云端春风'],
     [51, 'nanyang','麦里芝雨林探险装',   'head_straw_sunhat', 'top_safari_vest',     'acc_bamboo_scroll', '#a16207', '#fef3c7', '#15803d', 0,  '卡其多口袋猎装马甲配遮阳帽，树顶吊桥徒步观鸟达人'],
     [52, 'nanyang','天天海南鸡饭食神衫', 'head_chef_toque',   'top_tang_jacket',     'acc_folding_fan',   '#eab308', '#fef9c3', '#dc2626', 0,  '姜黄喜庆食神装，折扇一开写满今天中午必须加鸡腿'],
-    [53, 'nanyang','夜间动物园向导服',   'head_baseball_cap', 'top_safari_vest',     'acc_shoulder_pet',  '#3f6212', '#d9f99d', '#f59e0b', 0,  '丛林橄榄绿探险服，肩头还趴着一只乖巧领路小度玩偶'],
+    [53, 'nanyang','夜间动物园向导服',   'head_baseball_cap', 'top_safari_vest',     'acc_shoulder_pet',  '#3f6212', '#d9f99d', '#f59e0b', 0,  '丛林橄榄绿探险服，肩头还趴着一只乖巧领路小绿玩偶'],
     [54, 'nanyang','狮城红白烟花庆典服', 'head_worldtree_crown','top_pilot_uniform',  'acc_sparkle_wand',  '#ef4444', '#ffffff', '#fbbf24', 0,  '热烈红白撞色礼服配星月仙女棒，八月海湾烟花夜限定'],
 
     // === SERIES 4: `fantasy` (#055 ~ #072) 奇幻星辰与赛博机甲 (#055~#068 FREE, #069~#072 RARE) ===
@@ -477,7 +477,7 @@
     [95, 'legend', '首席摸鱼艺术家披肩', 'head_beret',        'top_royal_gown',      'acc_boba_jumbo',    '#ec4899', '#ddd6fe', '#fde047', 58, '把松弛感穿成殿堂级艺术，幻彩云霞大披肩配金杯波霸奶茶'],
     [96, 'legend', '狮城星耀丝绒晚礼服', 'head_lotus_crown',  'top_qipao_velvet',    'acc_sparkle_wand',  '#1e1b4b', '#dbeafe', '#fbbf24', 58, '金沙星空顶层晚宴高定，午夜蓝丝绒镶嵌璀璨星钻光泽'],
     [97, 'legend', '东门鲁班宗师金匠袍', 'head_captain_cap',  'top_knight_tunic',    'acc_worldtree_aura','#92400e', '#fef3c7', '#fbbf24', 60, '致敬八座小楼满级建造大师，赤铜织锦礼袍熠熠生辉'],
-    [98, 'legend', '跨组人气王同心礼服', 'head_worldtree_crown','top_mocha_blazer', 'acc_shoulder_pet',  '#e11d48', '#ffe4e6', '#fde047', 62, '好友遍布六大部门的温暖社交家，肩头小度都替你骄傲摇尾'],
+    [98, 'legend', '跨组人气王同心礼服', 'head_worldtree_crown','top_mocha_blazer', 'acc_shoulder_pet',  '#e11d48', '#ffe4e6', '#fde047', 62, '好友遍布六大部门的温暖社交家，肩头小绿都替你骄傲摇尾'],
     [99, 'legend', '零故障定海神针战甲', 'head_worldtree_crown','top_knight_tunic', 'acc_mech_wings',    '#0f766e', '#ccfbf1', '#fbbf24', 65, '全年核心系统稳如磐石纪念礼甲，翡翠铂金能量翼威风凛凛'],
     [100,'legend', '百号典藏金秋梧桐服', 'head_elf_wreath',   'top_royal_gown',      'acc_floating_ribbons','#d97706','#fffbeb','#f59e0b', 68, '第100号里程碑纪念华服，琥珀流霞长袍落满金色梧桐暖叶'],
     [101,'legend', '极昼冰晶六翼圣羽衣', 'head_lotus_crown',  'top_fur_cape_robe',   'acc_angel_wings',   '#38bdf8', '#ffffff', '#e0f2fe', 68, '纯净通透北欧童话高定，层叠洁白羽翼散发柔和极光'],
@@ -2143,7 +2143,7 @@
       targetColorName: '奶油白',
       recommendedOutfitId: 'outfit_017',
       prompt: '周五气氛组集合！换上【奶油白】色系或【搞怪摸鱼与萌宠玩偶】系列的软萌穿搭逗大家开心吧！',
-      cocoPraise: '软乎乎像云朵一样太可爱啦，连小度都摇着尾巴围过来看！+30✨ 委托谢礼稳稳到手！',
+      cocoPraise: '软乎乎像云朵一样太可爱啦，连小绿都摇着尾巴围过来看！+30✨ 委托谢礼稳稳到手！',
     },
     {
       id: 'comm_forest_walk',
@@ -2962,7 +2962,7 @@
   // --------------------------------------------------------------------------
   const MOOD_SYNC_DAILY_BONUS = 10;
   const PIZZA_DIMS_MANTRA = 'Think × Build × AI first × Own';
-  const PIZZA_REASSURING_NOTE = '💡 GBU 3–5人小团队跨多产品复用能力，仅作敏捷组队与能力成长互助向导';
+  const PIZZA_REASSURING_NOTE = '💡 GPD 3–5人小团队跨多产品复用能力，仅作敏捷组队与能力成长互助向导';
 
   const PIZZA_ROLE_CATALOG = Object.freeze([
     Object.freeze({
@@ -3543,8 +3543,8 @@
 
     const outfitTag = eq ? `${eq.code || '🎨'}【${eq.name}】` : '今日潮搭';
     const msg = firstToday
-      ? `✨ 如流状态已同步为【${meta.label}】× 穿搭 ${outfitTag}！今日首次同步心情装扮奖励 +${bonusPoints}✨，温暖氛围信号已点亮！`
-      : `✨ 如流状态已切换为【${meta.label}】× 穿搭 ${outfitTag}（今日 +${MOOD_SYNC_DAILY_BONUS}✨ 心情装扮奖励已领过）～`;
+      ? `✨ 团队IM状态已同步为【${meta.label}】× 穿搭 ${outfitTag}！今日首次同步心情装扮奖励 +${bonusPoints}✨，温暖氛围信号已点亮！`
+      : `✨ 团队IM状态已切换为【${meta.label}】× 穿搭 ${outfitTag}（今日 +${MOOD_SYNC_DAILY_BONUS}✨ 心情装扮奖励已领过）～`;
 
     if (ds && typeof ds.setLiveLog === 'function' && !(opts && opts.silent)) {
       ds.setLiveLog(msg);
@@ -3589,8 +3589,8 @@
         } else if (typeof global.DioramaUI.closeInstantWardrobe === 'function') {
           global.DioramaUI.closeInstantWardrobe();
         }
-        if (typeof global.DioramaUI.closePopovers === 'function') {
-          global.DioramaUI.closePopovers();
+        if (typeof global.DioramaUI.closeCloudvers === 'function') {
+          global.DioramaUI.closeCloudvers();
         }
       } catch (_) {}
     }
@@ -3712,7 +3712,7 @@
     acc_dino_tail: '萌宠尾 恐龙尾巴 狐狸大尾巴',
     acc_floating_ribbons: '仙气飘带 飞天飘带 丝带 披帛',
     acc_jetpack: '推进包 喷气背包 太空包 飞行器',
-    acc_shoulder_pet: '小度 迷你小度 肩宠 狗狗玩偶',
+    acc_shoulder_pet: '小绿 迷你小绿 肩宠 狗狗玩偶',
     acc_worldtree_aura: '世界树星环 金叶光环 悬浮星环',
   });
 
@@ -3746,7 +3746,7 @@
     outfit_043: '相机 植物园旅拍 智能体组',
     outfit_047: '狮城组 狮城本地化合规组 本地化 斑兰椰林茶园 部门应援',
     outfit_051: '相机 单反相机 雨林摄影 观鸟相机',
-    outfit_053: '相机 动物园旅拍 小度',
+    outfit_053: '相机 动物园旅拍 小绿',
     outfit_054: '狮城 国庆烟花',
     outfit_055: '多模态组 多模态大模型组 大模型 星云蓝莓灵草园 部门应援',
     outfit_060: '基建组 骑士守护',
@@ -5577,7 +5577,7 @@
     const list = [
       { id: 'solo',   icon: '🙋', label: '🙋 单人独美',       isDuo: false },
       { id: 'coco',   icon: '🐰', label: '🐰 穿搭主理人·可可', isDuo: true, fullLabel: '主理人可可', roleTag: '随身衣橱时尚搭子', species: 'bunny', outfitId: 'outfit_106' },
-      { id: 'xiaodu', icon: '🐶', label: '🐶 领路萌犬·小度',   isDuo: true, fullLabel: '萌犬小度',   roleTag: '绿洲暖心领路搭子', species: 'shiba', outfitId: 'outfit_001' },
+      { id: 'xiaodu', icon: '🐶', label: '🐶 领路萌犬·小绿',   isDuo: true, fullLabel: '萌犬小绿',   roleTag: '绿洲暖心领路搭子', species: 'shiba', outfitId: 'outfit_001' },
     ];
     if (ds && typeof ds.getFriendsList === 'function') {
       try {
@@ -6420,7 +6420,7 @@
     const runDownloadFallback = (reasonTag) => {
       clipboardDiag.imageFallbackDownloads++;
       const downloaded = triggerPngDownload(snap.dataUrl, snap.fileName || 'oasis-ootd-lookbook.png');
-      const fbMsg = '📥 当前环境暂不支持直贴图片，已为你自动下载高清拍立得 (.png)，拖进如流聊天框就能发啦！';
+      const fbMsg = '📥 当前环境暂不支持直贴图片，已为你自动下载高清拍立得 (.png)，拖进团队IM聊天框就能发啦！';
       notifyWarmLookbookBubble(fbMsg, silent);
       const res = {
         ok: true,
@@ -6461,7 +6461,7 @@
           const guardedPromise = writeTask.then(
             () => {
               clipboardDiag.imageClipboardOk++;
-              const okMsg = '📋 咔嚓！720×920 高清拍立得画报已复制进剪贴板，去如流聊天框直接按粘贴就能发图啦！';
+              const okMsg = '📋 咔嚓！720×920 高清拍立得画报已复制进剪贴板，去团队IM聊天框直接按粘贴就能发图啦！';
               notifyWarmLookbookBubble(okMsg, silent);
               const okRes = {
                 ok: true,
@@ -6558,7 +6558,7 @@
           <img src="${esc(cur.dataUrl)}" alt="OOTD Lookbook" class="dw-lookbook-img" />
           <div style="display:flex;gap:6px;width:100%;justify-content:center;flex-wrap:wrap">
             <button type="button" class="dw-pill-btn cta" style="width:auto;padding:5.5px 13px" id="dw-lb-download">📸 导出高清拍立得 (.png)</button>
-            <button type="button" class="dw-pill-btn active" style="width:auto;padding:5.5px 13px;border-color:#38bdf8" id="dw-lb-copy-img">📋 复制画报贴如流</button>
+            <button type="button" class="dw-pill-btn active" style="width:auto;padding:5.5px 13px;border-color:#38bdf8" id="dw-lb-copy-img">📋 复制画报贴团队IM</button>
             <button type="button" class="dw-pill-btn" style="padding:5.5px 11px" id="dw-lb-quote">🔄 换句金句</button>
           </div>
         </div>
@@ -7810,7 +7810,7 @@
             <span class="dw-section-sub">改名与切部门即刻同步联机队友</span>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-            <input type="text" class="dw-search" id="dw-nick-inp" maxlength="16" value="${esc(curAnon)}" placeholder="输入你的绿洲名字（如：李宗谦）…" style="flex:1;min-width:140px" />
+            <input type="text" class="dw-search" id="dw-nick-inp" maxlength="16" value="${esc(curAnon)}" placeholder="输入你的绿洲名字（如：水獭摸鱼侠）…" style="flex:1;min-width:140px" />
             <button type="button" class="dw-subtle-btn accent" id="dw-nick-save-btn">✏️ 保存改名</button>
             ${isNickLocked ? `<button type="button" class="dw-subtle-btn" id="dw-nick-reset-btn" title="恢复随萌宠自动变化的称号">🎲 随机称号</button>` : ''}
           </div>

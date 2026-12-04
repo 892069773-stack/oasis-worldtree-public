@@ -1,6 +1,6 @@
 /* ============================================================================
- * 《绿洲世界树（v20.0 如流在线状态联动 & New Pizza Team AI 实战工坊版）》
- * 百度 GBU & 新加坡日常干活省事神器 + 如流状态&Pizza角色联动 + 游走商人AI秘籍同步 + 15类密钥打码
+ * 《绿洲世界树（v20.0 团队IM在线状态联动 & New Pizza Team AI 实战工坊版）》
+ * 绿洲 GPD & 新加坡日常干活省事神器 + 团队IM状态&Pizza角色联动 + 游走商人AI秘籍同步 + 15类密钥打码
  * File: biz_workbench.js
  * Global Export: window.DioramaBiz (compat aliases: window.OasisAudio, window.OasisBizTools)
  * Owner: @biz-productivity
@@ -217,7 +217,7 @@
   // 1. THREE PLAIN-SPOKEN REAL WORK DELIVERABLE GENERATORS
   // --------------------------------------------------------------------------
 
-  // ① 写张免开会拍板卡（发到如流群/邮件，到点没人反对就直接干，省得晚上 8 点后拉会！）
+  // ① 写张免开会拍板卡（发到团队IM群/邮件，到点没人反对就直接干，省得晚上 8 点后拉会！）
   function buildAsyncDecisionCard(paramsOrRaw, deadlineHoursArg) {
     const isObj = paramsOrRaw && typeof paramsOrRaw === 'object' && !Array.isArray(paramsOrRaw);
     const rawTopic = isObj ? paramsOrRaw.topic : paramsOrRaw;
@@ -257,7 +257,7 @@
         `   → Reply to this email ONLY if you spot a blocker. If there are no objections by the deadline, we will go ahead with the Default Plan.`,
         ``,
         `---`,
-        `📋【中文如流群同步版 · 免拉夜会】`,
+        `📋【中文团队IM群同步版 · 免拉夜会】`,
         `• 要拍板的事：${topic}`,
         `• 默认怎么干：${defaultPlan}`,
         `• 提意见截止：${dueStr}（到点没人反对就直接推进啦！）`,
@@ -343,7 +343,7 @@
     const isObj = paramsOrRaw && typeof paramsOrRaw === 'object' && !Array.isArray(paramsOrRaw);
     const feat = String(isObj ? paramsOrRaw.feature : paramsOrRaw || '').trim() ||
       '支持 HR 一键给新加坡外包发签证续签提醒邮件（排查样例：准证号 S8912345D，电话 +65 9123 4567）';
-    const hasOutbound = Boolean((isObj && paramsOrRaw.hasOutbound) || /邮件|通知|供应商|外包|客户|外发|webhook|如流/i.test(feat));
+    const hasOutbound = Boolean((isObj && paramsOrRaw.hasOutbound) || /邮件|通知|供应商|外包|客户|外发|webhook|团队IM/i.test(feat));
     const hasCronTz = Boolean((isObj && paramsOrRaw.hasCronTz) || /定时|截止|账期|日历|公假|SLA|续签|toISOString|UTC/i.test(feat));
     const hasLlm = Boolean((isObj && paramsOrRaw.hasLlm) || /AI|大模型|Agent|Prompt|提问词|生成|提取|总结/i.test(feat));
 
@@ -355,7 +355,7 @@
     ];
 
     if (hasOutbound) {
-      checks.push(`3. [外发邮件防发错人] 检查收件箱后缀白名单（比如只允许发给 \`@adecco.com / @beyondsoft.com\`），测试环境一律拦截别真发出去。`);
+      checks.push(`3. [外发邮件防发错人] 检查收件箱后缀白名单（比如只允许发给 \`@adecco.com / @oasis-partner.example\`），测试环境一律拦截别真发出去。`);
     }
     if (hasLlm) {
       checks.push(`${checks.length + 1}. [AI 卡慢兜底] 要是大模型超过 5 秒没回或者格式乱了，自动切回固定文字模板，别让页面一直转圈卡死。`);
@@ -388,7 +388,7 @@
     ].join('\n');
   }
 
-  // ③ 一键写中英催办邮件（催 Adecco/博彦办签证清税 · 申请弹性办公 · 跟进海外客户）
+  // ③ 一键写中英催办邮件（催 Adecco/合作机构办签证清税 · 申请弹性办公 · 跟进海外客户）
   function buildSgBilingualEmail(paramsOrRaw, sceneArg) {
     const isObj = paramsOrRaw && typeof paramsOrRaw === 'object' && !Array.isArray(paramsOrRaw);
     const pts = String(isObj ? paramsOrRaw.points : paramsOrRaw || '').trim() ||
@@ -399,10 +399,10 @@
 
     const templates = {
       vendor: {
-        to: 'sg-visa-ops@adecco.com; hr-sg@beyondsoft.com',
+        to: 'sg-visa-ops@adecco.com; hr-sg@oasis-partner.example',
         subj: '[Action Required] Singapore EP/DP Renewal Status Check (SGT)',
         en: [
-          `Hi ${partner || 'Adecco & Beyondsoft Team'},`,
+          `Hi ${partner || 'Global HR Partner Team'},`,
           ``,
           `Hope your week is going well! Following up on our Singapore visa renewal tracker (staying ahead of MOM's 60-day renewal window), could you please share an update on the item below by ${deadline}?`,
           ``,
@@ -413,10 +413,10 @@
           `Best regards,`,
           `Singapore Operations Team`,
         ].join('\n'),
-        memo: `语气礼貌但把截止时间和人力部（MOM）提前 60 天递交节点卡得很清楚，默认填好了 Adecco 和博彦对接邮箱，复制就能发！`,
+        memo: `语气礼貌但把截止时间和人力部（MOM）提前 60 天递交节点卡得很清楚，默认填好了 Adecco 和合作机构对接邮箱，复制就能发！`,
       },
       vendor_ir21: {
-        to: 'payroll-sg@adecco.com; tax-compliance-sg@beyondsoft.com',
+        to: 'payroll-sg@adecco.com; tax-compliance-sg@oasis-partner.example',
         subj: '[Urgent Check] Singapore Tax Clearance (Form IR21) & Final Pay Hold — ITA s68(2)',
         en: [
           `Hi ${partner || 'Adecco Payroll & Tax Team'},`,
@@ -481,7 +481,7 @@
       picked.en,
       ``,
       `--------------------------------------------------`,
-      `💬【中文群里同步话术（发如流群直接粘这段）】`,
+      `💬【中文群里同步话术（发团队IM群直接粘这段）】`,
       `• 跟进事项：${pts}`,
       `• 约定反馈时间：${deadline}`,
       `• 小贴士：${picked.memo}`,
@@ -567,7 +567,7 @@
       body: '请帮我挑刺下面这段需求，直接说人话列出：1) 用户手抖连点、断网、没权限时会咋样；2) 新加坡时区（UTC+8）和多语言会不会显示超长截断；3) 3条简明提测核对点：\n【把你的需求贴在这儿】',
     },
     p2: {
-      title: '给新加坡外包（Adecco/博彦）写礼貌催进度双语邮件',
+      title: '给新加坡外包（Adecco/合作机构）写礼貌催进度双语邮件',
       body: '请把下面这件事写成一封得体、清楚的新加坡职场英文跟进邮件（顺带附一段中文群同步摘要），写明期望周五下午前给准信：\n【把要催的事贴在这儿】',
     },
     p3: {
@@ -584,7 +584,7 @@
     },
     p6: {
       title: '把群里上百条七嘴八舌的聊天，30秒理成待办清单',
-      body: '请帮我把下面这串如流群聊天记录浓缩成三句话：1) 已经拍板定下来的事；2) 还没吵出结果需要老板拍板的点；3) 谁在周几前要做啥：\n【把群聊记录贴在这儿】',
+      body: '请帮我把下面这串团队IM群聊天记录浓缩成三句话：1) 已经拍板定下来的事；2) 还没吵出结果需要老板拍板的点；3) 谁在周几前要做啥：\n【把群聊记录贴在这儿】',
     },
   });
 
@@ -1431,7 +1431,7 @@
     },
     statusSignKey: 'coding',
     statusSignNote: '',
-    deskMaskRaw: '报错排查：拉库 https://deploy:GitTok_9988@icode.example.com/gbu/app.git 会话 Cookie: BDUSS=BdussSec9988; STOKEN=Stok7766 登录头 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjg4fQ.sigX99 密钥 bce-v3/ALTAK-9876543210/sk99 连接 mysql://app:Prod#2026@10.24.18.9:3306 免密 ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB 客户 13812345678 (+65 9123 4567) 准证 G1234567N 护照 E1234567A 卡号 6222021234567890 邮箱 zhang@example.com',
+    deskMaskRaw: '报错排查：拉库 https://deploy:GitTok_9988@icode.example.com/gpd/app.git 会话 Cookie: BDUSS=BdussSec9988; STOKEN=Stok7766 登录头 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjg4fQ.sigX99 密钥 bce-v3/ALTAK-9876543210/sk99 连接 mysql://app:Prod#2026@10.24.18.9:3306 免密 ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB 客户 13812345678 (+65 9123 4567) 准证 G1234567N 护照 E1234567A 卡号 6222021234567890 邮箱 zhang@example.com',
     deskReplyDraft: '今晚十点的临时会改成发文档对齐吧，我明早第一时间跟进',
     deskReplyPreset: 'cancel_night_call',
     deskStarSearch: '',
@@ -1460,7 +1460,7 @@
     },
     sgForm: {
       scene: 'vendor',
-      partner: 'Adecco & Beyondsoft 签证人事对接组',
+      partner: 'Global HR Partner 签证人事对接组',
       points: '请帮忙核对下个月即将到期的 3 位新加坡同事 EP 续签递交进度，周五下班前把人力部（MOM）回执编号发我们一下。',
       deadline: 'this Friday, 17:30 SGT',
     },
@@ -3184,7 +3184,7 @@
     const cardText = [
       `🤝【休假 / 暂离清爽交接卡 · 工位 ${deskCode}】`,
       `🗓️ 暂离时段：${winObj.labelZh}`,
-      `🙋 代班搭子：${buddyZh}（紧急线上事项可直接如流找 Ta 搭把手，常规留言我归岗第一时间回复）`,
+      `🙋 代班搭子：${buddyZh}（紧急线上事项可直接团队IM找 Ta 搭把手，常规留言我归岗第一时间回复）`,
       `📌 待跟进事项（共 ${items.length} 项）：`,
       zhLines,
       ...(extraNote ? [`📎 交接备注：${extraNote}`] : []),
@@ -3575,13 +3575,13 @@
     uiSession.weeklyReportPreview = reportText;
     if (opts.copy !== false) {
       safeCopyClipboard(reportText);
-      const fmtLabel = fmt === 'doc' ? '文档列表版' : '如流纯文本版';
+      const fmtLabel = fmt === 'doc' ? '文档列表版' : '团队IM纯文本版';
       recordDeskHistoryEntry({ kind: 'weekly_report', icon: '📅', label: `周五周报(${fmtLabel})`, title: `本周五日汇总 · ${fmtLabel}`, content: reportText });
       notifyDailyProgress('biz_tool');
       AudioEngine.sfx('choice');
       uiSession.deskNotice = fmt === 'doc'
         ? '📝 已切为【文档列表版】并复制，直贴知识库超清爽！'
-        : '📋 已切为【如流纯文本版】并复制，直贴群聊超顺手！';
+        : '📋 已切为【团队IM纯文本版】并复制，直贴群聊超顺手！';
     }
     refreshMountedContainers();
     const res = { ok: true, format: fmt, reportText };
@@ -3607,7 +3607,7 @@
     uiSession.weeklyReportPreview = reportText;
     uiSession.todoSubMode = 'weekly';
     safeCopyClipboard(reportText);
-    const fmtLabel = fmt === 'doc' ? '文档列表版' : '如流纯文本版';
+    const fmtLabel = fmt === 'doc' ? '文档列表版' : '团队IM纯文本版';
     recordDeskHistoryEntry({ kind: 'weekly_report', icon: '📅', label: `周五周报(${fmtLabel})`, title: `本周五日汇总(${fmtLabel} · ${getSgtYmd()})`, content: reportText });
     notifyDailyProgress('biz_tool');
 
@@ -4264,7 +4264,7 @@
     AudioEngine.sfx(rewarded ? 'reward' : 'choice');
     const msg = rewarded
       ? '🎉 双语 3 行清爽会议邀约已复制！首次使用跨国排会钟奖励 +15✨ 积分！'
-      : '📋 双语 3 行清爽会议邀约已复制到剪贴板，直接贴进如流或日历吧！';
+      : '📋 双语 3 行清爽会议邀约已复制到剪贴板，直接贴进团队IM或日历吧！';
     uiSession.deskNotice = msg;
     uiSession.lastRewardNotice = msg;
     logMsg(msg);
@@ -4977,7 +4977,7 @@
             <option value="48" ${Number(f.deadlineHours) === 48 ? 'selected' : ''}>⏱️ 48 小时</option>
           </select>
           <select class="dbiz-sel" style="width:auto;flex:0.85" data-biz-field="rfc-channel">
-            <option value="infoflow" ${f.channel === 'infoflow' ? 'selected' : ''}>💬 发如流群</option>
+            <option value="infoflow" ${f.channel === 'infoflow' ? 'selected' : ''}>💬 发团队IM群</option>
             <option value="email" ${f.channel === 'email' ? 'selected' : ''}>✉️ 双语邮件</option>
           </select>
           <button class="btn sm blue" data-biz-act="gen-run" data-kind="rfc">📋 生成拍板卡 (+✨)</button>
@@ -5011,7 +5011,7 @@
         <label class="dbiz-lbl">✉️ 中英礼貌催办生成（选场景填一句重点，秒出得体双语信）：</label>
         <div class="dbiz-row">
           <select class="dbiz-sel" style="flex:1.25" data-biz-field="sg-scene">
-            <option value="vendor" ${f.scene === 'vendor' ? 'selected' : ''}>🏢 催外包签证续签（Adecco/博彦）</option>
+            <option value="vendor" ${f.scene === 'vendor' ? 'selected' : ''}>🏢 催外包签证续签（Adecco/合作机构）</option>
             <option value="vendor_ir21" ${f.scene === 'vendor_ir21' ? 'selected' : ''}>⚖️ 催离职清税锁薪（IR21 税表）</option>
             <option value="fwa" ${f.scene === 'fwa' ? 'selected' : ''}>🏡 新加坡弹性办公沟通（错峰/居家）</option>
             <option value="gtm" ${f.scene === 'gtm' ? 'selected' : ''}>🤝 东南亚客户项目跟进</option>
@@ -5545,7 +5545,7 @@
           <div class="dbiz-row" style="justify-content:space-between;margin-bottom:6px;gap:6px">
             <span class="dbiz-lbl" style="margin:0;color:#1E1B18">📄 打勾后一键生成干净周报直接复制走：</span>
             <div class="dbiz-row" style="gap:5px">
-              <button type="button" class="dbiz-subpill ${wkFmt === 'plain' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="plain" title="切换如流纯文本格式">纯文本</button>
+              <button type="button" class="dbiz-subpill ${wkFmt === 'plain' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="plain" title="切换团队IM纯文本格式">纯文本</button>
               <button type="button" class="dbiz-subpill ${wkFmt === 'doc' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="doc" title="切换知识库列表格式">文档版</button>
               <button type="button" class="dbiz-subpill" style="padding:2px 9px;font-size:11px" data-biz-act="desk-summary">${summaryRewardedToday ? '📋 复制今日小结' : '📝 今日小结 (+15✨)'}</button>
               <button type="button" class="btn xs ${ledger.canClaimWeeklyReward ? 'amber' : 'blue'}" data-biz-act="desk-weekly-report">
@@ -6080,7 +6080,7 @@
         uiSession.genKind = 'rfc';
         const cardTxt = runGenerator('rfc', uiSession.rfcForm);
         safeCopyClipboard(cardTxt);
-        const shieldMsg = '🛡️ 已为你取消熬夜会，一键生成【免开会拍板卡】并复制进剪贴板，直接发如流群就行！';
+        const shieldMsg = '🛡️ 已为你取消熬夜会，一键生成【免开会拍板卡】并复制进剪贴板，直接发团队IM群就行！';
         uiSession.deskNotice = shieldMsg;
         uiSession.lastRewardNotice = shieldMsg;
         rerenderAnyContainer(containerEl);
@@ -6175,7 +6175,7 @@
         notifyDailyProgress('biz_tool');
         AudioEngine.sfx('choice');
         uiSession.deskNotice = isZh
-          ? '📋 得体中文回复已复制，直接粘贴回如流消息吧！'
+          ? '📋 得体中文回复已复制，直接粘贴回团队IM消息吧！'
           : '📋 自然新加坡英文回复已复制，直接粘贴回邮件或群聊吧！';
         logMsg(uiSession.deskNotice);
         rerenderAnyContainer(containerEl);
@@ -6340,7 +6340,7 @@
         const txt = outEl ? outEl.value : (getState()?.genOut || '');
         safeCopyClipboard(txt);
         AudioEngine.sfx('choice');
-        uiSession.lastRewardNotice = '📋 已经复制到剪贴板啦！直接去如流（InfoFlow）或邮箱粘贴发送就行！';
+        uiSession.lastRewardNotice = '📋 已经复制到剪贴板啦！直接去团队IM（InfoFlow）或邮箱粘贴发送就行！';
         logMsg(uiSession.lastRewardNotice);
         renderIntoContainer(containerEl, mountedEntries.get(containerEl) || {});
         return;
@@ -6566,7 +6566,7 @@
       else if (field === 'spec-llm') uiSession.specForm.hasLlm = Boolean(el.checked);
       else if (field === 'sg-scene') {
         uiSession.sgForm.scene = el.value;
-        if (el.value === 'vendor') uiSession.sgForm.partner = 'Adecco & Beyondsoft 签证人事对接组';
+        if (el.value === 'vendor') uiSession.sgForm.partner = 'Global HR Partner 签证人事对接组';
         else if (el.value === 'vendor_ir21') uiSession.sgForm.partner = 'Adecco 新加坡算薪与税务组';
         else if (el.value === 'fwa') uiSession.sgForm.partner = '北京与新加坡跨国协作小组';
         else if (el.value === 'gtm') uiSession.sgForm.partner = '东南亚客户合作团队';

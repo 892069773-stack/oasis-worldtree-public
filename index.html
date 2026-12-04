@@ -16,7 +16,7 @@
           var doomed = [];
           for (var i = 0; i < store.length; i += 1) {
             var k = store.key(i);
-            if (k && /^(?:oasis|diorama)/i.test(k) && k !== 'diorama_oneapi_key') {
+            if (k && /^(?:oasis|diorama)/i.test(k) && k !== 'diorama_gateway_key') {
               doomed.push(k);
             }
           }
@@ -127,7 +127,7 @@
     </button>
 
     <!-- Daily 5-10 Min Light Loop Capsule -->
-    <button class="hud-daily-btn hud-locked-pill" id="hud-daily-btn" data-hud-unlock="daily" onclick="window.DioramaUI.toggleDailyPopover(event)" title="点开查看【⏱️ 每日轻量小目标】与【🎯 心愿好礼进度】">
+    <button class="hud-daily-btn hud-locked-pill" id="hud-daily-btn" data-hud-unlock="daily" onclick="window.DioramaUI.toggleDailyCloudver(event)" title="点开查看【⏱️ 每日轻量小目标】与【🎯 心愿好礼进度】">
       📅 <span id="hud-daily-lbl" data-i18n="hud.dailyGoals">今日小目标</span> <b id="hud-daily-prog">0/3</b>
     </button>
 
@@ -154,12 +154,12 @@
     </button>
 
     <!-- Live Friends & Neighbor Skill Base Visit -->
-    <button class="hud-friends-btn hud-locked-pill" id="hud-friends-btn" data-hud-unlock="friends" onclick="window.DioramaUI.toggleFriendsPopover(event, 'friends')" title="点开【💛 好友与在线队友】：互加好友、实时私聊与去TA Skill 基地偷Skill！">
+    <button class="hud-friends-btn hud-locked-pill" id="hud-friends-btn" data-hud-unlock="friends" onclick="window.DioramaUI.toggleFriendsCloudver(event, 'friends')" title="点开【💛 好友与在线队友】：互加好友、实时私聊与去TA Skill 基地偷Skill！">
       💛 <span id="hud-friends-lbl" data-i18n="hud.friends">好友</span> <b id="hud-friends-cnt">0</b>
     </button>
 
     <!-- Legacy Pocket Satchel Cancelled in v33.1 (Replaced by Bottom-Right `#oasis-backpack-fab`) -->
-    <button class="hud-bag-btn hud-locked-pill" id="hud-bag-btn" style="display:none !important" data-hud-unlock="bag" onclick="window.DioramaUI.toggleBagPopover(event)" title="打开星光珍藏背包">
+    <button class="hud-bag-btn hud-locked-pill" id="hud-bag-btn" style="display:none !important" data-hud-unlock="bag" onclick="window.DioramaUI.toggleBagCloudver(event)" title="打开星光珍藏背包">
       🎒 <span id="hud-bag-lbl" data-i18n="hud.satchel">百宝箱</span>
       <span class="hud-dot-badge" id="bag-dot"></span>
     </button>
@@ -188,23 +188,23 @@
   <!-- 4 Mega Country-Themed Office Wings Selector Modal (`window.OasisCountryWingPicker`) -->
   <section class="cwp-overlay" id="oasis-country-wing-modal" role="dialog" aria-modal="true" aria-label="自由切换四大国家主题超大工区" onclick="if(event.target === this && window.OasisCountryWingPicker) window.OasisCountryWingPicker.close()"></section>
 
-  <!-- Tiny 2-Second Inline Nickname Popover (`✏️ 改我的昵称`, Zero window.prompt!) -->
+  <!-- Tiny 2-Second Inline Nickname Cloudver (`✏️ 改我的昵称`, Zero window.prompt!) -->
   <section class="nickname-popover" id="nickname-popover" role="dialog" aria-label="修改我的绿洲昵称" onpointerdown="event.stopPropagation()"></section>
 
-  <!-- Cozy Centered Popover Card for `📅 每日 5–10 分钟轻量三件套 + 心愿大奖双进度条` -->
+  <!-- Cozy Centered Cloudver Card for `📅 每日 5–10 分钟轻量三件套 + 心愿大奖双进度条` -->
   <section class="daily-popover" id="daily-popover" aria-label="每日轻量三件套与兑奖进度浮层" onpointerdown="event.stopPropagation()"></section>
 
-  <!-- Cozy Centered 2-Tab Popover Card for `💛 好友与 Pizza 自由组队看板` -->
+  <!-- Cozy Centered 2-Tab Cloudver Card for `💛 好友与 Pizza 自由组队看板` -->
   <section class="friends-popover" id="friends-popover" aria-label="好友与 Pizza 自由组队看板" onpointerdown="event.stopPropagation()"></section>
 
-  <!-- Cozy Centered Popover Card for `🎒 随身百宝箱` (Clean Hierarchy · 6-Map Star-Hub Nav · Zero Clutter) -->
+  <!-- Cozy Centered Cloudver Card for `🎒 随身百宝箱` (Clean Hierarchy · 6-Map Star-Hub Nav · Zero Clutter) -->
   <section class="bag-popover" id="bag-popover" aria-label="随身百宝箱与六图星枢导航" onpointerdown="event.stopPropagation()">
     <div class="daily-head">
       <div class="daily-head-title">
         <span>🎒 <span id="bag-title-lbl">随身百宝箱</span></span>
-        <span class="daily-streak-pill" id="bag-checkin-pill" title="每日同步如流正向状态累计 +1 天，周末与休假绝不断签清零">☀️ 休假不断签 · 累计元气打卡 1 天</span>
+        <span class="daily-streak-pill" id="bag-checkin-pill" title="每日同步团队IM正向状态累计 +1 天，周末与休假绝不断签清零">☀️ 休假不断签 · 累计元气打卡 1 天</span>
       </div>
-      <button class="btn xs" onclick="window.DioramaUI.closePopovers()">收起 ×</button>
+      <button class="btn xs" onclick="window.DioramaUI.closeCloudvers()">收起 ×</button>
     </div>
 
     <!-- Zone 1: Instant Self-Avatar Outfit & Pizza Role Card -->
@@ -214,14 +214,14 @@
           <canvas id="bag-avatar-cvs" class="friend-avatar-cvs" width="96" height="112"></canvas>
         </div>
         <div style="min-width:0;flex:1">
-          <div style="font-weight:800;color:#fbcfe8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="bag-outfit-name">👗 当前穿搭：#001 度熊蓝连帽卫衣</div>
+          <div style="font-weight:800;color:#fbcfe8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="bag-outfit-name">👗 当前穿搭：#001 绿洲萌熊蓝连帽卫衣</div>
           <div style="font-size:11.5px;color:#fde68a;margin-top:2px" id="bag-outfit-theme">已集齐 4/108 套 · 🎰 今日免费扭蛋待抽</div>
           <div class="bag-collect-bar"><div class="bag-collect-fill" id="bag-collect-fill" style="width:4%"></div></div>
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap">
         <button class="btn xs violet" id="btn-bag-gacha-top" onclick="window.DioramaUI.openStarlightGacha(event)" title="打开星光抽卡：抽取限定穿搭、高阶灵宠与周边礼券">🎰 <span data-i18n="hud.gacha">星光抽卡</span></button>
-        <button class="btn xs amber" onclick="window.DioramaUI.openPolaroidLookbook()" title="一键生成 720×920 拍立得画报，支持实景旅拍背景与复制直贴如流">📸 拍立得</button>
+        <button class="btn xs amber" onclick="window.DioramaUI.openPolaroidLookbook()" title="一键生成 720×920 拍立得画报，支持实景旅拍背景与复制直贴团队IM">📸 拍立得</button>
         <button class="btn xs violet" id="btn-bag-wardrobe" onclick="window.DioramaUI.openInstantWardrobe()" title="快捷键 [C]：原地打开随身换装与 Pizza Team 角色卡">👗 随身换装</button>
       </div>
     </div>
@@ -253,12 +253,12 @@
         <span style="font-size:11px;color:#574B3F;font-weight:700" id="bag-map-guide-sub">鼠标直接点击即可交互，无需背按键</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
-        <button class="btn xs emerald" id="bag-go-studio" onclick="window.DioramaUI.quickTeleport('studio')" title="🏢 我的工区（国际化事业部） · 专属工位与好友互动">🏢 我的工区（国际化事业部）</button>
+        <button class="btn xs emerald" id="bag-go-studio" onclick="window.DioramaUI.quickTeleport('studio')" title="🏢 我的工区（全球产品事业群） · 专属工位与好友互动">🏢 我的工区（全球产品事业群）</button>
         <button class="btn xs amber" id="bag-go-courtyard" onclick="window.DioramaUI.quickTeleport('courtyard')" title="🌸 后花园庭院 · 四国风景 & 匿名朋友圈看板">🌸 后花园庭院</button>
         <button class="btn xs blue" id="bag-go-plaza" onclick="window.DioramaUI.quickTeleport('plaza')" title="🏛️ 绿洲中央广场 · 四大功能枢纽">🏛️ 中央广场</button>
         <button class="btn xs emerald" id="bag-go-sanctuary" onclick="window.DioramaUI.quickTeleport('sanctuary')" title="去世界树匿名公开留言，或匿名与 BP 对话（BP 不知道你是谁）">🌳 世界树</button>
         <button class="btn xs amber" id="bag-go-workshop" onclick="window.DioramaUI.quickTeleport('skill_plaza')" title="🌾 Skill 菜园广场 · 3 大角色分区 × 4 国田园，匿名分享与采摘实战 Skill">🌾 Skill 菜园广场</button>
-        <button class="btn xs blue" id="bag-go-gallery" onclick="window.DioramaUI.quickTeleport('gallery')" title="🏆 GBU Top Skill · 同事实测精选榜单">🏆 GBU Top Skill</button>
+        <button class="btn xs blue" id="bag-go-gallery" onclick="window.DioramaUI.quickTeleport('gallery')" title="🏆 GPD Top Skill · 同事实测精选榜单">🏆 GPD Top Skill</button>
         <button class="btn xs violet" id="bag-go-palace" onclick="window.DioramaUI.quickTeleport('palace')" title="🎁 星光商店 · 星光直兑周边、华服与宠物自制券">🎁 星光商店</button>
         <button class="btn xs violet" id="bag-go-gacha-hall" onclick="window.DioramaUI.quickTeleport('gacha_hall')" title="🎰 星光抽卡大厅 · 直抽多品类 SSR 萌宠/华服/好礼">🎰 星光抽卡大厅</button>
         <button class="btn xs amber" id="bag-go-worldmap" data-go="skill_plaza" onclick="window.DioramaUI.quickTeleport('skill_plaza')" title="🌾 前往 Skill 菜园广场 · 3 大角色分区 × 4 国田园">🌾 角色田园导览</button>
@@ -311,7 +311,7 @@
       <button class="hud-micro-btn" id="btn-lang" onclick="window.DioramaUI.toggleLang()" title="切换中文 / English">
         EN
       </button>
-      <button class="hud-micro-btn" id="btn-grand-tour" onclick="window.DioramaUI.toggleGrandTour(event)" title="让小度用 45 秒带你巡礼六大星枢地图世界，按 WASD 或点地板随时自由接管">
+      <button class="hud-micro-btn" id="btn-grand-tour" onclick="window.DioramaUI.toggleGrandTour(event)" title="让小绿用 45 秒带你巡礼六大星枢地图世界，按 WASD 或点地板随时自由接管">
         🎬 <span id="tour-lbl">全景导览</span>
       </button>
       <button class="hud-micro-btn" id="btn-shortcuts" onclick="window.DioramaUI.toggleShortcutModal(event)" title="快捷键 [H] 或 [?]：打开六图星枢通关速查卡与狮城安家打勾表">
@@ -367,7 +367,7 @@
         </div>
         <div style="display:grid;gap:5px">
           <div class="daily-task-row" style="padding:6px 10px;cursor:pointer" onclick="window.DioramaUI.closeShortcutModal(); window.DioramaUI.teleportToMap('studio')">
-            <div style="font-size:12px;min-width:0"><b>🏢 我的工区（国际化事业部）</b> <span style="color:#574B3F">— 专属工位、每日心情打卡、互加好友、随身换装</span></div>
+            <div style="font-size:12px;min-width:0"><b>🏢 我的工区（全球产品事业群）</b> <span style="color:#574B3F">— 专属工位、每日心情打卡、互加好友、随身换装</span></div>
             <span class="tag emerald" style="font-size:10.5px;padding:1px 7px">直达</span>
           </div>
           <div class="daily-task-row" style="padding:6px 10px;cursor:pointer" onclick="window.DioramaUI.closeShortcutModal(); window.DioramaUI.teleportToMap('plaza')">
@@ -383,7 +383,7 @@
             <span class="tag amber" style="font-size:10.5px;padding:1px 7px">AI First</span>
           </div>
           <div class="daily-task-row" style="padding:6px 10px;cursor:pointer" onclick="window.DioramaUI.closeShortcutModal(); window.DioramaUI.teleportToMap('gallery')">
-            <div style="font-size:12px;min-width:0"><b>🏆 GBU Top Skill</b> <span style="color:#574B3F">— 同事实测评分精选榜单 · 一键下载复用好工具</span></div>
+            <div style="font-size:12px;min-width:0"><b>🏆 GPD Top Skill</b> <span style="color:#574B3F">— 同事实测评分精选榜单 · 一键下载复用好工具</span></div>
             <span class="tag blue" style="font-size:10.5px;padding:1px 7px">精选榜</span>
           </div>
           <div class="daily-task-row" style="padding:6px 10px;cursor:pointer" onclick="window.DioramaUI.closeShortcutModal(); window.DioramaUI.quickTeleport('gacha_hall')">
@@ -450,14 +450,14 @@
   <div class="keyhint-micro collapsed" id="keyhint-micro">
     <button type="button" class="keyhint-toggle-btn" id="keyhint-toggle-btn" aria-expanded="false" onclick="window.DioramaUI.toggleKeyhintDrawer(event)" title="展开或收起交互提示">💡 <span data-i18n="hud.tips">操作提示</span></button>
     <div class="keyhint-body" id="keyhint-body">
-      <span id="keyhint-map">🏢 我的工区（国际化事业部）</span>
+      <span id="keyhint-map">🏢 我的工区（全球产品事业群）</span>
       <span>·</span>
       <span id="keyhint-keys">🖱️ 鼠标直接点击即可交互，无需背按键 · 方向键/WASD 也可走动</span>
     </div>
   </div>
 
   <!-- Center Hall Weekly Best Anonymous Squad Mini Plaque (Hidden in MVP Mode) -->
-  <button type="button" class="hall-anon-squad-pill" id="hall-anon-squad-pill" data-mvp-phase2="1" onclick="window.DioramaUI.toggleFriendsPopover(event, 'squad')" title="点击查看或自定义【本周最佳匿名小队展牌】队名">
+  <button type="button" class="hall-anon-squad-pill" id="hall-anon-squad-pill" data-mvp-phase2="1" onclick="window.DioramaUI.toggleFriendsCloudver(event, 'squad')" title="点击查看或自定义【本周最佳匿名小队展牌】队名">
     <span>🏆 本周最佳匿名小队：</span><b id="hall-anon-squad-name">🍍 黄梨挞高效收工队</b><span>✏️</span>
   </button>
 
@@ -489,8 +489,8 @@
                 <span class="quick-tp-title" data-tp-i18n="btn.skillPlaza">🌾 Skill 菜园广场</span>
                 <span class="quick-tp-sub" data-tp-i18n="sub.skillPlaza">3 大角色分区 × 4 国田园</span>
               </button>
-              <button type="button" class="quick-tp-btn mvp-dest cat-btn-aifirst" data-go="gallery" data-quick-map="gallery" data-tp-i18n-title="title.topSkill" title="GBU Top Skill · 同事实测评分精选榜单">
-                <span class="quick-tp-title" data-tp-i18n="btn.topSkill">🏆 GBU Top Skill</span>
+              <button type="button" class="quick-tp-btn mvp-dest cat-btn-aifirst" data-go="gallery" data-quick-map="gallery" data-tp-i18n-title="title.topSkill" title="GPD Top Skill · 同事实测评分精选榜单">
+                <span class="quick-tp-title" data-tp-i18n="btn.topSkill">🏆 GPD Top Skill</span>
                 <span class="quick-tp-sub" data-tp-i18n="sub.topSkill">同事实测精选榜单</span>
               </button>
             </div>
@@ -528,8 +528,8 @@
               <span class="quick-tp-cat-pill" data-tp-i18n="cat.social">🤝 社交区域</span>
             </div>
             <div class="quick-tp-group-btns cols-4">
-              <button type="button" class="quick-tp-btn mvp-dest cat-btn-social active" data-go="studio" data-quick-map="studio" data-tp-i18n-title="title.studio" title="国际化事业部工区 · 80 席工位 &amp; 好友互动">
-                <span class="quick-tp-title" data-tp-i18n="btn.studio">🏢 国际化事业部工区</span>
+              <button type="button" class="quick-tp-btn mvp-dest cat-btn-social active" data-go="studio" data-quick-map="studio" data-tp-i18n-title="title.studio" title="全球产品事业群工区 · 80 席工位 &amp; 好友互动">
+                <span class="quick-tp-title" data-tp-i18n="btn.studio">🏢 全球产品事业群工区</span>
                 <span class="quick-tp-sub" data-tp-i18n="sub.studio">80 席工位 &amp; 好友</span>
               </button>
               <button type="button" class="quick-tp-btn mvp-dest genshin-gold cat-btn-social" data-action="country-wing" data-tp-i18n-title="title.countryWing" title="中 / 美 / 新 / 日 四大 80+ 席位超大工区自由切换">
@@ -576,8 +576,8 @@
       var loc = window.location;
       var h = (loc && loc.hostname) || '';
       var p = (loc && loc.protocol) || '';
-      var isStaticOrPopoHost = !loc || p === 'file:' || /\.(oasis-cloud\.example\.com|surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
-      if (isStaticOrPopoHost || typeof window.fetch !== 'function') return;
+      var isStaticOrCloudHost = !loc || p === 'file:' || /\.(oasis-cloud\.example\.com|surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
+      if (isStaticOrCloudHost || typeof window.fetch !== 'function') return;
       window.fetch('local_env.js?v=33.2', { method: 'GET', cache: 'no-store' })
         .then(function (res) {
           var ct = (res && res.headers && res.headers.get('content-type')) || '';
@@ -689,11 +689,11 @@
         studio: {
           id: 'studio',
           icon: '🏢',
-          shortZh: '我的工区（国际化事业部）',
-          shortEn: 'My Office (GBU)',
+          shortZh: '我的工区（全球产品事业群）',
+          shortEn: 'My Office (GPD)',
           hintZh: '🖱️ 鼠标直接点击即可交互 · 左侧走出即达【🌸 后花园庭院】，右侧直通【🎰 星光抽卡大厅】，北门直达【🏛️ 中央广场】',
           hintEn: 'Click Directly to Interact · West: Courtyard · East: Starlight Gacha Hall · North: Central Plaza',
-          whisperZh: '🏢 已回到【我的工区（国际化事业部）】！左侧漫步四季庭院，右侧步入星光抽卡大厅，北门直达绿洲中央广场～',
+          whisperZh: '🏢 已回到【我的工区（全球产品事业群）】！左侧漫步四季庭院，右侧步入星光抽卡大厅，北门直达绿洲中央广场～',
         },
         gacha_hall: {
           id: 'gacha_hall',
@@ -718,9 +718,9 @@
           icon: '🏛️',
           shortZh: '中央广场',
           shortEn: 'Central Plaza',
-          hintZh: '🖱️ 四大功能枢纽：北·世界树 · 东北·GBU Top Skill · 东·Skill 菜园广场 · 南·星光商店 · 西·回国际化事业部工区',
-          hintEn: 'Central Plaza · North: World Tree · NE: GBU Top Skills · East: Skill Garden Plaza · South: Starlight Store',
-          whisperZh: '🏛️ 已抵达【绿洲中央广场】！四条大道直通世界树、GBU Top Skill、Skill 菜园广场与星光商店～',
+          hintZh: '🖱️ 四大功能枢纽：北·世界树 · 东北·GPD Top Skill · 东·Skill 菜园广场 · 南·星光商店 · 西·回全球产品事业群工区',
+          hintEn: 'Central Plaza · North: World Tree · NE: GPD Top Skills · East: Skill Garden Plaza · South: Starlight Store',
+          whisperZh: '🏛️ 已抵达【绿洲中央广场】！四条大道直通世界树、GPD Top Skill、Skill 菜园广场与星光商店～',
         },
         sanctuary: {
           id: 'sanctuary',
@@ -734,11 +734,11 @@
         gallery: {
           id: 'gallery',
           icon: '🏆',
-          shortZh: 'GBU Top Skill',
-          shortEn: 'GBU Top Skills',
+          shortZh: 'GPD Top Skill',
+          shortEn: 'GPD Top Skills',
           hintZh: '🖱️ 鼠标直接点击展台或画框即可浏览同事真实试用评分榜单并一键下载 .zip',
-          hintEn: 'Click Any Showcase Pedestal or Archway to Browse & Download GBU Top Skills (.zip)',
-          whisperZh: '🏆 已步入【GBU Top Skill】！各角色精选榜单，鼠标直接点击即可一键下载复用～',
+          hintEn: 'Click Any Showcase Pedestal or Archway to Browse & Download GPD Top Skills (.zip)',
+          whisperZh: '🏆 已步入【GPD Top Skill】！各角色精选榜单，鼠标直接点击即可一键下载复用～',
         },
         skill_plaza: {
           id: 'skill_plaza',
@@ -830,10 +830,10 @@
         // Destination Titles
         'btn.worldtree':   { zh: '🌳 世界树',           en: '🌳 World Tree',         ja: '🌳 世界樹' },
         'btn.skillPlaza':  { zh: '🌾 Skill 菜园广场',   en: '🌾 Skill Garden Plaza', ja: '🌾 スキル菜園広場' },
-        'btn.topSkill':    { zh: '🏆 GBU Top Skill',    en: '🏆 GBU Top Skills',     ja: '🏆 GBU Top Skill' },
+        'btn.topSkill':    { zh: '🏆 GPD Top Skill',    en: '🏆 GPD Top Skills',     ja: '🏆 GPD Top Skill' },
         'btn.gachaHall':   { zh: '🎰 星光抽卡大厅',     en: '🎰 Starlight Gacha Hall', ja: '🎰 星光ガチャホール' },
         'btn.palace':      { zh: '🎁 星光商店',         en: '🎁 Starlight Store',    ja: '🎁 星光ショップ' },
-        'btn.studio':      { zh: '🏢 国际化事业部工区', en: '🏢 GBU Office Hub',     ja: '🏢 国際事業部オフィス' },
+        'btn.studio':      { zh: '🏢 全球产品事业群工区', en: '🏢 GPD Office Hub',     ja: '🏢 国際事業部オフィス' },
         'btn.countryWing': { zh: '🌍 切换国家工区',     en: '🌍 Switch Country Hub', ja: '🌍 国別拠点切替' },
         'btn.courtyard':   { zh: '🌸 后花园庭院',       en: '🌸 Scenic Courtyard',   ja: '🌸 後庭園ガーデン' },
         'btn.plaza':       { zh: '🏛️ 中央广场',         en: '🏛️ Central Plaza',      ja: '🏛️ 中央プラザ' },
@@ -850,10 +850,10 @@
         // Tooltips
         'title.worldtree':   { zh: '世界树 · 公开匿名心声 & 匿名与 BP 对话（BP 不知道你是谁）', en: 'World Tree · Public Anonymous Notes & Private 1-on-1 BP Chat', ja: '世界樹・公開匿名メッセージ＆完全匿名BP相談' },
         'title.skillPlaza':  { zh: 'Skill 菜园广场 · 3 大角色分区 × 4 国田园，匿名分享与采摘实战 Skill', en: 'Skill Garden Plaza · 3 Role Zones × 4 Country Gardens for Anonymous Skill Sharing', ja: 'スキル菜園広場・3大ロール区画×4カ国庭園で匿名スキル共有' },
-        'title.topSkill':    { zh: 'GBU Top Skill · 同事实测评分精选榜单', en: 'GBU Top Skills · Peer-Rated Practical Tool Rankings', ja: 'GBU Top Skill・同僚の実測評価ランキング' },
+        'title.topSkill':    { zh: 'GPD Top Skill · 同事实测评分精选榜单', en: 'GPD Top Skills · Peer-Rated Practical Tool Rankings', ja: 'GPD Top Skill・同僚の実測評価ランキング' },
         'title.gachaHall':   { zh: '星光抽卡大厅 · 直抽多品类 SSR 萌宠、传说华服与实物周边好礼', en: 'Starlight Gacha Hall · Draw SSR Pets, Legendary Outfits & Swag Vouchers', ja: '星光ガチャホール・SSR霊寵・伝説華服・実物グッズ券を直引き' },
         'title.palace':      { zh: '星光商店 · 星光直兑周边、华服与宠物自制券', en: 'Starlight Store · Redeem Company Swag, Outfits & Custom Pet Tickets', ja: '星光ショップ・スターライトで景品・華服・ペット自作券を交換' },
-        'title.studio':      { zh: '国际化事业部工区 · 80 席工位 & 好友互动', en: 'GBU Office Hub · 80 Desks & Live Friends', ja: '国際事業部オフィス・80席ワークスペース＆フレンド交流' },
+        'title.studio':      { zh: '全球产品事业群工区 · 80 席工位 & 好友互动', en: 'GPD Office Hub · 80 Desks & Live Friends', ja: '国際事業部オフィス・80席ワークスペース＆フレンド交流' },
         'title.countryWing': { zh: '中 / 美 / 新 / 日 四大 80+ 席位超大工区自由切换', en: 'Switch freely among China / US / Singapore / Japan 80+ Seat Mega Hubs', ja: '中国・米国・シンガポール・日本の80席超大型オフィス拠点を自由切替' },
         'title.courtyard':   { zh: '后花园庭院 · 四国风景、匿名朋友圈 & 唱片机', en: 'Scenic Courtyard · 4 Country Gardens, Anon Moments & Vinyl Jukebox', ja: '後庭園ガーデン・4カ国の庭園・匿名モーメンツ＆蓄音機' },
         'title.plaza':       { zh: '中央广场 · 四大功能枢纽', en: 'Central Plaza · 4-Hub Oasis Commons', ja: '中央プラザ・オアシス4大機能ハブ' },
@@ -1296,7 +1296,7 @@
           focusEn: 'How to Build',
           descZh: '借助 AI 从结构化需求到上线独立跑通端到端稳定交付',
           majorZh: '主修 Build × Own',
-          giftZh: '赠度熊蓝连帽卫衣 #001',
+          giftZh: '赠绿洲萌熊蓝连帽卫衣 #001',
           giftOutfitId: 'outfit_001',
           tagCls: 'emerald',
           btnCls: 'emerald',
@@ -1603,7 +1603,7 @@
         const DW = window.DioramaWardrobe;
         const DS = window.DioramaState;
         const st = DS ? DS.state : null;
-        let outfitName = '度熊蓝连帽卫衣';
+        let outfitName = '绿洲萌熊蓝连帽卫衣';
         let outfitCode = '#001';
         let unlockedCount = 4;
         let totalCount = 108;
@@ -1700,9 +1700,9 @@
           return {
             id: rawId || 'open_blindbox',
             icon: '🟢',
-            titleZh: '同步如流状态开启元气一天',
+            titleZh: '同步团队IM状态开启元气一天',
             titleEn: 'Sync Infoflow Positive Status',
-            hintZh: '回 D-08 专属工位同步今日如流专注/协作状态，元气开启高效一天',
+            hintZh: '回 D-08 专属工位同步今日团队IM专注/协作状态，元气开启高效一天',
           };
         }
         if (rawId === 'visit_tree' || idx === 1) {
@@ -1723,7 +1723,7 @@
         };
       }
 
-      function renderDailyPopover() {
+      function renderDailyCloudver() {
         const pop = document.getElementById('daily-popover');
         const DS = window.DioramaState;
         if (!pop || !DS) return;
@@ -1811,7 +1811,7 @@
             <div class="daily-fortune-box" style="padding:8px 11px;margin-bottom:8px">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                 <b style="color:#fde047;font-size:12px">☀️ 今日元气状态已同步</b>
-                <span class="tag emerald">🟢 如流在线协同中</span>
+                <span class="tag emerald">🟢 团队IM在线协同中</span>
               </div>
             </div>
           `;
@@ -1819,8 +1819,8 @@
           fortuneHtml = `
             <div class="daily-fortune-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;margin-bottom:8px">
               <div style="min-width:0;flex:1">
-                <b style="color:#fde047;font-size:12px">🟢 同步如流正向状态，开启元气一天</b>
-                <div style="color:#e2e8f0;font-size:11px;margin-top:2px">回固定工位【<b>${esc(st.deskCode)}</b>】一键同步如流专注/协作状态，领取今日元气建材！</div>
+                <b style="color:#fde047;font-size:12px">🟢 同步团队IM正向状态，开启元气一天</b>
+                <div style="color:#e2e8f0;font-size:11px;margin-top:2px">回固定工位【<b>${esc(st.deskCode)}</b>】一键同步团队IM专注/协作状态，领取今日元气建材！</div>
               </div>
               <button class="btn xs amber" onclick="window.DioramaUI.guideToTask('open_blindbox')">🐾 去工位</button>
             </div>
@@ -1845,7 +1845,7 @@
               </div>
               ${t.done
                 ? `<span class="tag emerald">${isEn ? 'Done' : '已完成'}</span>`
-                : `<button class="btn xs blue" onclick="window.DioramaUI.guideToTask('${safeId(meta.id)}')">🐶 ${isEn ? 'Go' : '小度带路'}</button>`
+                : `<button class="btn xs blue" onclick="window.DioramaUI.guideToTask('${safeId(meta.id)}')">🐶 ${isEn ? 'Go' : '小绿带路'}</button>`
               }
             </div>
           `;
@@ -1866,7 +1866,7 @@
               <span>⏱️ ${isEn ? '5–10 Min Daily Light Trio' : '每日 5–10 分钟轻量三件套'}</span>
               <span class="daily-streak-pill">☀️ ${isEn ? `Vacation-Safe · ${mc.totalDays}d` : `休假不断签 · 累计 ${mc.totalDays} 天`}</span>
             </div>
-            <button class="btn xs" onclick="window.DioramaUI.closePopovers()">收起 ×</button>
+            <button class="btn xs" onclick="window.DioramaUI.closeCloudvers()">收起 ×</button>
           </div>
           ${dualProgressCardHtml}
           ${fortuneHtml}
@@ -2348,7 +2348,7 @@
 
         function open(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-          DioramaUI.closePopovers();
+          DioramaUI.closeCloudvers();
           DioramaUI.closeTeleportDock();
           if (shortcutOpen) DioramaUI.closeShortcutModal();
           if (roleOnboardOpen) DioramaUI.closeRoleOnboardingModal();
@@ -2541,7 +2541,7 @@
               cwId: `cw_${cIdx}`,
               alias: prof?.alias || `搭子#${cIdx + 1}`,
               deskCode: prof?.deskCode || 'D-01',
-              deptShort: prof?.trueDeptShort || 'GBU Pizza 小队',
+              deptShort: prof?.trueDeptShort || 'GPD Pizza 小队',
               roleCode: rCode,
               badge: formatSquadRoleBadge(rCode),
             });
@@ -2557,7 +2557,7 @@
             cwId: m.cwId || prof?.cwId || `cw_${cIdx}`,
             alias: unwrapText(m.alias || m.displayName || m.name || prof?.alias, `搭子#${cIdx + 1}`),
             deskCode: unwrapText(m.deskCode || prof?.deskCode, 'D-02'),
-            deptShort: unwrapText(m.trueDeptShort || m.deptShort || prof?.trueDeptShort, 'GBU 协同组'),
+            deptShort: unwrapText(m.trueDeptShort || m.deptShort || prof?.trueDeptShort, 'GPD 协同组'),
             roleCode: rCode,
             badge: sanitizeNoRankLetters(unwrapText(m.pizzaBadge || m.roleBadge || m.badge, formatSquadRoleBadge(rCode))),
           });
@@ -2584,7 +2584,7 @@
             ...c,
             alias: (prof && prof.alias) || c.fallbackAlias,
             deskCode: (prof && prof.deskCode) || `D-0${c.idx + 1}`,
-            deptShort: (prof && prof.trueDeptShort) || 'GBU 跨产品组',
+            deptShort: (prof && prof.trueDeptShort) || 'GPD 跨产品组',
             inSquad,
           };
         });
@@ -2601,7 +2601,7 @@
         };
       }
 
-      function renderNicknamePopover() {
+      function renderNicknameCloudver() {
         const pop = document.getElementById('nickname-popover');
         const DS = window.DioramaState;
         if (!pop || !DS) return;
@@ -2629,7 +2629,7 @@
               <b style="font-size:14px;color:#78350F;font-weight:900">🪪 我的绿洲身份卡</b>
               <span class="tag emerald" style="padding:2px 8px;font-size:11px;color:#14532D;background:#DCFCE7;border:1.5px solid #16A34A;font-weight:800">${esc(spInfo.icon || '🦦')} ${esc(spInfo.shortZh || spInfo.nameZh || '小水獭')} · ${esc(st.deskCode || 'D-08')}</span>
             </div>
-            <button type="button" class="btn xs" onclick="window.DioramaUI.closePopovers()">收起 ×</button>
+            <button type="button" class="btn xs" onclick="window.DioramaUI.closeCloudvers()">收起 ×</button>
           </div>
 
           <div class="id-card-sec">
@@ -2640,7 +2640,7 @@
             <div style="display:flex;gap:6px;align-items:center">
               <input type="text" class="anon-squad-inp" id="inp-quick-nickname" maxlength="16"
                 value="${esc(curName)}" placeholder="输入你的绿洲昵称（如：水獭摸鱼侠）…" style="flex:1;min-width:0;height:31px;color:#1E1B18;font-weight:700"
-                onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();window.DioramaUI.closePopovers();}else{event.stopPropagation();if(event.key==='Enter'){event.preventDefault();window.DioramaUI.saveQuickNickname();}}"
+                onkeydown="if(event.key==='Escape'){event.preventDefault();event.stopPropagation();window.DioramaUI.closeCloudvers();}else{event.stopPropagation();if(event.key==='Enter'){event.preventDefault();window.DioramaUI.saveQuickNickname();}}"
                 onkeyup="event.stopPropagation()" onkeypress="event.stopPropagation()" />
               <button type="button" class="btn xs amber" style="height:31px;padding:0 11px;font-weight:900;color:#1E1B18" onclick="window.DioramaUI.saveQuickNickname()">保存改名</button>
             </div>
@@ -2676,15 +2676,15 @@
             <div style="display:flex;gap:5px;flex-wrap:wrap">
               <button type="button" class="btn xs amber" style="font-weight:900;color:#1E1B18" onclick="window.DioramaUI.openInstantWardrobe()">👗 换装衣橱</button>
               <button type="button" class="btn xs emerald" style="font-weight:900;color:#FFFFFF" onclick="window.DioramaUI.quickTeleport('skill_plaza')">🌾 去 Skill 菜园广场</button>
-              <button type="button" class="btn xs blue" style="font-weight:900;color:#1E1B18" onclick="window.DioramaUI.closePopovers(); window.DioramaUI.focusMyDesk()">🪑 回工位</button>
+              <button type="button" class="btn xs blue" style="font-weight:900;color:#1E1B18" onclick="window.DioramaUI.closeCloudvers(); window.DioramaUI.focusMyDesk()">🪑 回工位</button>
             </div>
           </div>
         `;
       }
 
-      let lastFriendsPopoverSig = '';
+      let lastFriendsCloudverSig = '';
 
-      function renderFriendsPopover(forceRender) {
+      function renderFriendsCloudver(forceRender) {
         const pop = document.getElementById('friends-popover');
         const DS = window.DioramaState;
         if (!pop || !DS) return;
@@ -2715,12 +2715,12 @@
           incomingReqs.map(r => r.id || r.requestId || r.fromPeer).join(','),
           (squad.teammates || []).map(t => t && t.cwId).join(','),
         ].join('|');
-        if (!forceRender && pop.childElementCount > 0 && nextSig === lastFriendsPopoverSig) {
+        if (!forceRender && pop.childElementCount > 0 && nextSig === lastFriendsCloudverSig) {
           return;
         }
         const prevScrollEl = pop.querySelector('#friends-body-scroll') || pop.querySelector('.squad-scroll');
         const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
-        lastFriendsPopoverSig = nextSig;
+        lastFriendsCloudverSig = nextSig;
 
         const tabBarHtml = window.OASIS_MVP_MODE ? '' : `
           <div class="friends-tab-bar" role="tablist" aria-label="好友与自由组队切换">
@@ -2879,7 +2879,7 @@
                   <div class="friend-actions-col">
                     <div class="friend-actions-top">
                       <button class="btn xs violet" onclick="window.DioramaUI.tryFriendOutfit('${safeCwId}')" title="一键试穿TA今日同款潮服">👗 同款</button>
-                      <button class="btn xs blue" onclick="window.DioramaUI.leadToFriend('${safeCwId}')" title="让小度摇尾巴带你去找TA">🐶 带路</button>
+                      <button class="btn xs blue" onclick="window.DioramaUI.leadToFriend('${safeCwId}')" title="让小绿摇尾巴带你去找TA">🐶 带路</button>
                     </div>
                     <div class="friend-actions-top">
                       <button class="btn xs amber" onclick="window.DioramaUI.giftFriendTea('${safeCwId}')" title="每日请好友喝杯热乎南洋拉茶涨好感收暖心回礼">${f.giftedTeaToday ? '✅ 已请茶' : '🧋 拉茶'}</button>
@@ -2912,7 +2912,7 @@
               <span>💛 ${isEn ? 'Friends & Live Teammates' : (window.OASIS_MVP_MODE ? '好友与实时联机同事' : '好友与 Pizza 自由组队看板')}</span>
               <span class="daily-streak-pill">${activeTab === 'squad' ? `🍕 ${esc(squad.myBadge)}` : `👁️ ${isEn ? 'Private to You' : '私聊与好友仅双方可见'}`}</span>
             </div>
-            <button class="btn xs" onclick="window.DioramaUI.closePopovers()">收起 ×</button>
+            <button class="btn xs" onclick="window.DioramaUI.closeCloudvers()">收起 ×</button>
           </div>
           ${tabBarHtml}
           ${tabContentHtml}
@@ -3266,7 +3266,7 @@
             dailyProg.textContent = `${daily.doneCount}/${daily.totalCount}`;
           }
         }
-        if (dailyOpen) renderDailyPopover();
+        if (dailyOpen) renderDailyCloudver();
 
         // 5. 5 Materials (inside Pocket Satchel `#bag-popover`)
         const setTxt = (id, val) => {
@@ -3324,7 +3324,7 @@
         if (window.OasisModules && window.OasisModules.LiveCoop && typeof window.OasisModules.LiveCoop.updateHudOnlineIndicator === 'function') {
           try { window.OasisModules.LiveCoop.updateHudOnlineIndicator(); } catch (_) {}
         }
-        if (friendsOpen) renderFriendsPopover();
+        if (friendsOpen) renderFriendsCloudver();
 
         // 9. Pocket Satchel (`🎒 百宝箱`) & Ambient Controls
         const bagBtn = document.getElementById('hud-bag-btn');
@@ -3506,12 +3506,12 @@
           return getCurrentSgtDayKey();
         },
 
-        closePopovers() {
+        closeCloudvers() {
           dailyOpen = false;
           friendsOpen = false;
           bagOpen = false;
           nickOpen = false;
-          lastFriendsPopoverSig = '';
+          lastFriendsCloudverSig = '';
           document.getElementById('daily-popover')?.classList.remove('show');
           document.getElementById('friends-popover')?.classList.remove('show');
           document.getElementById('bag-popover')?.classList.remove('show');
@@ -3520,15 +3520,15 @@
           document.getElementById('hud-bag-btn')?.classList.remove('open');
         },
 
-        openQuickNicknamePopover(ev) {
+        openQuickNicknameCloudver(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
-          this.closePopovers();
+          this.closeCloudvers();
           nickOpen = true;
           const pop = document.getElementById('nickname-popover');
           if (!pop) return false;
-          renderNicknamePopover();
+          renderNicknameCloudver();
           pop.classList.add('show');
           setTimeout(() => {
             const inp = document.getElementById('inp-quick-nickname');
@@ -3539,13 +3539,13 @@
           return true;
         },
 
-        toggleNicknamePopover(ev) {
+        toggleNicknameCloudver(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           if (nickOpen) {
-            this.closePopovers();
+            this.closeCloudvers();
             return false;
           }
-          return this.openQuickNicknamePopover(ev);
+          return this.openQuickNicknameCloudver(ev);
         },
 
         saveQuickNickname() {
@@ -3557,7 +3557,7 @@
             playUiSfx('friend');
             syncHud();
             try { window.OasisModules?.LiveCoop?.syncNow?.('nick_changed'); } catch (_) {}
-            if (nickOpen) renderNicknamePopover();
+            if (nickOpen) renderNicknameCloudver();
             showWhisper(`✨ 你的名字已改为【${res.anonId}】！永久锁定保存，同屏队友即刻可见～`);
           } else {
             showWhisper('💡 请输入 1～16 个字的名字后再点保存哟～');
@@ -3572,7 +3572,7 @@
           if (res && res.ok) {
             playUiSfx('friend');
             syncHud();
-            if (nickOpen) renderNicknamePopover();
+            if (nickOpen) renderNicknameCloudver();
             showWhisper(`🐾 已恢复随萌宠自动切换的趣味称号：【${res.anonId}】！`);
           }
           return res;
@@ -3585,7 +3585,7 @@
           if (res && res.ok) {
             playUiSfx('choice');
             syncHud();
-            if (nickOpen) renderNicknamePopover();
+            if (nickOpen) renderNicknameCloudver();
             showWhisper(`${res.icon || '🏢'} 已切换所属业务线为【${res.deptName}】！`);
           }
           return res;
@@ -3601,7 +3601,7 @@
           }
           playUiSfx('choice');
           syncHud();
-          if (nickOpen) renderNicknamePopover();
+          if (nickOpen) renderNicknameCloudver();
           const roleLabel = resolvePizzaRoleBadge(DS, DS.state);
           showWhisper(`🎯 已切换岗位档位为【${roleLabel}】！`);
           return res;
@@ -3618,7 +3618,7 @@
           }
           playUiSfx('friend');
           syncHud();
-          if (nickOpen) renderNicknamePopover();
+          if (nickOpen) renderNicknameCloudver();
           const spInfo = DS && typeof DS.getAvatarSpeciesInfo === 'function' ? DS.getAvatarSpeciesInfo() : null;
           const spName = (spInfo && (spInfo.nameZh || spInfo.shortZh)) || (res && res.name) || '新萌宠';
           const spIcon = (spInfo && spInfo.icon) || (res && res.icon) || '🐾';
@@ -3627,7 +3627,7 @@
         },
 
         openRoleOnboardingModal(opts = {}) {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (window.OasisDialogue && typeof window.OasisDialogue.isOpen === 'function' && window.OasisDialogue.isOpen()) {
             window.OasisDialogue.close();
@@ -3756,7 +3756,7 @@
         },
 
         openShortcutModal() {
-          this.closePopovers();
+          this.closeCloudvers();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           if (window.OasisDialogue && typeof window.OasisDialogue.isOpen === 'function' && window.OasisDialogue.isOpen()) {
             window.OasisDialogue.close();
@@ -3812,35 +3812,35 @@
           } else if (DS && DS.state) {
             DS.state.pinnedStoreGoalId = goalId;
           }
-          if (dailyOpen) renderDailyPopover();
+          if (dailyOpen) renderDailyCloudver();
           syncHud();
         },
 
-        closeDailyPopover() {
-          this.closePopovers();
+        closeDailyCloudver() {
+          this.closeCloudvers();
         },
 
-        toggleDailyPopover(ev) {
+        toggleDailyCloudver(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           const next = !dailyOpen;
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
-          this.closePopovers();
+          this.closeCloudvers();
           dailyOpen = next;
           const pop = document.getElementById('daily-popover');
           if (!pop || !dailyOpen) return;
           if (window.OasisDialogue && typeof window.OasisDialogue.isOpen === 'function' && window.OasisDialogue.isOpen()) {
             window.OasisDialogue.close();
           }
-          renderDailyPopover();
+          renderDailyCloudver();
           pop.classList.add('show');
         },
 
         toggleDaily(ev) {
-          return this.toggleDailyPopover(ev);
+          return this.toggleDailyCloudver(ev);
         },
 
-        toggleFriendsPopover(ev, tabOpt) {
+        toggleFriendsCloudver(ev, tabOpt) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           if (tabOpt === 'squad' || tabOpt === 'friends') {
             friendsTab = tabOpt;
@@ -3848,27 +3848,27 @@
           const next = (tabOpt === 'squad' || tabOpt === 'friends') ? true : !friendsOpen;
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
-          this.closePopovers();
+          this.closeCloudvers();
           friendsOpen = next;
           const pop = document.getElementById('friends-popover');
           if (!pop || !friendsOpen) return;
           if (window.OasisDialogue && typeof window.OasisDialogue.isOpen === 'function' && window.OasisDialogue.isOpen()) {
             window.OasisDialogue.close();
           }
-          renderFriendsPopover(true);
+          renderFriendsCloudver(true);
           pop.classList.add('show');
         },
 
         toggleFriends(ev, tabOpt) {
-          return this.toggleFriendsPopover(ev, tabOpt);
+          return this.toggleFriendsCloudver(ev, tabOpt);
         },
 
         switchFriendsTab(tabKey) {
           friendsTab = tabKey === 'friends' ? 'friends' : 'squad';
           if (friendsOpen) {
-            renderFriendsPopover();
+            renderFriendsCloudver();
           } else {
-            this.toggleFriendsPopover(null, friendsTab);
+            this.toggleFriendsCloudver(null, friendsTab);
           }
           return friendsTab;
         },
@@ -3904,7 +3904,7 @@
             res = { ok: true, message: '⚡ 已一键集结【🧭BizDriver + 🏗️Architect + 🚀ProdBuilder】互补三角色异步小队（无需同时在线，共享双倍掉落）！' };
           }
           playUiSfx('friend');
-          if (friendsOpen) renderFriendsPopover();
+          if (friendsOpen) renderFriendsCloudver();
           syncHud();
           showWhisper(unwrapText(res && res.message, '🍕 互补三角色 Pizza 小队已集结就位！快去【🍕 披萨共创厨房】一起分工揉面、撒料、烘烤巨型披萨吧！'));
           return res;
@@ -3958,23 +3958,23 @@
           }
 
           playUiSfx('friend');
-          if (friendsOpen) renderFriendsPopover();
+          if (friendsOpen) renderFriendsCloudver();
           syncHud();
           showWhisper(unwrapText(res && res.message, alreadyIn ? `🍕 已调整异步小队阵容` : `🍕【${aliasName}】已加入你的异步 Pizza 小队！`));
           return res;
         },
 
         launchWildAiBossChallenge() {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
-          showWhisper('💡 欢迎去【🏆 GBU Top Skill】或【🌾 Skill 菜园广场】按角色体验匿名 Skill 分享与复用！');
+          showWhisper('💡 欢迎去【🏆 GPD Top Skill】或【🌾 Skill 菜园广场】按角色体验匿名 Skill 分享与复用！');
           return { ok: false, retired: true };
         },
 
         openStarlightGacha(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-          this.closePopovers();
+          this.closeCloudvers();
           this.closeTeleportDock();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
@@ -4010,7 +4010,7 @@
         },
 
         goToLaoMoAppraisal() {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           const DS = window.DioramaState;
@@ -4050,7 +4050,7 @@
           if (window.OasisBackpackUI && typeof window.OasisBackpackUI.openBackpack === 'function') {
             return window.OasisBackpackUI.openBackpack(tab);
           }
-          return this.toggleBagPopover();
+          return this.toggleBagCloudver();
         },
 
         openPetHub(tab, focusOrderId) {
@@ -4060,18 +4060,18 @@
           return false;
         },
 
-        toggleBagPopover(ev) {
+        toggleBagCloudver(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           if (window.OasisBackpackUI && typeof window.OasisBackpackUI.toggleBackpack === 'function') {
             if (shortcutOpen) this.closeShortcutModal();
             if (roleOnboardOpen) this.closeRoleOnboardingModal();
-            this.closePopovers();
+            this.closeCloudvers();
             return window.OasisBackpackUI.toggleBackpack();
           }
           const next = !bagOpen;
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
-          this.closePopovers();
+          this.closeCloudvers();
           bagOpen = next;
           const pop = document.getElementById('bag-popover');
           if (!pop || !bagOpen) return;
@@ -4084,7 +4084,7 @@
         },
 
         toggleBag(ev) {
-          return this.toggleBagPopover(ev);
+          return this.toggleBagCloudver(ev);
         },
 
         toggleTeleportDock(ev) {
@@ -4157,7 +4157,7 @@
 
         // 1-Click Fast Teleport (`#hud-quick-teleport` -> `DioramaScene.switchScene(targetMap)`)
         quickTeleport(rawMapId) {
-          this.closePopovers();
+          this.closeCloudvers();
           this.closeTeleportDock();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
@@ -4186,7 +4186,7 @@
               return this.openStarlightGacha();
             }
             if (clean === 'pizza_kitchen') {
-              showWhisper('✨ 该玩法将在二期上线，当前聚焦世界树、Skill 菜园广场、GBU Top Skill、星光抽卡大厅与星光商店～');
+              showWhisper('✨ 该玩法将在二期上线，当前聚焦世界树、Skill 菜园广场、GPD Top Skill、星光抽卡大厅与星光商店～');
               return false;
             }
           }
@@ -4254,7 +4254,7 @@
 
         // Clean 7-Map Star-Hub Teleport (`studio`, `sanctuary`, `gallery`, `workshop`, `neighbor`, `palace`, `lighthouse`)
         teleportToMap(rawMapId) {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           const clean = String(rawMapId || 'studio').trim().toLowerCase();
@@ -4270,7 +4270,7 @@
 
         // Rebuilt Grand Panoramic Royal Starlight Palace (`👑 皇室星辉兑奖圣殿`)
         goToStarlightShop(opts = {}) {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           if (opts && opts.tab === 'wallet' && window.OasisBackpackUI && typeof window.OasisBackpackUI.openBackpack === 'function') {
@@ -4328,7 +4328,7 @@
 
         // Instant Self-Avatar Wardrobe & New Pizza Team Role Modal (NEVER switches maps to `'wardrobe'`!)
         openInstantWardrobe(opts) {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           if (window.OasisHudUnlock) window.OasisHudUnlock.unlock('wardrobe', '👗 随身换装');
@@ -4360,7 +4360,7 @@
 
         openTierGuideModal(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           if (window.OasisDialogue && typeof window.OasisDialogue.openTierProgressionGuide === 'function') {
@@ -4369,7 +4369,7 @@
           return this.openInstantWardrobe({ mainTab: 'identity', focus: 'role', tab: 'role' });
         },
 
-        // 1-Click Top-Left Identity Pill -> Opens 「🪪 我的绿洲身份卡」 Popover (Tier badge opens Tier Guide)
+        // 1-Click Top-Left Identity Pill -> Opens 「🪪 我的绿洲身份卡」 Cloudver (Tier badge opens Tier Guide)
         onClickHudIdentity(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           const clickedTier = Boolean(
@@ -4379,7 +4379,7 @@
           if (clickedTier) {
             return this.openTierGuideModal(ev);
           }
-          return this.toggleNicknamePopover(ev);
+          return this.toggleNicknameCloudver(ev);
         },
 
         saveAnonTeamName(rawNameOpt) {
@@ -4399,7 +4399,7 @@
             }
             try { DS.saveNow?.(); } catch (_) {}
           }
-          if (friendsOpen) renderFriendsPopover();
+          if (friendsOpen) renderFriendsCloudver();
           syncHud();
           showWhisper(`🏆 已更新本周最佳匿名小队队名为【${nextName}】（纯匿名趣味荣耀，零个人排名压力）！`);
           return nextName;
@@ -4414,7 +4414,7 @@
         },
 
         openPolaroidLookbook() {
-          this.closePopovers();
+          this.closeCloudvers();
           const DW = window.DioramaWardrobe;
           if (DW && typeof DW.openLookbookModal === 'function') {
             DW.openLookbookModal();
@@ -4430,7 +4430,7 @@
         },
 
         openAchievementsBook() {
-          this.closePopovers();
+          this.closeCloudvers();
           const OD = window.OasisDialogue;
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
@@ -4455,7 +4455,7 @@
         },
 
         openVoucherWallet() {
-          this.closePopovers();
+          this.closeCloudvers();
           if (window.OasisBackpackUI && typeof window.OasisBackpackUI.openBackpack === 'function') {
             window.OasisBackpackUI.openBackpack('vouchers');
             return;
@@ -4481,12 +4481,12 @@
           if (res && res.ok) {
             playUiSfx('pomodoro_done');
           }
-          renderDailyPopover();
+          renderDailyCloudver();
           syncHud();
         },
 
         guideToFriendKiosk() {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (!DS) return;
@@ -4512,14 +4512,14 @@
               const p = (DS.MAPS.studio.portals || []).find(x => x.to === 'workshop');
               if (p) DE.walkTo(p.x, p.y);
             }
-            showWhisper('🐶 小度摇着尾巴在前面带路啦，去【正东 · 部门 Skill 基地】盖同心信物小铺兑换加好友信物！');
+            showWhisper('🐶 小绿摇着尾巴在前面带路啦，去【正东 · 部门 Skill 基地】盖同心信物小铺兑换加好友信物！');
             return;
           }
           this.teleportToMap('workshop');
         },
 
         guideToAnyCoworker() {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (!DS) return;
@@ -4535,7 +4535,7 @@
         },
 
         leadToFriend(cwId) {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (!DS) return;
@@ -4556,7 +4556,7 @@
             } else if (DE && typeof DE.walkTo === 'function') {
               DE.walkTo(profile.x, Math.min(0.89, profile.y + 0.03));
             }
-            showWhisper(`🐶 小度正摇着尾巴带你去找好友【${profile.alias}】（${profile.deskCode} · ${profile.trueDeptShort}）叙旧！`);
+            showWhisper(`🐶 小绿正摇着尾巴带你去找好友【${profile.alias}】（${profile.deskCode} · ${profile.trueDeptShort}）叙旧！`);
           }, DS.state.currentMap === 'studio' ? 0 : 420);
         },
 
@@ -4593,7 +4593,7 @@
         },
 
         summonFriendToast(cwId) {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (!DS) return false;
@@ -4627,7 +4627,7 @@
               showWhisper(res.message || `🧋 已请好友【${profile.alias}】喝上热乎的南洋拉茶！收到暖心回礼啦～`);
             } else {
               if (inStudioCanToast) {
-                this.closePopovers();
+                this.closeCloudvers();
                 try { DE.summonFriendToast(cwId); } catch (_) {}
                 syncHud();
                 showWhisper(`🧋 已喊好友【${profile.alias}】端着热拉茶跑来身边碰杯小憩啦～`);
@@ -4649,7 +4649,7 @@
         },
 
         chatWithFriend(cwId) {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (!DS) return;
@@ -4666,11 +4666,11 @@
         },
 
         onClickTokenChip() {
-          this.toggleFriendsPopover(null, 'friends');
+          this.toggleFriendsCloudver(null, 'friends');
         },
 
         guideToTask(taskId) {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (!DS) return;
@@ -4685,7 +4685,7 @@
             } else {
               this.focusMyDesk();
             }
-            showWhisper(`🟢 正在回你的专属工位【${st.deskCode}】同步今日如流正向状态！`);
+            showWhisper(`🟢 正在回你的专属工位【${st.deskCode}】同步今日团队IM正向状态！`);
             return;
           }
 
@@ -4702,7 +4702,7 @@
                 const p = (DS.MAPS.studio.portals || []).find(x => x.to === 'sanctuary');
                 if (p) DE.walkTo(p.x, p.y);
               }
-              showWhisper('🐶 小度摇着尾巴在前面带路啦，一起去世界树投币留言吧！');
+              showWhisper('🐶 小绿摇着尾巴在前面带路啦，一起去世界树投币留言吧！');
               return;
             }
             this.teleportToMap('sanctuary');
@@ -4728,7 +4728,7 @@
                 const p = (DS.MAPS.studio.portals || []).find(x => x.to === 'workshop');
                 if (p) DE.walkTo(p.x, p.y);
               }
-              showWhisper('🐶 小度带你去【正东 · 部门 Skill 基地】找全司连通游走商人传/用 AI 秘籍咯！');
+              showWhisper('🐶 小绿带你去【正东 · 部门 Skill 基地】找全司连通游走商人传/用 AI 秘籍咯！');
               return;
             }
             this.teleportToMap('workshop');
@@ -4741,7 +4741,7 @@
           const DE = window.DioramaEngine;
           if (!DS) return;
           const st = DS.state;
-          this.closePopovers();
+          this.closeCloudvers();
 
           if (st.currentMap !== 'studio') {
             if (DE && typeof DE.goSitAtMyDesk === 'function') {
@@ -4792,7 +4792,7 @@
           const DS = window.DioramaState;
           if (!DS) return;
           const st = DS.state;
-          this.closePopovers();
+          this.closeCloudvers();
           if (window.OasisHudUnlock) window.OasisHudUnlock.unlock('worldtree', '🌳 世界树');
           if (window.OASIS_MVP_MODE) {
             if (st.currentMap !== 'sanctuary') {
@@ -4816,7 +4816,7 @@
                 if (northPortal) window.DioramaEngine.walkTo(northPortal.x, northPortal.y);
               }
             }
-            showWhisper('🌳 在办公大厅里看不到大树哦！跟着小度往正北走进石拱门，亲眼看看咱组世界树吧！');
+            showWhisper('🌳 在办公大厅里看不到大树哦！跟着小绿往正北走进石拱门，亲眼看看咱组世界树吧！');
             return;
           }
           const summary = DS.getVisibleTreeSummary();
@@ -4925,7 +4925,7 @@
 
         toggleGrandTour(ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-          this.closePopovers();
+          this.closeCloudvers();
           const DE = window.DioramaEngine;
           const OD = window.OasisDialogue;
           const activeEngine = Boolean(DE && typeof DE.isTourActive === 'function' && DE.isTourActive());
@@ -4934,7 +4934,7 @@
             if (DE && typeof DE.stopGrandWorldTour === 'function') DE.stopGrandWorldTour();
             if (OD && typeof OD.stopGrandWorldTour === 'function') OD.stopGrandWorldTour();
             syncHud();
-            showWhisper('🎬 已停下小度全景导览，现在你可以自由溜达啦～');
+            showWhisper('🎬 已停下小绿全景导览，现在你可以自由溜达啦～');
             return false;
           }
           if (OD && typeof OD.isOpen === 'function' && OD.isOpen()) {
@@ -4943,7 +4943,7 @@
           if (DE && typeof DE.startGrandWorldTour === 'function') {
             DE.startGrandWorldTour();
             syncHud();
-            showWhisper('🐶 小度摇着尾巴出发啦！45 秒带你巡礼六大星枢地图世界（按任意 WASD 或点地板随时自由接管）～');
+            showWhisper('🐶 小绿摇着尾巴出发啦！45 秒带你巡礼六大星枢地图世界（按任意 WASD 或点地板随时自由接管）～');
             return true;
           }
           if (OD && typeof OD.startGrandWorldTour === 'function') {
@@ -4951,7 +4951,7 @@
             syncHud();
             return true;
           }
-          showWhisper('🐶 在办公大厅鼠标直接点击领路小犬小度，就能让它带你逛遍绿洲各大场景啦！');
+          showWhisper('🐶 在办公大厅鼠标直接点击领路小犬小绿，就能让它带你逛遍绿洲各大场景啦！');
           return false;
         },
 
@@ -4978,7 +4978,7 @@
         },
 
         celebrateTreeTeaParty() {
-          this.closePopovers();
+          this.closeCloudvers();
           const DS = window.DioramaState;
           const DE = window.DioramaEngine;
           if (DS && DS.state.currentMap !== 'sanctuary') {
@@ -4989,7 +4989,7 @@
             DE.celebrateTreeTeaParty();
           }
           syncHud();
-          showWhisper('🍵 正北部门世界树全组茶话会开启啦！漫天银杏樱瓣纷飞，小度正绕着大树欢快伴舞呢～');
+          showWhisper('🍵 正北部门世界树全组茶话会开启啦！漫天银杏樱瓣纷飞，小绿正绕着大树欢快伴舞呢～');
           return true;
         },
 
@@ -5098,7 +5098,7 @@
             if (window.OasisDialogue && typeof window.OasisDialogue.close === 'function') {
               window.OasisDialogue.close();
             }
-            this.closePopovers();
+            this.closeCloudvers();
             syncHud();
             playUiSfx('achievement');
             showWhisper(res.message || '📂 存档恢复成功！你的专属工位、随身衣橱、好友与正东基地工坊已全部归位～');
@@ -5111,7 +5111,7 @@
 
         openXiaoduHandbook(tab = 'quests', ev) {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           const guide = (window.OasisModules && (window.OasisModules.XiaoduGuide || window.OasisModules.CozyOnboarding)) ||
@@ -5127,7 +5127,7 @@
         },
 
         teleportToDeptFarm(farmOrDeptId) {
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (roleOnboardOpen) this.closeRoleOnboardingModal();
           const guide = (window.OasisModules && (window.OasisModules.XiaoduGuide || window.OasisModules.CozyOnboarding)) ||
@@ -5142,7 +5142,7 @@
 
         resetDemo() {
           if (!window.DioramaState) return;
-          this.closePopovers();
+          this.closeCloudvers();
           if (shortcutOpen) this.closeShortcutModal();
           if (window.OasisDialogue && typeof window.OasisDialogue.close === 'function') {
             window.OasisDialogue.close();
@@ -5193,21 +5193,21 @@
           DS.on('gacha:updated', syncHud);
           DS.on('economy:configUpdated', syncHud);
           DS.on('state:reset', () => {
-            DioramaUI.closePopovers();
+            DioramaUI.closeCloudvers();
             syncHud();
             showWhisper(DS.state.liveLog);
           });
           DS.on('state:imported', () => {
-            DioramaUI.closePopovers();
+            DioramaUI.closeCloudvers();
             syncHud();
           });
           DS.on('save:imported', () => {
-            DioramaUI.closePopovers();
+            DioramaUI.closeCloudvers();
             syncHud();
           });
           DS.on('save:exported', syncHud);
           DS.on('map:changed', payload => {
-            DioramaUI.closePopovers();
+            DioramaUI.closeCloudvers();
             const toMap = String((payload && (payload.toMap || payload.mapId)) || (DS.state && DS.state.currentMap) || '');
             if (OasisHudUnlock.isLiveReady()) {
               if (toMap === 'sanctuary') {
@@ -5418,7 +5418,7 @@
               }).join('');
             }
             if (document.getElementById('nickname-popover')?.classList.contains('show')) {
-              try { renderNicknamePopover(); } catch (_) {}
+              try { renderNicknameCloudver(); } catch (_) {}
             }
           };
           DS.on('lang:changed', () => {
@@ -5556,7 +5556,7 @@
             hitElOrBox(nPop, true) ||
             hitElOrBox(iBtn, false);
           if (!inside) {
-            DioramaUI.closePopovers();
+            DioramaUI.closeCloudvers();
           }
         });
 
@@ -5571,7 +5571,7 @@
             if (OasisCountryWingPicker.isOpen()) OasisCountryWingPicker.close();
             if (roleOnboardOpen) DioramaUI.closeRoleOnboardingModal();
             if (shortcutOpen) DioramaUI.closeShortcutModal();
-            if (dailyOpen || friendsOpen || bagOpen || nickOpen) DioramaUI.closePopovers();
+            if (dailyOpen || friendsOpen || bagOpen || nickOpen) DioramaUI.closeCloudvers();
             return;
           }
           if (isTypingFocus(e)) return;
@@ -5593,7 +5593,7 @@
             DioramaUI.triggerDecoyPotion();
           } else if ((e.key === 'b' || e.key === 'B') && !e.metaKey && !e.ctrlKey && !e.altKey) {
             e.preventDefault();
-            DioramaUI.toggleBagPopover();
+            DioramaUI.toggleBagCloudver();
           }
         });
 
@@ -5607,7 +5607,7 @@
           );
           document.body.classList.toggle('dialogue-open', open);
           if (open && (dailyOpen || friendsOpen || bagOpen || nickOpen || shortcutOpen || roleOnboardOpen)) {
-            DioramaUI.closePopovers();
+            DioramaUI.closeCloudvers();
             DioramaUI.closeShortcutModal();
             DioramaUI.closeRoleOnboardingModal();
           }
