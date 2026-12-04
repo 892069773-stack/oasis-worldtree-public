@@ -6532,8 +6532,39 @@
       const perf = eng && typeof eng.getPerformanceDiagnostics === 'function' ? eng.getPerformanceDiagnostics() : null;
       const cvsRect = ctx.canvas && typeof ctx.canvas.getBoundingClientRect === 'function' ? ctx.canvas.getBoundingClientRect() : null;
       const viewH = (cvsRect && cvsRect.height > 100) ? cvsRect.height : ((perf && perf.logicalHeight) || h || 768);
-      const pillCenterY = Math.max(56, Math.min(viewH - 28, pt.y - spriteDrawH - 10));
+      const pillCenterY = Math.max(56, Math.min(viewH - 28, pt.y - spriteDrawH - (mutualFriend ? 24 : 10)));
       const bubbleCenterY = Math.max(56, Math.min(viewH - 28, pillCenterY - 26));
+
+      if (mutualFriend && !helperDrawsBadge) {
+        const heartBob = Math.sin(tSec * 3.6 + i * 0.9) * 2.2 * ptScale;
+        const heartY = Math.max(44, pt.y - spriteDrawH - 10 * ptScale + heartBob);
+        const hs = Math.max(0.75, Math.min(1.25, ptScale));
+        ctx.save();
+        ctx.translate(pt.x, heartY);
+        ctx.scale(hs, hs);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, 7.6);
+        ctx.bezierCurveTo(-9.5, 1.8, -10.5, -5.8, -4.8, -7.2);
+        ctx.bezierCurveTo(-1.8, -7.9, 0, -5.2, 0, -3.6);
+        ctx.bezierCurveTo(0, -5.2, 1.8, -7.9, 4.8, -7.2);
+        ctx.bezierCurveTo(10.5, -5.8, 9.5, 1.8, 0, 7.6);
+        ctx.closePath();
+        ctx.fillStyle = '#FACC15';
+        ctx.fill();
+        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = '#1E1B18';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.fillStyle = '#FEF9C3';
+        ctx.beginPath();
+        ctx.ellipse(-3.2, -3.4, 2.0, 1.2, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       if (!helperDrawsBadge) {
         if (mutualFriend || activeBubble || !isCrowdMode) {

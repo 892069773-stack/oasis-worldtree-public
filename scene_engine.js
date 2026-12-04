@@ -1145,7 +1145,7 @@
     courtyard_sg:         'maps/map_courtyard_sg.webp?v=33.0',
     courtyard_jp:         'maps/map_courtyard_jp.webp?v=33.0',
     plaza:                'maps/map_plaza.webp?v=32.1',
-    skill_plaza:          'maps/map_skill_plaza.webp?v=33.5',
+    skill_plaza:          'maps/map_skill_plaza.webp?v=33.9',
     skill_garden_cn:      'maps/map_skill_garden_cn.webp?v=33.6',
     skill_garden_us:      'maps/map_skill_garden_us.webp?v=33.6',
     skill_garden_sg:      'maps/map_skill_garden_sg.webp?v=33.6',
@@ -1159,7 +1159,7 @@
     gallery:              'maps/map_gallery.webp?v=33.0',
     gallery_futuristic:   'maps/map_gallery_futuristic.webp?v=31.0',
     gallery_pizza_museum: 'maps/map_gallery_pizza_museum.webp?v=31.0',
-    palace:               'maps/map_palace.webp?v=33.1',
+    palace:               'maps/map_palace.webp?v=33.9',
     sanctuary:            'maps/map_sanctuary.webp?v=31.0',
     sanctuary_withered:   'maps/map_sanctuary_withered.webp?v=32.1',
     sanctuary_frozen:     'maps/map_sanctuary_frozen.webp?v=32.1',
@@ -2432,7 +2432,7 @@
     pizza_kitchen:     Object.freeze({ minX: 0.120, maxX: 0.880, minY: 0.360, maxY: 0.900 }),
     workshop:          Object.freeze({ minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 }),
     sanctuary:         Object.freeze({ minX: 0.085, maxX: 0.915, minY: 0.380, maxY: 0.935 }),
-    palace:            Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 }),
+    palace:            Object.freeze({ minX: 0.065, maxX: 0.935, minY: 0.255, maxY: 0.925 }),
     gallery:           Object.freeze({ minX: 0.110, maxX: 0.890, minY: 0.425, maxY: 0.895 }),
     gallery_pizza:     Object.freeze({ minX: 0.030, maxX: 0.970, minY: 0.580, maxY: 0.900 }),
     gallery_architect: Object.freeze({ minX: 0.030, maxX: 0.970, minY: 0.580, maxY: 0.900 }),
@@ -2696,7 +2696,7 @@
       let sx = Math.max(b.minX, Math.min(b.maxX, x));
       let sy = Math.max(b.minY, Math.min(b.maxY, y));
       if (!isAstral) {
-        const c = resolveEllipseObstacle(prevX, prevY, sx, sy, 0.495, 0.715, 0.135, 0.085);
+        const c = resolveEllipseObstacle(prevX, prevY, sx, sy, 0.500, 0.585, 0.118, 0.105);
         sx = Math.max(b.minX, Math.min(b.maxX, c.x));
         sy = Math.max(b.minY, Math.min(b.maxY, c.y));
       }
@@ -2719,24 +2719,23 @@
     }
 
     if (mapId === 'palace') {
+      // Full-bleed rectangular Royal Starlight Treasury hall (`v33.9`, zero diamond black void!)
       const getPalaceLimits = (valX) => {
-        const cx = Math.max(0.080, Math.min(0.920, valX));
-        let minY = 0.365;
-        if (cx < 0.30) minY = Math.max(minY, 0.520 - 0.645 * (cx - 0.060));
-        if (cx > 0.70) minY = Math.max(minY, 0.520 - 0.645 * (0.940 - cx));
-        const maxLeftDiag = 0.5935 + 0.93 * cx;
-        const maxRightDiag = 1.5235 - 0.93 * cx;
-        const maxY = Math.min(0.920, maxLeftDiag, maxRightDiag);
-        return { minY, maxY: Math.max(minY, maxY) };
+        const cx = Math.max(0.065, Math.min(0.935, valX));
+        const minY = 0.255;
+        // Bottom crimson benches/urns start around y=0.835; center south doorway opens cleanly to y=0.925.
+        const maxY = (cx >= 0.435 && cx <= 0.565) ? 0.925 : 0.835;
+        return { minY, maxY };
       };
-      let px = Math.max(0.080, Math.min(0.920, x));
+      let px = Math.max(0.065, Math.min(0.935, x));
       let lim = getPalaceLimits(px);
       let py = Math.max(lim.minY, Math.min(lim.maxY, y));
       if (!isAstral) {
-        // Curved grand reception counter (`0.500, 0.335`) & right purple scroll chest (`0.805, 0.555`)
-        let c = resolveEllipseObstacle(prevX, prevY, px, py, 0.500, 0.335, 0.115, 0.075);
-        c = resolveEllipseObstacle(prevX, prevY, c.x, c.y, 0.805, 0.555, 0.068, 0.058);
-        px = Math.max(0.080, Math.min(0.920, c.x));
+        // Curved grand reception desk (`0.500, 0.285`), left outfits dais (`0.200, 0.505`), right scroll vault dais (`0.800, 0.505`)
+        let c = resolveEllipseObstacle(prevX, prevY, px, py, 0.500, 0.285, 0.105, 0.068);
+        c = resolveEllipseObstacle(prevX, prevY, c.x, c.y, 0.200, 0.505, 0.095, 0.105);
+        c = resolveEllipseObstacle(prevX, prevY, c.x, c.y, 0.800, 0.505, 0.095, 0.105);
+        px = Math.max(0.065, Math.min(0.935, c.x));
         lim = getPalaceLimits(px);
         py = Math.max(lim.minY, Math.min(lim.maxY, c.y));
       }
@@ -2936,7 +2935,7 @@
     }
 
     if (mapId === 'skill_plaza') {
-      return Math.hypot((nx - 0.495) / 0.135, (ny - 0.715) / 0.085) < 1.0;
+      return Math.hypot((nx - 0.500) / 0.118, (ny - 0.585) / 0.105) < 1.0;
     }
 
     if (mapId === 'pizza_kitchen' || isGallerySubMap(mapId)) {
@@ -2944,14 +2943,13 @@
     }
 
     if (mapId === 'palace') {
-      if (nx < 0.080 || nx > 0.920) return true;
-      let minY = 0.365;
-      if (nx < 0.30) minY = Math.max(minY, 0.520 - 0.645 * (nx - 0.060));
-      if (nx > 0.70) minY = Math.max(minY, 0.520 - 0.645 * (0.940 - nx));
-      const maxY = Math.min(0.920, 0.5935 + 0.93 * nx, 1.5235 - 0.93 * nx);
+      if (nx < 0.065 || nx > 0.935) return true;
+      const minY = 0.255;
+      const maxY = (nx >= 0.435 && nx <= 0.565) ? 0.925 : 0.835;
       if (ny < minY || ny > maxY) return true;
-      if (Math.hypot((nx - 0.500) / 0.115, (ny - 0.335) / 0.075) < 1.0) return true;
-      if (Math.hypot((nx - 0.805) / 0.068, (ny - 0.555) / 0.058) < 1.0) return true;
+      if (Math.hypot((nx - 0.500) / 0.105, (ny - 0.285) / 0.068) < 1.0) return true;
+      if (Math.hypot((nx - 0.200) / 0.095, (ny - 0.505) / 0.105) < 1.0) return true;
+      if (Math.hypot((nx - 0.800) / 0.095, (ny - 0.505) / 0.105) < 1.0) return true;
       return false;
     }
 
@@ -3321,7 +3319,7 @@
     if (!ds.MAPS.palace) {
       ds.MAPS.palace = {
         id: 'palace',
-        bg: 'maps/map_palace.webp?v=33.1',
+        bg: 'maps/map_palace.webp?v=33.9',
         worldScale: 2.0,
         worldWidth: PALACE_WORLD_W,
         worldHeight: PALACE_WORLD_H,
@@ -3332,15 +3330,15 @@
         titleEn: '👑 Royal Starlight Treasury · Gifts, Scrolls & Legendary Outfits',
         subtitleZh: '2.0x 超大恢弘皇室珍宝殿堂 · 可兑现实实物豪礼、📜 传说 SR/SSR 宠物自制券与 👑 5★ 全图特效神装',
         subtitleEn: 'Grand Panoramic Royal Treasury · Redeem Physical Gifts, Legendary Pet Scrolls & 5★ Outfits',
-        conciergePos: { x: 0.500, y: 0.300, standPos: { x: 0.500, y: 0.375 }, r: 0.115 },
-        legendaryOutfitsPos: { x: 0.200, y: 0.480, standPos: { x: 0.265, y: 0.525 }, r: 0.110 },
-        petScrollVaultPos: { x: 0.800, y: 0.480, standPos: { x: 0.735, y: 0.525 }, r: 0.110 },
-        defaultSpawn: { x: 0.500, y: 0.760 },
-        walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 },
+        conciergePos: { x: 0.500, y: 0.245, standPos: { x: 0.500, y: 0.375 }, r: 0.115 },
+        legendaryOutfitsPos: { x: 0.200, y: 0.515, standPos: { x: 0.305, y: 0.555 }, r: 0.115 },
+        petScrollVaultPos: { x: 0.800, y: 0.515, standPos: { x: 0.695, y: 0.555 }, r: 0.115 },
+        defaultSpawn: { x: 0.500, y: 0.545 },
+        walkBounds: { minX: 0.065, maxX: 0.935, minY: 0.255, maxY: 0.925 },
         portals: [],
       };
     }
-    ds.MAPS.palace.bg = 'maps/map_palace.webp?v=33.1';
+    ds.MAPS.palace.bg = 'maps/map_palace.webp?v=33.9';
     ds.MAPS.palace.worldScale = 2.0;
     ds.MAPS.palace.worldWidth = PALACE_WORLD_W;
     ds.MAPS.palace.worldHeight = PALACE_WORLD_H;
@@ -3351,11 +3349,11 @@
     ds.MAPS.palace.titleEn = '👑 Royal Starlight Treasury · Gifts, Scrolls & Legendary Outfits';
     ds.MAPS.palace.subtitleZh = '2.0x 超大恢弘皇室珍宝殿堂 · 可兑现实实物豪礼、📜 传说 SR/SSR 宠物自制券与 👑 5★ 全图特效神装';
     ds.MAPS.palace.subtitleEn = 'Grand Panoramic Royal Treasury · Redeem Physical Gifts, Legendary Pet Scrolls & 5★ Outfits';
-    ds.MAPS.palace.conciergePos = { x: 0.500, y: 0.300, standPos: { x: 0.500, y: 0.375 }, r: 0.115 };
-    ds.MAPS.palace.legendaryOutfitsPos = { x: 0.200, y: 0.480, standPos: { x: 0.265, y: 0.525 }, r: 0.110 };
-    ds.MAPS.palace.petScrollVaultPos = { x: 0.800, y: 0.480, standPos: { x: 0.735, y: 0.525 }, r: 0.110 };
+    ds.MAPS.palace.conciergePos = { x: 0.500, y: 0.245, standPos: { x: 0.500, y: 0.375 }, r: 0.115 };
+    ds.MAPS.palace.legendaryOutfitsPos = { x: 0.200, y: 0.515, standPos: { x: 0.305, y: 0.555 }, r: 0.115 };
+    ds.MAPS.palace.petScrollVaultPos = { x: 0.800, y: 0.515, standPos: { x: 0.695, y: 0.555 }, r: 0.115 };
     ds.MAPS.palace.defaultSpawn = { x: 0.500, y: 0.545 };
-    ds.MAPS.palace.walkBounds = { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 };
+    ds.MAPS.palace.walkBounds = { minX: 0.065, maxX: 0.935, minY: 0.255, maxY: 0.925 };
     ds.MAPS.palace.portals = [
       {
         id: 'portal_palace_to_plaza',
@@ -3483,7 +3481,7 @@
     // 1D. Register Brand-New Walkable Skill Garden Plaza Hub (`skill_plaza` — 3 Role Gateways × 4 Country Gardens!)
     ds.MAPS.skill_plaza = {
       id: 'skill_plaza',
-      bg: 'maps/map_skill_plaza.webp?v=33.5',
+      bg: 'maps/map_skill_plaza.webp?v=33.9',
       fallbackBg: 'maps/map_plaza.webp?v=32.1',
       icon: '🌾',
       shortZh: tScene('landmark.skillPlaza', '🌾 Skill 菜园广场', '🌾 Skill Garden Plaza', '🌾 スキル菜園広場'),
@@ -3495,19 +3493,19 @@
       subtitleZh: '选择任意业务线分区（SynClub / Gravity / MediaGo / InApp / Facemoji / Simeji / Voiskey），自由切换中/美/新/日四国田园！',
       subtitleEn: 'Choose SynClub / Gravity / MediaGo / InApp / Facemoji / Simeji / Voiskey to explore 4 Country Gardens!',
       subtitleJa: '7事業ラインゲートから中/米/SG/日の4菜園へ！',
-      defaultSpawn: { x: 0.500, y: 0.780 },
-      walkBounds: { minX: 0.060, maxX: 0.940, minY: 0.280, maxY: 0.930 },
+      defaultSpawn: { x: 0.500, y: 0.765 },
+      walkBounds: { minX: 0.065, maxX: 0.935, minY: 0.275, maxY: 0.930 },
       portals: [
         {
           id: 'portal_skill_plaza_to_synclub',
           to: 'workshop',
           roleZone: 'synclub',
-          dir: 'NW',
-          x: 0.165,
-          y: 0.360,
-          standX: 0.195,
-          standY: 0.455,
-          r: 0.066,
+          dir: 'W',
+          x: 0.095,
+          y: 0.560,
+          standX: 0.145,
+          standY: 0.595,
+          r: 0.062,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '🤖 SynClub 菜园',
           labelEn: '🤖 SynClub Garden',
@@ -3520,12 +3518,12 @@
           id: 'portal_skill_plaza_to_gravity',
           to: 'workshop',
           roleZone: 'gravity',
-          dir: 'N',
-          x: 0.388,
-          y: 0.320,
-          standX: 0.388,
-          standY: 0.425,
-          r: 0.066,
+          dir: 'NW',
+          x: 0.212,
+          y: 0.405,
+          standX: 0.250,
+          standY: 0.455,
+          r: 0.062,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '🌌 Gravity 菜园',
           labelEn: '🌌 Gravity Garden',
@@ -3538,12 +3536,12 @@
           id: 'portal_skill_plaza_to_mediago',
           to: 'workshop',
           roleZone: 'mediago',
-          dir: 'N',
-          x: 0.612,
-          y: 0.320,
-          standX: 0.612,
-          standY: 0.425,
-          r: 0.066,
+          dir: 'NW',
+          x: 0.340,
+          y: 0.315,
+          standX: 0.365,
+          standY: 0.385,
+          r: 0.062,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '📣 MediaGo 菜园',
           labelEn: '📣 MediaGo Garden',
@@ -3556,12 +3554,12 @@
           id: 'portal_skill_plaza_to_inapp',
           to: 'workshop',
           roleZone: 'inapp',
-          dir: 'NE',
-          x: 0.835,
-          y: 0.360,
-          standX: 0.805,
-          standY: 0.455,
-          r: 0.066,
+          dir: 'N',
+          x: 0.500,
+          y: 0.300,
+          standX: 0.500,
+          standY: 0.385,
+          r: 0.064,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '📱 InApp 菜园',
           labelEn: '📱 InApp Garden',
@@ -3574,12 +3572,12 @@
           id: 'portal_skill_plaza_to_facemoji',
           to: 'workshop',
           roleZone: 'facemoji',
-          dir: 'W',
-          x: 0.240,
-          y: 0.575,
-          standX: 0.285,
-          standY: 0.655,
-          r: 0.066,
+          dir: 'NE',
+          x: 0.660,
+          y: 0.315,
+          standX: 0.635,
+          standY: 0.385,
+          r: 0.062,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '🎭 Facemoji 菜园',
           labelEn: '🎭 Facemoji Garden',
@@ -3592,12 +3590,12 @@
           id: 'portal_skill_plaza_to_simeji',
           to: 'workshop',
           roleZone: 'simeji',
-          dir: 'N',
-          x: 0.500,
-          y: 0.545,
-          standX: 0.500,
-          standY: 0.640,
-          r: 0.066,
+          dir: 'NE',
+          x: 0.790,
+          y: 0.405,
+          standX: 0.750,
+          standY: 0.455,
+          r: 0.062,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '🍄 Simeji 菜园',
           labelEn: '🍄 Simeji Garden',
@@ -3611,11 +3609,11 @@
           to: 'workshop',
           roleZone: 'voiskey',
           dir: 'E',
-          x: 0.760,
-          y: 0.575,
-          standX: 0.715,
-          standY: 0.655,
-          r: 0.066,
+          x: 0.908,
+          y: 0.560,
+          standX: 0.855,
+          standY: 0.595,
+          r: 0.062,
           targetSpawn: { x: 0.500, y: 0.770 },
           labelZh: '🎙️ Voiskey 菜园',
           labelEn: '🎙️ Voiskey Garden',
@@ -3629,9 +3627,9 @@
           to: 'plaza',
           dir: 'S',
           x: 0.500,
-          y: 0.895,
+          y: 0.905,
           standX: 0.500,
-          standY: 0.845,
+          standY: 0.835,
           r: 0.072,
           targetSpawn: { x: 0.770, y: 0.480 },
           labelZh: '🏛️ 返回中央广场',
@@ -3645,9 +3643,9 @@
           to: 'studio',
           dir: 'SW',
           x: 0.145,
-          y: 0.880,
-          standX: 0.215,
-          standY: 0.825,
+          y: 0.875,
+          standX: 0.210,
+          standY: 0.805,
           r: 0.068,
           returnToOwnDesk: true,
           labelZh: '🏢 回我的工区',
@@ -7304,7 +7302,7 @@
       });
     } else if (mapId === 'palace') {
       const curLangPal = getSceneLang();
-      // 1. Central Royal Physical Gifts Concierge Counter (`x: 0.50, y: 0.30`)
+      // 1. Central Royal Physical Gifts Concierge Counter (`x: 0.50, y: 0.245` behind curved desk)
       list.push({
         id: 'palace_concierge',
         kind: 'palace_mall',
@@ -7315,10 +7313,10 @@
         name: triScene('🎁 皇室实物豪礼总台', '🎁 Royal Physical Gifts Desk', '🎁 皇室実物ギフト総台', curLangPal),
         sprite: 'portrait_butler',
         x: 0.500,
-        y: 0.300,
+        y: 0.245,
         standX: 0.500,
         standY: 0.375,
-        interactionRadius: 0.125,
+        interactionRadius: 0.130,
         priority: 6,
         promptLabel: triScene(
           '🎁 皇室实物豪礼总台 · 点击或按 [E] 兑换实物大奖',
@@ -7328,7 +7326,7 @@
         ),
       });
 
-      // 2. West Grand Showcase: 5★ Legendary Outfits Pedestal (`x: 0.20, y: 0.48`)
+      // 2. West Grand Showcase: 5★ Legendary Outfits Pedestal (`x: 0.20, y: 0.515`)
       list.push({
         id: 'palace_legendary_outfits',
         kind: 'palace_mall',
@@ -7339,10 +7337,10 @@
         name: triScene('👑 传说神装圣衣展台', '👑 Legendary 5★ Outfits Stage', '👑 伝説5★衣装ステージ', curLangPal),
         sprite: 'portrait_butler',
         x: 0.200,
-        y: 0.480,
-        standX: 0.265,
-        standY: 0.525,
-        interactionRadius: 0.120,
+        y: 0.515,
+        standX: 0.305,
+        standY: 0.555,
+        interactionRadius: 0.125,
         priority: 5,
         promptLabel: triScene(
           '👑 传说神装圣衣展台 · 点击或按 [E] 兑换 5★ 特效时装',
@@ -7352,7 +7350,7 @@
         ),
       });
 
-      // 3. East Grand Vault: Legendary SR/SSR Pet DIY Scrolls (`x: 0.80, y: 0.48`)
+      // 3. East Grand Vault: Legendary SR/SSR Pet DIY Scrolls (`x: 0.80, y: 0.515`)
       list.push({
         id: 'palace_pet_scroll_vault',
         kind: 'palace_mall',
@@ -7363,10 +7361,10 @@
         name: triScene('📜 传说灵宠契约宝柜', '📜 Legendary Pet Scroll Vault', '📜 伝説ペット自作券宝庫', curLangPal),
         sprite: 'portrait_butler',
         x: 0.800,
-        y: 0.480,
-        standX: 0.735,
-        standY: 0.525,
-        interactionRadius: 0.120,
+        y: 0.515,
+        standX: 0.695,
+        standY: 0.555,
+        interactionRadius: 0.125,
         priority: 5,
         promptLabel: triScene(
           '📜 传说灵宠契约宝柜 · 点击或按 [E] 兑换 SR/SSR 宠物自制券',
@@ -19567,13 +19565,13 @@
         }
       }
     } else if (mapId === 'palace') {
-      // v33.1 Grand Panoramic Royal Starlight Palace — 3 Royal Showcase Landmarks + Concierge!
-      // 1. Central Royal Physical Gifts Concierge (`0.50, 0.30`)
+      // v33.9 Full-Bleed Rectangular Royal Starlight Palace — 3 Royal Showcase Landmarks + Concierge!
+      // 1. Central Royal Physical Gifts Concierge (`0.50, 0.245` cleanly behind the curved mahogany desk!)
       drawQueue.push({
-        y: 0.300,
+        y: 0.245,
         draw: () => {
           const bx = 0.500 * curMapW;
-          const by = 0.300 * curMapH;
+          const by = 0.245 * curMapH;
           // Royal gilded marble podium base
           ctx.save();
           ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
@@ -19600,8 +19598,8 @@
           if (!isEntityFocused('palace_concierge')) {
             queueWorldBadge(
               0.500,
-              0.300,
-              -76,
+              0.245,
+              -74,
               triScene(
                 '🎁 皇室实物豪礼总台 · 换现实大奖',
                 '🎁 Royal Physical Gifts · Redeem Merch',
@@ -19624,12 +19622,12 @@
         },
       });
 
-      // 2. West Grand Showcase: 5★ Legendary Outfits Stage (`0.20, 0.48`)
+      // 2. West Grand Showcase: 5★ Legendary Outfits Stage (`0.20, 0.515`)
       drawQueue.push({
-        y: 0.480,
+        y: 0.515,
         draw: () => {
           const ox = 0.200 * curMapW;
-          const oy = 0.480 * curMapH;
+          const oy = 0.515 * curMapH;
           const floatBob = Math.sin(t * 2.3) * 3.0;
           ctx.save();
           ctx.fillStyle = '#1E1B4B';
@@ -19654,8 +19652,8 @@
           if (!isEntityFocused('palace_legendary_outfits')) {
             queueWorldBadge(
               0.200,
-              0.480,
-              -78,
+              0.515,
+              -82,
               triScene(
                 '👑 传说神装圣衣展台 · 5★流光羽翼/飞剑',
                 '👑 Legendary 5★ Outfits Stage',
@@ -19677,12 +19675,12 @@
         },
       });
 
-      // 3. East Grand Vault: Legendary SR/SSR Pet Scroll Vault (`0.80, 0.48`)
+      // 3. East Grand Vault: Legendary SR/SSR Pet Scroll Vault (`0.80, 0.515`)
       drawQueue.push({
-        y: 0.480,
+        y: 0.515,
         draw: () => {
           const sx = 0.800 * curMapW;
-          const sy = 0.480 * curMapH;
+          const sy = 0.515 * curMapH;
           const scrollFloat = Math.sin(t * 2.7 + 0.8) * 5.0;
 
           ctx.save();
@@ -19739,8 +19737,8 @@
           if (!isEntityFocused('palace_pet_scroll_vault')) {
             queueWorldBadge(
               0.800,
-              0.480,
-              -78,
+              0.515,
+              -82,
               triScene(
                 '📜 传说灵宠契约宝柜 · SR/SSR宠物自制券',
                 '📜 Legendary SR/SSR Pet Scroll Vault',
@@ -21212,6 +21210,23 @@
                 lp.walkPhase = visiblyWalking ? ((Number(lp.walkPhase) || 0) + dtSmooth * 10.5) : 0;
                 const isSeatedPose = mapId === 'studio' && Boolean(lp.seatedAtDesk) && !visiblyWalking;
                 const peerHasCustomOutfit = Boolean(lp.outfit && typeof lp.outfit === 'object');
+                const isFrWing = Boolean(
+                  lp.isFriend ||
+                  global.OasisModules?.LiveCoop?.isLiveFriend?.(lp.peerId) ||
+                  (ds && typeof ds.isFriend === 'function' && ds.isFriend(lp.peerId))
+                );
+                if (isFrWing) {
+                  const fPulse = 0.92 + Math.sin(t * 3.4 + i * 1.1) * 0.08;
+                  ctx.save();
+                  ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                  ctx.strokeStyle = '#FACC15';
+                  ctx.lineWidth = 1.8;
+                  ctx.beginPath();
+                  ctx.ellipse(lp.displayX * curMapW, lp.displayY * curMapH + 3, 22 * fPulse, 9.5 * fPulse, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                }
                 drawPlayerSpeciesWorldAvatar(lp.displayX * curMapW, lp.displayY * curMapH, 52, {
                   pose: isSeatedPose ? 'seated' : (visiblyWalking ? 'walk' : 'stand'),
                   facing: lp.facing || 1,
@@ -21226,13 +21241,45 @@
             } else {
               global.OasisModules.LiveCoop.drawLivePeersOnCanvas(ctx, curMapW, curMapH, mapId, drawPlayerSpeciesWorldAvatar, t);
             }
+            const drawFloatingFriendYellowHeart = (hx, hy, phaseIdx) => {
+              const bobY = Math.sin(t * 3.6 + phaseIdx * 0.9) * 2.2;
+              const sc = 1.0 + Math.sin(t * 4.2 + phaseIdx * 0.7) * 0.06;
+              ctx.save();
+              ctx.translate(hx, hy + bobY);
+              ctx.scale(sc, sc);
+              // Soft golden aura halo behind heart
+              ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
+              ctx.beginPath();
+              ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+              ctx.fill();
+              // Crisp hand-drawn storybook yellow heart (`#FDE047` -> `#F59E0B` with `#1E1B18` ink stroke)
+              ctx.beginPath();
+              ctx.moveTo(0, 7.6);
+              ctx.bezierCurveTo(-9.5, 1.8, -10.5, -5.8, -4.8, -7.2);
+              ctx.bezierCurveTo(-1.8, -7.9, 0, -5.2, 0, -3.6);
+              ctx.bezierCurveTo(0, -5.2, 1.8, -7.9, 4.8, -7.2);
+              ctx.bezierCurveTo(10.5, -5.8, 9.5, 1.8, 0, 7.6);
+              ctx.closePath();
+              ctx.fillStyle = '#FACC15';
+              ctx.fill();
+              ctx.lineWidth = 2.0;
+              ctx.strokeStyle = '#1E1B18';
+              ctx.lineJoin = 'round';
+              ctx.stroke();
+              // Bright specular highlight dot
+              ctx.fillStyle = '#FEF9C3';
+              ctx.beginPath();
+              ctx.ellipse(-3.2, -3.4, 2.0, 1.2, -0.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            };
             const forceFullBadgeInDomain = Boolean(
               mapId === 'courtyard' &&
               global.OasisCourtyardCameos &&
               typeof global.OasisCourtyardCameos.isUltimateActiveForWing === 'function' &&
               global.OasisCourtyardCameos.isUltimateActiveForWing(activeWingForPeers || getCountryWing(st))
             );
-            // v33.0 Clean Office Desk View: On `studio`, hide seated/stationary livePeers' overhead name pill unless mouse-hovered; restore immediately when standing/walking!
+            // v33.9 Mutual friends ALWAYS show a crisp floating golden yellow heart (`💛`) above their head on EVERY map!
             for (let i = 0; i < livePeersHere.length; i++) {
               const lp = livePeersHere[i];
               if (!lp || !lp.peerId) continue;
@@ -21240,8 +21287,15 @@
               const lpy = Number.isFinite(lp.displayY) ? lp.displayY : Number(lp.y);
               if (!Number.isFinite(lpx) || !Number.isFinite(lpy)) continue;
               const entId = `live_peer_${lp.peerId}`;
+              const isFr = Boolean(
+                lp.isFriend ||
+                global.OasisModules?.LiveCoop?.isLiveFriend?.(lp.peerId) ||
+                (ds && typeof ds.isFriend === 'function' && ds.isFriend(lp.peerId))
+              );
+              if (isFr) {
+                drawFloatingFriendYellowHeart(lpx * curMapW, lpy * curMapH - 62, i);
+              }
               if (isEntityFocused(entId)) continue;
-              const isFr = Boolean(lp.isFriend || global.OasisModules?.LiveCoop?.isLiveFriend?.(lp.peerId));
               const isLpMovingNow = Boolean(lp.walking || Math.hypot(Number(lp.vx) || 0, Number(lp.vy) || 0) > 0.002 || Number(lp.walkPhase) > 0);
               const isLpSeatedOnStudio = Boolean(mapId === 'studio' && (lp.seatedAtDesk || !isLpMovingNow) && !isLpMovingNow);
               const lpAlpha = isLpSeatedOnStudio
@@ -21249,7 +21303,7 @@
                 : (forceFullBadgeInDomain ? 1 : getProximityRevealAlpha(lpx, lpy, mapId === 'courtyard' ? 0.34 : NPC_LABEL_DIST, 0.056));
               if (lpAlpha > 0) {
                 const pName = lp.displayName || lp.anonName || triScene('绿洲队友', 'Teammate', 'オアシス仲間', curLang);
-                queueWorldBadge(lpx, lpy, -60, isFr ? `💛 ${pName}` : `✨ ${pName}`, {
+                queueWorldBadge(lpx, lpy, isFr ? -82 : -60, isFr ? `💛 ${pName}` : `✨ ${pName}`, {
                   plaqueStyle: isFr ? 'gold_crest' : undefined,
                   minimal: true,
                   border: isFr ? '#fbbf24' : '#34d399',
@@ -21260,10 +21314,10 @@
                   padX: 9,
                   alpha: lpAlpha,
                 });
-              } else {
-                // Far live peer: ONLY tiny clean status dot above head (zero dark overhead name bar!)
+              } else if (!isFr) {
+                // Far non-friend live peer: ONLY tiny clean status dot above head (zero dark overhead name bar!)
                 ctx.save();
-                ctx.fillStyle = isFr ? '#fbbf24' : '#34d399';
+                ctx.fillStyle = '#34d399';
                 ctx.strokeStyle = 'rgba(11, 17, 32, 0.85)';
                 ctx.lineWidth = 1.2;
                 ctx.beginPath();
