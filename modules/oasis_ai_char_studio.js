@@ -444,7 +444,7 @@
           return order;
         }
         const forged = await global.DioramaAI.forgeCustomPetFromCode({
-          promptText: targetName,
+          promptText: cleanPrompt || targetName,
           useLegendaryTicket: true,
           codeText: String((opts && opts.codeText) || ''),
           fileName: String((opts && opts.fileName) || ''),

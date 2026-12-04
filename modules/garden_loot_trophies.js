@@ -1220,18 +1220,31 @@
   }
 
   function pickTipForDept(deptId, preferredTipId) {
+    if (!Array.isArray(runtime.recentPickedTipIds)) runtime.recentPickedTipIds = [];
     const deptTips = GARDEN_TIPS.filter(t => t.deptId === deptId);
-    const pool = deptTips.length > 0 ? deptTips : GARDEN_TIPS.slice(0, 2);
+    const allPool = GARDEN_TIPS.slice();
+    const pool = deptTips.length > 0 ? deptTips : allPool;
     if (preferredTipId) {
-      const explicit = pool.find(t => t.id === preferredTipId);
-      if (explicit) return explicit;
+      const explicit = allPool.find(t => t.id === preferredTipId);
+      if (explicit) {
+        runtime.recentPickedTipIds = [explicit.id].concat(runtime.recentPickedTipIds.filter(x => x !== explicit.id)).slice(0, 8);
+        return explicit;
+      }
     }
-    const firstLocked = pool.find(t => !runtime.unlockedTipMap[t.id]);
-    if (firstLocked) return firstLocked;
-
-    const cursor = runtime.deptStealCursor[deptId] || 0;
-    const chosen = pool[cursor % pool.length];
-    runtime.deptStealCursor[deptId] = (cursor + 1) % pool.length;
+    // 1. Prefer an unlocked/unseen tip from this garden first
+    const firstLocked = pool.find(t => !runtime.unlockedTipMap[t.id] && !runtime.recentPickedTipIds.includes(t.id));
+    if (firstLocked) {
+      runtime.recentPickedTipIds = [firstLocked.id].concat(runtime.recentPickedTipIds.filter(x => x !== firstLocked.id)).slice(0, 8);
+      return firstLocked;
+    }
+    // 2. Otherwise rotate across ALL 12+ tips excluding recently returned ones so consecutive raids NEVER repeat the same Skill!
+    const freshAcrossAll = allPool.filter(t => !runtime.recentPickedTipIds.includes(t.id));
+    const rotatePool = freshAcrossAll.length > 0 ? freshAcrossAll : allPool;
+    const globalCursor = Number(runtime.globalTipRotateCursor || 0);
+    const chosen = rotatePool[globalCursor % rotatePool.length] || allPool[0];
+    runtime.globalTipRotateCursor = (globalCursor + 1) % Math.max(1, allPool.length);
+    runtime.deptStealCursor[deptId] = ((runtime.deptStealCursor[deptId] || 0) + 1) % Math.max(1, pool.length);
+    runtime.recentPickedTipIds = [chosen.id].concat(runtime.recentPickedTipIds.filter(x => x !== chosen.id)).slice(0, 8);
     return chosen;
   }
 

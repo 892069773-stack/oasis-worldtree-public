@@ -3090,7 +3090,7 @@
     if (/curator|victor|gallery|维克多|鉴赏官|ビクター/.test(combined)) return 'gallery_curator';
     if (/goose|大鹅|看门鹅|迎宾鹅|ガチョウ/.test(combined)) return 'neighbor_goose';
     if (/elder|bp|lighthouse|老爷爷|智者|疗愈/.test(combined)) return 'bp_elder';
-    if (/pet_|custom_pet|ai_pet|灵宠|神宠|佐助|sasuke|uchiha/.test(combined)) return 'custom_pet';
+    if (/pet_|custom_pet|ai_pet|灵宠|神宠|佐助|带土|阿尼亚|阿尼娅|宇智波|sasuke|obito|anya|uchiha/.test(combined)) return 'custom_pet';
     if (/coworker|cw_|desk_|同事|搭子|好友/.test(combined)) return 'coworker';
     return '';
   }
@@ -3104,7 +3104,17 @@
       : null;
 
     if (pack) {
-      if (profKey === 'custom_pet' && /(佐助|宇智波|写轮眼|千鸟|须佐|sasuke|uchiha)/i.test(`${npcName} ${personaPrompt}`)) {
+      const npcMetaStr = `${npcName} ${personaPrompt}`;
+      if (profKey === 'custom_pet' && /(带土|阿飞|面具男|神威|obito|tobi|kamui)/i.test(npcMetaStr)) {
+        return '🌀（橙色旋涡面具后的写轮眼微微旋转）「神威空间随时为你敞开。不管是巡园还是带回顺手 Skill，交给我来穿行异空间就行。」';
+      }
+      if (profKey === 'custom_pet' && /(阿尼亚|阿尼娅|阿妮亚|福杰|哇酷哇酷|读心术|anya|forger)/i.test(npcMetaStr)) {
+        return '✨（粉发双角晃了晃，眼睛亮晶晶）「哇酷哇酷！阿尼亚听到主人的心声啦！给我一颗脆花生，我马上帮主人把最好用的 Skill 找出来🥜！」';
+      }
+      if (profKey === 'custom_pet' && /(宇智波鼬|月读|天照|十拳剑|itachi)/i.test(npcMetaStr)) {
+        return '🌙（几只乌鸦掠过肩头）「冷静观察，洞察本质。有我在暗处守望，这片 Skill 田园不会出任何差错。」';
+      }
+      if (profKey === 'custom_pet' && /(佐助|千鸟|草薙|sasuke|chidori)/i.test(npcMetaStr)) {
         return pack.sasuke || pack.default;
       }
       if (/(抽卡|祈愿|ssr|自制券|服装|衣服|gacha|outfit|ticket|ガチャ|衣装)/i.test(txt) && pack.gacha) {
@@ -4241,6 +4251,238 @@
         '................',
       ]),
     }),
+    obito: Object.freeze({
+      archetype: 'obito_uchiha',
+      defaultNameZh: '宇智波带土',
+      defaultTitleZh: '神威时空 · 旋涡面具护园影',
+      defaultBattleCry: '「看清这只写轮眼吧……神威空间已开启，任何突袭都会直接穿过我的身体！」',
+      element: 'void',
+      emoji: '🌀',
+      skinHex: '#FDE68A',
+      hairStyle: 'obito_spiky_black',
+      hairHex: '#1E293B',
+      eyeStyle: 'kamui_sharingan',
+      eyeHex: '#EF4444',
+      outfitHex: '#111827',
+      capeHex: '#DC2626',
+      auraHex: '#F97316',
+      auraType: 'kamui_vortex',
+      weaponType: 'kamui_gunbai',
+      palette: Object.freeze({
+        K: '#0F172A', H: '#1E293B', O: '#F97316', D: '#C2410C', R: '#EF4444',
+        C: '#111827', W: '#F8FAFC', P: '#7C3AED',
+      }),
+      rows0: Object.freeze([
+        '...K.KKKKK.K....',
+        '..KHKHHHHHKHK...',
+        '..KHHHHHHHHHK...',
+        '..KHOOOOOOOHK.P.',
+        '..KOOODROOOOKPW.',
+        '..KODODDOOODK.P.',
+        '...KOOOOOOOK....',
+        '..KCCCKKKCCCK...',
+        '.KCCRRCCCRRCCK..',
+        '.KCCCCCCCCCCCK..',
+        '..KCCCRRRRRCCK..',
+        '..KCCCCCCCCCK...',
+        '...KCCK.KCCK....',
+        '...KWWK.KWWK....',
+        '...KKK...KKK....',
+        '................',
+      ]),
+      rows1: Object.freeze([
+        '..K..KKKKK..K...',
+        '.KHK.HHHHH.KHK..',
+        '..KHHHHHHHHHK.P.',
+        '..KHOOOOOOOHKPWP',
+        '..KOOODROOOOK.P.',
+        '..KODODDOOODK...',
+        '...KOOOOOOOK....',
+        '.KKCCCKKKCCCKK..',
+        '.KCCRRCCCRRCCK..',
+        '..KCCCCCCCCCK...',
+        '..KCCCRRRRRCCK..',
+        '..KCCCCCCCCCK...',
+        '..KCCK...KCCK...',
+        '..KWWK...KWWK...',
+        '..KKK.....KKK...',
+        '................',
+      ]),
+    }),
+    anya: Object.freeze({
+      archetype: 'anya_forger',
+      defaultNameZh: '阿尼亚·福杰',
+      defaultTitleZh: '哇酷哇酷 · 伊甸读心花生灵',
+      defaultBattleCry: '「哇酷哇酷！阿尼亚喜欢花生🥜，用读心术帮主人把最棒的 Skill 全部找到！」',
+      element: 'star',
+      emoji: '🥜',
+      skinHex: '#FDE68A',
+      hairStyle: 'anya_pink_cones',
+      hairHex: '#F472B6',
+      eyeStyle: 'emerald_sparkle',
+      eyeHex: '#22C55E',
+      outfitHex: '#1E293B',
+      capeHex: '#FACC15',
+      auraHex: '#F472B6',
+      auraType: 'telepathy_stars',
+      weaponType: 'golden_peanut',
+      palette: Object.freeze({
+        K: '#1E1B18', H: '#F472B6', L: '#FBCFE8', G: '#FACC15', S: '#FDE68A',
+        E: '#22C55E', W: '#FFFFFF', D: '#1E293B', R: '#EF4444', N: '#D97706',
+      }),
+      rows0: Object.freeze([
+        '..KK........KK..',
+        '.KGK.KKKKKK.KGK.',
+        '..KKHLLLLLLHKK..',
+        '.KHHHHHHHHHHHHK.',
+        '.KHHKSSSSSSKHHK.',
+        '.KHKSEWSSWESKHK.',
+        '..KKSRSSSSRSKK..',
+        '...KSSSRRSSSK...',
+        '..KDDGDDDDGDDK.N',
+        '.KDDDDGGGGDDDDKG',
+        '.KDDDDDDDDDDDDKN',
+        '..KDDGDDDDGDDK..',
+        '...KWWK..KWWK...',
+        '...KDDK..KDDK...',
+        '...KKK....KKK...',
+        '................',
+      ]),
+      rows1: Object.freeze([
+        '.KK..........KK.',
+        '.KGK.KKKKKK.KGK.',
+        '..KKHLLLLLLHKK.G',
+        '.KHHHHHHHHHHHHKG',
+        '.KHHKSSSSSSKHHK.',
+        '.KHKSEWSSWESKHK.',
+        '..KKSRSSSSRSKK..',
+        '...KSSSRRSSSK.N.',
+        '.KKDDGDDDDGDDKG.',
+        '.KDDDDGGGGDDDDKN',
+        '..KDDDDDDDDDDK..',
+        '..KDDGDDDDGDDK..',
+        '..KWWK....KWWK..',
+        '..KDDK....KDDK..',
+        '..KKK......KKK..',
+        '................',
+      ]),
+    }),
+    itachi: Object.freeze({
+      archetype: 'itachi_uchiha',
+      defaultNameZh: '宇智波鼬',
+      defaultTitleZh: '月读天照 · 晓鸦幻术守望者',
+      defaultBattleCry: '「你已经身处我的月读之中了……这片田园，由我暗中守护。」',
+      element: 'fire',
+      emoji: '🌙',
+      skinHex: '#FFEDD5',
+      hairStyle: 'itachi_long_black',
+      hairHex: '#1E293B',
+      eyeStyle: 'mangekyo_sharingan',
+      eyeHex: '#DC2626',
+      outfitHex: '#111827',
+      capeHex: '#DC2626',
+      auraHex: '#DC2626',
+      auraType: 'amaterasu_crows',
+      weaponType: 'totsuka_blade',
+      palette: Object.freeze({
+        K: '#0F172A', H: '#1E293B', S: '#FFEDD5', R: '#DC2626', C: '#111827',
+        M: '#94A3B8', W: '#F8FAFC',
+      }),
+      rows0: Object.freeze([
+        '....KKKKKKKK....',
+        '...KHHHHHHHHK...',
+        '..KHHMMMMMMHHK..',
+        '..KHKKKKKKKKHK..',
+        '..KHKSSSSSSKHK..',
+        '..KHKSRSSRSKHK..',
+        '..KHKSSSSSSKHK..',
+        '..KCCCKKKCCCK...',
+        '.KCCRRCCCRRCCK..',
+        '.KCCCCCCCCCCCK..',
+        '..KCCCRRRRCCCK..',
+        '..KCCCCCCCCCK...',
+        '...KCCK.KCCK....',
+        '...KWWK.KWWK....',
+        '...KKK...KKK....',
+        '................',
+      ]),
+      rows1: Object.freeze([
+        '...KKKKKKKKKK...',
+        '..KHHHHHHHHHHK.K',
+        '..KHHMMMMMMHHKKK',
+        '..KHKKKKKKKKHK..',
+        '..KHKSSSSSSKHK..',
+        '..KHKSRSSRSKHK..',
+        '..KHKSSSSSSKHK..',
+        '.KKCCCKKKCCCKK..',
+        '.KCCRRCCCRRCCK..',
+        '..KCCCCCCCCCK...',
+        '..KCCCRRRRCCCK..',
+        '..KCCCCCCCCCK...',
+        '..KCCK...KCCK...',
+        '..KWWK...KWWK...',
+        '..KKK.....KKK...',
+        '................',
+      ]),
+    }),
+    luffy: Object.freeze({
+      archetype: 'luffy_strawhat',
+      defaultNameZh: '蒙奇·D·路飞',
+      defaultTitleZh: '草帽船长 · 橡胶五档冒险王',
+      defaultBattleCry: '「我是要成为 Skill 海贼王的男人！橡胶橡胶——采风大乱打！」',
+      element: 'fire',
+      emoji: '👒',
+      skinHex: '#FDE68A',
+      hairStyle: 'straw_hat',
+      hairHex: '#FACC15',
+      eyeStyle: 'bright_smile',
+      eyeHex: '#1E1B18',
+      outfitHex: '#EF4444',
+      capeHex: '#2563EB',
+      auraHex: '#FACC15',
+      auraType: 'gear5_clouds',
+      weaponType: 'gomu_fist',
+      palette: Object.freeze({
+        K: '#1E1B18', Y: '#FACC15', R: '#EF4444', H: '#1E293B', S: '#FDE68A',
+        B: '#2563EB', W: '#F8FAFC',
+      }),
+      rows0: Object.freeze([
+        '....KKKKKKKK....',
+        '...KYYYYYYYYK...',
+        '..KRRRRRRRRRRK..',
+        '.KKYYYYYYYYYYKK.',
+        '..KHHHHHHHHHHK..',
+        '..KHKSKSSKSKHK..',
+        '...KSSWWWWSSK...',
+        '..KRRKSSSSKRRK..',
+        '.KRRRRKSSKRRRRK.',
+        '..KRRRYKKYRRRK..',
+        '...KBBBBBBBBK...',
+        '...KBBK..KBBK...',
+        '...KSSK..KSSK...',
+        '...KYYK..KYYK...',
+        '...KKK....KKK...',
+        '................',
+      ]),
+      rows1: Object.freeze([
+        '...KKKKKKKKKK...',
+        '..KYYYYYYYYYYK..',
+        '.KRRRRRRRRRRRRK.',
+        'KKYYYYYYYYYYYYKK',
+        '..KHHHHHHHHHHK..',
+        '..KHKSKSSKSKHK..',
+        '...KSSWWWWSSK...',
+        '.KKRRKSSSSKRRKK.',
+        '.KRRRRKSSKRRRRK.',
+        '..KRRRYKKYRRRK..',
+        '...KBBBBBBBBK...',
+        '..KBBK....KBBK..',
+        '..KSSK....KSSK..',
+        '..KYYK....KYYK..',
+        '..KKK......KKK..',
+        '................',
+      ]),
+    }),
     sasuke: Object.freeze({
       archetype: 'sasuke_uchiha',
       defaultNameZh: '宇智波佐助',
@@ -5224,10 +5466,18 @@
 
   function resolveCodePetArchetypeKey(promptText, codeText = '') {
     const s = String(promptText || '').toLowerCase();
+    if (/(带土|阿飞|面具男|神威|虚化|十尾人柱力|obito|tobi|kamui)/i.test(s)) return 'obito';
+    if (/(阿尼亚|阿尼娅|阿妮亚|安妮亚|福杰|哇酷哇酷|读心术|间谍过家家|anya|forger|waku)/i.test(s)) return 'anya';
+    if (/(宇智波鼬|鼬神|月读|天照|十拳剑|itachi|tsukuyomi|amaterasu)/i.test(s)) return 'itachi';
+    if (/(路飞|草帽|橡胶|五档|尼卡|海贼王|luffy|straw\s*hat)/i.test(s)) return 'luffy';
     if (/(终结者|t-?800|t-?1000|阿诺|施瓦辛格|州长|天网|terminator|cyborg|skynet|endoskeleton)/i.test(s)) return 'terminator';
     if (/(钢铁侠|托尼|斯塔克|贾维斯|iron\s*man|ironman|tony\s*stark|jarvis|arc\s*reactor)/i.test(s)) return 'ironman';
     if (/(孙悟空|齐天大圣|大圣|悟空|美猴王|孙行者|黑神话|天命人|如意金箍棒|wukong|monkey\s*king)/i.test(s)) return 'wukong';
-    if (/(佐助|宇智波|写轮眼|轮回眼|千鸟|须佐|雷切|草薙|sasuke|uchiha|sharingan|rinnegan|chidori|susanoo)/i.test(s)) return 'sasuke';
+    if (
+      /(佐助|千鸟|草薙|因陀罗|sasuke|chidori|kusanagi)/i.test(s) ||
+      (/(宇智波|写轮眼|轮回眼|须佐|雷切|uchiha|sharingan|rinnegan|susanoo)/i.test(s) &&
+        !/(带土|阿飞|面具男|神威|鼬|斑|止水|泉奈|富岳|卡卡西|obito|tobi|itachi|madara|shisui|kakashi)/i.test(s))
+    ) return 'sasuke';
     if (/(五条悟|五条|六眼|无量空处|咒术|茈|gojo|satoru|limitless)/i.test(s)) return 'gojo';
     if (/(鸣人|漩涡|九尾|九喇嘛|螺旋|仙人|naruto|kurama|rasen)/i.test(s)) return 'naruto';
     if (/(皮卡丘|比卡超|雷丘|十万伏特|pikachu|raichu)/i.test(s)) return 'pikachu';
@@ -5309,7 +5559,7 @@
         }
         out.push(cleanLine);
       }
-      if (colored < 34 || colored > 235) return null;
+      if (colored < 24 || colored > 246) return null;
       return out;
     };
 
@@ -5418,7 +5668,103 @@
       }
 
       let skills;
-      if (iconicKey === 'sasuke') {
+      if (iconicKey === 'obito') {
+        skills = [
+          {
+            id: 'sk_obito_kamui',
+            name: l === 'en' ? `🌀 Kamui · ${t0.en} Phase Shift` : (l === 'ja' ? `🌀 神威・${t0.ja}時空間すり抜け` : `🌀 神威·${t0.zh}时空虚化`),
+            element: 'void',
+            power: Math.round(52 * rMeta.skillMultiplier),
+            desc: `开启右眼万花筒神威异空间，令敌方攻击穿透虚化并精准反制`,
+          },
+          {
+            id: 'sk_obito_bakufu',
+            name: l === 'en' ? `🔥 Fire Style · ${t1.en} Blast Wave` : (l === 'ja' ? `🔥 火遁・暴風乱舞 (${t1.ja})` : `🔥 火遁·暴风乱舞`),
+            element: 'fire',
+            power: Math.round(48 * rMeta.skillMultiplier),
+            desc: `结合神威旋涡卷出螺旋烈焰风暴席卷田园防线`,
+          },
+          {
+            id: 'sk_obito_gedo',
+            name: l === 'en' ? '👁️ Ten-Tails · Truth-Seeking Orb' : (l === 'ja' ? '👁️ 外道・求道玉結界' : '👁️ 外道轮回·求道玉护盾'),
+            element: 'void',
+            power: Math.round(56 * rMeta.skillMultiplier),
+            desc: '展开六道求道玉结界全天候守卫 Skill 果实与主人后背',
+          },
+        ];
+      } else if (iconicKey === 'anya') {
+        skills = [
+          {
+            id: 'sk_anya_telepathy',
+            name: l === 'en' ? '✨ Waku-Waku · Telepathy' : (l === 'ja' ? '✨ わくわく・心を読む力' : '✨ 哇酷哇酷·读心术'),
+            element: 'star',
+            power: Math.round(48 * rMeta.skillMultiplier),
+            desc: '读懂守园灵宠的心声，提前预判它打盹时机与出招套路！',
+          },
+          {
+            id: 'sk_anya_peanut',
+            name: l === 'en' ? '🥜 Crispy Peanut Barrage' : (l === 'ja' ? '🥜 ピーナッツ必殺連撃' : '🥜 脆花生暴击投掷'),
+            element: 'nature',
+            power: Math.round(45 * rMeta.skillMultiplier),
+            desc: '掏出最爱的香脆花生精准投喂与反击，萌化全场守卫！',
+          },
+          {
+            id: 'sk_anya_stella',
+            name: l === 'en' ? '⭐ Stella Star · Spy Punch' : (l === 'ja' ? '⭐ ステラ星・スパイパンチ' : '⭐ 斯黛拉之星·超级间谍拳'),
+            element: 'star',
+            power: Math.round(53 * rMeta.skillMultiplier),
+            desc: '戴上伊甸学园荣誉星章挥出可爱必杀技，采风收益飙升！',
+          },
+        ];
+      } else if (iconicKey === 'itachi') {
+        skills = [
+          {
+            id: 'sk_itachi_tsukuyomi',
+            name: `🌙 月读·${t0.zh}幻术空间`,
+            element: 'void',
+            power: Math.round(52 * rMeta.skillMultiplier),
+            desc: '万花筒写轮眼瞬间拖入月读幻术，令对手定身缴械',
+          },
+          {
+            id: 'sk_itachi_amaterasu',
+            name: `🔥 天照·永燃黑炎`,
+            element: 'fire',
+            power: Math.round(49 * rMeta.skillMultiplier),
+            desc: '视线锁定释放不灭黑炎，灼穿一切护园障碍',
+          },
+          {
+            id: 'sk_itachi_totsuka',
+            name: '⚔️ 须佐·十拳剑与八咫镜',
+            element: 'fire',
+            power: Math.round(55 * rMeta.skillMultiplier),
+            desc: '八咫镜反弹一切冲击，十拳剑封印敌方增益',
+          },
+        ];
+      } else if (iconicKey === 'luffy') {
+        skills = [
+          {
+            id: 'sk_luffy_gatling',
+            name: `👒 橡胶·${t0.zh}机关枪`,
+            element: 'fire',
+            power: Math.round(48 * rMeta.skillMultiplier),
+            desc: '武装色霸气加持高速连击，热血开路抢回好 Skill',
+          },
+          {
+            id: 'sk_luffy_haki',
+            name: '⚡ 霸王色·全场威压',
+            element: 'thunder',
+            power: Math.round(46 * rMeta.skillMultiplier),
+            desc: '释放霸王色霸气震慑守卫，轻松畅行整片菜园',
+          },
+          {
+            id: 'sk_luffy_gear5',
+            name: '☁️ 五档·太阳神尼卡觉醒',
+            element: 'star',
+            power: Math.round(56 * rMeta.skillMultiplier),
+            desc: '化身自由的白云太阳神，拉起地面反弹所有招式！',
+          },
+        ];
+      } else if (iconicKey === 'sasuke') {
         skills = [
           {
             id: 'sk_chidori_code',
@@ -5497,11 +5843,19 @@
         title: tpl.defaultTitleZh,
         element: tpl.element,
         emoji: tpl.emoji,
-        personaPrompt: iconicKey === 'sasuke'
-          ? `你是「${customName}」（宇智波佐助风格的冷静高傲雷系剑士灵宠，左眼轮回眼、右眼写轮眼、身披紫电须佐能乎与草薙剑），由主人的源码锻造而生，外冷内热，绝对守护主人的果园与后背。`
-          : iconicKey === 'terminator'
-            ? `你是「${customName}」（T-800 终结者赛博守卫，半边铬银机械颅骨闪耀红眼激光、半边墨镜冷峻硬汉、身穿黑色机车皮夹克手持霰弹枪），冷静可靠、自带硬核冷幽默，口头禅是 "I'll be back."`
-            : `你是「${customName}」（${tpl.defaultTitleZh}），由主人的源码与星光共同锻造出的专属守护伙伴，鲜明还原原作神韵又忠诚可靠。`,
+        personaPrompt: iconicKey === 'obito'
+          ? `你是「${customName}」（《火影忍者》宇智波带土，佩戴标志性橙色旋涡面具、右眼万花筒写轮眼掌握神威时空虚化与火遁·暴风乱舞，外冷内藏温柔与执念），坚决守护主人的 Skill 田园与同伴后背。`
+          : iconicKey === 'anya'
+            ? `你是「${customName}」（《间谍过家家》阿尼亚·福杰，粉发黑色双角发饰、翡翠绿大眼睛、最爱脆花生和间谍动画、拥有读心术的超能力小女孩），口头禅是“哇酷哇酷！”，爱帮主人读心找最顺手的 Skill！`
+            : iconicKey === 'itachi'
+              ? `你是「${customName}」（《火影忍者》宇智波鼬，身披晓组织红云黑袍、掌握月读/天照/须佐十拳剑，冷静温柔、深谋远虑），在暗处默默守护主人的每一颗星光。`
+              : iconicKey === 'luffy'
+                ? `你是「${customName}」（《海贼王》蒙奇·D·路飞，头戴草帽、热血纯粹、掌握橡胶果实五档与霸王色霸气），最爱大口吃肉和带主人一起出海寻宝！`
+                : iconicKey === 'sasuke'
+                  ? `你是「${customName}」（宇智波佐助风格的冷静高傲雷系剑士灵宠，左眼轮回眼、右眼写轮眼、身披紫电须佐能乎与草薙剑），由主人的源码锻造而生，外冷内热，绝对守护主人的果园与后背。`
+                  : iconicKey === 'terminator'
+                    ? `你是「${customName}」（T-800 终结者赛博守卫，半边铬银机械颅骨闪耀红眼激光、半边墨镜冷峻硬汉、身穿黑色机车皮夹克手持霰弹枪），冷静可靠、自带硬核冷幽默，口头禅是 "I'll be back."`
+                    : `你是「${customName}」（${tpl.defaultTitleZh}），由主人的源码与星光共同锻造出的专属守护伙伴，鲜明还原原作神韵又忠诚可靠。`,
         battleCry: tpl.defaultBattleCry || `「${customName}源码灵力全开，守护主人的每一颗星光！」`,
         skills: skills.slice(0, rMeta.skillCount),
         visualSpec: {
@@ -5577,6 +5931,106 @@
     };
   }
 
+  const characterSearchCache = new Map();
+  const CHAR_SEARCH_CACHE_TTL_MS = 10 * 60 * 1000;
+
+  async function fetchJsonWithShortTimeout(url, timeoutMs = 2000) {
+    if (typeof fetch !== 'function') return null;
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let tid = null;
+    try {
+      const race = Promise.race([
+        fetch(url, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal: ac ? ac.signal : undefined,
+        }).then(r => (r && r.ok ? r.json() : null)).catch(() => null),
+        new Promise(resolve => {
+          tid = setTimeout(() => {
+            if (ac) { try { ac.abort('timeout'); } catch (_) {} }
+            resolve(null);
+          }, timeoutMs);
+          if (tid && typeof tid.unref === 'function') tid.unref();
+        }),
+      ]);
+      return await race;
+    } catch (_) {
+      return null;
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function fetchRealtimeCharacterFacts(characterName, lang = 'zh') {
+    const query = String(characterName || '').trim().slice(0, 60);
+    if (!query || query.length < 2) return null;
+
+    if (typeof global.__OASIS_CHARACTER_SEARCH_MOCK__ === 'function') {
+      try {
+        const mocked = await global.__OASIS_CHARACTER_SEARCH_MOCK__(query, lang);
+        if (mocked && mocked.summary) return mocked;
+      } catch (_) {}
+    }
+
+    const cacheKey = `${lang}:${query.toLowerCase()}`;
+    const cached = characterSearchCache.get(cacheKey);
+    if (cached && (Date.now() - cached.savedAt) < CHAR_SEARCH_CACHE_TTL_MS) {
+      return cached.value;
+    }
+
+    if (global.__DIORAMA_SKIP_REMOTE_AI__ === true || typeof fetch !== 'function') {
+      return null;
+    }
+
+    // 1. Prefer same-origin backend live search proxy (`/api/oasis/character_search`) when available
+    const isHttpOrigin = Boolean(global.location && /^https?:$/i.test(String(global.location.protocol || '')));
+    const isCloudBridge = Boolean(global.__OASIS_cloud_sync_RUNTIME_BRIDGE__);
+    if (isHttpOrigin && !isCloudBridge) {
+      const apiRes = await fetchJsonWithShortTimeout(
+        `/api/oasis/character_search?q=${encodeURIComponent(query)}&lang=${encodeURIComponent(lang || 'zh')}`,
+        2200
+      );
+      if (apiRes && apiRes.ok && apiRes.summary) {
+        const out = {
+          ok: true,
+          title: String(apiRes.title || query).slice(0, 80),
+          summary: String(apiRes.summary).slice(0, 480),
+          source: String(apiRes.source || 'server_live_search'),
+        };
+        characterSearchCache.set(cacheKey, { savedAt: Date.now(), value: out });
+        return out;
+      }
+    }
+
+    // 2. Direct CORS-enabled live encyclopedia lookup (`zh.wikipedia.org` -> `en.wikipedia.org`)
+    const wikiHosts = /[\u4e00-\u9fff]/.test(query)
+      ? ['zh.wikipedia.org', 'en.wikipedia.org']
+      : ['en.wikipedia.org', 'zh.wikipedia.org'];
+    for (let i = 0; i < wikiHosts.length; i++) {
+      const host = wikiHosts[i];
+      const searchUrl = `https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&utf8=1&format=json&origin=*`;
+      const sData = await fetchJsonWithShortTimeout(searchUrl, 2000);
+      const topHit = sData && sData.query && Array.isArray(sData.query.search) ? sData.query.search[0] : null;
+      if (!topHit || !topHit.title) continue;
+      const extractUrl = `https://${host}/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=460&titles=${encodeURIComponent(topHit.title)}&utf8=1&format=json&origin=*`;
+      const eData = await fetchJsonWithShortTimeout(extractUrl, 2000);
+      const pages = eData && eData.query && eData.query.pages ? Object.values(eData.query.pages) : [];
+      const extract = pages[0] && typeof pages[0].extract === 'string' ? pages[0].extract.trim() : '';
+      if (extract && extract.length >= 16) {
+        const out = {
+          ok: true,
+          title: String(topHit.title).slice(0, 80),
+          summary: extract.replace(/\s+/g, ' ').slice(0, 480),
+          source: `live_wiki:${host}`,
+        };
+        characterSearchCache.set(cacheKey, { savedAt: Date.now(), value: out });
+        return out;
+      }
+    }
+
+    return null;
+  }
+
   async function forgeCustomPetFromCode(opts = {}) {
     let rawCode = String((opts && (opts.codeText ?? opts.code)) || '');
     let fileName = String((opts && opts.fileName) || '').trim().slice(0, 80);
@@ -5628,23 +6082,41 @@
     let finalFrames = baseSpec.pixelFrames.slice();
     let finalSource = 'oasis-code-forge';
     let finalModelUsed = DEFAULT_MODEL;
+    let searchGrounded = false;
+    let liveSearchSource = '';
+    let characterBrief = '';
 
-    // Real-time gpt-6.2-sol synthesis combining character request + uploaded source code + 2-frame 16x16 pixel art!
+    // Step 1: Real-time encyclopedia/knowledge search to accurately ground arbitrary anime/game/pop-culture characters!
+    const liveFacts = await fetchRealtimeCharacterFacts(safePrompt, effLang).catch(() => null);
+    if (liveFacts && liveFacts.summary) {
+      searchGrounded = true;
+      liveSearchSource = liveFacts.source || 'realtime_search';
+    }
+
+    // Step 2: Real-time gpt-6.2-sol synthesis with live search facts + strict anti-confusion character grounding + 2-frame 16x16 pixel art!
     if (runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasCloudModelSdk() || getActiveKey())) {
-      const cleanSnippet = scrubCodeSnippetForPrompt(rawCode, 1100);
+      const cleanSnippet = scrubCodeSnippetForPrompt(rawCode, 900);
       const sys = [
-        '你是《绿洲工区》星光召唤圣殿的【gpt-6.2-sol 像素角色×源码融合锻造大师】。',
-        '请根据玩家指定的【角色/灵宠目标】与【真实源码逻辑】，实时绘制一套高辨识度 16×16 双帧像素形象（palette 最多10色单大写字母字典 + rows0 与 rows1 各16行×16字符，"."代表透明背景）以及专属招式与台词！',
+        '你是《绿洲工区》星光召唤圣殿的【精准角色检索与 16×16 像素灵宠锻造大师】。',
+        '请先精准识别玩家指定的【具体角色/IP/神兽】（优先结合 liveSearchFacts 实时百科检索摘要），严禁张冠李戴或随便敷衍成无关动物！',
         '重要铁律：',
-        '1) name 必须是干净纯粹的角色名（如「终结者 T-800」「海绵宝宝」「钢铁侠」），严禁保留“我想要个/帮我做个”等口语前缀！',
-        '2) 16×16 像素画必须特征鲜明（例如终结者要有银白机械半脸+发光红眼+墨镜皮夹克；海绵宝宝是黄色方块+白衬衣红领带棕裤子；爬虫源码是八足赛博机械蛛；量化源码是华尔街金牛机甲）；rows1 相比 rows0 做轻微呼吸起伏或武器光效闪烁！',
-        '3) 严格只输出紧凑合法的 JSON：',
-        '{"name":"纯净角色名(<=12字)","title":"霸气称号(<=14字)","element":"thunder|fire|ice|wind|void|star|nature|cyber","personaPrompt":"第一人称对话人设(<=90字)","battleCry":"招牌登场台词(<=36字)","skills":[{"name":"融合招式名(<=14字)","element":"cyber","power":52,"desc":"招式效果(<=36字)"}],"palette":{"K":"#0F172A","M":"#CBD5E1","R":"#EF4444","S":"#FDBA74","W":"#F8FAFC"},"rows0":["................"],"rows1":["................"]}',
+        '1) 严格区分同作品/同家族的不同角色！例如：',
+        '   - 「宇智波带土」= 橙色旋涡面具/白面具、右眼写轮眼、晓组织红云黑袍、招牌招式为【神威·时空虚化】【火遁·暴风乱舞】【外道求道玉】——绝不能错写成佐助的千鸟或草薙剑！',
+        '   - 「阿尼亚/阿尼娅」= 《间谍过家家》粉红短发、黑色金边双角发饰、翡翠绿大眼、伊甸学园黑金制服、爱吃花生、招牌招式为【哇酷哇酷·读心术】【脆花生暴击】【斯黛拉之星】——绝不能随便捏成狐狸或无关生物！',
+        '   - 其他任何动漫/游戏/电影/神话人物，均须先在 characterBrief 中准确写出其出处作品、真实发色/服饰配色、标志配饰与原作 3 个真实招牌技能，再严格据此生成 skills 与 16×16 像素画！',
+        '2) name 必须是干净纯粹的角色名，严禁保留“帮我做个/我想要”等口语前缀！',
+        '3) 16×16 像素画必须忠实还原该角色最核心视觉锚点（发色、面具/头饰/帽子、眼色、制服主色、武器/道具）；palette 最多 10 色单大写字母字典，rows0 与 rows1 各 16 行×16 字符（"." 代表透明背景），rows1 做轻微呼吸/光效变化。',
+        '4) 若玩家上传了源码，则在保留角色原作招式精髓的基础上轻量融合源码特征，绝不覆盖角色本尊特征。',
+        '5) 严格只输出紧凑合法 JSON（不要 Markdown 注释或多余文字）：',
+        '{"characterBrief":"出处作品+标志外貌配色+3个原作招式(<=80字)","name":"纯净角色名(<=12字)","title":"贴合原作的称号(<=14字)","element":"thunder|fire|ice|wind|void|star|nature|cyber","personaPrompt":"贴合原作的第一人称人设(<=90字)","battleCry":"原作风格招牌台词(<=38字)","skills":[{"name":"原作招牌技1(<=16字)","element":"void","power":52,"desc":"招式效果(<=36字)"},{"name":"原作招牌技2(<=16字)","element":"fire","power":48,"desc":"招式效果(<=36字)"},{"name":"原作奥义3(<=16字)","element":"star","power":56,"desc":"招式效果(<=36字)"}],"palette":{"K":"#0F172A","H":"#F472B6","G":"#FACC15","S":"#FDE68A","E":"#22C55E","D":"#1E293B"},"rows0":["................"],"rows1":["................"]}',
       ].join('\n');
       const usr = JSON.stringify({
         rarity,
         lang: effLang,
         characterRequest: safePrompt.slice(0, 120),
+        rawUserRequest: rawPrompt.slice(0, 140),
+        liveSearchTitle: liveFacts ? liveFacts.title : '',
+        liveSearchFacts: liveFacts ? liveFacts.summary : '',
         detectedDomain: detectedDomain ? detectedDomain.labelZh : '',
         fileName,
         detectedSymbols: codeInfo.symbols,
@@ -5652,11 +6124,14 @@
       });
 
       try {
-        const remote = await callai_gatewayJson(sys, usr, 16000, { maxTokens: 900 });
+        const remote = await callai_gatewayJson(sys, usr, 22000, { maxTokens: 1800 });
         if (remote && remote.ok && remote.data && typeof remote.data === 'object') {
           const d = remote.data;
           finalModelUsed = remote.modelUsed || DEFAULT_MODEL;
           finalSource = (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + finalModelUsed;
+          if (typeof d.characterBrief === 'string' && d.characterBrief.trim()) {
+            characterBrief = sanitizeBadgeCopy(d.characterBrief.trim(), '').slice(0, 140);
+          }
           if (typeof d.name === 'string' && d.name.trim()) {
             const cleanedLlmName = extractCleanCharacterOrPetName(sanitizeBadgeCopy(d.name.trim(), finalName), finalName);
             finalName = (iconicKey === 'terminator' && /^(终结者|terminator)$/i.test(cleanedLlmName))
@@ -5676,13 +6151,19 @@
             finalCry = sanitizeBadgeCopy(d.battleCry.trim(), finalCry).slice(0, 64);
           }
           if (Array.isArray(d.skills) && d.skills.length >= 2) {
-            finalSkills = d.skills.slice(0, 3).map((sk, idx) => ({
+            const candidateSkills = d.skills.slice(0, 3).map((sk, idx) => ({
               id: `sk_ai_${idx + 1}`,
               name: String((sk && sk.name) || finalSkills[idx]?.name || `⚡ 灵技·${idx + 1}`).slice(0, 22),
               element: String((sk && sk.element) || finalElement || 'star').slice(0, 14),
               power: Math.max(28, Math.min(95, Math.round(Number(sk && sk.power) || (44 * rMeta.skillMultiplier)))),
               desc: String((sk && sk.desc) || finalSkills[idx]?.desc || '源码共鸣特技').slice(0, 64),
             }));
+            // Cross-clan contamination guard: if user requested Obito, never accept Sasuke's Chidori/Kusanagi hallucination!
+            const joinedSkillTxt = candidateSkills.map(s => `${s.name} ${s.desc}`).join(' ');
+            const obitoContaminated = iconicKey === 'obito' && /(佐助|千鸟|草薙|雷切|天手力|sasuke|chidori)/i.test(joinedSkillTxt);
+            if (!obitoContaminated) {
+              finalSkills = candidateSkills;
+            }
           }
 
           // Validate compact 2-frame LLM pixel art (`palette` + `rows0` + `rows1`) when non-iconic or higher detail!
@@ -5758,6 +6239,9 @@
         detectedDomain: detectedDomain ? detectedDomain.domain : '',
         zipFileCount: zipMeta ? zipMeta.fileCount : 0,
       },
+      searchGrounded,
+      liveSearchSource,
+      characterBrief,
       modelUsed: finalModelUsed,
       source: finalSource,
     };
@@ -5867,6 +6351,7 @@
     detectSourceDomainTheme,
     renderPixelSpecToDataUrls,
     resolveCodePetArchetypeKey,
+    fetchRealtimeCharacterFacts,
     forgeCustomPetFromCode,
     rollPetForgeRarity,
     RARITY_FORGE_META,

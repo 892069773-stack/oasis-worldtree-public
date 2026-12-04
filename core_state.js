@@ -1853,7 +1853,7 @@
       shortEn: '🇨🇳 Emerald Terrace',
       shortJa: '🇨🇳 青緑梯田',
       bgKey: 'skill_garden_cn',
-      bg: 'maps/map_skill_garden_cn.webp?v=33.5',
+      bg: 'maps/map_skill_garden_cn.webp?v=33.6',
       fallbackBgKey: 'dept_farm_07',
       fallbackBg: 'maps/dept_farm_07.webp',
       accent: '#0F766E',
@@ -1868,7 +1868,7 @@
       shortEn: '🇺🇸 Sunlit Orchard',
       shortJa: '🇺🇸 陽光果樹園',
       bgKey: 'skill_garden_us',
-      bg: 'maps/map_skill_garden_us.webp?v=33.5',
+      bg: 'maps/map_skill_garden_us.webp?v=33.6',
       fallbackBgKey: 'dept_farm_08',
       fallbackBg: 'maps/dept_farm_08.webp',
       accent: '#D97706',
@@ -1883,7 +1883,7 @@
       shortEn: '🇸🇬 Tropical Bloom',
       shortJa: '🇸🇬 熱帯花畑',
       bgKey: 'skill_garden_sg',
-      bg: 'maps/map_skill_garden_sg.webp?v=33.5',
+      bg: 'maps/map_skill_garden_sg.webp?v=33.6',
       fallbackBgKey: 'dept_farm_01',
       fallbackBg: 'maps/dept_farm_01.webp',
       accent: '#059669',
@@ -1898,7 +1898,7 @@
       shortEn: '🇯🇵 Sakura Timber',
       shortJa: '🇯🇵 桜木森田',
       bgKey: 'skill_garden_jp',
-      bg: 'maps/map_skill_garden_jp.webp?v=33.5',
+      bg: 'maps/map_skill_garden_jp.webp?v=33.6',
       fallbackBgKey: 'dept_farm_11',
       fallbackBg: 'maps/dept_farm_11.webp',
       accent: '#DB2777',
@@ -7116,8 +7116,8 @@
     treeEngagePerDay: 10,     // comment / resonance daily cap
     outfitThemePerDay: 10,    // 1/day × +10✨
     socialVisitPerDay: 15,    // friend tea / water daily cap
-    petRaidPerDay: 30,        // max 3 rewarded raids per day (+5 ~ +10✨ each)
-    petRaidMaxCountPerDay: 3,
+    petRaidPerDay: 80,        // up to 10 rewarded Skill raids per day (+5 ~ +10✨ each, 1-min cooldown!)
+    petRaidMaxCountPerDay: 10,
     petPatrolPerDay: 10,      // +5 ~ +10✨ per day
     passiveCollectPerDay: 24, // +24✨ max offline/passive idle yield cap
     pendingPointsMax: 24,

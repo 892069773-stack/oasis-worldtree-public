@@ -1091,28 +1091,43 @@
           typeof document !== 'undefined' &&
           document.body &&
           petAI &&
-          typeof petAI.launchCrossDeptPetClash === 'function'
+          (typeof petAI.attemptNeighborSkillRaid === 'function' || typeof petAI.launchCrossDeptPetClash === 'function')
         ) {
-          petAI.launchCrossDeptPetClash({
+          const raidHandler = typeof petAI.attemptNeighborSkillRaid === 'function'
+            ? petAI.attemptNeighborSkillRaid
+            : petAI.launchCrossDeptPetClash;
+          const finishRaidLoot = (res) => {
+            if (res && res.won === false && !res.stealth) return;
+            if (econ && typeof econ.stealNeighbor === 'function') {
+              try {
+                econ.stealNeighbor({
+                  deptId: targetDeptId,
+                  plotIdx: entity.plotIdx,
+                  cropWork: entity.cropWork || null,
+                  skipClashPoints: true,
+                });
+              } catch (_) {}
+            } else if (dept && typeof dept === 'object') {
+              try { dept.stolen = true; } catch (_) {}
+            }
+            if (spawnConfetti) spawnConfetti(ex, ey);
+            if (playSfx) playSfx('reward');
+          };
+          raidHandler({
             targetDeptId,
             deptId: targetDeptId,
             targetDeptName: `${deptFlag} ${deptDisplayName}`,
             deptName: deptDisplayName,
             deptFlag,
+            plotIdx: Number.isInteger(entity.plotIdx) ? entity.plotIdx : 0,
             plotCode: entity.plotCode || 'T-01',
+            plotPos: { x: ex, y: ey },
+            skillWork: entity.cropWork || null,
             cropWork: entity.cropWork || null,
             x: ex,
             y: ey,
-            onResolved(res) {
-              if (res && res.won === false) return;
-              if (econ && typeof econ.stealNeighbor === 'function') {
-                try { econ.stealNeighbor({ deptId: targetDeptId, skipClashPoints: true }); } catch (_) {}
-              } else if (dept && typeof dept === 'object') {
-                try { dept.stolen = true; } catch (_) {}
-              }
-              if (spawnConfetti) spawnConfetti(ex, ey);
-              if (playSfx) playSfx('reward');
-            },
+            onComplete: finishRaidLoot,
+            onResolved: finishRaidLoot,
           });
           return true;
         }

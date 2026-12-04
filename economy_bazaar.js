@@ -14970,6 +14970,77 @@
     return list;
   }
 
+  const PET_RAID_PER_GARDEN_COOLDOWN_MS = 60 * 1000; // Lightweight 1-min per-garden soft cooldown (NEVER 1 hour!)
+
+  function pickVariedSkillForRaid(dept, explicitCropWork) {
+    if (!Array.isArray(runtime.recentRaidedSkillKeys)) runtime.recentRaidedSkillKeys = [];
+    if (explicitCropWork && (explicitCropWork.title || explicitCropWork.name)) {
+      const k = String(explicitCropWork.id || explicitCropWork.title || explicitCropWork.name);
+      runtime.recentRaidedSkillKeys = [k].concat(runtime.recentRaidedSkillKeys.filter(x => x !== k)).slice(0, 12);
+      return {
+        id: explicitCropWork.id || `raid_plot_${dept.id}_${Date.now().toString(36)}`,
+        title: String(explicitCropWork.title || explicitCropWork.name),
+        body: String(explicitCropWork.body || explicitCropWork.prompt || explicitCropWork.summary || explicitCropWork.title || ''),
+        summary: String(explicitCropWork.summary || `${dept.deptName}（${dept.gardenName}）精选 Skill`),
+        authorName: String(explicitCropWork.authorName || explicitCropWork.author || `${dept.deptName}共创作者`),
+        role: String(explicitCropWork.role || 'ProdBuilder'),
+      };
+    }
+
+    const candidates = [];
+    const seenTitle = new Set();
+    const pushCandidate = (item) => {
+      if (!item || !item.title) return;
+      const t = String(item.title).trim();
+      if (!t || seenTitle.has(t)) return;
+      seenTitle.add(t);
+      candidates.push({
+        id: String(item.id || `sk_${candidates.length}_${t.slice(0, 12)}`),
+        title: t,
+        body: String(item.body || item.prompt || item.summary || t),
+        summary: String(item.summary || `${dept.deptName}精选共创 Skill`),
+        authorName: String(item.authorName || item.author || `${dept.deptName}共创作者`),
+        role: String(item.role || 'ProdBuilder'),
+      });
+    };
+
+    try {
+      const plots = getNeighborFarm16Plots(dept.id);
+      if (Array.isArray(plots)) {
+        plots.forEach(p => { if (p && p.cropWork) pushCandidate(p.cropWork); });
+      }
+    } catch (_) {}
+    try {
+      const pbs = buildDynamicDeptPlaybooks(dept);
+      if (Array.isArray(pbs)) {
+        pbs.forEach(pb => pushCandidate({ id: pb.id, title: pb.title, body: pb.body, summary: pb.scene || dept.gardenName }));
+      }
+    } catch (_) {}
+    const allDepts = getAllNeighborDepts();
+    for (let i = 0; i < allDepts.length; i++) {
+      const d = allDepts[i];
+      if (!d) continue;
+      pushCandidate({ id: `dept_pack_${d.id}`, title: d.topPrompt, body: d.topPromptBody || d.topPrompt, summary: `${d.deptName}代表作品包` });
+    }
+
+    const fresh = candidates.filter(c => !runtime.recentRaidedSkillKeys.includes(c.id) && !runtime.recentRaidedSkillKeys.includes(c.title));
+    const pickPool = fresh.length > 0 ? fresh : candidates;
+    const cursor = Number(runtime.raidSkillPickCursor || 0);
+    const chosen = pickPool[cursor % Math.max(1, pickPool.length)] || {
+      id: `dept_pack_${dept.id}`,
+      title: dept.topPrompt || `${dept.deptName}代表作品包`,
+      body: dept.topPromptBody || dept.topPrompt || `${dept.deptName}共创工具包`,
+      summary: `${dept.deptName}（${dept.gardenName}）展台代表作品包`,
+      authorName: `${dept.deptName}共创展台`,
+      role: 'ProdBuilder',
+    };
+    runtime.raidSkillPickCursor = (cursor + 1) % Math.max(1, candidates.length);
+    runtime.recentRaidedSkillKeys = [chosen.id, chosen.title]
+      .concat(runtime.recentRaidedSkillKeys.filter(x => x !== chosen.id && x !== chosen.title))
+      .slice(0, 14);
+    return chosen;
+  }
+
   function stealNeighbor(neighborIdOrOpts) {
     const ds = getDS();
     const st = getState();
@@ -14994,48 +15065,63 @@
 
     const dailyCaps = (ds && typeof ds.getDailyCapsSummary === 'function') ? ds.getDailyCapsSummary() : null;
     const raidsUsedToday = dailyCaps ? (Number(dailyCaps.petRaidCount) || 0) : 0;
-    const dailyRaidCapReached = raidsUsedToday >= 3;
+    const maxDailyRaids = 10;
+    const dailyRaidCapReached = raidsUsedToday >= maxDailyRaids;
 
-    // Record downloaded fingerprint even when raiding neighbor showcase
+    // Pick a varied, non-repeating Skill so consecutive raids NEVER bring back the exact same Skill!
+    const pickedSkill = pickVariedSkillForRaid(dept, isObj ? (neighborIdOrOpts.cropWork || neighborIdOrOpts.skillWork) : null);
+
+    // Lightweight 1-minute per-garden cooldown (instead of locking the entire garden for the whole day!)
+    if (!runtime.lastRaidAtByDept) runtime.lastRaidAtByDept = Object.create(null);
+    const nowMs = Date.now();
+    const lastGardenRaidAt = Number(runtime.lastRaidAtByDept[dept.id] || 0);
+    const inShortCooldown = lastGardenRaidAt > 0 && (nowMs - lastGardenRaidAt) < PET_RAID_PER_GARDEN_COOLDOWN_MS;
+    const cooldownRemainSec = inShortCooldown ? Math.max(1, Math.ceil((PET_RAID_PER_GARDEN_COOLDOWN_MS - (nowMs - lastGardenRaidAt)) / 1000)) : 0;
+
+    // Record downloaded fingerprint for the picked Skill
     recordSkillDownloadFingerprintSafe({
-      id: `dept_pack_${dept.id}`,
-      title: dept.topPrompt || `${dept.deptName}代表作品包`,
-      body: dept.topPromptBody || dept.topPrompt || `${dept.deptName}共创工具包`,
-      summary: `${dept.deptName}（${dept.gardenName}）展台代表作品包`,
-      authorName: `${dept.deptName}共创展台`,
+      id: pickedSkill.id,
+      title: pickedSkill.title,
+      body: pickedSkill.body,
+      summary: pickedSkill.summary,
+      authorName: pickedSkill.authorName,
     });
 
-    // NEVER lock out downloading/reusing even when daily Starlight/material bonus was already claimed today!
-    if (dept.stolen || dailyRaidCapReached) {
-      safeCopy(dept.topPromptBody || dept.topPrompt || '');
+    // NEVER lock out downloading/reusing even during the 1-min soft cooldown or after 10/10 daily Starlight cap!
+    if (inShortCooldown || dailyRaidCapReached) {
+      safeCopy(pickedSkill.body || pickedSkill.title || '');
       const dlRes = downloadSkillZipBundle({
-        id: `dept_pack_${dept.id}`,
-        title: dept.topPrompt || `${dept.deptName}代表作品包`,
-        role: 'ProdBuilder',
-        body: dept.topPromptBody || dept.topPrompt || `${dept.deptName}共创工具包`,
-        summary: `${dept.deptName}（${dept.gardenName}）展台代表作品包`,
+        id: pickedSkill.id,
+        title: pickedSkill.title,
+        role: pickedSkill.role || 'ProdBuilder',
+        body: pickedSkill.body,
+        summary: pickedSkill.summary,
         deptName: dept.deptName,
-        authorName: `${dept.deptName}共创展台`,
+        authorName: pickedSkill.authorName,
       });
-      postDownloadWorkToServer(`dept_pack_${dept.id}`, dept.topPrompt || dept.deptName);
+      postDownloadWorkToServer(pickedSkill.id, pickedSkill.title);
       playSfx('copy');
-      spawnFloat(0.50, 0.44, '📦 作品包已免费打包下载!', '#38bdf8');
+      spawnFloat(0.50, 0.44, `📦 已带回新 Skill《${pickedSkill.title.slice(0, 12)}》!`, '#38bdf8');
       const msg = dailyRaidCapReached
-        ? '✅ 今日串门星光奖励已满 3/3 次，作品包仍已为你免费打包下载！'
-        : '✅ 今日该基地星光已领，作品包已为你免费打包下载！';
+        ? `✅ 今日串门星光奖励已满 ${maxDailyRaids}/${maxDailyRaids} 次，本次仍为你免费带回全新 Skill《${pickedSkill.title}》！`
+        : `⏳ 该田园刚采风过（星光冷却仅剩 ${cooldownRemainSec}s，可立刻去其他田园），本次已为你免费带回新 Skill《${pickedSkill.title}》！`;
       runtime.lastNeighborNotice = msg;
       pushLog(msg);
       pruneAndRefreshContainers('neighbor');
       return {
         ok: true,
         alreadyClaimedBonus: true,
+        cooldownRemainSec,
         pointsGained: 0,
         deptId: dept.id,
         deptName: dept.deptName,
+        lootedSkillTitle: pickedSkill.title,
+        lootedSkillId: pickedSkill.id,
         downloadedZip: dlRes && dlRes.fileName,
         message: msg,
       };
     }
+    runtime.lastRaidAtByDept[dept.id] = nowMs;
 
     const matId = MAT_IDS.includes(dept.stealableMat) ? dept.stealableMat : 'leaf';
     const matMeta = getItemMeta(matId);
@@ -15089,13 +15175,13 @@
     let dlZipName = '';
     if (forceDownloadZip && isObj && neighborIdOrOpts.alsoDownloadZip) {
       const dlRes = downloadSkillZipBundle({
-        id: `dept_pack_${dept.id}`,
-        title: dept.topPrompt || `${dept.deptName}代表作品包`,
-        role: 'ProdBuilder',
-        body: dept.topPromptBody || dept.topPrompt || `${dept.deptName}共创工具包`,
-        summary: `${dept.deptName}（${dept.gardenName}）展台代表作品包`,
+        id: pickedSkill.id,
+        title: pickedSkill.title,
+        role: pickedSkill.role || 'ProdBuilder',
+        body: pickedSkill.body,
+        summary: pickedSkill.summary,
         deptName: dept.deptName,
-        authorName: `${dept.deptName}共创展台`,
+        authorName: pickedSkill.authorName,
       });
       dlZipName = (dlRes && dlRes.fileName) || '';
     }
@@ -15117,12 +15203,12 @@
       spawnFloat(
         spotPos.x,
         Math.max(0.15, spotPos.y - 0.05),
-        `✨ ${activePet ? `${activePet.emoji}` : ''}串门采风 +${totalVisitPts}✨ +${finalQty}${matMeta.icon}${bonusDew ? ` +${bonusDew}💧` : ''}!`,
+        `✨ ${activePet ? `${activePet.emoji}` : ''}借阅《${pickedSkill.title.slice(0, 10)}》+${totalVisitPts}✨!`,
         (activePet && activePet.auraHex) || '#fde047'
       );
     }
 
-    const msg = `${isPetDispatch && activePet ? `🎒【${activePet.emoji || '🐾'}${activePet.name}】跨部串门采风满载归来！` : '✨ 串门采风成功！'}在【${dept.flag} ${dept.deptName} · ${dept.gardenName}】领到 +${totalVisitPts}✨ 星光（今日 ${Math.min(3, raidsUsedToday + 1)}/3 次）与共创建材 ${matMeta.icon}${matMeta.name}×${finalQty}${bonusDew ? ` + 💧晨露×${bonusDew}` : ''}${dlZipName ? `（已同步下载《${dlZipName}》）` : ''}！${gooseNote}${petBonusNote}`;
+    const msg = `${isPetDispatch && activePet ? `🎒【${activePet.emoji || '🐾'}${activePet.name}】串门采风满载归来！` : '✨ 串门采风成功！'}带回全新 Skill《${pickedSkill.title}》，领到 +${totalVisitPts}✨ 星光（今日 ${Math.min(maxDailyRaids, raidsUsedToday + 1)}/${maxDailyRaids} 次 · 单园冷却 1 分钟）与共创建材 ${matMeta.icon}${matMeta.name}×${finalQty}${bonusDew ? ` + 💧晨露×${bonusDew}` : ''}${dlZipName ? `（已同步下载《${dlZipName}》）` : ''}！${gooseNote}${petBonusNote}`;
     runtime.lastNeighborNotice = msg;
     runtime.lastPetForgeNotice = msg;
     pushLog(msg);
@@ -15132,7 +15218,7 @@
         targetX: spotPos.x,
         targetY: spotPos.y,
         pet: activePet,
-        stealLine: activePet.stealLine || activePet.battleCry || `采风收获 ${matMeta.icon}×${finalQty}！`,
+        stealLine: activePet.stealLine || activePet.battleCry || `带回《${pickedSkill.title.slice(0, 12)}》！`,
         gainedIcon: matMeta.icon,
         gainedQty: finalQty,
         bonusDew,
@@ -15142,6 +15228,8 @@
     ds.emit('economy:neighborStolen', {
       neighborId: rawId || dept.id,
       deptId: dept.id,
+      lootedSkillId: pickedSkill.id,
+      lootedSkillTitle: pickedSkill.title,
       mat: matId,
       qty: finalQty,
       bonusDew,
@@ -15157,6 +15245,8 @@
       deptId: dept.id,
       deptName: dept.deptName,
       deptFlag: dept.flag,
+      lootedSkillId: pickedSkill.id,
+      lootedSkillTitle: pickedSkill.title,
       gainedMat: matId,
       gainedIcon: matMeta.icon,
       gainedName: matMeta.name,
@@ -15175,7 +15265,7 @@
     const st = getState();
     const activePet = getActiveCustomAiPet();
     if (!activePet) {
-      const warn = '🥚 先在灵宠工坊领养一款像素灵宠（或拖入本机 .zip 源码包），它就会驻守星光田并跨部门串门采风领星光啦！';
+      const warn = '🥚 先在灵宠工坊领养一款像素灵宠（或拖入本机 .zip 源码包），它就会驻守星光田并跨区串门采风领星光啦！';
       runtime.lastPetForgeNotice = warn;
       pushLog(warn);
       pruneAndRefreshContainers('forge', { force: true });
@@ -15186,34 +15276,25 @@
       ? (deptIdOrOpts.deptId || deptIdOrOpts.id || 'auto')
       : String(deptIdOrOpts || 'auto').trim();
 
+    if (!runtime.lastRaidAtByDept) runtime.lastRaidAtByDept = Object.create(null);
+    const nowMs = Date.now();
+    const isReadyToRaid = (d) => {
+      if (!d) return false;
+      const lastAt = Number(runtime.lastRaidAtByDept[d.id] || 0);
+      return !lastAt || (nowMs - lastAt) >= PET_RAID_PER_GARDEN_COOLDOWN_MS;
+    };
+
     let targetDept = null;
     if (!rawTarget || rawTarget === 'auto') {
-      if (st && st.currentMap === 'neighbor') {
-        const curN = getActiveNeighborDept();
-        if (curN && !curN.stolen) targetDept = curN;
-      }
-      if (!targetDept) {
-        targetDept = allDepts.find(d => d && !d.stolen) || null;
-      }
-      if (!targetDept) {
-        const doneMsg = `🎉 今日 ${allDepts.length} 个部门展台的采风星光与建材已全部由【${activePet.emoji || '🐾'}${activePet.name}】领回入库！它正在自家星光田巡园护宝～`;
-        runtime.lastPetForgeNotice = doneMsg;
-        pushLog(doneMsg);
-        pruneAndRefreshContainers('forge', { force: true });
-        return { ok: false, reason: 'all_visited_today', playerTeleported: false, message: doneMsg };
-      }
+      const readyList = allDepts.filter(isReadyToRaid);
+      const pool = readyList.length > 0 ? readyList : allDepts;
+      const curIdx = Number(runtime.dispatchGardenCursor || 0);
+      targetDept = pool[curIdx % Math.max(1, pool.length)] || allDepts[0] || null;
+      runtime.dispatchGardenCursor = (curIdx + 1) % Math.max(1, allDepts.length);
     } else {
-      targetDept = getNeighborDeptById(rawTarget) || allDepts.find(d => d && !d.stolen) || allDepts[0];
+      targetDept = getNeighborDeptById(rawTarget) || allDepts.find(isReadyToRaid) || allDepts[0];
     }
-    if (!targetDept) return { ok: false, reason: 'not_found', message: '未找到目标部门展台' };
-
-    if (targetDept.stolen) {
-      const alreadyMsg = `✅ 今日【${targetDept.flag} ${targetDept.deptName}】采风星光已领过啦！可派它去旁边未采风的部门展台，或直接进入展台免费下载作品包 (.zip)～`;
-      runtime.lastPetForgeNotice = alreadyMsg;
-      pushLog(alreadyMsg);
-      pruneAndRefreshContainers('forge', { force: true });
-      return { ok: false, reason: 'already_visited', deptId: targetDept.id, playerTeleported: false, message: alreadyMsg };
-    }
+    if (!targetDept) return { ok: false, reason: 'not_found', message: '未找到目标 Skill 田园' };
 
     // CRITICAL: NEVER teleport the player (`switchScene` is NEVER called)!
     // In our Home Garden (`workshop`), launch the pet's autonomous cross-dept expedition out through the NE Flower Arch!

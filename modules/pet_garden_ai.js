@@ -995,6 +995,8 @@
       return Boolean(isRaidingHere || petObj.dutyMode !== 'guard_only' || (actor.raidAnim && simClockMs < actor.raidAnim.until));
     }
 
+    let expeditionDeptCursor = 0;
+
     function startExpedition(deptIdOrAuto = 'auto', opts = {}) {
       const ds = resolveDS(opts), st = resolveState(ds, opts);
       const petObj = resolvePetObj(ds, st, opts.petObj || lastKnownPet);
@@ -1004,15 +1006,20 @@
       const econ = resolveEcon();
       const econDepts = (typeof econ?.getAllNeighborDepts === 'function') ? econ.getAllNeighborDepts() : [];
       const deptsMeta = resolveDepts();
+      const candidatePool = econDepts.length > 0 ? econDepts : deptsMeta;
       let chosenId = String(deptIdOrAuto || 'auto').trim();
       if (!chosenId || chosenId === 'auto') {
-        chosenId = econDepts.find(d => d && !d.stolen)?.id || econDepts[0]?.id || deptsMeta[0].id;
+        const unraidedList = candidatePool.filter(d => d && !d.stolen);
+        const pickFrom = unraidedList.length > 0 ? unraidedList : candidatePool;
+        const picked = pickFrom[expeditionDeptCursor % Math.max(1, pickFrom.length)] || candidatePool[0] || deptsMeta[0];
+        expeditionDeptCursor = (expeditionDeptCursor + 1) % Math.max(1, candidatePool.length);
+        chosenId = picked ? picked.id : deptsMeta[0].id;
       }
       const meta = deptsMeta.find(m => m.id === chosenId) || econDepts.find(m => m && m.id === chosenId) || deptsMeta[0];
       const econMatch = econDepts.find(d => d && d.id === meta.id);
       if (econMatch?.stolen && !opts.allowAlreadyStolen) {
         const fallback = econDepts.find(d => d && !d.stolen);
-        return fallback ? startExpedition(fallback.id, opts) : { ok: false, reason: 'all_visited_today', deptId: meta.id };
+        if (fallback) return startExpedition(fallback.id, opts);
       }
 
       const exp = {
@@ -1840,6 +1847,175 @@
         ]),
       ]),
     }),
+    uchiha_obito: Object.freeze({
+      key: 'uchiha_obito',
+      labelZh: '宇智波带土',
+      emoji: '🌀',
+      auraHex: '#f97316',
+      vfxStyle: 'void_vortex',
+      movementStyle: 'swift_dash',
+      palette: Object.freeze({
+        K: '#0f172a',
+        H: '#1e293b',
+        O: '#f97316',
+        D: '#c2410c',
+        R: '#ef4444',
+        C: '#111827',
+        W: '#f8fafc',
+        P: '#7c3aed',
+      }),
+      frames: Object.freeze([
+        Object.freeze([
+          '...K.KKKKK.K....',
+          '..KHKHHHHHKHK...',
+          '..KHHHHHHHHHK...',
+          '..KHOOOOOOOHK.P.',
+          '..KOOODROOOOKPW.',
+          '..KODODDOOODK.P.',
+          '...KOOOOOOOK....',
+          '..KCCCKKKCCCK...',
+          '.KCCRRCCCRRCCK..',
+          '.KCCCCCCCCCCCK..',
+          '..KCCCRRRRRCCK..',
+          '..KCCCCCCCCCK...',
+          '...KCCK.KCCK....',
+          '...KWWK.KWWK....',
+          '...KKK...KKK....',
+          '................',
+        ]),
+        Object.freeze([
+          '..K..KKKKK..K...',
+          '.KHK.HHHHH.KHK..',
+          '..KHHHHHHHHHK.P.',
+          '..KHOOOOOOOHKPWP',
+          '..KOOODROOOOK.P.',
+          '..KODODDOOODK...',
+          '...KOOOOOOOK....',
+          '.KKCCCKKKCCCKK..',
+          '.KCCRRCCCRRCCK..',
+          '..KCCCCCCCCCK...',
+          '..KCCCRRRRRCCK..',
+          '..KCCCCCCCCCK...',
+          '..KCCK...KCCK...',
+          '..KWWK...KWWK...',
+          '..KKK.....KKK...',
+          '................',
+        ]),
+      ]),
+    }),
+    anya_forger: Object.freeze({
+      key: 'anya_forger',
+      labelZh: '阿尼亚·福杰',
+      emoji: '🥜',
+      auraHex: '#f472b6',
+      vfxStyle: 'orbit_stars',
+      movementStyle: 'bouncy_hop',
+      palette: Object.freeze({
+        K: '#1e1b18',
+        H: '#f472b6',
+        L: '#fbcfe8',
+        G: '#facc15',
+        S: '#fde68a',
+        E: '#22c55e',
+        W: '#ffffff',
+        D: '#1e293b',
+        R: '#ef4444',
+        N: '#d97706',
+      }),
+      frames: Object.freeze([
+        Object.freeze([
+          '..KK........KK..',
+          '.KGK.KKKKKK.KGK.',
+          '..KKHLLLLLLHKK..',
+          '.KHHHHHHHHHHHHK.',
+          '.KHHKSSSSSSKHHK.',
+          '.KHKSEWSSWESKHK.',
+          '..KKSRSSSSRSKK..',
+          '...KSSSRRSSSK...',
+          '..KDDGDDDDGDDK.N',
+          '.KDDDDGGGGDDDDKG',
+          '.KDDDDDDDDDDDDKN',
+          '..KDDGDDDDGDDK..',
+          '...KWWK..KWWK...',
+          '...KDDK..KDDK...',
+          '...KKK....KKK...',
+          '................',
+        ]),
+        Object.freeze([
+          '.KK..........KK.',
+          '.KGK.KKKKKK.KGK.',
+          '..KKHLLLLLLHKK.G',
+          '.KHHHHHHHHHHHHKG',
+          '.KHHKSSSSSSKHHK.',
+          '.KHKSEWSSWESKHK.',
+          '..KKSRSSSSRSKK..',
+          '...KSSSRRSSSK.N.',
+          '.KKDDGDDDDGDDKG.',
+          '.KDDDDGGGGDDDDKN',
+          '..KDDDDDDDDDDK..',
+          '..KDDGDDDDGDDK..',
+          '..KWWK....KWWK..',
+          '..KDDK....KDDK..',
+          '..KKK......KKK..',
+          '................',
+        ]),
+      ]),
+    }),
+    uchiha_itachi: Object.freeze({
+      key: 'uchiha_itachi',
+      labelZh: '宇智波鼬',
+      emoji: '🌙',
+      auraHex: '#dc2626',
+      vfxStyle: 'fire_burst',
+      movementStyle: 'swift_dash',
+      palette: Object.freeze({
+        K: '#0f172a',
+        H: '#1e293b',
+        S: '#ffedd5',
+        R: '#dc2626',
+        C: '#111827',
+        M: '#94a3b8',
+        W: '#f8fafc',
+      }),
+      frames: Object.freeze([
+        Object.freeze([
+          '....KKKKKKKK....',
+          '...KHHHHHHHHK...',
+          '..KHHMMMMMMHHK..',
+          '..KHKKKKKKKKHK..',
+          '..KHKSSSSSSKHK..',
+          '..KHKSRSSRSKHK..',
+          '..KHKSSSSSSKHK..',
+          '..KCCCKKKCCCK...',
+          '.KCCRRCCCRRCCK..',
+          '.KCCCCCCCCCCCK..',
+          '..KCCCRRRRCCCK..',
+          '..KCCCCCCCCCK...',
+          '...KCCK.KCCK....',
+          '...KWWK.KWWK....',
+          '...KKK...KKK....',
+          '................',
+        ]),
+        Object.freeze([
+          '...KKKKKKKKKK...',
+          '..KHHHHHHHHHHK.K',
+          '..KHHMMMMMMHHKKK',
+          '..KHKKKKKKKKHK..',
+          '..KHKSSSSSSKHK..',
+          '..KHKSRSSRSKHK..',
+          '..KHKSSSSSSKHK..',
+          '.KKCCCKKKCCCKK..',
+          '.KCCRRCCCRRCCK..',
+          '..KCCCCCCCCCK...',
+          '..KCCCRRRRCCCK..',
+          '..KCCCCCCCCCK...',
+          '..KCCK...KCCK...',
+          '..KWWK...KWWK...',
+          '..KKK.....KKK...',
+          '................',
+        ]),
+      ]),
+    }),
     uchiha_sasuke: Object.freeze({
       key: 'uchiha_sasuke',
       labelZh: '宇智波佐助',
@@ -2044,7 +2220,17 @@
 
     let arch = null;
     let customPal = null;
-    if (/(佐助|宇智波|写轮眼|轮回眼|须佐|千鸟|雷切|草薙|sasuke|uchiha|sharingan|rinnegan|chidori|susanoo)/i.test(hint)) {
+    if (/(带土|阿飞|面具男|神威|虚化|obito|tobi|kamui)/i.test(hint)) {
+      arch = ICONIC_PET_ARCHETYPES.uchiha_obito;
+    } else if (/(阿尼亚|阿尼娅|阿妮亚|安妮亚|福杰|哇酷哇酷|读心术|间谍过家家|anya|forger|waku)/i.test(hint)) {
+      arch = ICONIC_PET_ARCHETYPES.anya_forger;
+    } else if (/(宇智波鼬|鼬神|月读|天照|十拳剑|itachi|tsukuyomi|amaterasu)/i.test(hint)) {
+      arch = ICONIC_PET_ARCHETYPES.uchiha_itachi;
+    } else if (
+      /(佐助|千鸟|草薙|sasuke|chidori|kusanagi)/i.test(hint) ||
+      (/(宇智波|写轮眼|轮回眼|须佐|雷切|uchiha|sharingan|rinnegan|susanoo)/i.test(hint) &&
+        !/(带土|阿飞|面具男|神威|鼬|斑|止水|卡卡西|obito|tobi|itachi|madara|kakashi)/i.test(hint))
+    ) {
       arch = ICONIC_PET_ARCHETYPES.uchiha_sasuke;
     } else if (/(鸣人|漩涡|九尾|螺旋丸|仙人模式|木叶|naruto|uzumaki|rasengan|kurama)/i.test(hint)) {
       arch = ICONIC_PET_ARCHETYPES.uzumaki_naruto;
@@ -2315,9 +2501,9 @@
     ],
   };
 
-  const GUARD_CYCLE_ALERT_MS = 26000;
-  const GUARD_CYCLE_ROAM_MS = 9000;
-  const GUARD_CYCLE_SLEEP_MS = 11000;
+  const GUARD_CYCLE_ALERT_MS = 18000;
+  const GUARD_CYCLE_ROAM_MS = 12000;
+  const GUARD_CYCLE_SLEEP_MS = 16000;
   const GUARD_CYCLE_TOTAL_MS = GUARD_CYCLE_ALERT_MS + GUARD_CYCLE_ROAM_MS + GUARD_CYCLE_SLEEP_MS; // 46s
   const neighborGuardStateOverrides = {};
 
@@ -2584,10 +2770,15 @@
     }
 
     if (!reply) {
-      if (/(佐助|写轮眼|千鸟|雷切|须佐|sasuke)/i.test(pName + ' ' + personaPrompt)) {
+      const petIdentityStr = pName + ' ' + personaPrompt;
+      if (/(带土|阿飞|神威|obito|kamui)/i.test(petIdentityStr)) {
+        reply = `🌀（旋涡面具后的写轮眼微微转动）「「${cleanText.slice(0, 18)}」……交给我用神威时空穿行来搞定。放心吧，背后由我守护。」`;
+      } else if (/(阿尼亚|阿尼娅|福杰|哇酷哇酷|读心术|anya)/i.test(petIdentityStr)) {
+        reply = `🥜（粉发双角开心晃动）「哇酷哇酷！阿尼亚读到主人说“${cleanText.slice(0, 18)}”啦！请我吃花生，我马上帮主人找最棒的 Skill✨！」`;
+      } else if (/(佐助|千鸟|草薙|sasuke|chidori)/i.test(petIdentityStr)) {
         reply = `⚡（写轮眼微闪）「哼…既然你是我的契约搭档，「${cleanText.slice(0, 18)}」就交给我和草薙剑来守护吧。千鸟随时待命！」`;
       } else if (/(打架|偷菜|战斗|升级|强)/i.test(cleanText)) {
-        reply = `${pEmoji}「嗷呜！我现在是 ${pRarity}级 Lv.${pLv}，多喂灵粮或上传 Skill 升到 Lv.3，连 SR 守园宠都能轻松拿下！」`;
+        reply = `${pEmoji}「嗷呜！我现在是 ${pRarity}级 Lv.${pLv}，喂点星光升级或趁守卫打盹潜行采风，轻轻松松带回不同好 Skill！」`;
       } else {
         reply = `${pEmoji}（开心地蹭了蹭你）「收到啦主人！听到你说“${cleanText.slice(0, 18)}”，${pName}今天看田护宝更有干劲啦✨！」`;
       }
@@ -3120,8 +3311,7 @@
 
     const plotSeed = Math.abs(Math.floor(Number(safeOpts.plotIdx) || 0)) + defender.level;
     const winStarlight = 6 + (plotSeed % 7); // +6 ~ +12 ✨
-    const curPoints = Math.max(0, Math.floor(Number(st && st.points) || 0));
-    const lossDeduct = Math.min(curPoints, 8); // Deduct 8✨, clamped so points NEVER < 0
+    const lossDeduct = 0; // Cozy Zero-Penalty Policy: friendly pet sparring NEVER deducts user's Starlight!
 
     const applyClashSettlement = () => {
       let actualDelta = 0;
@@ -3138,23 +3328,15 @@
           triggerLootedSkillDownload(cropWork, targetDeptName, safeOpts);
         }
       } else {
-        const curNow = Math.max(0, Math.floor(Number((ds && ds.getState ? ds.getState().points : (st && st.points))) || 0));
-        const toDeduct = Math.min(curNow, 8);
-        actualDelta = -toDeduct;
-        if (toDeduct > 0) {
-          if (ds && typeof ds.addPoints === 'function') {
-            try { ds.addPoints(-toDeduct, 'neighbor_pet_battle_loss'); } catch (_) {}
-          } else if (st && typeof st.points === 'number') {
-            st.points = Math.max(0, Math.round(st.points - toDeduct));
-          }
-        }
-        if (st && typeof st.points === 'number' && st.points < 0) st.points = 0;
+        // ZERO Starlight loss! Grant +15 friendly sparring EXP so the pet still grows!
+        actualDelta = 0;
+        expRes = gainPetExp(15, 'neighbor_battle_spar', { ds, st, petObj: myPet });
       }
       return { actualDelta, expRes };
     };
 
-    const winCopy = `🏆 护园遭遇战获胜！成功带走《${cropTitle}》.zip 礼包，赢得 +${winStarlight}✨ 星光 & +35 灵宠经验！`;
-    const lossCopy = `💥 不敌对方守园灵宠，掉落 -8✨ 星光！提示：提升灵宠等级（3级C也能打赢1级SR）或趁它打盹 💤 时潜行偷菜！`;
+    const winCopy = `🏆 护园切磋获胜！成功带走《${cropTitle}》.zip 礼包，赢得 +${winStarlight}✨ 星光 & +35 灵宠经验！`;
+    const lossCopy = `🤝 切磋惜败给对方守园灵宠（不扣星光！灵宠仍获 +15 切磋经验）！可投喂星光升级或趁它打盹 💤 时再来潜行借阅～`;
     const resultText = isWin ? winCopy : lossCopy;
 
     // Headless / non-DOM or explicit instant autoSettle fallback
@@ -3165,8 +3347,8 @@
         outcome: isWin ? 'win' : 'loss',
         starlightDelta: actualDelta,
         starlightEarned: isWin ? winStarlight : 0,
-        starlightLost: isWin ? 0 : Math.abs(actualDelta),
-        expEarned: isWin ? 35 : 0,
+        starlightLost: 0,
+        expEarned: isWin ? 35 : 15,
         newPetLevel: expRes ? expRes.level : attackerLv,
         message: resultText,
         defenderName: defender.name,
@@ -3287,7 +3469,7 @@
 
           <!-- Turn-by-Turn Move Log -->
           <div style="margin-top:13px;background:#FAF0DC;border:2.5px solid #1E1B18;border-radius:14px;padding:11px 14px;">
-            <div style="font-size:12.5px;font-weight:900;color:#1E1B18;margin-bottom:7px;">📜 遭遇战实况（胜：打包 Skill +${winStarlight}✨ +35 EXP ｜ 败：掉落 -8✨）</div>
+            <div style="font-size:12.5px;font-weight:900;color:#1E1B18;margin-bottom:7px;">📜 友好切磋实况（胜：打包 Skill +${winStarlight}✨ +35 EXP ｜ 惜败：不扣星光，仍获 +15 EXP）</div>
             <div id="oasis-clash-log" style="display:flex;flex-direction:column;gap:6px;min-height:82px;max-height:132px;overflow-y:auto;font-size:12.5px;line-height:1.45;color:#1E1B18;font-weight:700;">
               <div style="padding:6px 10px;border-radius:8px;background:#FFFDF7;border:1.5px solid #D6C3A3;border-left:4px solid #D97706;">🛡️ 守园灵宠【${escHtml(defender.name)}】正处于警戒状态，大喝一声拦截偷菜！目标：《${escHtml(cropTitle)}》</div>
             </div>
@@ -3377,13 +3559,10 @@
         if (instantBtn) instantBtn.style.display = 'none';
 
         const { actualDelta, expRes } = applyClashSettlement();
-        if (isWin && st && st.neighborDepts && st.neighborDepts[targetDeptId]) {
-          st.neighborDepts[targetDeptId].stolen = true;
-        }
         appendPetPatrolLog(
           isWin
-            ? `⚔️ 击败【${targetDeptName}】守园宠【${defender.name}】！收获《${cropTitle}》+${winStarlight}✨ +35 EXP！`
-            : `💥 遭遇【${targetDeptName}】守园宠【${defender.name}】击退，掉落 ${actualDelta}✨（升到Lv.3或趁打盹💤再来！）`,
+            ? `⚔️ 切磋胜过【${targetDeptName}】守园宠【${defender.name}】！带回《${cropTitle}》+${winStarlight}✨ +35 EXP！`
+            : `🤝 与【${targetDeptName}】守园宠【${defender.name}】切磋惜败（不扣星光，灵宠仍获 +15 EXP！喂星光升级或趁打盹💤再来～）`,
           ds
         );
         if (ds && typeof ds.setLiveLog === 'function') {
@@ -3399,8 +3578,8 @@
               outcome: isWin ? 'win' : 'loss',
               starlightDelta: actualDelta,
               starlightEarned: isWin ? winStarlight : 0,
-              starlightLost: isWin ? 0 : Math.abs(actualDelta),
-              expEarned: isWin ? 35 : 0,
+              starlightLost: 0,
+              expEarned: isWin ? 35 : 15,
               newPetLevel: expRes ? expRes.level : atkStats.level,
               message: resultText,
               defenderName: defender.name,
@@ -3411,18 +3590,18 @@
           } catch (_) {}
         }
         if (outcomeEl) {
-          outcomeEl.style.background = isWin ? '#DCFCE7' : '#FEE2E2';
+          outcomeEl.style.background = isWin ? '#DCFCE7' : '#FEF3C7';
           outcomeEl.style.borderColor = '#1E1B18';
-          outcomeEl.style.color = isWin ? '#14532D' : '#991B1B';
+          outcomeEl.style.color = isWin ? '#14532D' : '#92400E';
           outcomeEl.textContent = resultText;
         }
         if (sparksEl) {
-          sparksEl.textContent = isWin ? `🏆+${winStarlight}✨` : `💥-8✨`;
-          sparksEl.style.color = isWin ? '#15803D' : '#DC2626';
+          sparksEl.textContent = isWin ? `🏆+${winStarlight}✨` : `🤝+15EXP`;
+          sparksEl.style.color = isWin ? '#15803D' : '#B45309';
         }
         if (turnPillEl) {
-          turnPillEl.textContent = isWin ? '🎉 遭遇战胜利' : '💥 闯关受挫';
-          turnPillEl.style.background = isWin ? '#86EFAC' : '#FECACA';
+          turnPillEl.textContent = isWin ? '🎉 切磋胜利' : '🤝 友好切磋 · 零扣分';
+          turnPillEl.style.background = isWin ? '#86EFAC' : '#FDE68A';
         }
         if (actionsEl) {
           actionsEl.style.display = 'grid';
@@ -3566,7 +3745,23 @@
       ? String(skillWork.title || skillWork.name).trim()
       : `${deptMeta.deptName}精选 Skill`;
 
-    const isStealthSuccess = guardInfo.state === 'sleeping' || (guardInfo.state === 'roaming_away' && distToGuard > 0.36);
+    const explicitAlertOverride = Boolean(
+      safeOpts.forceCombat === true ||
+      String(safeOpts.forceGuardState || '').trim().toLowerCase() === 'alert' ||
+      neighborGuardStateOverrides[cleanDept] === 'alert' ||
+      neighborGuardStateOverrides['*'] === 'alert'
+    );
+    const myPetForStealth = st && st.customAiPet ? st.customAiPet : null;
+    const myPetSpeed = myPetForStealth ? (Number(myPetForStealth.speedStat) || 80) : 80;
+    const agileStealthChance = Math.min(0.68, 0.48 + Math.max(0, myPetSpeed - 75) * 0.015);
+    const agileRoll = typeof safeOpts.stealthRoll === 'number' ? safeOpts.stealthRoll : Math.random();
+    const agileSlippedPast = !explicitAlertOverride && guardInfo.state === 'alert' && (agileRoll < agileStealthChance);
+
+    const isStealthSuccess = !safeOpts.forceCombat && (
+      guardInfo.state === 'sleeping' ||
+      guardInfo.state === 'roaming_away' ||
+      agileSlippedPast
+    );
 
     if (isStealthSuccess) {
       const stealthReward = 8;
@@ -3575,14 +3770,15 @@
       } else if (st && typeof st.points === 'number') {
         st.points = Math.max(0, Math.round(st.points + stealthReward));
       }
-      if (st && st.neighborDepts && st.neighborDepts[deptId]) {
-        st.neighborDepts[deptId].stolen = true;
-      }
       if (skillWork) {
         triggerLootedSkillDownload(skillWork, targetDeptName, safeOpts);
       }
-      const stealthReason = guardInfo.state === 'sleeping' ? '打盹💤' : '溜达喝水不在旁🍙';
-      const msg = `🐾 趁守园灵宠${stealthReason}，静步潜行偷菜成功！获得《${skillTitle}》与 +${stealthReward}✨ 星光！`;
+      const stealthReason = guardInfo.state === 'sleeping'
+        ? '正在打盹💤，静步潜行借阅成功'
+        : guardInfo.state === 'roaming_away'
+          ? '溜达喝水不在旁🍙，顺手采风借阅成功'
+          : '灵巧身法闪过巡逻视线⚡，无伤潜行借阅成功';
+      const msg = `🐾 趁守园灵宠${stealthReason}！带回《${skillTitle}》与 +${stealthReward}✨ 星光！`;
       appendPetPatrolLog(msg, ds);
       if (ds && typeof ds.setLiveLog === 'function') {
         try { ds.setLiveLog(msg); } catch (_) {}

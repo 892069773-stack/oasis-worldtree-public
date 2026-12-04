@@ -299,10 +299,10 @@
     prodbuilder: Object.freeze({ id: 'prodbuilder', icon: '🎨', labelZh: 'ProdBuilder 产品创变', labelEn: 'ProdBuilder Product', labelJa: 'ProdBuilder プロダクト', shortZh: 'ProdBuilder', accent: '#DB2777' }),
   });
   const FALLBACK_SKILL_GARDEN_MAPS = Object.freeze({
-    cn: Object.freeze({ id: 'cn', flag: '🇨🇳', labelZh: '中国 · 青绿梯田园', labelEn: 'China · Emerald Terrace', labelJa: '中国・青緑段々菜園', shortZh: '🇨🇳 青绿梯田', shortEn: '🇨🇳 Emerald Terrace', shortJa: '🇨🇳 青緑梯田', bgKey: 'skill_garden_cn', bg: 'maps/map_skill_garden_cn.webp?v=33.5', fallbackBgKey: 'dept_farm_07', accent: '#0F766E' }),
-    us: Object.freeze({ id: 'us', flag: '🇺🇸', labelZh: '美国 · 阳光果庄园', labelEn: 'US · Sunlit Orchard', labelJa: '米国・陽光フルーツ農園', shortZh: '🇺🇸 阳光果庄', shortEn: '🇺🇸 Sunlit Orchard', shortJa: '🇺🇸 陽光果樹園', bgKey: 'skill_garden_us', bg: 'maps/map_skill_garden_us.webp?v=33.5', fallbackBgKey: 'dept_farm_08', accent: '#D97706' }),
-    sg: Object.freeze({ id: 'sg', flag: '🇸🇬', labelZh: '新加坡 · 热带花田', labelEn: 'Singapore · Tropical Bloom', labelJa: 'シンガポール・熱帯花畑', shortZh: '🇸🇬 热带花田', shortEn: '🇸🇬 Tropical Bloom', shortJa: '🇸🇬 熱帯花畑', bgKey: 'skill_garden_sg', bg: 'maps/map_skill_garden_sg.webp?v=33.5', fallbackBgKey: 'dept_farm_01', accent: '#059669' }),
-    jp: Object.freeze({ id: 'jp', flag: '🇯🇵', labelZh: '日本 · 樱木森田园', labelEn: 'Japan · Sakura Timber', labelJa: '日本・桜木森の菜園', shortZh: '🇯🇵 樱木森田', shortEn: '🇯🇵 Sakura Timber', shortJa: '🇯🇵 桜木森田', bgKey: 'skill_garden_jp', bg: 'maps/map_skill_garden_jp.webp?v=33.5', fallbackBgKey: 'dept_farm_11', accent: '#DB2777' }),
+    cn: Object.freeze({ id: 'cn', flag: '🇨🇳', labelZh: '中国 · 青绿梯田园', labelEn: 'China · Emerald Terrace', labelJa: '中国・青緑段々菜園', shortZh: '🇨🇳 青绿梯田', shortEn: '🇨🇳 Emerald Terrace', shortJa: '🇨🇳 青緑梯田', bgKey: 'skill_garden_cn', bg: 'maps/map_skill_garden_cn.webp?v=33.6', fallbackBgKey: 'dept_farm_07', accent: '#0F766E' }),
+    us: Object.freeze({ id: 'us', flag: '🇺🇸', labelZh: '美国 · 阳光果庄园', labelEn: 'US · Sunlit Orchard', labelJa: '米国・陽光フルーツ農園', shortZh: '🇺🇸 阳光果庄', shortEn: '🇺🇸 Sunlit Orchard', shortJa: '🇺🇸 陽光果樹園', bgKey: 'skill_garden_us', bg: 'maps/map_skill_garden_us.webp?v=33.6', fallbackBgKey: 'dept_farm_08', accent: '#D97706' }),
+    sg: Object.freeze({ id: 'sg', flag: '🇸🇬', labelZh: '新加坡 · 热带花田', labelEn: 'Singapore · Tropical Bloom', labelJa: 'シンガポール・熱帯花畑', shortZh: '🇸🇬 热带花田', shortEn: '🇸🇬 Tropical Bloom', shortJa: '🇸🇬 熱帯花畑', bgKey: 'skill_garden_sg', bg: 'maps/map_skill_garden_sg.webp?v=33.6', fallbackBgKey: 'dept_farm_01', accent: '#059669' }),
+    jp: Object.freeze({ id: 'jp', flag: '🇯🇵', labelZh: '日本 · 樱木森田园', labelEn: 'Japan · Sakura Timber', labelJa: '日本・桜木森の菜園', shortZh: '🇯🇵 樱木森田', shortEn: '🇯🇵 Sakura Timber', shortJa: '🇯🇵 桜木森田', bgKey: 'skill_garden_jp', bg: 'maps/map_skill_garden_jp.webp?v=33.6', fallbackBgKey: 'dept_farm_11', accent: '#DB2777' }),
   });
   const SKILL_GARDEN_MAP_ORDER = Object.freeze(['cn', 'us', 'sg', 'jp']);
 
@@ -1134,10 +1134,10 @@
     courtyard_jp:         'maps/map_courtyard_jp.webp?v=33.0',
     plaza:                'maps/map_plaza.webp?v=32.1',
     skill_plaza:          'maps/map_skill_plaza.webp?v=33.5',
-    skill_garden_cn:      'maps/map_skill_garden_cn.webp?v=33.5',
-    skill_garden_us:      'maps/map_skill_garden_us.webp?v=33.5',
-    skill_garden_sg:      'maps/map_skill_garden_sg.webp?v=33.5',
-    skill_garden_jp:      'maps/map_skill_garden_jp.webp?v=33.5',
+    skill_garden_cn:      'maps/map_skill_garden_cn.webp?v=33.6',
+    skill_garden_us:      'maps/map_skill_garden_us.webp?v=33.6',
+    skill_garden_sg:      'maps/map_skill_garden_sg.webp?v=33.6',
+    skill_garden_jp:      'maps/map_skill_garden_jp.webp?v=33.6',
     studio_wing2:         'maps/map_studio_wing2.webp?v=31.0',
     studio_wing3:         'maps/map_studio_wing3.webp?v=31.0',
     studio_wing4:         'maps/map_studio_wing4.webp?v=31.0',
@@ -3802,7 +3802,7 @@
 
     if (ds.MAPS.workshop) {
       const sgZone = getActiveSkillGardenZone(ds, st);
-      ds.MAPS.workshop.bg = sgZone.mapMeta.bg || 'maps/map_skill_garden_cn.webp?v=33.5';
+      ds.MAPS.workshop.bg = sgZone.mapMeta.bg || 'maps/map_skill_garden_cn.webp?v=33.6';
       ds.MAPS.workshop.icon = sgZone.roleMeta.icon || '🌾';
       ds.MAPS.workshop.shortZh = `${sgZone.roleMeta.shortZh} · ${sgZone.mapMeta.shortZh}`;
       ds.MAPS.workshop.shortEn = `${sgZone.roleMeta.labelEn} · ${sgZone.mapMeta.shortEn}`;
@@ -3836,7 +3836,7 @@
     if (!ds.MAPS.neighbor) {
       ds.MAPS.neighbor = {
         id: 'neighbor',
-        bg: 'maps/map_skill_garden_us.webp?v=33.5',
+        bg: 'maps/map_skill_garden_us.webp?v=33.6',
         icon: '🌾',
         shortZh: '匿名 Skill 串门田园',
         shortEn: 'Anonymous Skill Garden',
@@ -3844,16 +3844,16 @@
         titleEn: '🌾 Anonymous Skill Garden · Pet Visit & Skill Exchange',
         subtitleZh: '点击或按 [E] 切磋采风 Skill · 右上角自由切换 3 角色 × 4 国田园',
         subtitleEn: 'Click or [E] on Plots or Guardian Pets to Clash & Exchange Skills',
-        defaultSpawn: { x: 0.220, y: 0.560 },
+        defaultSpawn: { x: 0.500, y: 0.720 },
         walkBounds: { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 },
         portals: [],
       };
     }
     const sgZoneNb = getActiveSkillGardenZone(ds, st);
-    ds.MAPS.neighbor.bg = sgZoneNb.mapMeta.bg || 'maps/map_skill_garden_us.webp?v=33.5';
+    ds.MAPS.neighbor.bg = sgZoneNb.mapMeta.bg || 'maps/map_skill_garden_us.webp?v=33.6';
     ds.MAPS.neighbor.shortZh = `${sgZoneNb.roleMeta.shortZh} · ${sgZoneNb.mapMeta.shortZh}`;
     ds.MAPS.neighbor.titleZh = `${sgZoneNb.roleMeta.icon} ${sgZoneNb.roleMeta.labelZh} · ${sgZoneNb.mapMeta.labelZh}`;
-    ds.MAPS.neighbor.defaultSpawn = { x: 0.220, y: 0.560 };
+    ds.MAPS.neighbor.defaultSpawn = { x: 0.500, y: 0.720 };
     ds.MAPS.neighbor.walkBounds = { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 };
     ds.MAPS.neighbor.portals = [
       {
@@ -20283,20 +20283,20 @@
             queueWorldBadge(
               0.500,
               0.305,
-              -86,
+              -94,
               triScene(
-                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.shortZh} · ${sgZoneDraw.mapMeta.shortZh} · 点击上传/看 Skill`,
-                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.labelEn} · ${sgZoneDraw.mapMeta.shortEn} · Upload / Shelf`,
-                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.labelJa} · ${sgZoneDraw.mapMeta.shortJa}・投稿＆閲覧`,
+                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.shortZh} · ${sgZoneDraw.mapMeta.shortZh} · 上传/看Skill`,
+                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.labelEn} · ${sgZoneDraw.mapMeta.shortEn} · Upload/Shelf`,
+                `${sgZoneDraw.roleMeta.icon} ${sgZoneDraw.roleMeta.labelJa} · ${sgZoneDraw.mapMeta.shortJa}・投稿`,
                 curLang
               ),
               {
                 minimal: false,
                 border: '#fbbf24',
                 color: '#fef08a',
-                height: 27,
-                fontPx: 12.5,
-                padX: 13,
+                height: 25,
+                fontPx: 12,
+                padX: 11,
                 pearls: true,
                 glow: 'rgba(251, 191, 36, 0.44)',
                 alpha: laoMoAlpha,
@@ -20320,17 +20320,17 @@
           const fgAlpha = Math.max(0.82, getProximityRevealAlpha(fg.x, fg.y, NPC_LABEL_DIST, 0.072));
           if (!isEntityFocused('alchemy_anvil') && fgAlpha > 0) {
             queueWorldBadge(
-              fg.x,
+              fg.x - 0.025,
               fg.y,
-              -54,
-              isEn ? '🐾 Pet Forge · Click to Adopt / Dispatch' : '🐾 灵宠小站 · 点我派灵宠去偷Skill',
+              -48,
+              isEn ? '🐾 Pet Station · Dispatch' : '🐾 灵宠小站 · 派宠采风',
               {
                 minimal: true,
                 border: '#f59e0b',
                 color: '#fef3c7',
-                height: 21,
-                fontPx: 11,
-                padX: 9,
+                height: 20,
+                fontPx: 10.8,
+                padX: 8,
                 alpha: fgAlpha,
               }
             );
@@ -20347,22 +20347,22 @@
           const wpAlpha = Math.max(0.82, getProximityRevealAlpha(wpPos.x, wpPos.y, NPC_LABEL_DIST, 0.072));
           if (!isEntityFocused('workshop_teleport_waypoint') && wpAlpha > 0) {
             queueWorldBadge(
-              wpPos.x,
+              wpPos.x + 0.028,
               wpPos.y,
-              -68,
+              -48,
               triScene(
-                '💠 菜园传送锚点 · 点击或按 [E] 切换 3角色 × 4国田园',
-                '💠 Teleport · Switch 3 Roles × 4 Country Gardens',
-                '💠 転送ポイント・3役割 × 4菜園を切替',
+                '💠 传送锚点 · 切角色/4国田园',
+                '💠 Waypoint · Switch Role/Garden',
+                '💠 転送ポイント・菜園切替',
                 curLang
               ),
               {
                 minimal: true,
                 border: '#38bdf8',
                 color: '#e0f2fe',
-                height: 21,
-                fontPx: 11,
-                padX: 9,
+                height: 20,
+                fontPx: 10.8,
+                padX: 8,
                 alpha: wpAlpha,
               }
             );

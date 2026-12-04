@@ -15,9 +15,9 @@
   const SEEN_ANNOUNCEMENTS_STORAGE_KEY = 'OASIS_SEEN_ANNOUNCEMENTS_V30';
   const HEARTBEAT_BASE_MS = 2600;
   const HEARTBEAT_JITTER_MS = 160;
-  const WALK_TICK_MOVING_MS = 200;
-  const WALK_TICK_SAME_MAP_IDLE_MS = 550;
-  const WALK_TICK_ALONE_MS = 2200;
+  const WALK_TICK_MOVING_MS = 120;
+  const WALK_TICK_SAME_MAP_IDLE_MS = 450;
+  const WALK_TICK_ALONE_MS = 1800;
   const FETCH_TIMEOUT_MS = 1800;
   const PEER_STALE_SEC = 90;
   const MAX_PEERS = 64;
@@ -26,7 +26,7 @@
   const WHISPER_COOLDOWN_MS = 20000;
   const NEARBY_DIST_THRESHOLD = 0.14;
   const NEARBY_PEER_COOLDOWN_MS = 90000;
-  const BC_WALK_THROTTLE_MS = 110;
+  const BC_WALK_THROTTLE_MS = 50;
   const TEA_GIFT_COOLDOWN_MS = 30000;
   const WAVE_REWARD_COOLDOWN_MS = 15000;
   const LOCAL_PAD_GUARD_MS = 3200;
@@ -79,17 +79,19 @@
     studio: '🏢 独立工区',
     courtyard: '🌸 后花园庭院',
     plaza: '🏛️ 绿洲中央广场',
-    workshop: '🌱 本部门 Skill 基地',
+    skill_plaza: '🌾 Skill 菜园广场',
+    workshop: '🌱 Skill 角色田园',
     sanctuary: '🌳 世界树',
     gallery: '🏆 部门 Top Skill',
     gallery_pizza: '🏆 部门 Top Skill',
     gallery_architect: '🏗️ 技术 Top Skill',
     gallery_prod: '🚀 产品 Top Skill',
     gallery_biz: '📈 业务 Top Skill',
-    neighbor: '🐾 隔壁 Skill 基地',
+    neighbor: '🐾 跨区 Skill 田园',
     palace: '🎁 星光兑换',
     lighthouse: '🔒 世界树 · 仅BP可见',
-    gacha: '🌌 星穹祈愿殿',
+    gacha: '🎰 星光抽卡大厅',
+    gacha_hall: '🎰 星光抽卡大厅',
     pizza_kitchen: '🍕 披萨共创厨房',
   });
 
@@ -214,6 +216,7 @@
 
   const MAP_BOUNDS = Object.freeze({
     studio: Object.freeze({ minX: 0.056, maxX: 0.944, minY: 0.165, maxY: 0.918 }),
+    skill_plaza: Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.240, maxY: 0.930 }),
     workshop: Object.freeze({ minX: 0.050, maxX: 0.950, minY: 0.180, maxY: 0.930 }),
     sanctuary: Object.freeze({ minX: 0.150, maxX: 0.860, minY: 0.190, maxY: 0.910 }),
     palace: Object.freeze({ minX: 0.250, maxX: 0.750, minY: 0.400, maxY: 0.880 }),
@@ -225,6 +228,7 @@
     neighbor: Object.freeze({ minX: 0.050, maxX: 0.950, minY: 0.180, maxY: 0.930 }),
     lighthouse: Object.freeze({ minX: 0.050, maxX: 0.920, minY: 0.390, maxY: 0.900 }),
     gacha: Object.freeze({ minX: 0.140, maxX: 0.860, minY: 0.300, maxY: 0.910 }),
+    gacha_hall: Object.freeze({ minX: 0.140, maxX: 0.860, minY: 0.300, maxY: 0.910 }),
     pizza_kitchen: Object.freeze({ minX: 0.140, maxX: 0.860, minY: 0.300, maxY: 0.900 }),
     courtyard: Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.240, maxY: 0.920 }),
     plaza: Object.freeze({ minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 }),
@@ -451,7 +455,8 @@
     const m = cleanSingleLine(raw, 24, 'studio').toLowerCase();
     if (m === 'wardrobe') return 'studio';
     if (m === 'bazaar') return 'workshop';
-    const valid = ['studio', 'courtyard', 'plaza', 'sanctuary', 'gallery', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'pizza_kitchen'];
+    if (m === 'gacha_hall') return 'gacha';
+    const valid = ['studio', 'courtyard', 'plaza', 'skill_plaza', 'sanctuary', 'gallery', 'workshop', 'neighbor', 'palace', 'lighthouse', 'gacha', 'pizza_kitchen'];
     return valid.includes(m) ? m : 'studio';
   }
 
@@ -954,6 +959,8 @@
         : ((global.DioramaState && typeof global.DioramaState.getCountryWing === 'function')
             ? global.DioramaState.getCountryWing()
             : 'cn'),
+      skillRoleZone: String((getDSState() && getDSState().activeSkillRoleZone) || 'bizdriver').toLowerCase(),
+      skillGardenMap: String((getDSState() && getDSState().activeSkillGardenMap) || 'cn').toLowerCase(),
       x: Number(x.toFixed(4)),
       y: Number(y.toFixed(4)),
       vx: motion.vx,
@@ -1906,6 +1913,8 @@
       mapId: nextMapId,
       officeZone,
       countryWing: String(rawPeer.countryWing || rawPeer.country_wing || (prev && prev.countryWing) || 'cn').toLowerCase(),
+      skillRoleZone: String(rawPeer.skillRoleZone || rawPeer.skill_role_zone || (prev && prev.skillRoleZone) || 'bizdriver').toLowerCase(),
+      skillGardenMap: String(rawPeer.skillGardenMap || rawPeer.skill_garden_map || (prev && prev.skillGardenMap) || 'cn').toLowerCase(),
       x: targetX,
       y: targetY,
       vx,
@@ -2472,6 +2481,8 @@
         : ((global.DioramaState && typeof global.DioramaState.getCountryWing === 'function')
             ? global.DioramaState.getCountryWing()
             : 'cn'),
+      skillRoleZone: String((getDSState() && getDSState().activeSkillRoleZone) || 'bizdriver').toLowerCase(),
+      skillGardenMap: String((getDSState() && getDSState().activeSkillGardenMap) || 'cn').toLowerCase(),
       deskCode,
       x,
       y,
@@ -6211,10 +6222,18 @@
     const activeZone = targetMap === 'studio' ? getActiveOfficeZone(zoneOpt) : null;
 
     const peersOnMap = [];
+    const localSt = getDSState();
+    const localRoleZone = String((localSt && localSt.activeSkillRoleZone) || 'bizdriver').toLowerCase();
+    const localGardenMap = String((localSt && localSt.activeSkillGardenMap) || 'cn').toLowerCase();
+    const localWing = (global.DioramaScene && typeof global.DioramaScene.getCountryWing === 'function')
+      ? String(global.DioramaScene.getCountryWing() || 'cn').toLowerCase()
+      : String((localSt && localSt.countryWing) || 'cn').toLowerCase();
     for (const peer of peersById.values()) {
       if (peer.peerId === myPeerId) continue;
       if (peer.mapId !== targetMap) continue;
       if (targetMap === 'studio' && (peer.officeZone || 'zone_1') !== activeZone) continue;
+      if (targetMap === 'courtyard' && peer.countryWing && peer.countryWing !== localWing) continue;
+      if (targetMap === 'workshop' && peer.skillRoleZone && peer.skillGardenMap && (peer.skillRoleZone !== localRoleZone || peer.skillGardenMap !== localGardenMap)) continue;
       peersOnMap.push(peer);
     }
 
@@ -6255,8 +6274,8 @@
       }
 
       const ageSec = Math.max(0, (perfNow - (peer.lastServerUpdateMs || perfNow)) / 1000);
-      const activelyWalking = Boolean(peer.walking && ageSec < 0.75);
-      const leadT = activelyWalking ? Math.min(0.18, ageSec * 0.5) : 0;
+      const activelyWalking = Boolean(peer.walking && ageSec < 0.85);
+      const leadT = activelyWalking ? Math.min(0.24, ageSec * 0.6) : 0;
       let goalX = clampNum(peer.x + (peer.vx || 0) * leadT, 0.04, 0.96, peer.x);
       let goalY = clampNum(peer.y + (peer.vy || 0) * leadT, 0.12, 0.94, peer.y);
 
@@ -6272,7 +6291,7 @@
       const dist = Math.hypot(dx, dy);
       peer._frameStepDist = dist;
 
-      const step = Math.max(0.24, dist * 5.2) * dt;
+      const step = Math.max(0.28, dist * 7.5) * dt;
       if (dist <= step) {
         peer.displayX = goalX;
         peer.displayY = goalY;
@@ -6835,11 +6854,23 @@
     resolveConfiguredApiBase,
     isStaticHostingDomain,
     isStaticOfflineMode: () => !canUseBackendApi(),
+    getSyncLatencyStats: () => ({
+      walkTickMovingMs: WALK_TICK_MOVING_MS,
+      walkTickSameMapIdleMs: WALK_TICK_SAME_MAP_IDLE_MS,
+      bcWalkThrottleMs: BC_WALK_THROTTLE_MS,
+      sseConnected,
+      broadcastChannelActive: Boolean(bcChannel),
+      cloudSyncTelemetry: global.__OASIS_SYNC_TELEMETRY__ || null,
+      supportedMaps: Object.keys(MAP_BOUNDS),
+    }),
     getDiagnostics: () => ({
       peerId: myPeerId,
       maxPeers: MAX_PEERS,
       lastHeartbeatJitterMs: lastJitterDelayMs,
       lastWalkTickIntervalMs,
+      walkTickMovingMs: WALK_TICK_MOVING_MS,
+      bcWalkThrottleMs: BC_WALK_THROTTLE_MS,
+      supportedMaps: Object.keys(MAP_BOUNDS),
       treeVersion: lastKnownTreeVersion,
       backendConnected,
       sseConnected,

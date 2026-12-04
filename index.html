@@ -528,10 +528,10 @@
   </div>
 
   <!-- Shared Trilingual Dictionary (`window.OasisI18n`) Loaded Before `core_state.js` -->
-  <script src="modules/cloud_runtime_bridge.js?v=33.3"></script>
+  <script src="modules/cloud_runtime_bridge.js?v=33.6"></script>
   <script src="modules/i18n.js?v=33.5"></script>
   <!-- Core First-Paint Modules (Secondary heavy modules deferred off critical path via OasisLazyLoader!) -->
-  <script src="core_state.js?v=33.5"></script>
+  <script src="core_state.js?v=33.6"></script>
   <script>
     (function () {
       try {
@@ -564,9 +564,9 @@
         .catch(function () {});
     })();
   </script>
-  <script src="ai_gateway.js?v=33.4"></script>
+  <script src="ai_gateway.js?v=33.6"></script>
   <script src="particle_vfx.js?v=33.2"></script>
-  <script src="economy_bazaar.js?v=33.2"></script>
+  <script src="economy_bazaar.js?v=33.6"></script>
   <script src="biz_workbench.js?v=33.5"></script>
   <script src="wardrobe_system.js?v=33.2"></script>
   <script src="modules/oasis_backpack_and_pets_ui.js?v=33.5"></script>
@@ -576,24 +576,24 @@
   <script src="modules/cameo_ult_vfx_52.js?v=33.2"></script>
   <script src="modules/courtyard_cameos.js?v=33.2"></script>
   <script src="modules/oasis_bgm_engine.js?v=33.3"></script>
-  <script src="scene_engine.js?v=33.5"></script>
-  <script src="modules/world_pathfinder.js?v=33.2"></script>
+  <script src="scene_engine.js?v=33.6"></script>
+  <script src="modules/world_pathfinder.js?v=33.6"></script>
   <script src="modules/storybook_renderer.js?v=33.2"></script>
-  <script src="modules/pet_garden_ai.js?v=33.2"></script>
+  <script src="modules/pet_garden_ai.js?v=33.6"></script>
   <script src="modules/cozy_onboarding.js?v=33.5"></script>
   <script src="modules/office_zones.js?v=33.2"></script>
-  <script src="modules/live_coop_sync.js?v=33.2"></script>
+  <script src="modules/live_coop_sync.js?v=33.6"></script>
   <script src="modules/module_registry.js?v=33.2"></script>
   <script>
     (function () {
       var LAZY_MANIFEST = {
         gacha: { src: 'modules/gacha_cinema.js?v=33.5', init: function () { if (window.OasisModules && window.OasisModules.GachaCinema && window.OasisModules.GachaCinema.init) window.OasisModules.GachaCinema.init(); } },
-        charStudio: { src: 'modules/oasis_ai_char_studio.js?v=33.2' },
+        charStudio: { src: 'modules/oasis_ai_char_studio.js?v=33.6' },
         visualGuide: { src: 'modules/visual_guide_carousel.js?v=33.2' },
         gallery: { src: 'modules/gallery_museum.js?v=33.2', init: function () { if (window.OasisModules && window.OasisModules.GalleryMuseum && window.OasisModules.GalleryMuseum.init) window.OasisModules.GalleryMuseum.init(); } },
         creativeForge: { src: 'modules/creative_forge_social.js?v=33.2', init: function () { if (window.OasisModules && window.OasisModules.CreativeForgeSocial && window.OasisModules.CreativeForgeSocial.init) window.OasisModules.CreativeForgeSocial.init(); } },
         lighthouse: { src: 'hrbp_lighthouse.js?v=33.2' },
-        lootTrophies: { src: 'modules/garden_loot_trophies.js?v=33.2' },
+        lootTrophies: { src: 'modules/garden_loot_trophies.js?v=33.6' },
         officeJukebox: { src: 'modules/office_jukebox.js?v=33.2', mvpSkip: true },
         pizzaKitchen: { src: 'modules/pizza_kitchen.js?v=33.2', mvpSkip: true }
       };
