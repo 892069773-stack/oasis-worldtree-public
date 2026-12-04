@@ -2997,6 +2997,10 @@
         }
         .rpg-ai-send {
           appearance: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
           height: 33px;
           padding: 0 13px;
           border-radius: 10px;
@@ -3005,6 +3009,7 @@
           color: #1E1B18;
           font-size: 12.5px;
           font-weight: 900;
+          line-height: 1;
           cursor: pointer;
           box-shadow: 0 2px 0 #1E1B18;
           white-space: nowrap;
@@ -3602,6 +3607,19 @@
 
         const speechEl = root.querySelector('#oasis-rpg-speech');
         if (speechEl) speechEl.addEventListener('click', () => advanceOrFinishLine());
+
+        // Bubble-phase keyboard shield: runs AFTER child <input>/<textarea> Enter-to-send handlers
+        // while keeping typing/IME keys from leaking out to window game hotkeys (WASD/E/C/H/P/B).
+        root.addEventListener('keydown', (e) => {
+          if (isOpen() && (isInputFocused() || isEditableDomTarget(e.target) || e.isComposing || e.keyCode === 229)) {
+            e.stopPropagation();
+          }
+        });
+        root.addEventListener('keypress', (e) => {
+          if (isOpen() && (isInputFocused() || isEditableDomTarget(e.target) || e.isComposing)) {
+            e.stopPropagation();
+          }
+        });
       }
     }
 
@@ -4265,6 +4283,9 @@
       return;
     }
 
+    isNpcAiComposing = false;
+    npcAiDockBusy = false;
+
     if (activeDockOrderUpdateHandler && typeof global.removeEventListener === 'function') {
       try { global.removeEventListener('oasis:char-orders-updated', activeDockOrderUpdateHandler); } catch (_) {}
       activeDockOrderUpdateHandler = null;
@@ -4503,11 +4524,13 @@
       }
     };
 
+    const isEnterKey = ev => (ev.key === 'Enter' || ev.code === 'NumpadEnter' || ev.keyCode === 13) && !ev.shiftKey;
+
     if (innerWrap) {
       innerWrap.addEventListener('pointerdown', ev => ev.stopPropagation());
       innerWrap.addEventListener('keydown', ev => {
         ev.stopPropagation();
-        if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
+        if (ev.target === inpEl && isEnterKey(ev) && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
           ev.preventDefault();
           handleSend();
         } else if (ev.key === 'Escape' && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
@@ -4574,6 +4597,19 @@
     if (inpEl) {
       inpEl.addEventListener('compositionstart', () => { isNpcAiComposing = true; });
       inpEl.addEventListener('compositionend', () => { isNpcAiComposing = false; });
+      inpEl.addEventListener('blur', () => { isNpcAiComposing = false; });
+      inpEl.addEventListener('keydown', ev => {
+        ev.stopPropagation();
+        if (isEnterKey(ev) && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
+          ev.preventDefault();
+          handleSend();
+        } else if (ev.key === 'Escape' && !ev.isComposing && ev.keyCode !== 229 && !isNpcAiComposing) {
+          ev.preventDefault();
+          inpEl.blur();
+        }
+      });
+      inpEl.addEventListener('keyup', ev => ev.stopPropagation());
+      inpEl.addEventListener('keypress', ev => ev.stopPropagation());
     }
     if (sendBtnEl) {
       sendBtnEl.addEventListener('click', () => handleSend());
@@ -4704,12 +4740,15 @@
     return Boolean(root && root.classList.contains('open'));
   }
 
+  function isEditableDomTarget(el) {
+    if (!el) return false;
+    const tag = String(el.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+  }
+
   function isInputFocused() {
     if (typeof document === 'undefined') return false;
-    const el = document.activeElement;
-    if (!el) return false;
-    const tag = el.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+    return isEditableDomTarget(document.activeElement);
   }
 
   function onPlayerMoved(distOrX, maybeY) {
@@ -5367,7 +5406,13 @@
           renderFb();
         };
         if (addBtn) addBtn.addEventListener('click', doAdd);
-        if (addInp) addInp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); doAdd(); } });
+        if (addInp) addInp.addEventListener('keydown', ev => {
+          if ((ev.key === 'Enter' || ev.code === 'NumpadEnter') && !ev.isComposing && ev.keyCode !== 229) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            doAdd();
+          }
+        });
         const sumBtn = slotEl.querySelector('#rpg-todo-summary');
         if (sumBtn) {
           sumBtn.addEventListener('click', () => {
@@ -5667,9 +5712,10 @@
         if (inp) {
           inp.addEventListener('compositionstart', () => { friendImeComposing = true; });
           inp.addEventListener('compositionend', () => { friendImeComposing = false; });
+          inp.addEventListener('blur', () => { friendImeComposing = false; });
           inp.addEventListener('keydown', ev => {
             ev.stopPropagation();
-            if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !friendImeComposing) {
+            if ((ev.key === 'Enter' || ev.code === 'NumpadEnter' || ev.keyCode === 13) && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && !friendImeComposing) {
               ev.preventDefault();
               submitMsg();
             } else if (ev.key === 'Escape' && !ev.isComposing && ev.keyCode !== 229 && !friendImeComposing) {
@@ -8534,7 +8580,7 @@
         inp.addEventListener('input', () => { treeWallRuntime.commentDrafts[pid] = inp.value; });
         inp.addEventListener('keydown', ev => {
           if (ev.key !== 'Escape') ev.stopPropagation();
-          if (ev.key === 'Enter') {
+          if ((ev.key === 'Enter' || ev.code === 'NumpadEnter') && !ev.isComposing && ev.keyCode !== 229) {
             ev.preventDefault();
             const sendBtn = feedEl.querySelector(`[data-tw-comm-send="${pid}"]`);
             if (sendBtn) sendBtn.click();
@@ -11436,7 +11482,7 @@
         if (inp) {
           inp.addEventListener('keydown', ev => {
             ev.stopPropagation();
-            if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
+            if ((ev.key === 'Enter' || ev.code === 'NumpadEnter' || ev.keyCode === 13) && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229) {
               ev.preventDefault();
               doSend();
             }
@@ -12187,8 +12233,9 @@
       if (btn) btn.addEventListener('click', postNote);
       if (inp) {
         inp.addEventListener('keydown', ev => {
-          if (ev.key === 'Enter') {
+          if ((ev.key === 'Enter' || ev.code === 'NumpadEnter') && !ev.isComposing && ev.keyCode !== 229) {
             ev.preventDefault();
+            ev.stopPropagation();
             postNote();
           }
         });
@@ -12680,7 +12727,7 @@
       if (nickSaveBtn) nickSaveBtn.addEventListener('click', submitCustomNick);
       if (nickInp) {
         nickInp.addEventListener('keydown', ev => {
-          if (ev.key === 'Enter') {
+          if ((ev.key === 'Enter' || ev.code === 'NumpadEnter') && !ev.isComposing && ev.keyCode !== 229) {
             ev.preventDefault();
             ev.stopPropagation();
             submitCustomNick();
@@ -13294,12 +13341,14 @@
     window.addEventListener('keydown', (e) => {
       if (!isOpen()) return;
 
+      // Never stopPropagation on `window` in capture phase during IME or while an input is focused!
+      // Killing propagation in capture phase prevents the event from ever descending to the `<input>`
+      // or its Enter-to-send handler. Bubble-phase isolation is enforced on `#oasis-rpg-root`.
       if (e.isComposing || e.keyCode === 229) {
-        e.stopPropagation();
         return;
       }
 
-      if (isInputFocused()) {
+      if (isInputFocused() || isEditableDomTarget(e.target)) {
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
@@ -13310,7 +13359,6 @@
           }
           return;
         }
-        e.stopPropagation();
         return;
       }
 
@@ -13342,20 +13390,6 @@
           e.stopPropagation();
           triggerChoiceByIndex(matchIdx);
         }
-      }
-    }, true);
-
-    window.addEventListener('keyup', (e) => {
-      if (!isOpen()) return;
-      if (isInputFocused() || e.isComposing || e.keyCode === 229) {
-        e.stopPropagation();
-      }
-    }, true);
-
-    window.addEventListener('keypress', (e) => {
-      if (!isOpen()) return;
-      if (isInputFocused() || e.isComposing) {
-        e.stopPropagation();
       }
     }, true);
 

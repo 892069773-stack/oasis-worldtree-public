@@ -3513,11 +3513,23 @@
         chatInp.value = opts.preserveDraft;
       }
       chatInp.addEventListener('keydown', ev => {
-        if (ev.isComposing || ev.keyCode === 229) return;
+        if (ev.isComposing || ev.keyCode === 229) {
+          if (ev.key === 'Enter' || ev.code === 'NumpadEnter') ev.preventDefault();
+          ev.stopPropagation();
+          return;
+        }
         if (ev.key === 'Escape') {
           ev.preventDefault();
           ev.stopPropagation();
           closeLivePeerInteractModal();
+          return;
+        }
+        if ((ev.key === 'Enter' || ev.code === 'NumpadEnter') && !ev.shiftKey) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (chatForm && typeof chatForm.onsubmit === 'function') {
+            chatForm.onsubmit(ev);
+          }
           return;
         }
         ev.stopPropagation();
