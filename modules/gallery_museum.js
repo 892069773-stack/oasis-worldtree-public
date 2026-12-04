@@ -1,5 +1,5 @@
 /* ============================================================================
- * 《绿洲工区 · 世界树》 GPD Top Skill 精选展厅与同事真实试用评分排行引擎
+ * 《绿洲工区 · 世界树》 GBU Top Skill 精选展厅与同事真实试用评分排行引擎
  * File: modules/gallery_museum.js
  * Global Exports:
  *   - window.OasisGalleryMuseum
@@ -92,7 +92,7 @@
       accentInk: '#7C230D',
       mapId: 'gallery_pizza',
       subtitle: '披萨厅 3 角色满配共创 Skill · 研发 × 产品 × 业务端到端工作流精选',
-      wingBanner: '🍕 披萨共创馆 · GPD Top Skill 工作流长廊',
+      wingBanner: '🍕 披萨共创馆 · GBU Top Skill 工作流长廊',
       lightingTheme: Object.freeze({
         id: 'solar_hearth',
         name: 'Solar Hearth Amber',
@@ -126,7 +126,7 @@
       accentInk: '#1E3A8A',
       mapId: 'gallery_architect',
       subtitle: '🏗️ 技术架构馆 · 多智能体护栏、超时熔断与降幻觉工程资产精选',
-      wingBanner: '🏗️ 技术架构馆 · GPD Top Skill 工程底座长廊',
+      wingBanner: '🏗️ 技术架构馆 · GBU Top Skill 工程底座长廊',
       lightingTheme: Object.freeze({
         id: 'quantum_cyan',
         name: 'Quantum Blueprint Beam',
@@ -160,7 +160,7 @@
       accentInk: '#4C1D95',
       mapId: 'gallery_prod',
       subtitle: '🚀 产品创造馆 · 极速交互原型、多语种走查与弱网体验自检套件精选',
-      wingBanner: '🚀 产品创造馆 · GPD Top Skill 产品体验长廊',
+      wingBanner: '🚀 产品创造馆 · GBU Top Skill 产品体验长廊',
       lightingTheme: Object.freeze({
         id: 'prism_violet',
         name: 'Prism Studio Halo',
@@ -194,7 +194,7 @@
       accentInk: '#14532D',
       mapId: 'gallery_biz',
       subtitle: '📈 业务增长馆 · 海外 ROI 沙盘、本地化 GTM 与真实留存增长闭环精选',
-      wingBanner: '📈 业务增长馆 · GPD Top Skill 全球增长长廊',
+      wingBanner: '📈 业务增长馆 · GBU Top Skill 全球增长长廊',
       lightingTheme: Object.freeze({
         id: 'emerald_horizon',
         name: 'Emerald Horizon Ray',
@@ -227,7 +227,7 @@
       title: '智能简历初筛与面试流 · 3.0× 满贯披萨',
       missionTitle: '智能简历初筛与面试流',
       author: '三花猫年糕 × 水獭阿泽 × 三花猫小橘',
-      deptName: 'GPD 招聘协同 3 角色小队',
+      deptName: 'GBU 招聘协同 3 角色小队',
       summary: '打通简历双语解析、一页式情景面试卡与 48 小时暖心跟进 SOP，初筛与约面效率提升 65%，零误杀非标排版黑马。',
       desc: '【研发胚子】双语简历结构化防漏筛管道，遇非标准排版自动转人工复核；【产品芝士】一页式面试评估与 3 题追问引导卡，面完 1 分钟导出结构化面评；【业务秘料】48 小时暖心反馈与 Offer 转化清单，候选人满意度飙升。',
       guardrailNote: '三角色联防护栏：非标准简历零误杀兜底 + 敏感个人证件号自动脱敏 + 48h SLA 超时自动提醒',
@@ -274,7 +274,7 @@
       isPizza: true,
       title: '新马泰多语言海外增长自动化 · 3.0× 满贯披萨',
       missionTitle: '多语言海外增长自动化链路',
-      author: '柴犬小黄 × 水獭星泡 × 三花猫布丁',
+      author: '柴犬小黄 × 水獭泡泡 × 三花猫布丁',
       deptName: '东南亚增长铁三角小队',
       summary: '从多语素材占位符自动校验、分渠道落地页 A/B 看板到节庆老带新裂变，一站式跑通东南亚海外增长。',
       desc: '【研发胚子】自动校对中/英/马来/泰语占位符与本地货币格式并按活跃高峰分发；【产品芝士】内置 3 套高转化落地页卡片组件与 72h 自动胜出高亮；【业务秘料】结合当地节庆排布暖场与老带新双赢裂变。',
@@ -288,7 +288,7 @@
       aiTags: ['3角色满配', '3.0× 满贯', '东南亚 GTM', 'AI 共创'],
       layers: {
         architect: { roleId: 'architect', authorName: '柴犬小黄 #146', title: '多语种素材校验与定时分发管道', summary: '自动校对英/马/泰语占位符与币种格式，坏数据隔离重试。', roleMatched: true },
-        prod_builder: { roleId: 'prod_builder', authorName: '水獭星泡 #337', title: '分渠道落地页 A/B 转化实验模板', summary: '对比首屏停留与新手流失点，满 72 小时自动标出胜出版本。', roleMatched: true },
+        prod_builder: { roleId: 'prod_builder', authorName: '水獭泡泡 #337', title: '分渠道落地页 A/B 转化实验模板', summary: '对比首屏停留与新手流失点，满 72 小时自动标出胜出版本。', roleMatched: true },
         biz_driver: { roleId: 'biz_driver', authorName: '三花猫布丁 #804', title: '新马泰节庆双波次老客裂变方案', summary: '结合本地节日排布暖场与爆发节奏，每日追踪真实 LTV 转化。', roleMatched: true },
       },
     }),
@@ -392,14 +392,14 @@
       id: 'pizza_curated_onboard_kit',
       trackId: 'pizza',
       isPizza: true,
-      title: 'GPD 新同学首周闪电落地 · 2.5× 爆浆披萨',
+      title: 'GBU 新同学首周闪电落地 · 2.5× 爆浆披萨',
       missionTitle: '新同学首周闪电融入流',
       author: '水獭圆圆 × 柴犬麦麦 × 小熊猫栗子',
       deptName: '狮城迎新共创小队',
       summary: '环境一键自检脚本 + 首周互动闯关图谱 + 狮城落户与业务黑话翻译器，新同学第 3 天就能提交首个 PR。',
       desc: '把散落各处的文档与口口相传的经验做成 3 角色迎新披萨，极大缓解跨国新人首周上手焦虑。',
       guardrailNote: '三角色联防护栏：敏感内网地址自动占位替换 + 过期链接月度自检 + 新人提问匿名答疑通道',
-      template: '【披萨满配工作流 · GPD 首周闪电落地】\n1. 🏗️ 研发层：一键检查代理/SDK/权限环境的诊断脚本；\n2. 🚀 产品层：首周 5 天可视化任务闯关清单；\n3. 📈 业务层：狮城安家清单 + GPD 业务缩写大白话词典。',
+      template: '【披萨满配工作流 · GBU 首周闪电落地】\n1. 🏗️ 研发层：一键检查代理/SDK/权限环境的诊断脚本；\n2. 🚀 产品层：首周 5 天可视化任务闯关清单；\n3. 📈 业务层：狮城安家清单 + GBU 业务缩写大白话词典。',
       synergyMultiplier: 2.5,
       starlightEarned: 115,
       agentRating: 4.68,
@@ -409,7 +409,7 @@
       layers: {
         architect: { roleId: 'architect', authorName: '水獭圆圆 #903', title: '开发环境一键诊断与权限自查脚本', summary: '1 分钟测完仓库权限、依赖版本与代理连通性。', roleMatched: true },
         prod_builder: { roleId: 'prod_builder', authorName: '柴犬麦麦 #293', title: '首周 5 日互动上手清单卡片', summary: '每天 3 件清晰小目标，跟着打勾不迷路。', roleMatched: true },
-        biz_driver: { roleId: 'biz_driver', authorName: '小熊猫栗子 #662', title: '狮城安家与业务缩写大白话速查', summary: '汇总签证、银行卡与 GPD 常用业务简称一页搞定。', roleMatched: true },
+        biz_driver: { roleId: 'biz_driver', authorName: '小熊猫栗子 #662', title: '狮城安家与业务缩写大白话速查', summary: '汇总签证、银行卡与 GBU 常用业务简称一页搞定。', roleMatched: true },
       },
     }),
   ]);
@@ -420,7 +420,7 @@
       trackId: 'architect',
       title: '跨国多 Agent 慢查询定位与超时熔断 Error Flow 架构蓝图',
       author: '水豚阿呆 #089',
-      deptName: 'GPD 搜索策略架构组',
+      deptName: 'GBU 搜索策略架构组',
       summary: '将跨海高并发检索转化为多 Agent 分级兜底系统，响应 P99 降低 42%，支持搜索与智能体垂类一键接入复用。',
       desc: '针对跨国链路抖动与多智能体串联延迟，设计 800ms 分级熔断、语义缓存回退与 200 条黄金集自动回归评测流水线。',
       guardrailNote: 'Error Flow 护栏：内置 800ms 超时熔断回退缓存 + 200 条黄金评测集自动回归，零幻觉外溢',
@@ -516,7 +516,7 @@
       trackId: 'architect',
       title: '海外风控反作弊特征实时漂移检测与回滚 Skill',
       author: '小熊猫松果 #952',
-      deptName: '绿洲国际 GPD · 风控与反作弊算法组',
+      deptName: '百度国际 GBU · 风控与反作弊算法组',
       summary: '分钟级捕捉海外黑产换号特征漂移，自动隔离异常策略分支防止误伤正常用户，误杀率压低至 0.08%。',
       desc: '把风控线上排障经验封装成可复用监控脚本与 AI 归因报告生成器，一分钟锁定异常特征来源。',
       guardrailNote: '防坑护栏：拦截率突增 2× 自动触发影子模式降级，绝不误封正常海外新客',
@@ -631,7 +631,7 @@
       trackId: 'prod',
       title: 'AI 对话智能体多轮澄清与一键卡片交互设计系统',
       author: '水豚阿噗 #708',
-      deptName: '团队IM智能协同 · 效率工具产品组',
+      deptName: '如流智能协同 · 效率工具产品组',
       summary: '把晦涩的自由对话变成清晰可点的澄清胶囊与结构化确认卡，用户一次任务完成率提升 38%。',
       desc: '总结 20 个高频 AI 对话卡壳场景，沉淀“先给推荐默认项 + 3 选 1 澄清芯片 + 可撤销执行卡”完整规范。',
       guardrailNote: '体验护栏：高风险写操作强制弹出可撤销二次确认卡，杜绝 AI 误执行',
@@ -680,13 +680,13 @@
     Object.freeze({
       id: 'gal_ex_3',
       trackId: 'biz',
-      title: '东南亚新机会 ROI 三问压测沙盘与 GPD 60% 底盘复用匹配卡',
+      title: '东南亚新机会 ROI 三问压测沙盘与 GBU 60% 底盘复用匹配卡',
       author: '三花猫小橘 #512',
       deptName: 'MeFree 商业化增长组',
-      summary: '立项前自动测算留存转化阈值并匹配 GPD 现成支付/账号/合规底座，过滤 70% 低价值伪需求，3 人小队 5 天冷启动。',
+      summary: '立项前自动测算留存转化阈值并匹配 GBU 现成支付/账号/合规底座，过滤 70% 低价值伪需求，3 人小队 5 天冷启动。',
       desc: '把高层战略拆成一线可执行的立项压测沙盘：先算清楚做什么、为什么做、哪些 60% 成熟能力可以直接借力。',
       guardrailNote: 'Error Flow 护栏：强制绑定止损北极星指标与双周复盘阈值，防止无效排期空转',
-      template: '【BizDriver 立项 ROI 三问沙盘】\n针对新机会提案输出：\n1. 目标人群真痛点与可验证北极星指标；\n2. 可直接复用的 GPD 支付/账号/多语/合规底盘清单；\n3. 两周最小验证实验方案与明确止损红线。',
+      template: '【BizDriver 立项 ROI 三问沙盘】\n针对新机会提案输出：\n1. 目标人群真痛点与可验证北极星指标；\n2. 可直接复用的 GBU 支付/账号/多语/合规底盘清单；\n3. 两周最小验证实验方案与明确止损红线。',
       qualityScore: 95,
       agentRating: 4.90,
       likes: 110,
@@ -746,7 +746,7 @@
       trackId: 'biz',
       title: '海外新机会高价值问题甄别与投入产出指南针',
       author: '水豚波波 #256',
-      deptName: '绿洲国际 GPD · 亚太渠道拓展组',
+      deptName: '百度国际 GBU · 亚太渠道拓展组',
       summary: '动手开干前先想清楚做什么与为什么做，用三问压力测试过滤低效杂活，聚焦真正能带来增量收入的硬仗。',
       desc: '整合新加坡与雅加达一线出差避坑案例，帮渠道与商业化同学快速区分“看着热闹”和“真能变现”的商机。',
       guardrailNote: '防坑护栏：内置渠道回款周期与合规准入前置红线，拒绝高风险垫资坑',
@@ -881,7 +881,7 @@
       ja: { title: '海外機能段階リリースA/B評価＆1枚完結意思決定ボード', summary: 'ファネル指標・ユーザーの声・異常アラートを1枚に集約し、全展開かロールバックかを明確化。', guardrail: '統計防護柵：有意なサンプル数に達するまで拙速な全展開結論を自動ブロック。' },
     },
     gal_ex_3: {
-      en: { title: 'SEA New Opportunity 3-Question ROI Sandbox & 60% GPD Base Matcher', summary: 'Stress-tests retention thresholds and maps reusable GPD payment/auth/compliance bases for 5-day cold starts.', guardrail: 'ROI Guardrail: Binds North-Star stop-loss metrics and biweekly review gates before scheduling.' },
+      en: { title: 'SEA New Opportunity 3-Question ROI Sandbox & 60% GBU Base Matcher', summary: 'Stress-tests retention thresholds and maps reusable GBU payment/auth/compliance bases for 5-day cold starts.', guardrail: 'ROI Guardrail: Binds North-Star stop-loss metrics and biweekly review gates before scheduling.' },
       ja: { title: '東南アジア新規機会ROI三問サンドボックス＆GBU60%基盤再利用カード', summary: '企画前に定着閾値を試算しGBU共通の決済・認証・法務基盤をマッチング、3名5日で立上げ可能に。', guardrail: 'ROI防護柵：撤退ライン指標と隔週レビュー基準を事前設定し無駄な工数を防止。' },
     },
     gal_ex_biz_sea_funnel: {
@@ -1591,22 +1591,22 @@
     const lang = getLang();
     const verdict = score >= 4.90
       ? tUi(
-          'GPD Top Skill 口碑推荐：步骤清晰、异常处理稳妥，跨团队拿过去就能直接省时间，同事真实试用好评率极高！',
-          'GPD Top Skill Peer Pick: Clear steps, solid edge-case guardrails, and immediate time savings across teams—top-rated by colleagues!',
-          'GPD Top Skill 同僚絶賛：手順が明確で例外処理も万全、他チームでもそのまま時短活用できる高評価スキルです！',
+          'GBU Top Skill 口碑推荐：步骤清晰、异常处理稳妥，跨团队拿过去就能直接省时间，同事真实试用好评率极高！',
+          'GBU Top Skill Peer Pick: Clear steps, solid edge-case guardrails, and immediate time savings across teams—top-rated by colleagues!',
+          'GBU Top Skill 同僚絶賛：手順が明確で例外処理も万全、他チームでもそのまま時短活用できる高評価スキルです！',
           lang
         )
       : score >= 4.75
         ? tUi(
-            'GPD Top Skill 精选推荐：贴合日常高频工作场景，防踩坑细节到位，推荐直接下载试用并给出真实评分。',
-            'GPD Top Skill Featured Pick: Tailored to everyday workflows with practical pitfall checks—recommended to download, try, and rate!',
-            'GPD Top Skill 厳選推薦：日常業務に直結しトラブル防止の工夫も充実、ダウンロード試用＆リアル評価におすすめです。',
+            'GBU Top Skill 精选推荐：贴合日常高频工作场景，防踩坑细节到位，推荐直接下载试用并给出真实评分。',
+            'GBU Top Skill Featured Pick: Tailored to everyday workflows with practical pitfall checks—recommended to download, try, and rate!',
+            'GBU Top Skill 厳選推薦：日常業務に直結しトラブル防止の工夫も充実、ダウンロード試用＆リアル評価におすすめです。',
             lang
           )
         : tUi(
-            'GPD Top Skill 实用推荐：切中一线日常痛点，改改参数就能上手，欢迎下载试用后人工打个分帮大家参考。',
-            'GPD Top Skill Practical Pick: Solves frontline pain points with minimal setup—download, try it out, and share your peer rating.',
-            'GPD Top Skill 実用推薦：現場の課題にフィットし設定変更ですぐ使える実践スキル。試用後の評価投稿を歓迎します。',
+            'GBU Top Skill 实用推荐：切中一线日常痛点，改改参数就能上手，欢迎下载试用后人工打个分帮大家参考。',
+            'GBU Top Skill Practical Pick: Solves frontline pain points with minimal setup—download, try it out, and share your peer rating.',
+            'GBU Top Skill 実用推薦：現場の課題にフィットし設定変更ですぐ使える実践スキル。試用後の評価投稿を歓迎します。',
             lang
           );
 
@@ -1911,7 +1911,7 @@
     );
     const aiTags = computeAiTags(raw, trackId, score);
 
-    const zhTitle = String(raw.title || 'GPD Top Skill 精选').trim();
+    const zhTitle = String(raw.title || 'GBU Top Skill 精选').trim();
     const localizedTitle = String((i18nCurated && i18nCurated.title) || (lang === 'en' && raw.titleEn) || (lang === 'ja' && raw.titleJa) || zhTitle).trim();
     const zhSummary = String(raw.summary || raw.desc || raw.errorFlowHighlight || zhTitle).trim();
     const summary = String((i18nCurated && i18nCurated.summary) || (lang === 'en' && raw.summaryEn) || (lang === 'ja' && raw.summaryJa) || zhSummary).trim();
@@ -1952,7 +1952,7 @@
       titleZh: zhTitle,
       subtitle: String(raw.subtitle || raw.missionTitle || meta.shortTitle).trim(),
       author: String(raw.author || raw.authorName || raw.creator || tUi('绿洲共创伙伴', 'Oasis Contributor', 'オアシス共創メンバー', lang)).trim(),
-      deptName: String(raw.deptName || raw.dept || raw.department || tUi('GPD 跨团队共创组', 'GPD Cross-Team Guild', 'GPD 部門横断チーム', lang)).trim(),
+      deptName: String(raw.deptName || raw.dept || raw.department || tUi('GBU 跨团队共创组', 'GBU Cross-Team Guild', 'GBU 部門横断チーム', lang)).trim(),
       summary,
       summaryZh: zhSummary,
       desc,
@@ -2345,7 +2345,7 @@
         `author: "${item.author.replace(/"/g, '\\"')}"`,
         `department: "${item.deptName.replace(/"/g, '\\"')}"`,
         `ai_tags: [${item.aiTags.map(t => `"${t}"`).join(', ')}]`,
-        'security_audit: "已批量清敏校验 · 零硬编码 Token / SSO"',
+        'security_audit: "已批量清敏校验 · 零硬编码 Token / UUAP"',
         '---',
         '',
         `# ${item.icon} ${item.title}`,
@@ -2383,7 +2383,7 @@
       const zipBlob = buildStoreZipBlob([
         { path: 'SKILL.md', text: skillMd },
         { path: 'top_skill_metadata.json', text: metaJson },
-        { path: 'README.md', text: `# 📦 ${item.title}\n\n来自《绿洲工区 · GPD Top Skill》一键导出的复用技能包（🛡️ 已批量清敏校验）。\n可直接将 SKILL.md 放入你的助手技能库，试用后欢迎在每日状态板里给出真实试用评分！\n` },
+        { path: 'README.md', text: `# 📦 ${item.title}\n\n来自《绿洲工区 · GBU Top Skill》一键导出的复用技能包（🛡️ 已批量清敏校验）。\n可直接将 SKILL.md 放入你的助手技能库，试用后欢迎在每日状态板里给出真实试用评分！\n` },
       ]);
 
       if (zipBlob) {
@@ -2761,7 +2761,7 @@
 
         <!-- Right Metric Cards -->
         <rect x="354" y="54" width="188" height="82" rx="14" fill="#DCFCE7" stroke="#1E1B18" stroke-width="2.4"/>
-        <text x="372" y="79" font-size="11" font-weight="900" fill="#14532D">🌏 GPD 底盘复用率</text>
+        <text x="372" y="79" font-size="11" font-weight="900" fill="#14532D">🌏 GBU 底盘复用率</text>
         <text x="372" y="108" font-size="24" font-weight="900" fill="#1E1B18">60%+</text>
         <text x="454" y="108" font-size="11" font-weight="800" fill="#166534">5天冷启动</text>
 
@@ -2794,7 +2794,7 @@
 
         <!-- Bottom Warm Parchment Verification Rail -->
         <rect x="18" y="246" width="544" height="24" rx="8" fill="#F3E7CC" stroke="#1E1B18" stroke-width="1.8"/>
-        <text x="32" y="262" font-size="11" font-weight="800" fill="#1E1B18">${esc(tUi('🏆 GPD TOP SKILL · 🛡️ 已批量清敏校验', '🏆 GPD TOP SKILL · 🛡️ Sanitized & Verified', '🏆 GPD TOP SKILL · 🛡️ 機密検査済'))}</text>
+        <text x="32" y="262" font-size="11" font-weight="800" fill="#1E1B18">${esc(tUi('🏆 GBU TOP SKILL · 🛡️ 已批量清敏校验', '🏆 GBU TOP SKILL · 🛡️ Sanitized & Verified', '🏆 GBU TOP SKILL · 🛡️ 機密検査済'))}</text>
         <text x="548" y="262" text-anchor="end" font-size="11" font-weight="900" fill="${accent}">${esc(item.scoreBreakdown.starIcons)} · ${esc(tUi('展馆 TOP', 'WING TOP', '館内 TOP'))} #${item.rankInTrack || 1}</text>
       </svg>
     `;
@@ -2811,11 +2811,11 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-/* === Collapsible Floating Top-Right GPD Top Skill HUD Cluster === */
+/* === Collapsible Floating Top-Right GBU Top Skill HUD Cluster (offset left of #oasis-pet-hub-fab) === */
 #${FLOATING_HUD_ID} {
   position: fixed;
-  top: 64px;
-  right: 64px;
+  top: 58px;
+  right: 114px;
   z-index: 420;
   display: none;
   align-items: center;
@@ -3582,7 +3582,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Top-Right Collapsible Floating「📊 全部 GPD Top Skill 总览」Button Cluster
+  // Top-Right Collapsible Floating「📊 全部 GBU Top Skill 总览」Button Cluster
   // --------------------------------------------------------------------------
   function ensureFloatingHud() {
     if (typeof document === 'undefined' || !document.body) return null;
@@ -3592,7 +3592,7 @@
       hud = document.createElement('div');
       hud.id = FLOATING_HUD_ID;
       hud.setAttribute('role', 'region');
-      hud.setAttribute('aria-label', 'GPD Top Skill 总览与同事评分排行快捷入口');
+      hud.setAttribute('aria-label', 'GBU Top Skill 总览与同事评分排行快捷入口');
       hud.addEventListener('click', (ev) => {
         const btn = ev.target && ev.target.closest ? ev.target.closest('[data-ogm-hud]') : null;
         if (!btn) return;
@@ -3635,10 +3635,10 @@
       : tUi(`共 ${totalCount} 项`, `${totalCount} Skills`, `全${totalCount}件`, lang);
 
     const returnLabel = tUi('🏆 返回主厅', '🏆 Main Hall', '🏆 主ホールへ', lang);
-    const fullLabel = tUi('📊 全部 GPD Top Skill 总览', '📊 All GPD Top Skills', '📊 GPD Top Skill 一覧', lang);
+    const fullLabel = tUi('📊 全部 GBU Top Skill 总览', '📊 All GBU Top Skills', '📊 GBU Top Skill 一覧', lang);
     const shortLabel = tUi('📊 Top Skill', '📊 Top Skills', '📊 Top Skill', lang);
     const collapseTip = hudCollapsed
-      ? tUi('展开 GPD Top Skill 概览条', 'Expand GPD Top Skills bar', 'GPD Top Skill バーを展開', lang)
+      ? tUi('展开 GBU Top Skill 概览条', 'Expand GBU Top Skills bar', 'GBU Top Skill バーを展開', lang)
       : tUi('折叠收起浮窗', 'Collapse floating pill', 'フローティングバーを折りたたむ', lang);
 
     if (hudCollapsed) {
@@ -3689,7 +3689,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Full「🏆 GPD Top Skill 总览 · 同事真实试用评分榜」Modal
+  // Full「🏆 GBU Top Skill 总览 · 同事真实试用评分榜」Modal
   // --------------------------------------------------------------------------
   function ensureOverviewModal() {
     if (typeof document === 'undefined' || !document.body) return null;
@@ -3701,7 +3701,7 @@
       el.className = 'ogm-overlay';
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-modal', 'true');
-      el.setAttribute('aria-label', 'GPD Top Skill 总览 · 同事真实试用评分排行榜');
+      el.setAttribute('aria-label', 'GBU Top Skill 总览 · 同事真实试用评分排行榜');
       el.addEventListener('click', (ev) => {
         if (ev.target === el) {
           closeOverview();
@@ -3785,8 +3785,8 @@
               lang
             )
           : tUi(
-              '汇集各大展馆全部实测与共创 GPD Top Skill，按同事真实试用评分高低实时排序',
-              'All GPD Top Skills across every wing, ranked by real peer trial ratings',
+              '汇集各大展馆全部实测与共创 GBU Top Skill，按同事真实试用评分高低实时排序',
+              'All GBU Top Skills across every wing, ranked by real peer trial ratings',
               '全展示館のGBU Top Skillを同僚のリアル試用評価順でランキング表示',
               lang
             ));
@@ -3849,8 +3849,8 @@
         <header class="ogm-header">
           <div class="ogm-header-left">
             <div class="ogm-title-row">
-              <h2 class="ogm-title">${esc(tUi('🏆 GPD Top Skill 总览 · 同事评分排行榜', '🏆 GPD Top Skills · Peer-Rated Leaderboard', '🏆 GPD Top Skill 一覧・同僚評価ランキング', lang))}</h2>
-              <span class="ogm-stat-pill">${esc(tUi(`共收录 ${totalAll} 项 GPD Top Skill`, `${totalAll} GPD Top Skills`, `全 ${totalAll} 件収録`, lang))}</span>
+              <h2 class="ogm-title">${esc(tUi('🏆 GBU Top Skill 总览 · 同事评分排行榜', '🏆 GBU Top Skills · Peer-Rated Leaderboard', '🏆 GBU Top Skill 一覧・同僚評価ランキング', lang))}</h2>
+              <span class="ogm-stat-pill">${esc(tUi(`共收录 ${totalAll} 项 GBU Top Skill`, `${totalAll} GBU Top Skills`, `全 ${totalAll} 件収録`, lang))}</span>
               <span class="ogm-stat-pill gold">${esc(tUi(`⭐ 同事均分 ${avgScore}`, `⭐ Peer Avg ${avgScore}`, `⭐ 同僚平均 ${avgScore}`, lang))}</span>
             </div>
             <div class="ogm-subtitle">
@@ -3860,7 +3860,7 @@
           <button type="button" class="ogm-btn close-x" data-ogm-act="close-overview">${esc(tUi('✕ 关闭', '✕ Close', '✕ 閉じる', lang))}</button>
         </header>
 
-        <nav class="ogm-tabs-bar" aria-label="GPD Top Skill Wings">
+        <nav class="ogm-tabs-bar" aria-label="GBU Top Skill Wings">
           <div class="ogm-tabs">
             ${tabs.map(t => `
               <button type="button" class="ogm-tab ${activeOverviewTrack === t.id ? 'active' : ''}" data-ogm-tab="${t.id}">
@@ -3873,7 +3873,7 @@
         </nav>
 
         <section class="ogm-body">
-          ${cardsHtml || `<div class="ogm-panel-card">${esc(tUi('该展馆暂未收录 GPD Top Skill，快去分享第一项好工具吧！', 'No skills in this wing yet—share the first one!', 'この展示館にはまだスキルがありません。最初のスキルを共有しましょう！', lang))}</div>`}
+          ${cardsHtml || `<div class="ogm-panel-card">${esc(tUi('该展馆暂未收录 GBU Top Skill，快去分享第一项好工具吧！', 'No skills in this wing yet—share the first one!', 'この展示館にはまだスキルがありません。最初のスキルを共有しましょう！', lang))}</div>`}
         </section>
       </div>
     `;
@@ -3900,7 +3900,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // Large High-Contrast GPD Top Skill Detail Plaque Modal (`openArtworkDetail`)
+  // Large High-Contrast GBU Top Skill Detail Plaque Modal (`openArtworkDetail`)
   // --------------------------------------------------------------------------
   function ensureDetailModal() {
     if (typeof document === 'undefined' || !document.body) return null;
@@ -3912,7 +3912,7 @@
       el.className = 'ogm-overlay detail-layer';
       el.setAttribute('role', 'dialog');
       el.setAttribute('aria-modal', 'true');
-      el.setAttribute('aria-label', 'GPD Top Skill 高清详情卡');
+      el.setAttribute('aria-label', 'GBU Top Skill 高清详情卡');
       el.addEventListener('click', (ev) => {
         if (ev.target === el) {
           closeArtworkDetail();

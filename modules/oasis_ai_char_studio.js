@@ -870,7 +870,7 @@
           const highlight = o.id === focusOrderId ? 'outline:3px solid #F59E0B;' : '';
           return `<div style="${highlight};border-radius:12px">${renderInlineOrderCardHtml(o)}</div>`;
         }).join('')
-      : `<div style="padding:22px;text-align:center;color:#78716C;font-size:13px;font-weight:700;background:#F5F5F4;border-radius:12px;border:1.5px dashed #A8A29E">暂无锻造工单～在上方输入任何角色名（如「终结者」「钢铁侠」「海绵宝宝」）或对小绿说「我想做个…」即可开启 gpt-6.2-sol 实时定制！</div>`;
+      : `<div style="padding:22px;text-align:center;color:#78716C;font-size:13px;font-weight:700;background:#F5F5F4;border-radius:12px;border:1.5px dashed #A8A29E">暂无锻造工单～在上方输入任何角色名（如「终结者」「钢铁侠」「海绵宝宝」）或对小度说「我想做个…」即可开启 gpt-6.2-sol 实时定制！</div>`;
 
     return `
       <div class="oasis-char-studio-panel" role="dialog" aria-label="AI 角色与灵宠 1h 高定工坊">

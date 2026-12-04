@@ -15,7 +15,7 @@
  * 4. 🔥 AI 灵宠工坊（6款双帧 16x16 像素灵宠 + 捏造型微调 + .zip 源码包导入导出 + 240点公平天平）：
  *    内置贪吃奶龙、氪星超人、赛博大肥鱼、闪电柴犬、星盾卡皮巴拉、全息银狐，支持改名/换光环/切步态与导出 .zip。
  * 5. 👑 南门商城与老墨阶梯成长（1阶·新芽 → 2阶·巧匠 → 3阶·宗师）：
- *    全界面大白话零黑话，仅留「品牌周边兑换」与「我的匿名兑换码（ANON-GPD-XXXX 免实名领奖）」两栏。
+ *    全界面大白话零黑话，仅留「品牌周边兑换」与「我的匿名兑换码（ANON-GBU-XXXX 免实名领奖）」两栏。
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -47,7 +47,7 @@
 
   // Gently scrub any leftover legacy terms from old saved snapshots (escaped so raw source stays 100% clean)
   const LEGACY_REPLACEMENTS = [
-    [new RegExp('\\u8c46\\u5305', 'g'), '小绿'],
+    [new RegExp('\\u8c46\\u5305', 'g'), '小度'],
     [new RegExp('\\u96f6\\u8eab\\u4efd|\\u96f6\\u5de5\\u53f7', 'g'), '不记名'],
     [new RegExp('\\u7075\\u6728\\u82af', 'g'), '木头'],
     [new RegExp('\\u7fe0\\u7389\\u53f6', 'g'), '新鲜叶子'],
@@ -292,9 +292,9 @@
         appearance: none;
         padding: 7px 14px;
         border-radius: 10px;
-        border: 1.5px solid transparent;
-        background: transparent;
-        color: #E2E8F0;
+        border: 1.5px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.08);
+        color: #F8FAFC;
         font-size: 12.5px;
         font-weight: 800;
         cursor: pointer;
@@ -302,14 +302,15 @@
         transition: all 0.16s ease;
       }
       .royal-cat-tab:hover {
-        color: #FEF08A;
-        background: rgba(212, 175, 55, 0.16);
+        color: #FFFFFF;
+        border-color: #F59E0B;
+        background: rgba(245, 158, 11, 0.24);
       }
       .royal-cat-tab.active {
-        background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
-        border-color: #FEF9C3;
-        color: #1E1B18;
-        box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+        background: #FEF3C7;
+        border-color: #D97706;
+        color: #78350F;
+        box-shadow: 0 2px 0 #92400E;
       }
       .royal-store-grid {
         display: grid;
@@ -325,29 +326,70 @@
         padding: 14px 15px;
         border-radius: 16px;
         background: #FFFFFF;
-        border: 2.2px solid #CBD5E1;
-        box-shadow: 0 4px 0 rgba(15, 23, 42, 0.12);
+        border: 2px solid #CBD5E1;
+        box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+        color: #0F172A;
         transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
       }
       .royal-good-card:hover {
         transform: translateY(-2px);
-        border-color: #D4AF37;
-        box-shadow: 0 6px 16px rgba(212, 175, 55, 0.25);
+        border-color: #D97706;
+        box-shadow: 0 6px 16px rgba(180, 83, 9, 0.18);
       }
       .royal-good-card.cat-tickets {
-        background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
-        border: 2.4px solid #D97706;
-        box-shadow: 0 4px 0 #92400E, 0 0 18px rgba(245, 158, 11, 0.18);
+        background: #FFFDF7;
+        border: 2px solid #D97706;
+        box-shadow: 0 3px 0 rgba(180, 83, 9, 0.28);
       }
       .royal-good-card.cat-outfits {
-        background: linear-gradient(180deg, #FAF5FF 0%, #FFFBEB 100%);
-        border: 2.4px solid #9333EA;
-        box-shadow: 0 4px 0 #581C87, 0 0 18px rgba(168, 85, 247, 0.18);
+        background: #FDFBFF;
+        border: 2px solid #9333EA;
+        box-shadow: 0 3px 0 rgba(107, 33, 168, 0.24);
       }
       .royal-good-card.cat-physical {
-        background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 100%);
-        border: 2.2px solid #1E293B;
-        box-shadow: 0 4px 0 #1E293B;
+        background: #FFFFFF;
+        border: 2px solid #334155;
+        box-shadow: 0 3px 0 rgba(30, 41, 59, 0.18);
+      }
+      .royal-good-pills {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .royal-good-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.3;
+        padding: 2.5px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+        text-shadow: none !important;
+      }
+      .royal-good-pill.pill-gold {
+        background: #FEF3C7;
+        color: #78350F;
+        border: 1.5px solid #D97706;
+      }
+      .royal-good-pill.pill-blue {
+        background: #DBEAFE;
+        color: #1E3A8A;
+        border: 1.5px solid #3B82F6;
+      }
+      .royal-good-pill.pill-purple {
+        background: #F3E8FF;
+        color: #581C87;
+        border: 1.5px solid #9333EA;
+      }
+      .royal-good-pill.pill-emerald {
+        background: #DCFCE7;
+        color: #14532D;
+        border: 1.5px solid #16A34A;
       }
       .royal-bag-jump-btn {
         appearance: none;
@@ -356,10 +398,10 @@
         gap: 6px;
         padding: 7px 14px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
-        border: 2px solid #1E1B18;
-        box-shadow: 0 3px 0 #1E1B18;
-        color: #1E1B18;
+        background: #FEF3C7;
+        border: 2px solid #D97706;
+        box-shadow: 0 2px 0 #92400E;
+        color: #78350F;
         font-size: 12.5px;
         font-weight: 900;
         cursor: pointer;
@@ -2877,7 +2919,7 @@
     Object.freeze({
       id: 'g_tumbler',
       icon: '🥤',
-      name: '绿洲萌熊双层不锈钢保温随行杯',
+      name: '度熊双层不锈钢保温随行杯',
       originalCost: 2280,
       subsidy: 30,
       codePrefix: 'OASIS',
@@ -2957,8 +2999,8 @@
       tierTagCls: 'blue',
       daysEst: 58,
       icon: '🥤',
-      name: '绿洲萌熊双层不锈钢保温随行杯',
-      goalLabel: '绿洲萌熊保温随行杯',
+      name: '度熊双层不锈钢保温随行杯',
+      goalLabel: '度熊保温随行杯',
       cost: 2280,
       stock: 35,
       codePrefix: 'OASIS',
@@ -2991,13 +3033,13 @@
       tierTagCls: 'blue',
       daysEst: 95,
       icon: '🐻',
-      name: '绿洲萌熊限定工位手办盲盒',
-      goalLabel: '绿洲萌熊限定手办',
+      name: '度熊限定工位手办盲盒',
+      goalLabel: '度熊限定手办',
       cost: 4200,
       stock: 20,
       codePrefix: 'OASIS',
       venueHint: '线下凭此码找行政/BP 领奖，全程不问姓名工号！',
-      desc: '限量定制绿洲萌熊工位手办与文创礼盒，线下凭码找行政/BP 领实物',
+      desc: '限量定制度熊工位手办与文创礼盒，线下凭码找行政/BP 领实物',
     }),
     Object.freeze({
       id: 'g_spa',
@@ -3125,7 +3167,7 @@
       name: '绿洲限定贴纸包 / 雨天弹性安心卡',
       goalLabel: '限定贴纸/弹性安心卡',
       cost: 880,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名卡号免请假领取限定贴纸包或雨天弹性晚到 1 小时安心卡',
       desc: '遇早高峰大雨别淋湿赶路，凭匿名卡免请假安心弹性晚到 1 小时或领限定贴纸！',
     }),
@@ -3154,8 +3196,8 @@
       tierTagCls: 'blue',
       daysEst: 58,
       icon: '🥤',
-      name: '绿洲萌熊双层不锈钢保温随行杯',
-      goalLabel: '绿洲萌熊保温随行杯',
+      name: '度熊双层不锈钢保温随行杯',
+      goalLabel: '度熊保温随行杯',
       cost: 2280,
       codePrefix: 'OASIS',
       venueHint: '线下凭此码找行政/BP 领奖，全程不问姓名工号！',
@@ -3173,7 +3215,7 @@
       name: '办公区能量零食 / 限定贴纸礼券',
       goalLabel: '能量零食贴纸礼券',
       cost: 880,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至办公区品牌自助礼柜领取一份元气零食或限定贴纸包',
       desc: '坚果冻干小点心与限定贴纸包精选礼盒，给下午的灵感续满电量！',
     }),
@@ -3189,7 +3231,7 @@
       name: '定制主题周边礼盒',
       goalLabel: '定制主题周边礼盒',
       cost: 3600,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至品牌自助礼柜扫码免登记领取定制主题周边礼盒',
       desc: '高颜值定制主题周边礼盒套装，凭匿名码自助直领！',
     }),
@@ -3202,12 +3244,12 @@
       tierTagCls: 'blue',
       daysEst: 95,
       icon: '🐻',
-      name: '绿洲萌熊限定手办盲盒 / 周边礼盒',
-      goalLabel: '绿洲萌熊限定手办礼盒',
+      name: '度熊限定手办盲盒 / 周边礼盒',
+      goalLabel: '度熊限定手办礼盒',
       cost: 4200,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至行政前台或品牌周边台免登记领取限定手办礼盒',
-      desc: '限量定制款绿洲萌熊工位手办与文创礼盒，凭匿名码免实名直领！',
+      desc: '限量定制款度熊工位手办与文创礼盒，凭匿名码免实名直领！',
     }),
     Object.freeze({
       id: 'g_spa',
@@ -3221,7 +3263,7 @@
       name: '品牌联名机能双肩包 / 卫衣礼盒',
       goalLabel: '联名机能双肩包/卫衣',
       cost: 5800,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至周边小程序自选机能电脑双肩包或卫衣礼盒包邮到家',
       desc: '通勤防泼水电脑双肩包与高克重联名卫衣二选一，匿名领奖不记工号！',
     }),
@@ -3237,7 +3279,7 @@
       name: '客制化静音机械键盘',
       goalLabel: '客制化静音机械键盘',
       cost: 8800,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至行政前台或品牌周边台免登记抱走静音机械键盘礼盒',
       desc: '手感软弹静音的客制化无线机械键盘，敲代码写 Skill 手感拉满！',
     }),
@@ -3253,7 +3295,7 @@
       name: '旗舰主动降噪头戴耳机',
       goalLabel: '旗舰主动降噪耳机',
       cost: 8800,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至福利小程序直领旗舰降噪耳机，与匿名账号物理隔离',
       desc: '开放工区一键开启静谧专注结界，持续沉淀好工具即可匿名抱回家！',
     }),
@@ -3269,7 +3311,7 @@
       name: '办公护脊套装 / 肩颈舒缓理疗卡',
       goalLabel: '办公护脊套装/理疗卡',
       cost: 9800,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码兑换办公护脊腰靠套装或肩颈舒缓理疗次卡',
       desc: '久坐不累的护脊装备与专业肩颈放松组合，守护每一天健康高效状态！',
     }),
@@ -3285,7 +3327,7 @@
       name: '半天带薪充电假体验卡',
       goalLabel: '半天带薪充电假体验卡',
       cost: 10800,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码兑换半天带薪充电假额度，避开排期高峰安心休息充能',
       desc: '挑一个阳光明媚的下午安心放空充能，致敬踏实分享的季度共创伙伴！',
     }),
@@ -3301,7 +3343,7 @@
       name: '高额星享礼卡 / 团队欢聚基金券',
       goalLabel: '高额星享礼卡/欢聚基金',
       cost: 12800,
-      codePrefix: 'ANON-GPD',
+      codePrefix: 'ANON-GBU',
       venueHint: '凭一次性匿名兑换码至周边台兑换高额通用星享礼卡或小队欢聚基金券',
       desc: '季度共创巅峰礼遇！高额通用礼卡或与并肩作战的小伙伴共赴一场欢聚！',
     }),
@@ -3337,7 +3379,7 @@
     const clean = raw
       .replace(/（[^）]*）/g, '')
       .replace(/\([^)]*\)/g, '')
-      .replace(/^绿洲/, '')
+      .replace(/^百度/, '')
       .replace(/^国际化/, '')
       .replace(/^市场/, '')
       .replace(/旗舰主动降噪头戴耳机/, '旗舰降噪耳机')
@@ -3352,7 +3394,7 @@
       .replace(/恶劣天气弹性晚到安心卡/, '弹性晚到安心卡')
       .replace(/办公区能量零食盲盒券/, '能量零食盲盒券')
       .replace(/品牌年度旗舰数码大礼包/, '旗舰数码大礼包')
-      .replace(/绿洲萌熊客制化静音机械键盘/, '客制化静音键盘')
+      .replace(/度熊客制化静音机械键盘/, '客制化静音键盘')
       .replace(/品牌客制化静音机械键盘/, '客制化静音键盘')
       .replace(/现磨办公咖啡券/, '现磨咖啡券')
       .replace(/鲜萃轻乳茶饮券/, '鲜萃轻乳茶券')
@@ -4092,9 +4134,9 @@
       vfxStyle: 'starlight',
       gaitLabel: '🫧 环绕星光',
       stats: Object.freeze({ speed: 78, guard: 84, loot: 78 }),
-      skillName: '🫧 霓虹星泡护园盾',
-      skillDesc: '戴着酷炫护目镜巡游Skill 基地，吐出亮晶晶星泡帮全组看护果实！',
-      battleCry: '咕噜噜～护目镜锁定目标，大星泡稳稳守住本部门 Skill 基地！',
+      skillName: '🫧 霓虹泡泡护园盾',
+      skillDesc: '戴着酷炫护目镜巡游Skill 基地，吐出亮晶晶泡泡帮全组看护果实！',
+      battleCry: '咕噜噜～护目镜锁定目标，大泡泡稳稳守住本部门 Skill 基地！',
       palette: Object.freeze({
         B: '#0284c7',
         C: '#38bdf8',
@@ -6959,7 +7001,7 @@
   async function verifyOriginalSkillBeforeUpload(candidate = {}) {
     const existingWorks = collectAllCrossDeptReferenceSkills();
 
-    // 1. Primary check via DioramaAI.verifySkillUploadOriginality (3-gram Jaccard + PopSDK)
+    // 1. Primary check via DioramaAI.verifySkillUploadOriginality (3-gram Jaccard + OasisCloudSDK)
     if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginality === 'function') {
       try {
         const aiCheck = await global.DioramaAI.verifySkillUploadOriginality(candidate, existingWorks);
@@ -7238,7 +7280,7 @@
       .catch(() => {});
   }
 
-  const CLIENT_SENSITIVE_SKILL_RE = /(薪酬|薪资|工资条|年终奖明细|底薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{16,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=])/i;
+  const CLIENT_SENSITIVE_SKILL_RE = /(薪酬|薪资|工资条|年终奖明细|底薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{16,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|uuap[_-]?token\s*[:=])/i;
 
   function resolveCurrentMvpPeerId() {
     try {
@@ -8655,7 +8697,7 @@
       [/\bsk-[A-Za-z0-9_-]{12,}\b/g, 'sk-***REDACTED***'],
       [/\bBearer\s+[A-Za-z0-9._\-]{16,}\b/gi, 'Bearer ***REDACTED***'],
       [/\b(AKIA|LTAI|bce-auth-v1)[A-Za-z0-9/_-]{10,}\b/g, '$1***REDACTED***'],
-      [/\b([A-Za-z0-9._%+-]{2})[A-Za-z0-9._%+-]*@oasis-studio\.com\b/gi, '$1***@oasis-studio.example'],
+      [/\b([A-Za-z0-9._%+-]{2})[A-Za-z0-9._%+-]*@baidu\.com\b/gi, '$1***@baidu.com'],
     ];
     for (let i = 0; i < rules.length; i++) {
       const [re, rep] = rules[i];
@@ -9312,7 +9354,7 @@
         unpackedFiles: Array.isArray(extraMeta.unpackedFiles) ? extraMeta.unpackedFiles : [],
         spriteDataUrls: Array.isArray(extraMeta.spriteDataUrls) ? extraMeta.spriteDataUrls : [],
         archiveDigest: String(archiveDigest || safeSnippet || '').slice(0, 5200),
-        syncTarget: 'iAgent-GPD-AssetPool',
+        syncTarget: 'iAgent-GBU-AssetPool',
         loadedAt: nowSgtTimeStr(),
       };
       return applyLoadedPackageMeta(normTarget, fileMeta, opts);
@@ -9525,7 +9567,7 @@
           unpackedFiles,
           snippet,
           archiveDigest: digestParts.join('\n\n').slice(0, 5200),
-          syncTarget: 'iAgent-GPD-AssetPool',
+          syncTarget: 'iAgent-GBU-AssetPool',
           loadedAt: nowSgtTimeStr(),
         }, opts);
       }
@@ -9564,7 +9606,7 @@
         unpackedFiles,
         snippet,
         archiveDigest: digestParts.join('\n\n').slice(0, 5200),
-        syncTarget: 'iAgent-GPD-AssetPool',
+        syncTarget: 'iAgent-GBU-AssetPool',
         loadedAt: nowSgtTimeStr(),
       }, opts);
     }
@@ -9660,7 +9702,7 @@
     }
     return {
       badgeZh: '🏢 组织级 AI 网关接入（gpt-6.1-sol）',
-      detailZh: '当前演示接入 AI Gateway（gpt-6.1-sol）；正式上线统一切换为【部门/组织级企业公共 AI 网关账号】，严禁绑定个人账号或消耗员工个人额度。',
+      detailZh: '当前演示接入 OneAPI（gpt-6.1-sol）；正式上线统一切换为【部门/组织级企业公共 AI 网关账号】，严禁绑定个人账号或消耗员工个人额度。',
       model: 'gpt-6.1-sol',
       lastSource: 'oasis-domain-engine',
     };
@@ -9865,7 +9907,7 @@
     if (/(神龙|青龙|白龙|冰龙|东方龙|黑龙|雷龙|苍龙|金龙|应龙|shenlong|loong)/i.test(s)) return BUILTIN_PIXEL_PETS.shenlong;
     if (/(皮卡丘|电鼠|雷丘|皮卡|pika|闪电鼠)/i.test(s)) return BUILTIN_PIXEL_PETS.pikachu;
     if (/(熊猫|胖达|国宝|花花|panda)/i.test(s)) return BUILTIN_PIXEL_PETS.panda;
-    if (/(棕熊|小熊|暖阳熊|蜂蜜熊|绿洲萌熊|熊崽|泰迪|bear|teddy)/i.test(s)) return BUILTIN_PIXEL_PETS.brown_bear_pet;
+    if (/(棕熊|小熊|暖阳熊|蜂蜜熊|度熊|熊崽|泰迪|bear|teddy)/i.test(s)) return BUILTIN_PIXEL_PETS.brown_bear_pet;
     if (/(高达|机甲|机器人|钢铁侠|变形金刚|赛博机兵|eva|初号机|擎天柱|大黄蜂|gundam|robot|mecha)/i.test(s)) return BUILTIN_PIXEL_PETS.mecha;
     if (/(超人|superman|氪星|披风|蜘蛛侠|蝙蝠侠)/i.test(s)) return BUILTIN_PIXEL_PETS.superman;
     if (/(虎|老虎|白虎|小脑斧|虎崽|tiger)/i.test(s)) return BUILTIN_PIXEL_PETS.tiger_pet;
@@ -9928,7 +9970,7 @@
             emoji: shouldUpgradeFromDefaultPuffer ? fallbackArt.emoji : (res.emoji || fallbackArt.emoji),
             spriteKey: shouldUpgradeFromDefaultPuffer ? fallbackArt.spriteKey : (res.spriteKey || fallbackArt.spriteKey),
             auraHex: shouldUpgradeFromDefaultPuffer ? fallbackArt.auraHex : (res.auraHex || fallbackArt.auraHex),
-            skillName: (isGatewayLocalFallback || res.skillName === '🫧 全息星泡反伤护盾') ? fallbackArt.skillName : (res.skillName || fallbackArt.skillName),
+            skillName: (isGatewayLocalFallback || res.skillName === '🫧 全息泡泡反伤护盾') ? fallbackArt.skillName : (res.skillName || fallbackArt.skillName),
             skillDesc: isGatewayLocalFallback ? fallbackArt.skillDesc : (res.skillDesc || fallbackArt.skillDesc),
             battleCry: (isGatewayLocalFallback || String(res.battleCry || '').startsWith('咕噜噜')) ? fallbackArt.battleCry : (res.battleCry || fallbackArt.battleCry),
             palette: (res.palette && Object.keys(res.palette).length > 0) ? res.palette : fallbackArt.palette,
@@ -10468,7 +10510,7 @@
     const roleMeta = getPizzaRoleMeta(raw.roleId || raw.role || raw.pizzaRole || raw.roleShort || 'Architect');
     const compactRoleTag = formatCompactRoleTag(roleMeta.id);
     const title = humanize(raw.title || raw.name || '殿堂典藏 AI 组织资产');
-    const deptName = humanize(raw.deptName || raw.dept || raw.department || 'GPD 跨产品 Pizza 小队');
+    const deptName = humanize(raw.deptName || raw.dept || raw.department || 'GBU 跨产品 Pizza 小队');
     const author = stripPhoneNumbers(humanize(raw.author || raw.creator || raw.anonId || '工位伙伴'), '工位伙伴');
     const auctionPrice = Math.max(140, Math.floor(Number(raw.auctionPrice ?? raw.price ?? raw.soldPrice ?? raw.bidPrice ?? 220) || 220));
     const soldBadge = String(raw.soldBadge || '👑 殿堂典藏 · 已售');
@@ -10499,7 +10541,7 @@
       roleBadge: roleMeta.badge,
       compactRoleTag,
       roleTagCls: roleMeta.tagCls,
-      deptName: stripPhoneNumbers(deptName, 'GPD 跨产品小队'),
+      deptName: stripPhoneNumbers(deptName, 'GBU 跨产品小队'),
       author,
       title: stripPhoneNumbers(title, '殿堂典藏 AI 组织资产'),
       auctionPrice,
@@ -11033,7 +11075,7 @@
     const rewardNote = awardedUploadPts > 0 ? `，获得原创分享礼 +${awardedUploadPts}✨` : '（本周原创上传星光奖励已满 2 次）';
     const plantNote = plantedPlot ? `，已种入本部门 Skill 基地【${plantedPlot.padIdx + 1}号田】` : '';
     const summaryMsg = galVerdict && galVerdict.accepted
-      ? `✅ 上架成功！《${cleanTitle}》已上架（待下载试用后人工打分）${plantNote}${rewardNote}，并同步至【GPD Top Skill】候选池！`
+      ? `✅ 上架成功！《${cleanTitle}》已上架（待下载试用后人工打分）${plantNote}${rewardNote}，并同步至【GBU Top Skill】候选池！`
       : `✅ 上架成功！《${cleanTitle}》已上架（待下载试用后人工打分）${plantNote}${rewardNote}，展示在「最新上传」货架！`;
     runtime.lastBazaarNotice = summaryMsg;
     pushLog(summaryMsg);
@@ -12597,7 +12639,7 @@
     const finalCost = Math.max(10, originalCost - subsidy);
     const cleanName = sanitizeVisibleBadgeText(humanize(rawFeat.name));
     const cleanDesc = sanitizeVisibleBadgeText(humanize(rawFeat.desc || '全员暖心补贴立减 30✨，凭一次性匿名兑换码自助领奖！'));
-    const cleanVenueHint = sanitizeVisibleBadgeText(humanize(rawFeat.venueHint || '凭一次性匿名兑换码（ANON-GPD-XXXX）至市场品牌自助礼柜或小程序领奖，绝不反查实名'));
+    const cleanVenueHint = sanitizeVisibleBadgeText(humanize(rawFeat.venueHint || '凭一次性匿名兑换码（ANON-GBU-XXXX）至市场品牌自助礼柜或小程序领奖，绝不反查实名'));
     const pts = Math.floor((st && st.points) || 0);
     const unlimitedPts = isUnlimitedStarlight();
     const summary = `🌟 今日暖心福利补贴款：【${rawFeat.icon || '☕'} ${cleanName}】原价 ✨${originalCost}，全员不限量立减 ${subsidy}✨，特惠仅需 ✨${finalCost}！`;
@@ -12611,7 +12653,7 @@
       title: cleanName,
       desc: cleanDesc,
       venueHint: cleanVenueHint,
-      codePrefix: rawFeat.codePrefix || 'ANON-GPD',
+      codePrefix: rawFeat.codePrefix || 'ANON-GBU',
       originalCost,
       baseCost: originalCost,
       subsidy,
@@ -12816,15 +12858,19 @@
       playSfx('success');
       spawnFloat(0.50, 0.34, `📜 +${grantCount} 传说宠物自制券!`, '#FACC15');
       try {
-        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+        if (!ds._oasisBpSubscribed && global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
           global.OasisBackpackUI.recordRewardDrop({
-            id: `drop_ticket_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-            kind: 'ticket',
+            dedupeKey: `palace_ticket_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            id: 'legendary_pet_ticket',
+            goodId: item.id || 'legendary_pet_ticket',
+            stackGroup: 'palace:legendary_pet_ticket',
+            kind: 'legendary_pet_ticket',
             rarity: 'SSR',
             icon: item.icon || '📜',
             name: cleanItemName,
             count: grantCount,
-            source: 'palace',
+            ownedQty: nextTickets,
+            source: '👑 皇室兑奖圣殿',
           });
         }
       } catch (_) {}
@@ -12869,13 +12915,15 @@
       try {
         if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
           global.OasisBackpackUI.recordRewardDrop({
-            id: `drop_outfit_${item.outfitId}_${Date.now()}`,
+            dedupeKey: `outfit:${item.outfitId}`,
+            id: item.outfitId,
+            goodId: item.id,
             kind: 'outfit',
             rarity: 'SSR',
             icon: item.icon || '👑',
             name: cleanItemName,
             outfitId: item.outfitId,
-            source: 'palace',
+            source: '👑 皇室兑奖圣殿',
           });
         }
       } catch (_) {}
@@ -12895,29 +12943,41 @@
         if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'store_redeem');
         else ds.addPoints(-effectiveCost, 'store_redeem');
       }
-      st.potions = (st.potions || 0) + 1;
+      let nextPotions = Math.max(0, Math.floor(Number(st.potions) || 0)) + 1;
+      if (typeof ds.batch === 'function') {
+        ds.batch(s => {
+          s.potions = Math.max(0, Math.floor(Number(s.potions) || 0)) + 1;
+          nextPotions = s.potions;
+        });
+      } else {
+        st.potions = nextPotions;
+      }
       playSfx('astral');
-      spawnFloat(0.50, 0.34, '+1 🧪摸鱼替身药水!', '#c4b5fd');
+      spawnFloat(0.50, 0.34, `+1 🧪摸鱼替身药水 (×${nextPotions})!`, '#c4b5fd');
       try {
         if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
           global.OasisBackpackUI.recordRewardDrop({
-            id: `drop_potion_${Date.now()}`,
+            dedupeKey: `palace_potion_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            id: 'g_potion',
+            goodId: 'g_potion',
+            stackGroup: 'palace:g_potion',
             kind: 'prop',
             rarity: 'R',
             icon: '🧪',
             name: cleanItemName,
             count: 1,
-            source: 'palace',
+            ownedQty: nextPotions,
+            source: '👑 皇室兑奖圣殿',
           });
         }
       } catch (_) {}
-      const msg = `🧪 兑换成功！已收入随身背包（当前持有 🧪×${st.potions} 瓶）！`;
+      const msg = `🧪 兑换成功！已收入随身背包（当前持有 🧪×${nextPotions} 瓶）！`;
       runtime.lastStoreNotice = msg;
       pushLog(msg);
-      ds.emit('economy:redeemed', { goodId: item.id, grantType: 'potion', cost: effectiveCost });
+      ds.emit('economy:redeemed', { goodId: item.id, grantType: 'potion', potions: nextPotions, cost: effectiveCost });
       pruneAndRefreshContainers('store', { force: true });
       refreshRoyalPalaceModalIfOpen();
-      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'potion', potions: st.potions, cost: effectiveCost, message: msg });
+      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'potion', potions: nextPotions, cost: effectiveCost, message: msg });
     }
 
     if (resolvedId === 'g_boost' || item.grantType === 'boost') {
@@ -12934,14 +12994,47 @@
         if (typeof ds.spendPoints === 'function') ds.spendPoints(effectiveCost, 'store_redeem');
         else ds.addPoints(-effectiveCost, 'store_redeem');
       }
+      const todayYmd = nowSgtYmdStr();
+      let nextBoostCount = (st.dailyBoostDate === todayYmd ? Math.max(0, Number(st.dailyBoostCount) || 0) : 0) + 1;
+      let nextBoostTotal = Math.max(0, Number(st.boostUsedTotal) || 0) + 1;
+      if (typeof ds.batch === 'function') {
+        ds.batch(s => {
+          s.dailyBoostDate = todayYmd;
+          s.dailyBoostCount = nextBoostCount;
+          s.boostUsedTotal = nextBoostTotal;
+        });
+      } else {
+        st.dailyBoostDate = todayYmd;
+        st.dailyBoostCount = nextBoostCount;
+        st.boostUsedTotal = nextBoostTotal;
+      }
+      runtime.boostCooldownUntil = Date.now() + 60000;
       const yieldBoost = Math.min(120, Math.max(75, curRate));
       ds.addPoints(yieldBoost, 'store_boost');
       playSfx('reward');
-      const msg = `⚡ 小院加速发条生效！立即收获 +${yieldBoost}✨！`;
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            dedupeKey: `palace_boost_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            id: 'g_boost',
+            goodId: 'g_boost',
+            stackGroup: 'palace:g_boost',
+            kind: 'prop',
+            rarity: 'R',
+            icon: item.icon || '⚡',
+            name: cleanItemName,
+            count: 1,
+            ownedQty: nextBoostTotal,
+            source: '👑 皇室兑奖圣殿',
+          });
+        }
+      } catch (_) {}
+      const msg = `⚡ 小院加速发条生效（累计已用 ×${nextBoostTotal}）！立即收获 +${yieldBoost}✨！`;
       runtime.lastStoreNotice = msg;
+      ds.emit('economy:redeemed', { goodId: item.id, grantType: 'boost', boostUsedTotal: nextBoostTotal, cost: effectiveCost });
       pruneAndRefreshContainers('store', { force: true });
       refreshRoyalPalaceModalIfOpen();
-      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'boost', cost: effectiveCost, message: msg });
+      return attachSafeStringify({ ok: true, goodId: item.id, grantType: 'boost', boostUsedTotal: nextBoostTotal, cost: effectiveCost, message: msg });
     }
 
     // 4. Real-World Physical Gift -> Unique Anonymous OASIS-XXXX-XXXX Claim Code
@@ -13229,22 +13322,66 @@
     let voucher = null;
 
     if (resolvedId === 'g_potion') {
-      st.potions = (st.potions || 0) + 1;
+      let nextPotions = Math.max(0, Math.floor(Number(st.potions) || 0)) + 1;
+      if (typeof ds.batch === 'function') {
+        ds.batch(s => {
+          s.potions = Math.max(0, Math.floor(Number(s.potions) || 0)) + 1;
+          nextPotions = s.potions;
+        });
+      } else {
+        st.potions = nextPotions;
+      }
       playSfx('astral');
-      spawnFloat(0.78, 0.24, '+1 🧪摸鱼替身药水!', '#c4b5fd');
-      msg = `🧪 到手 1 瓶【摸鱼替身药水】（共 ${st.potions} 瓶）！按 [P] 键留假人在工位敲电脑，真身变透明溜去海边灯塔或东门基地串门淘宝！`;
+      spawnFloat(0.78, 0.24, `+1 🧪摸鱼替身药水 (×${nextPotions})!`, '#c4b5fd');
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            dedupeKey: `palace_potion_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            id: 'g_potion',
+            goodId: 'g_potion',
+            stackGroup: 'palace:g_potion',
+            kind: 'prop',
+            rarity: 'R',
+            icon: '🧪',
+            name: cleanItemName,
+            count: 1,
+            ownedQty: nextPotions,
+            source: '👑 皇室兑奖圣殿',
+          });
+        }
+      } catch (_) {}
+      msg = `🧪 到手 1 瓶【摸鱼替身药水】（共 ${nextPotions} 瓶）！按 [P] 键留假人在工位敲电脑，真身变透明溜去海边灯塔或东门基地串门淘宝！`;
     } else if (resolvedId === 'g_boost') {
       const todayYmd = nowSgtYmdStr();
       const nextCount = (st.dailyBoostDate === todayYmd ? Math.max(0, Number(st.dailyBoostCount) || 0) : 0) + 1;
+      const nextBoostTotal = Math.max(0, Number(st.boostUsedTotal) || 0) + 1;
       ds.batch(s => {
         s.dailyBoostDate = todayYmd;
         s.dailyBoostCount = nextCount;
+        s.boostUsedTotal = nextBoostTotal;
       });
       const yieldBoost = Math.min(120, Math.max(75, ds.calcHourlyRate()));
       runtime.boostCooldownUntil = Date.now() + 60000;
       ds.addPoints(yieldBoost, 'store_boost');
       playSfx('reward');
       spawnFloat(0.78, 0.24, `⚡发条加速 +${yieldBoost}✨!`, '#fde047');
+      try {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordRewardDrop === 'function') {
+          global.OasisBackpackUI.recordRewardDrop({
+            dedupeKey: `palace_boost_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            id: 'g_boost',
+            goodId: 'g_boost',
+            stackGroup: 'palace:g_boost',
+            kind: 'prop',
+            rarity: 'R',
+            icon: item.icon || '⚡',
+            name: cleanItemName,
+            count: 1,
+            ownedQty: nextBoostTotal,
+            source: '👑 皇室兑奖圣殿',
+          });
+        }
+      } catch (_) {}
       msg = `⚡ 小院发条咔咔转起来啦（今日 ${nextCount}/2 次）！立刻领到 +${yieldBoost}✨（净多赚 +${yieldBoost - effectiveCost}✨）！`;
     } else {
       const rotMeta = FEATURED_VOUCHER_ROTATION.find(x => x.id === resolvedId) || null;
@@ -13254,7 +13391,7 @@
         || (rotMeta && rotMeta.venueHint)
         || (canonMeta && canonMeta.venueHint)
         || item.desc
-        || '凭一次性匿名兑换码（ANON-GPD-XXXX）至市场品牌自助礼柜或小程序领奖，与匿名账号物理隔离，绝不反查实名'
+        || '凭一次性匿名兑换码（ANON-GBU-XXXX）至市场品牌自助礼柜或小程序领奖，与匿名账号物理隔离，绝不反查实名'
       ));
       const code = makeAnonymousClaimCode();
       voucher = {
@@ -16672,10 +16809,10 @@
           <div class="econ-upload-ok-green">
             <span style="min-width:0;flex:1">
               ✅ <b>《${esc(lastAppraisal.title)}》</b>已成功上架最新货架（⏳ 待下载试用后人工打分${plotTag}）
-              ${gv && gv.accepted ? `· 🏆 推荐进入 GPD Top Skill` : ''}
+              ${gv && gv.accepted ? `· 🏆 推荐进入 GBU Top Skill` : ''}
             </span>
             <div style="display:inline-flex;gap:6px;align-items:center">
-              <button type="button" class="econ-chip-btn active" data-econ-action="jump-to-gallery" data-gallery-tab="${gv && gv.accepted ? 'exhibits' : 'auction'}">🏆 看 GPD Top Skill →</button>
+              <button type="button" class="econ-chip-btn active" data-econ-action="jump-to-gallery" data-gallery-tab="${gv && gv.accepted ? 'exhibits' : 'auction'}">🏆 看 GBU Top Skill →</button>
               <button type="button" class="econ-inline-toast-close" data-econ-action="dismiss-appraisal-banner" title="收起提示">✕</button>
             </div>
           </div>
@@ -17765,7 +17902,7 @@
         </div>
         <div class="econ-gacha-odds-card sr">
           <b style="color:#6B21A8">💜 4★ SR 品牌周边 & 6款限定服装 · ${(cfg.srRate * 100).toFixed(1)}%</b>
-          <div style="color:#574B3F;margin-top:3px">十连必出至少 1 件：6 款星穹限定高定服装（直入衣橱！）、定制护腕桌垫、保温随行杯与绿洲萌熊手办</div>
+          <div style="color:#574B3F;margin-top:3px">十连必出至少 1 件：6 款星穹限定高定服装（直入衣橱！）、定制护腕桌垫、保温随行杯与度熊手办</div>
         </div>
         <div class="econ-gacha-odds-card r">
           <b style="color:#1D4ED8">💙 3★ R 星光返还与互动好礼 · ${(cfg.rRate * 100).toFixed(1)}%</b>
@@ -17775,12 +17912,12 @@
 
       <div class="econ-slate-box" style="padding:10px 13px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <b style="font-size:12px;color:#e2e8f0">📜 最近祈愿记录（共 ${history.length} 条）</b>
+          <b style="font-size:12px;color:#1E1B18">📜 最近祈愿记录（共 ${history.length} 条）</b>
           <button type="button" class="econ-chip-btn" data-econ-action="gacha-toggle-history">${runtime.gachaHistoryOpen ? '收起记录 ▴' : '展开记录 ▾'}</button>
         </div>
         ${runtime.gachaHistoryOpen ? (
           history.length === 0
-            ? `<div style="font-size:11.5px;color:#94a3b8">还没有祈愿记录，试试单抽或十连抽检验今日欧气吧！</div>`
+            ? `<div style="font-size:11.5px;color:#475569">还没有祈愿记录，试试单抽或十连抽检验今日欧气吧！</div>`
             : `<div style="display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow-y:auto">
                  ${history.slice(0, 20).map(h => `
                    <span class="tag ${h.rarity === 'SSR' ? 'amber' : (h.rarity === 'SR' ? 'violet' : 'blue')}" style="font-size:11px">
@@ -17859,7 +17996,7 @@
           </button>
         </div>
         <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span style="padding:4px 11px;border-radius:999px;background:rgba(250,204,21,0.16);border:1.5px solid #FACC15;color:#FEF08A;font-size:12.5px;font-weight:900">
+          <span style="padding:4px 11px;border-radius:999px;background:#FEF3C7;border:1.5px solid #D97706;color:#78350F;font-size:12.5px;font-weight:800">
             ✨ 星光 ${esc(ptsDisp)} · 📜×${ticketCount}
           </span>
           <button type="button" class="royal-bag-jump-btn" data-econ-action="open-oasis-backpack">
@@ -17881,15 +18018,18 @@
 
       const inlineNoticeText = runtime.lastStoreNotice ? sanitizeVisibleBadgeText(runtime.lastStoreNotice) : '';
       const inlineToastHtml = inlineNoticeText ? `
-        <div class="econ-inline-toast" data-store-notice="1" style="background:#FFFBEB;border:2px solid #D4AF37;color:#1E1B18">
+        <div class="econ-inline-toast" data-store-notice="1" style="background:#FFFBEB;border:2px solid #D97706;color:#78350F">
           <span style="min-width:0;flex:1;font-weight:800">${esc(inlineNoticeText)}</span>
           <button type="button" class="econ-inline-toast-close" data-econ-action="dismiss-store-notice" title="关闭提示">✕</button>
         </div>
       ` : '';
 
+      const ownedPotions = Math.max(0, Math.floor(Number(st.potions) || 0));
       const gridCardsHtml = shownGoods.map(g => {
         const cat = resolveStoreGoodCategory(g);
-        const isBoost = g.id === 'g_boost';
+        const isPotion = g.id === 'g_potion' || g.grantType === 'potion';
+        const isBoost = g.id === 'g_boost' || g.grantType === 'boost';
+        const isInstantProp = isPotion || isBoost || g.grantType === 'instant_perk';
         const isFeatRow = !global.OASIS_MVP_MODE && g.id === featured.id;
         const effCost = isFeatRow ? featured.finalCost : g.cost;
         const fullGoodName = sanitizeVisibleBadgeText(humanize(g.name));
@@ -17898,12 +18038,32 @@
 
         let rarityPill = '';
         if (cat === 'tickets') {
-          rarityPill = '<span style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#FACC15);color:#1E1B18;border:1.5px solid #1E1B18">📜 SSR 保底契约</span>';
+          const ownedTkPill = ticketCount > 0
+            ? `<span class="royal-good-pill pill-blue">持有 ×${ticketCount}</span>`
+            : '';
+          rarityPill = `<span class="royal-good-pills"><span class="royal-good-pill pill-gold">📜 SSR 保底契约</span>${ownedTkPill}</span>`;
         } else if (cat === 'outfits') {
-          rarityPill = '<span style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,#9333EA,#EC4899);color:#FFFFFF;border:1.5px solid #1E1B18">👑 5★ 全图流光神装</span>';
+          const ownedOutfitPill = isOutfitOwned
+            ? `<span class="royal-good-pill pill-emerald">✓ 已典藏</span>`
+            : '';
+          rarityPill = `<span class="royal-good-pills"><span class="royal-good-pill pill-purple">👑 5★ 全图流光神装</span>${ownedOutfitPill}</span>`;
+        } else if (isInstantProp) {
+          const instantLabel = sanitizeVisibleBadgeText(g.tierBadge || g.badge || '即时生效');
+          const ownedPropPill = isPotion && ownedPotions > 0
+            ? `<span class="royal-good-pill pill-blue">持有 ×${ownedPotions}</span>`
+            : '';
+          rarityPill = `<span class="royal-good-pills"><span class="royal-good-pill pill-emerald">⚡ ${esc(instantLabel)}</span>${ownedPropPill}</span>`;
         } else {
-          const stkTxt = g.stock !== undefined ? `余 ${g.stock} 件` : (g.badge || '匿名实物奖');
-          rarityPill = `<span style="font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:#0F172A;color:#FDE68A;border:1.5px solid #D4AF37">🎁 ${esc(stkTxt)}</span>`;
+          const rawBadge = sanitizeVisibleBadgeText(g.tierBadge || g.badge || '实物兑换券');
+          const tagCls = String(g.tierTagCls || '').toLowerCase();
+          let pillTone = 'pill-emerald';
+          if (tagCls === 'violet' || g.tier === 'annual' || effCost >= 9000) pillTone = 'pill-purple';
+          else if (tagCls === 'amber' || g.tier === 'half_year' || effCost >= 5000) pillTone = 'pill-gold';
+          else if (tagCls === 'blue' || g.tier === 'monthly' || effCost >= 2000) pillTone = 'pill-blue';
+          const stockPill = g.stock !== undefined
+            ? `<span class="royal-good-pill pill-gold">余 ${g.stock} 件</span>`
+            : '';
+          rarityPill = `<span class="royal-good-pills"><span class="royal-good-pill ${pillTone}">🎁 ${esc(rawBadge)}</span>${stockPill}</span>`;
         }
 
         let btnHtml = '';
@@ -17927,7 +18087,7 @@
           btnHtml = `
             <button type="button"
                     class="econ-btn-redeem"
-                    style="background:linear-gradient(135deg,#FDE68A 0%,#F59E0B 100%);color:#1E1B18;border:2px solid #1E1B18;font-weight:900;box-shadow:0 2px 0 #1E1B18"
+                    style="background:#FEF3C7;color:#78350F;border:2px solid #D97706;font-weight:900;box-shadow:0 2px 0 #92400E"
                     data-econ-action="store-redeem"
                     data-good-id="${esc(g.id)}">
               👑 立即兑换
@@ -17953,10 +18113,10 @@
                 ${rarityPill}
               </div>
               <div style="font-size:14px;font-weight:900;color:#0F172A;line-height:1.35">${esc(fullGoodName)}</div>
-              <div style="font-size:11.5px;color:#475569;margin-top:5px;line-height:1.45">${esc(g.desc || '线下凭 OASIS 唯一匿名兑换码找行政/BP 领奖，全程不问姓名工号')}</div>
+              <div style="font-size:11.5px;color:#334155;margin-top:5px;line-height:1.45">${esc(g.desc || '线下凭 OASIS 唯一匿名兑换码找行政/BP 领奖，全程不问姓名工号')}</div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1.5px dashed rgba(15,23,42,0.14)">
-              <span style="font-size:15px;font-weight:900;color:#B45309">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1.5px dashed rgba(15,23,42,0.16)">
+              <span style="font-size:15px;font-weight:900;color:#92400E">
                 ✨ ${isOutfitOwned ? '已典藏' : formatPointsNum(effCost)}
               </span>
               ${btnHtml}
@@ -18074,8 +18234,8 @@
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span style="font-size:24px">👑</span>
-              <span style="font-size:19px;font-weight:900;color:#FEF08A;letter-spacing:0.03em">皇室星辉兑奖圣殿 · Royal Starlight Treasury</span>
-              <span style="font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(212,175,55,0.22);border:1px solid #FACC15;color:#FDE68A">尊享典藏大厅</span>
+              <span style="font-size:19px;font-weight:900;color:#FFFBEB;letter-spacing:0.03em">皇室星辉兑奖圣殿 · Royal Starlight Treasury</span>
+              <span style="font-size:11px;font-weight:800;padding:2.5px 9px;border-radius:999px;background:#FEF3C7;border:1.5px solid #D97706;color:#78350F">尊享典藏大厅</span>
             </div>
             <div style="font-size:12px;color:#CBD5E1;margin-top:3px">星光可直兑现实实物大奖（唯一匿名码领奖）、📜 100% 保底 SR/SSR 传说宠物自制券与 👑 5★ 全图特效神装</div>
           </div>
@@ -20196,7 +20356,7 @@
         speaker: '👑 南门·皇家星光珍宝殿（品牌周边管家·林叔）',
         portrait: 'sprites/portrait_barista.webp',
         lines: [
-          `「欢迎光临珍宝殿！日常茶饮小物 🌱 1阶即可秒兑（今日补贴款【${feat.icon} ${feat.name}】立减 30✨ 仅 ✨${feat.finalCost}）；精选周边与 ${pLabel}（🌟 需 2阶·巧匠）、${aLabel}（👑 需 3阶·宗师）统一发放一次性匿名兑换码（ANON-GPD-XXXX），去行政前台或周边台免实名直接领奖！」`,
+          `「欢迎光临珍宝殿！日常茶饮小物 🌱 1阶即可秒兑（今日补贴款【${feat.icon} ${feat.name}】立减 30✨ 仅 ✨${feat.finalCost}）；精选周边与 ${pLabel}（🌟 需 2阶·巧匠）、${aLabel}（👑 需 3阶·宗师）统一发放一次性匿名兑换码（ANON-GBU-XXXX），去行政前台或周边台免实名直接领奖！」`,
         ],
         mountCallback(panelEl) {
           renderStorePanel(panelEl, { tab: 'goods' });

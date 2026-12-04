@@ -506,7 +506,7 @@
     const t0 = normalizeTrack({
       ...CURATED_LIBRARY[0],
       id: 'seed_qingtian',
-      requester: '绿洲小绿DJ',
+      requester: '绿洲小度DJ',
       requesterDept: '星穹大厅',
       note: '早安绿洲！欢迎全员在右侧点歌台排队点歌，点赞多的歌曲自动插队播放哦 ✨',
       votes: 3,

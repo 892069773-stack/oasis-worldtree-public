@@ -793,32 +793,102 @@
     return null;
   }
 
+  function tryApplySafeSeek(deck) {
+    if (!deck || !deck.el || deck.seekFailed) return false;
+    const reqSec = Number(deck.pendingSeekOffsetSec);
+    if (!Number.isFinite(reqSec) || reqSec <= 0) {
+      deck.pendingSeekOffsetSec = 0;
+      return false;
+    }
+    const dur = Number(deck.el.duration);
+    if (!Number.isFinite(dur) || dur <= 1.5) return false;
+    const targetT = reqSec % dur;
+    deck.pendingSeekOffsetSec = 0;
+    // Skip tiny seeks near start or end to avoid unnecessary range requests on static CDNs
+    if (targetT < 1.5 || targetT > dur - 2.0) return false;
+    try {
+      const sk = deck.el.seekable;
+      if (!sk || sk.length === 0) return false;
+      const skEnd = Number(sk.end(sk.length - 1));
+      if (!Number.isFinite(skEnd) || skEnd < targetT + 0.5) return false;
+      // Only seek when audio already has playable frames (`readyState >= 3`) or buffered range covers it;
+      // otherwise let it play seamlessly from 0s instead of stalling on slow/non-Range CDN responses.
+      const buf = deck.el.buffered;
+      let bufCovers = false;
+      if (buf && buf.length > 0) {
+        for (let bi = 0; bi < buf.length; bi++) {
+          if (buf.start(bi) <= targetT && buf.end(bi) >= targetT + 0.5) {
+            bufCovers = true;
+            break;
+          }
+        }
+      }
+      if (!bufCovers && deck.el.readyState < 3) return false;
+      if (Math.abs((Number(deck.el.currentTime) || 0) - targetT) > 2.5) {
+        deck.el.currentTime = targetT;
+      }
+      return true;
+    } catch (_) {
+      deck.seekFailed = true;
+      return false;
+    }
+  }
+
   function attachDeckSeekListener(deck) {
     if (!deck || !deck.el || deck._seekBound || typeof deck.el.addEventListener !== 'function') return;
     deck._seekBound = true;
     deck.el.addEventListener('loadedmetadata', () => {
       deck.errorRetries = 0;
-      if (Number.isFinite(deck.pendingSeekOffsetSec) && deck.pendingSeekOffsetSec > 0) {
-        const dur = Number(deck.el.duration);
-        if (Number.isFinite(dur) && dur > 1.5) {
-          try {
-            deck.el.currentTime = deck.pendingSeekOffsetSec % dur;
-          } catch (_) {}
-        }
-        deck.pendingSeekOffsetSec = 0;
+      if (deck.el.readyState >= 3) {
+        tryApplySafeSeek(deck);
       }
+    });
+    deck.el.addEventListener('canplay', () => {
+      deck.errorRetries = 0;
+      deck.stalledSinceMs = 0;
+      tryApplySafeSeek(deck);
+      if (decks && decks[activeIdx] === deck && shouldPlayNow() && deck.el.paused) {
+        safePlayDeck(deck);
+      }
+    });
+    deck.el.addEventListener('playing', () => {
+      deck.playPending = false;
+      deck.errorRetries = 0;
+      deck.stalledSinceMs = 0;
+      deck.stallRecoveries = 0;
+      deck.lastProgressMs = Date.now();
+      deck.lastObservedTime = Number(deck.el.currentTime) || 0;
+    });
+    deck.el.addEventListener('stalled', () => {
+      if (!deck.stalledSinceMs) deck.stalledSinceMs = Date.now();
+    });
+    deck.el.addEventListener('waiting', () => {
+      if (!deck.stalledSinceMs) deck.stalledSinceMs = Date.now();
     });
     deck.el.addEventListener('error', () => {
       deck.playPending = false;
       if (!deck.src || !decks || decks[activeIdx] !== deck || !shouldPlayNow()) return;
       const retries = Number(deck.errorRetries || 0);
-      if (retries >= 3) return;
+      if (retries >= 3) {
+        // If a remote/shared broadcast track fails repeatedly in courtyard, fall back cleanly to default courtyard BGM
+        if (isCourtyardMapNow()) {
+          const defKey = resolveTrackKey('courtyard', getCurrentWingNow());
+          const defTrack = TRACKS[defKey] || TRACKS['courtyard:cn'];
+          if (defTrack && deck.src !== defTrack.src) {
+            currentTrackKey = defKey;
+            cueTrackSrc(defTrack.src, false, 0);
+          }
+        }
+        return;
+      }
       deck.errorRetries = retries + 1;
       const retrySrc = deck.src;
       const delayMs = 350 * deck.errorRetries;
       if (typeof global.setTimeout === 'function') {
         global.setTimeout(() => {
           if (!decks || decks[activeIdx] !== deck || deck.src !== retrySrc || !shouldPlayNow()) return;
+          deck.pendingSeekOffsetSec = 0;
+          deck.seekFailed = true;
           try {
             deck.el.src = retrySrc;
             if (typeof deck.el.load === 'function') deck.el.load();
@@ -844,8 +914,8 @@
     const el1 = createAudioElement(1);
     if (!el0 || !el1) return false;
     decks = [
-      { el: el0, src: '', fade: 0, playPending: false, playSeq: 0, errorRetries: 0, pendingSeekOffsetSec: 0 },
-      { el: el1, src: '', fade: 0, playPending: false, playSeq: 0, errorRetries: 0, pendingSeekOffsetSec: 0 },
+      { el: el0, src: '', fade: 0, playPending: false, playStartedAtMs: 0, playSeq: 0, errorRetries: 0, pendingSeekOffsetSec: 0, seekFailed: false, stalledSinceMs: 0, stallRecoveries: 0, lastProgressMs: 0, lastObservedTime: 0 },
+      { el: el1, src: '', fade: 0, playPending: false, playStartedAtMs: 0, playSeq: 0, errorRetries: 0, pendingSeekOffsetSec: 0, seekFailed: false, stalledSinceMs: 0, stallRecoveries: 0, lastProgressMs: 0, lastObservedTime: 0 },
     ];
     decks.forEach(attachDeckSeekListener);
     if (typeof global.setInterval === 'function' && !envelopeTimer) {
@@ -972,18 +1042,27 @@
 
   function safePlayDeck(deck) {
     if (!deck || !deck.el || !deck.src) return;
+    const now = Date.now();
+    // Self-heal stuck `playPending` promises (> 2.8s) so a cancelled/slow CDN load never freezes BGM
+    if (deck.playPending && deck.playStartedAtMs > 0 && now - deck.playStartedAtMs > 2800) {
+      deck.playPending = false;
+    }
     if (!deck.el.paused || deck.playPending) return;
     if (deck.el.error && Number(deck.errorRetries || 0) >= 3) return;
     const seq = (deck.playSeq = Number(deck.playSeq || 0) + 1);
     try {
       if (deck.el.preload === 'none') deck.el.preload = 'auto';
       deck.playPending = true;
+      deck.playStartedAtMs = now;
       const p = deck.el.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
           if (deck.playSeq === seq) {
             deck.playPending = false;
             deck.errorRetries = 0;
+            deck.stalledSinceMs = 0;
+            deck.lastProgressMs = Date.now();
+            deck.lastObservedTime = Number(deck.el.currentTime) || 0;
             everUnlocked = true;
           }
         }).catch(err => {
@@ -998,6 +1077,7 @@
         });
       } else {
         deck.playPending = false;
+        deck.lastProgressMs = now;
         everUnlocked = true;
       }
     } catch (_) {
@@ -1088,20 +1168,69 @@
     updateDuckGainState();
     if (!decks) return;
     const dt = TICK_MS / 1000;
+    const now = Date.now();
     const playingAllowed = shouldPlayNow();
 
     for (let i = 0; i < 2; i++) {
       const deck = decks[i];
       const isActive = i === activeIdx && playingAllowed && Boolean(deck.src);
       if (isActive) {
-        if (deck.el.paused) safePlayDeck(deck);
+        if (deck.el.paused) {
+          safePlayDeck(deck);
+        } else {
+          // Stall / frozen-playback watchdog: if active deck stops advancing > 3.2s (e.g. slow CDN range seek on courtyard switch),
+          // recover seamlessly from t=0 or fall back to crisp local courtyard default BGM.
+          const curT = Number(deck.el.currentTime) || 0;
+          if (Math.abs(curT - (Number(deck.lastObservedTime) || 0)) > 0.015) {
+            deck.lastObservedTime = curT;
+            deck.lastProgressMs = now;
+            deck.stalledSinceMs = 0;
+          } else {
+            if (!deck.lastProgressMs) deck.lastProgressMs = now;
+            const stalledDurMs = deck.stalledSinceMs > 0 ? (now - deck.stalledSinceMs) : (now - deck.lastProgressMs);
+            if (stalledDurMs > 3400 && (deck.el.readyState == null || deck.el.readyState < 3 || deck.stalledSinceMs > 0)) {
+              const recCount = Number(deck.stallRecoveries || 0);
+              if (recCount < 2) {
+                deck.stallRecoveries = recCount + 1;
+                deck.stalledSinceMs = 0;
+                deck.lastProgressMs = now;
+                deck.pendingSeekOffsetSec = 0;
+                deck.seekFailed = true;
+                deck.playPending = false;
+                try {
+                  deck.el.pause();
+                  deck.el.currentTime = 0;
+                  if (recCount === 1) {
+                    const reloadSrc = deck.src;
+                    deck.el.src = reloadSrc;
+                    if (typeof deck.el.load === 'function') deck.el.load();
+                  }
+                } catch (_) {}
+                safePlayDeck(deck);
+              } else if (isCourtyardMapNow()) {
+                const defKey = resolveTrackKey('courtyard', getCurrentWingNow());
+                const defTrack = TRACKS[defKey] || TRACKS['courtyard:cn'];
+                if (defTrack && deck.src !== defTrack.src) {
+                  deck.stallRecoveries = 0;
+                  currentTrackKey = defKey;
+                  cueTrackSrc(defTrack.src, false, 0);
+                } else {
+                  deck.lastProgressMs = now;
+                  deck.stalledSinceMs = 0;
+                }
+              } else {
+                deck.lastProgressMs = now;
+                deck.stalledSinceMs = 0;
+              }
+            }
+          }
+        }
         deck.fade = Math.min(1, deck.fade + dt / CROSSFADE_SEC);
       } else {
         const fadeOutDur = playingAllowed ? CROSSFADE_SEC : 0.18;
         deck.fade = Math.max(0, deck.fade - dt / fadeOutDur);
         if (!playingAllowed || deck.fade <= 0.001) {
-          if (!playingAllowed) deck.fade = 0;
-          else deck.fade = 0;
+          deck.fade = 0;
           safePauseDeck(deck);
         }
       }
@@ -1123,62 +1252,79 @@
     const curDeck = decks[activeIdx];
 
     if (curDeck.src === nextSrc) {
-      if (seekSec > 0 && curDeck.el) {
-        const dur = Number(curDeck.el.duration);
-        if (Number.isFinite(dur) && dur > 1.5) {
-          const targetT = seekSec % dur;
-          if (Math.abs((Number(curDeck.el.currentTime) || 0) - targetT) > 2.2) {
-            try { curDeck.el.currentTime = targetT; } catch (_) {}
-          }
-        } else {
-          curDeck.pendingSeekOffsetSec = seekSec;
-        }
+      if (seekSec > 0 && curDeck.el && !curDeck.seekFailed) {
+        curDeck.pendingSeekOffsetSec = seekSec;
+        tryApplySafeSeek(curDeck);
       }
       if (shouldPlayNow()) safePlayDeck(curDeck);
       return;
     }
 
-    const nextIdx = curDeck.src && crossfade ? 1 - activeIdx : activeIdx;
+    // If current active deck has barely started fading in (rapid double-switch, e.g. Studio -> Courtyard -> Jukebox sync),
+    // reuse current deck directly instead of ping-ponging back to the fading-out deck!
+    const prevStillStarting = Boolean(curDeck.src && (curDeck.fade < 0.25 || curDeck.el.paused));
+    const nextIdx = (curDeck.src && crossfade && !prevStillStarting) ? 1 - activeIdx : activeIdx;
     activeIdx = nextIdx;
     const inDeck = decks[activeIdx];
     inDeck.pendingSeekOffsetSec = seekSec;
+    inDeck.seekFailed = false;
+    inDeck.stalledSinceMs = 0;
+    inDeck.stallRecoveries = 0;
+    inDeck.lastProgressMs = Date.now();
+    inDeck.lastObservedTime = 0;
     inDeck.playSeq = Number(inDeck.playSeq || 0) + 1;
     inDeck.playPending = false;
+    inDeck.playStartedAtMs = 0;
     inDeck.errorRetries = 0;
 
     if (inDeck.src !== nextSrc) {
       safePauseDeck(inDeck);
       inDeck.src = nextSrc;
+      inDeck.fade = 0.08;
       try {
+        inDeck.el.volume = 0;
         inDeck.el.preload = 'auto';
         inDeck.el.src = nextSrc;
         if (typeof inDeck.el.load === 'function') inDeck.el.load();
       } catch (_) {}
     } else {
+      inDeck.fade = Math.max(0.08, inDeck.fade || 0);
       try {
+        inDeck.el.volume = 0;
         const dur = Number(inDeck.el.duration);
-        inDeck.el.currentTime = (seekSec > 0 && Number.isFinite(dur) && dur > 1.5) ? (seekSec % dur) : 0;
-        inDeck.pendingSeekOffsetSec = 0;
+        if (seekSec > 0 && Number.isFinite(dur) && dur > 1.5 && inDeck.el.readyState >= 3) {
+          tryApplySafeSeek(inDeck);
+        } else {
+          inDeck.el.currentTime = 0;
+          inDeck.pendingSeekOffsetSec = 0;
+        }
       } catch (_) {}
     }
-
-    inDeck.fade = Math.max(0.08, inDeck.fade || 0);
-    try { inDeck.el.volume = 0; } catch (_) {}
 
     if (shouldPlayNow()) {
       safePlayDeck(inDeck);
     }
   }
 
+  let pendingSceneMapId = '';
+  let pendingSceneWingId = '';
+  let pendingSceneUntilMs = 0;
+
   function isCourtyardMapNow() {
     const st = global.DioramaState && global.DioramaState.state;
-    const m = String((st && st.currentMap) || lastAutoMapId || '').trim().toLowerCase();
+    const activeTargetMap = (pendingSceneMapId && Date.now() < pendingSceneUntilMs)
+      ? pendingSceneMapId
+      : ((st && st.currentMap) || lastAutoMapId || '');
+    const m = String(activeTargetMap).trim().toLowerCase();
     return m === 'courtyard';
   }
 
   function getCurrentWingNow() {
     const st = global.DioramaState && global.DioramaState.state;
-    return normalizeWing((st && st.countryWing) || lastAutoWingId || jukeboxWingContext || 'cn');
+    const activeTargetWing = (pendingSceneWingId && Date.now() < pendingSceneUntilMs)
+      ? pendingSceneWingId
+      : ((st && st.countryWing) || lastAutoWingId || jukeboxWingContext || 'cn');
+    return normalizeWing(activeTargetWing);
   }
 
   function hasActiveSharedBroadcastForCurrentCourtyard() {
@@ -1383,6 +1529,9 @@
     const prevWing = lastAutoWingId;
     lastAutoMapId = String(mapId || 'studio').trim().toLowerCase();
     lastAutoWingId = normalizeWing(wingId || 'cn');
+    pendingSceneMapId = lastAutoMapId;
+    pendingSceneWingId = lastAutoWingId;
+    pendingSceneUntilMs = Date.now() + 900;
 
     if (isDocumentHidden()) {
       hiddenResumeArmed = Boolean((unlocked || everUnlocked) && !isGlobalBgmMuted());
@@ -2117,8 +2266,9 @@
     }
 
     const st = global.DioramaState && global.DioramaState.state;
-    const mapNow = String((st && st.currentMap) || lastAutoMapId || 'courtyard').toLowerCase();
-    const wingNow = normalizeWing((st && st.countryWing) || lastAutoWingId || clean.wing);
+    const usePending = Boolean(pendingSceneMapId && Date.now() < pendingSceneUntilMs);
+    const mapNow = String(usePending ? pendingSceneMapId : ((st && st.currentMap) || lastAutoMapId || 'courtyard')).toLowerCase();
+    const wingNow = normalizeWing(usePending ? pendingSceneWingId : ((st && st.countryWing) || lastAutoWingId || clean.wing));
     if (mapNow !== 'courtyard' || wingNow !== clean.wing) {
       return false;
     }

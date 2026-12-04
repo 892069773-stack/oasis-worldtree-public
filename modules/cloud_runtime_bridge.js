@@ -1,14 +1,14 @@
 /* ============================================================================
- * 《绿洲工区 · 世界树 v32.1 MVP》 Cloud Runtime Bridge
+ * 《绿洲工区 · 世界树 v32.1 MVP》 Popo Cloud Runtime Bridge
  * File: modules/cloud_runtime_bridge.js
  *
  * When running locally (`!window.OasisCloudSDK`), this module is a complete no-op so
  * `oasis_sync_server.py` runs natively without any interference.
  *
- * When deployed on Oasis Studio intranet cloud_sync (`window.OasisCloudSDK` present):
+ * When deployed on Baidu intranet Popo (`window.OasisCloudSDK` present):
  *   1. Authenticates visitor via `OasisCloudSDK.user.info()` + zero-PII salted SHA-256
- *      lookup in `org_member_map` (Global Product Division-only access gate + auto O-3 & Manager binding).
- *   2. Persists all shared grayscale data in Cloud Runtime (`OasisCloudSDK.data`):
+ *      lookup in `org_member_map` (GBU-only access gate + auto O-3 & Manager binding).
+ *   2. Persists all shared grayscale data in Popo Runtime (`OasisCloudSDK.data`):
  *      - World Tree anonymous voices (`tree_voice`) & +1 resonance & replies (`admin_reply`)
  *      - HRBP Private Echo Box (`bp_whisper`)
  *      - Anonymous daily mood check-ins (`mood_checkin`)
@@ -41,8 +41,8 @@
   };
 
   // Salted SHA-256 (32-hex) for person-based HRBP admin auto-isolation (Zero plaintext PII!)
-  const ADMIN_DEMO_ISOLATED_HASH_32 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
-  const UGC_GUARDRAIL_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻(?![花辣将仁子薯团球饼糕油雀袋布绳])|海洛因|傻逼|煞笔|傻叉|傻[xXbB](?![a-zA-Z])|sb领导|他妈的|你妈的|去你妈的|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|卧槽|去死|草泥马|滚蛋|(?<!固体|回收|厨余|医疗|工业|电子)废物|垃圾公司|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班)/i;
+  const HRBP_ISOLATED_HASH_32 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+  const UGC_GUARDRAIL_RE = /(薪酬|薪资|工资条|年终奖明细|年终奖系数|薪资明细|底薪|月薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{12,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|uuap[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,}|色情|裸聊|约炮|黄片|黄赌毒|赌博|网赌|百家乐|冰毒|大麻(?![花辣将仁子薯团球饼糕油雀袋布绳])|海洛因|傻逼|煞笔|傻叉|傻[xXbB](?![a-zA-Z])|sb领导|他妈的|你妈的|去你妈的|(?<![妈姑姨舅大干奶老爸外])妈的(?![好菜饭猫狗花笑爱家手味话事歌照礼信])|卧槽|去死|草泥马|滚蛋|(?<!固体|回收|厨余|医疗|工业|电子)废物|垃圾公司|不想上班|不想工作|(?:老子|这活|辞职|撂挑子)不干了|摆烂等裁|混吃等死|破班)/i;
   const localCourtyardJukeboxByWing = Object.create(null);
   const COURTYARD_JUKEBOX_TTL_MS = 2 * 3600 * 1000;
 
@@ -95,11 +95,11 @@
     return parts.length > 0 ? parts[0] : '';
   }
 
-  function hasCloudSdk() {
+  function hasPopoSdk() {
     return Boolean(global.OasisCloudSDK && global.OasisCloudSDK.data && global.OasisCloudSDK.user);
   }
 
-  if (!hasCloudSdk()) {
+  if (!hasPopoSdk()) {
     global.OasisCloudBridge = { active: false, mode: 'local_server' };
     return;
   }
@@ -121,7 +121,7 @@
     });
   }
 
-  // Active SSE emulation bridge for `/api/oasis/events` on cloud_sync (pushes sub-second `peer_walk` ticks!)
+  // Active SSE emulation bridge for `/api/oasis/events` on Popo (pushes sub-second `peer_walk` ticks!)
   global.EventSource = function PatchedEventSource(url, config) {
     if (String(url || '').includes('/api/oasis/events')) {
       const listeners = {};
@@ -191,10 +191,81 @@
   let trailingPresenceTimer = null;
   const presenceCache = { fetchedAt: 0, peers: [] };
 
-  const PRESENCE_MOVE_WRITE_MS = 450;   // ~2.2 Hz while actively walking (smooth 60fps interpolation!)
-  const PRESENCE_IDLE_WRITE_MS = 18000; // 18s keep-alive when sitting/standing still
-  const PRESENCE_POLL_VISIBLE_MS = 750; // 0.75s cloud read in foreground tab
+  const PRESENCE_MOVE_WRITE_MS = 260;   // ~3.8 Hz while actively walking (smooth 60fps dead-reckoning interpolation!)
+  const PRESENCE_IDLE_WRITE_MS = 16000; // 16s keep-alive when sitting/standing still
+  const PRESENCE_POLL_VISIBLE_MS = 420; // Fast ~420ms baseline on healthy intranet; auto-throttles on slow RTT
   const PRESENCE_POLL_HIDDEN_MS = 9000; // 9s cloud read when tab is hidden
+  const POP_BOOT_CACHE_KEY = 'oasis_popo_boot_cache_v3';
+  const POP_BOOT_CACHE_TTL_MS = 15 * 60 * 1000;
+  let lastPresenceFetchTookMs = 0;
+  let lastPresenceWriteTookMs = 0;
+
+  function withPopTimeout(promise, ms = 4800, fallbackVal = null) {
+    let tid = null;
+    const timeoutP = new Promise(resolve => {
+      tid = setTimeout(() => resolve(fallbackVal), ms);
+      if (tid && typeof tid.unref === 'function') {
+        try { tid.unref(); } catch (_) {}
+      }
+    });
+    return Promise.race([
+      Promise.resolve(promise).catch(() => fallbackVal),
+      timeoutP,
+    ]).finally(() => {
+      if (tid) clearTimeout(tid);
+    });
+  }
+
+  function encodePresenceOutfitId(body) {
+    if (!body || typeof body !== 'object') return 'outfit_001';
+    const rawObj = (body.outfit && typeof body.outfit === 'object') ? body.outfit : null;
+    if (rawObj && (rawObj.mode === 'custom' || (rawObj.headId && rawObj.topId))) {
+      const h = String(rawObj.headId || 'head_none').replace(/\|/g, '').slice(0, 26);
+      const t = String(rawObj.topId || 'top_bear_hoodie').replace(/\|/g, '').slice(0, 26);
+      const a = String(rawObj.accId || 'acc_none').replace(/\|/g, '').slice(0, 26);
+      const d = String(rawObj.dyeId || 'dye_default').replace(/\|/g, '').slice(0, 26);
+      return `mix|${h}|${t}|${a}|${d}`.slice(0, 128);
+    }
+    const rawStr = String(
+      body.outfitId ||
+      (typeof body.outfit === 'string' ? body.outfit : '') ||
+      (rawObj && rawObj.outfitId ? rawObj.outfitId : '') ||
+      'outfit_001'
+    ).trim();
+    if (!rawStr || rawStr === 'casual_hoodie' || rawStr === '[object Object]') return 'outfit_001';
+    return rawStr.slice(0, 128);
+  }
+
+  function decodePresenceOutfit(rawOutfitId, rawOutfitObj) {
+    if (rawOutfitObj && typeof rawOutfitObj === 'object' && (rawOutfitObj.mode === 'custom' || (rawOutfitObj.headId && rawOutfitObj.topId))) {
+      return {
+        outfitId: String(rawOutfitObj.outfitId || 'custom_mix'),
+        outfit: {
+          mode: 'custom',
+          outfitId: String(rawOutfitObj.outfitId || 'custom_mix'),
+          headId: String(rawOutfitObj.headId || 'head_none'),
+          topId: String(rawOutfitObj.topId || 'top_bear_hoodie'),
+          accId: String(rawOutfitObj.accId || 'acc_none'),
+          dyeId: String(rawOutfitObj.dyeId || 'dye_default'),
+        },
+      };
+    }
+    const s = String(rawOutfitId || (typeof rawOutfitObj === 'string' ? rawOutfitObj : '') || 'outfit_001').trim();
+    if (s.startsWith('mix|')) {
+      const parts = s.split('|');
+      const customObj = {
+        mode: 'custom',
+        outfitId: 'custom_mix',
+        headId: parts[1] || 'head_none',
+        topId: parts[2] || 'top_bear_hoodie',
+        accId: parts[3] || 'acc_none',
+        dyeId: parts[4] || 'dye_default',
+      };
+      return { outfitId: 'custom_mix', outfit: customObj };
+    }
+    const cleanId = (!s || s === 'casual_hoodie' || s === '[object Object]') ? 'outfit_001' : s;
+    return { outfitId: cleanId, outfit: cleanId };
+  }
 
   function normalizeCloudPeer(raw) {
     if (!raw || !raw.peerId) return null;
@@ -202,6 +273,7 @@
     const spec = String(raw.avatarSpecies || raw.species || 'otter');
     const nick = String(raw.nickname || raw.alias || '萌宠同事').slice(0, 24);
     const seenMs = Number(raw.lastSeenMs || 0);
+    const decOutfit = decodePresenceOutfit(raw.outfitId, raw.outfit);
     return {
       peerId: String(raw.peerId),
       nickname: nick,
@@ -210,11 +282,14 @@
       mapId: String(raw.mapId || 'studio'),
       countryWing: wing,
       wingId: wing,
+      skillRoleZone: String(raw.skillRoleZone || 'synclub').toLowerCase(),
+      skillGardenMap: String(raw.skillGardenMap || 'cn').toLowerCase(),
       officeZone: String(raw.officeZone || 'zone_1'),
       deskCode: String(raw.deskCode || 'D-01'),
       avatarSpecies: spec,
       species: spec,
-      outfitId: String(raw.outfitId || raw.outfit || 'casual_hoodie'),
+      outfitId: decOutfit.outfitId,
+      outfit: decOutfit.outfit,
       role: String(raw.role || 'ProdBuilder'),
       x: Number(raw.x ?? 0.5),
       y: Number(raw.y ?? 0.5),
@@ -237,7 +312,21 @@
       return presenceCache.peers;
     }
     presenceCache.fetchedAt = nowMs;
-    const rows = await findActive('presence_peer', null, [{ expression: 'updated_at DESC' }], 60);
+    const t0 = Date.now();
+    const rows = await withPopTimeout(
+      findActive('presence_peer', null, [{ expression: 'updated_at DESC' }], 36),
+      4200,
+      []
+    );
+    lastPresenceFetchTookMs = Math.max(0, Date.now() - t0);
+    global.__OASIS_SYNC_TELEMETRY__ = {
+      transport: 'popo_baas_http_polling_plus_60fps_dead_reckoning',
+      writeIntervalMs: PRESENCE_MOVE_WRITE_MS,
+      pollBaselineMs: PRESENCE_POLL_VISIBLE_MS,
+      lastPollRttMs: lastPresenceFetchTookMs,
+      lastWriteRttMs: lastPresenceWriteTookMs,
+      updatedAtMs: Date.now(),
+    };
     const active = [];
     for (let i = 0; i < rows.length; i++) {
       const norm = normalizeCloudPeer(rows[i] && rows[i].data);
@@ -256,18 +345,91 @@
     return active;
   }
 
+  let lastSocialInboxPollMs = 0;
+  const dispatchedSocialEventIds = new Set();
+
+  function safePeerKey(raw) {
+    return String(raw || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  }
+
+  async function appendCloudInboxEvent(targetPeerId, evObj) {
+    const tKey = safePeerKey(targetPeerId);
+    if (!tKey || !evObj) return null;
+    const cfgKey = 'coop_inbox_' + tKey;
+    const cur = await getConfig(cfgKey, [], true);
+    const list = Array.isArray(cur) ? cur.slice(-39) : [];
+    const seqId = Math.max(Date.now(), list.reduce((mx, x) => Math.max(mx, Number(x && x.seqId) || 0), 0) + 1);
+    const fullEv = Object.assign({}, evObj, {
+      seqId,
+      id: evObj.id || evObj.requestId || ('ev_' + seqId.toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+      createdAt: Number(evObj.createdAt) || (Date.now() * 0.001),
+    });
+    if (fullEv.type === 'friend_request') {
+      const dupIdx = list.findIndex(x => x && x.type === 'friend_request' && String(x.fromPeerId || x.fromPeer) === String(fullEv.fromPeerId || fullEv.fromPeer));
+      if (dupIdx >= 0) list.splice(dupIdx, 1);
+    }
+    list.push(fullEv);
+    await saveConfig(cfgKey, list.slice(-40));
+    return fullEv;
+  }
+
+  async function upsertCloudFriend(ownerPeerId, friendInfo) {
+    const oKey = safePeerKey(ownerPeerId);
+    const fKey = safePeerKey(friendInfo && friendInfo.peerId);
+    if (!oKey || !fKey || oKey === fKey) return [];
+    const cfgKey = 'coop_friends_' + oKey;
+    const cur = await getConfig(cfgKey, [], true);
+    const list = Array.isArray(cur) ? cur.filter(x => x && safePeerKey(x.peerId) !== fKey) : [];
+    list.unshift({
+      peerId: fKey,
+      anonName: String(friendInfo.anonName || friendInfo.name || '绿洲同事').slice(0, 28),
+      role: String(friendInfo.role || 'ProdBuilder').slice(0, 24),
+      addedAt: Math.floor(Date.now() / 1000),
+    });
+    const trimmed = list.slice(0, 80);
+    await saveConfig(cfgKey, trimmed);
+    return trimmed;
+  }
+
+  async function pumpMySocialInbox() {
+    const me = safePeerKey(myLocalPeerId || (global.localStorage && global.localStorage.getItem('OASIS_LIVE_PEER_ID_V1')));
+    if (!me || accessDenied) return;
+    const nowMs = Date.now();
+    if (nowMs - lastSocialInboxPollMs < 1600) return;
+    lastSocialInboxPollMs = nowMs;
+    try {
+      const inbox = await getConfig('coop_inbox_' + me, [], true);
+      if (!Array.isArray(inbox) || !inbox.length) return;
+      for (let i = 0; i < inbox.length; i++) {
+        const ev = inbox[i];
+        if (!ev || ev._handled) continue;
+        const evKey = String(ev.id || ev.requestId || ev.seqId || '');
+        if (!evKey || dispatchedSocialEventIds.has(evKey)) continue;
+        dispatchedSocialEventIds.add(evKey);
+        if (dispatchedSocialEventIds.size > 400) dispatchedSocialEventIds.clear();
+        dispatchSyntheticSse('social_event', ev);
+      }
+    } catch (_) {}
+  }
+
   function ensurePresenceSsePump() {
     if (ssePumpTimer || typeof setTimeout !== 'function') return;
     const tick = async () => {
       ssePumpTimer = null;
       if (activeSseStubs.size === 0 || accessDenied) return;
       const isHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
-      const nextDelay = isHidden ? PRESENCE_POLL_HIDDEN_MS : PRESENCE_POLL_VISIBLE_MS;
+      const adaptiveVisibleMs = lastPresenceFetchTookMs >= 260
+        ? Math.min(3600, Math.max(1200, Math.round(lastPresenceFetchTookMs * 2.0)))
+        : PRESENCE_POLL_VISIBLE_MS;
+      const nextDelay = isHidden ? PRESENCE_POLL_HIDDEN_MS : adaptiveVisibleMs;
       if (!ssePumpInFlight && bootPromise) {
         ssePumpInFlight = true;
         try {
           await bootPromise;
-          if (!accessDenied) await refreshPresenceCache(true);
+          if (!accessDenied) {
+            await refreshPresenceCache(true);
+            await pumpMySocialInbox();
+          }
         } catch (_) {
         } finally {
           ssePumpInFlight = false;
@@ -330,14 +492,15 @@
     }
   }
 
-  async function getConfig(key, defaultVal) {
-    if (configCache[key]) return configCache[key].value;
+  async function getConfig(key, defaultVal, forceFresh = false) {
+    if (!forceFresh && configCache[key]) return configCache[key].value;
     const rows = await findActive('admin_config', `$.configKey == "${key}"`, undefined, 5);
     if (rows.length > 0) {
       const val = safeJsonParse(rows[0].data?.valueJson, defaultVal);
       configCache[key] = { recordId: rows[0].id, value: val };
       return val;
     }
+    if (forceFresh && configCache[key]) return configCache[key].value;
     return defaultVal;
   }
 
@@ -386,21 +549,21 @@
     };
   }
 
-  function showOrgAccessGate(userName) {
-    if (typeof document === 'undefined' || document.getElementById('oasis-org-access-gate')) return;
+  function showGbuAccessGate(userName) {
+    if (typeof document === 'undefined' || document.getElementById('oasis-gbu-access-gate')) return;
     const mount = () => {
-      if (document.getElementById('oasis-org-access-gate')) return;
+      if (document.getElementById('oasis-gbu-access-gate')) return;
       const div = document.createElement('div');
-      div.id = 'oasis-org-access-gate';
+      div.id = 'oasis-gbu-access-gate';
       div.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0f1c36;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;';
       div.innerHTML = `
         <div style="max-width:460px;width:100%;background:#1e293b;border:2px solid #34d399;border-radius:18px;padding:28px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45)">
           <div style="font-size:40px;margin-bottom:10px">🌿🔒</div>
-          <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;color:#fef08a">仅面向全球产品研发中心（Global Product Division）灰度开放</h2>
+          <h2 style="margin:0 0 10px;font-size:20px;font-weight:800;color:#fef08a">仅面向国际化事业部（GBU）灰度开放</h2>
           <p style="margin:0 0 12px;font-size:13.5px;line-height:1.65;color:#cbd5e1">
-            当前版本为全球产品研发中心内部保密灰度测试，仅对组织名单内的国际化同学开放访问。<br/>
-            <span style="opacity:.85">This grayscale pilot is restricted to Global Product Division members only.</span><br/>
-            <span style="opacity:.85">本パイロット版はグローバル製品開発部門メンバー限定です。</span>
+            当前版本为国际化事业部内部保密灰度测试，仅对组织名单内的国际化同学开放访问。<br/>
+            <span style="opacity:.85">This grayscale pilot is restricted to Global Business Unit (GBU) members only.</span><br/>
+            <span style="opacity:.85">本パイロット版はグローバル事業部（GBU）メンバー限定です。</span>
           </p>
           <div style="font-size:12px;color:#94a3b8;padding:8px 12px;border-radius:10px;background:#0f172a">
             当前账号：${String(userName || '未知').replace(/[<>&"]/g, '')} · 如需开通体验权限，请联系国际化组织 HRBP
@@ -413,32 +576,81 @@
     else document.addEventListener('DOMContentLoaded', mount, { once: true });
   }
 
+  function readSessionBootCache() {
+    try {
+      if (!global.location || !global.sessionStorage) return null;
+      const raw = global.sessionStorage.getItem(POP_BOOT_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      if ((Date.now() - Number(parsed.savedAt || 0)) > POP_BOOT_CACHE_TTL_MS) return null;
+      if (!Array.isArray(parsed.orgDepts) || parsed.orgDepts.length === 0) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeSessionBootCache() {
+    try {
+      if (!global.location || !global.sessionStorage || accessDenied) return;
+      if (!Array.isArray(orgDepts) || orgDepts.length === 0 || !myResolvedOrg.matched) return;
+      global.sessionStorage.setItem(POP_BOOT_CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        myUserHash,
+        isAdminRole,
+        isHrbpUser,
+        orgDepts,
+        orgManagers,
+        myResolvedOrg,
+      }));
+    } catch (_) {}
+  }
+
   async function ensureBoot() {
     if (bootPromise) return bootPromise;
+    const cachedBoot = readSessionBootCache();
+    if (cachedBoot) {
+      myUserHash = cachedBoot.myUserHash || '';
+      isAdminRole = Boolean(cachedBoot.isAdminRole);
+      isHrbpUser = Boolean(cachedBoot.isHrbpUser);
+      if (isHrbpUser) global.__OASIS_IS_HRBP_ADMIN__ = true;
+      orgDepts = cachedBoot.orgDepts;
+      orgManagers = cachedBoot.orgManagers || [];
+      myResolvedOrg = Object.assign(myResolvedOrg, cachedBoot.myResolvedOrg || {});
+      bootPromise = Promise.resolve(true);
+      return bootPromise;
+    }
+
     bootPromise = (async () => {
       if (typeof global.OasisCloudSDK.ready === 'function') {
-        try { await global.OasisCloudSDK.ready(); } catch (_) {}
+        await withPopTimeout(global.OasisCloudSDK.ready(), 3800, null);
       }
-      currentUser = await global.OasisCloudSDK.user.info();
+      currentUser = await withPopTimeout(global.OasisCloudSDK.user.info(), 4500, null);
+      if (!currentUser) {
+        // Transient ApiGo / Runtime timeout: do NOT poison bootPromise or block UI!
+        bootPromise = null;
+        return false;
+      }
       const perms = Array.isArray(currentUser?.permissions) ? currentUser.permissions : [];
       const uLower = String(currentUser?.userName || '').trim().toLowerCase();
       isAdminRole = perms.includes('admin');
 
       const [deptRows, mgrRows, saltCfg] = await Promise.all([
-        findActive('org_dept', null, [{ expression: 'created_at ASC' }], 30),
-        findActive('org_manager', null, [{ expression: 'created_at ASC' }], 30),
-        getConfig('hash_salt', { salt: '' }),
+        withPopTimeout(findActive('org_dept', null, [{ expression: 'created_at ASC' }], 30), 4800, []),
+        withPopTimeout(findActive('org_manager', null, [{ expression: 'created_at ASC' }], 30), 4800, []),
+        withPopTimeout(getConfig('hash_salt', { salt: '' }), 4800, { salt: '' }),
       ]);
 
       hashSalt = String((saltCfg && saltCfg.salt) || '');
       if (currentUser?.userHash && /^[0-9a-f]{32}$/i.test(String(currentUser.userHash))) {
         myUserHash = String(currentUser.userHash).toLowerCase();
-      } else if (/^[0-9a-f]{32}$/i.test(uLower) && uLower === ADMIN_DEMO_ISOLATED_HASH_32) {
+      } else if (/^[0-9a-f]{32}$/i.test(uLower) && uLower === HRBP_ISOLATED_HASH_32) {
         myUserHash = uLower;
       } else if (uLower && hashSalt) {
         myUserHash = (await sha256Hex(`${hashSalt}:${uLower}`)).slice(0, 32);
       }
-      isHrbpUser = Boolean(myUserHash && myUserHash === ADMIN_DEMO_ISOLATED_HASH_32);
+      isHrbpUser = Boolean(myUserHash && myUserHash === HRBP_ISOLATED_HASH_32);
       if (isHrbpUser) {
         isAdminRole = true;
         global.__OASIS_IS_HRBP_ADMIN__ = true;
@@ -465,7 +677,7 @@
           leadI18n: { zh: '部门负责人', en: 'Dept Lead', ja: '部門責任者' },
         }));
 
-      // Only query admin-only manager directory when visitor has `admin` cloud_sync role
+      // Only query admin-only manager directory when visitor has `admin` Popo role
       if (isAdminRole) {
         try {
           const dirRows = await findActive('org_manager_dir', null, [{ expression: 'created_at ASC' }], 30);
@@ -495,10 +707,13 @@
         });
 
       // Resolve current employee's org & manager via ONE-WAY salted SHA-256 hash (zero PII!)
+      let memberQueryTimedOut = false;
       if (myUserHash) {
         const uHash = myUserHash;
-        const mRows = await findActive('org_member_map', `$.userHash == "${uHash}"`, undefined, 1);
-        if (mRows.length > 0 && mRows[0].data) {
+        const mRows = await withPopTimeout(findActive('org_member_map', `$.userHash == "${uHash}"`, undefined, 1), 4800, null);
+        if (mRows === null) {
+          memberQueryTimedOut = true;
+        } else if (mRows.length > 0 && mRows[0].data) {
           const rec = mRows[0].data;
           myResolvedOrg = {
             matched: true,
@@ -510,19 +725,32 @@
           };
           // Auto-bind employee's default O-3 dept on first visit
           try {
-            if (!global.localStorage.getItem('oasis_org_dept_autobound_v1') && rec.canonicalSlotId) {
+            if (!global.localStorage.getItem('oasis_gbu_dept_autobound_v1') && rec.canonicalSlotId) {
               global.localStorage.setItem('oasis_my_dept_id_v1', rec.canonicalSlotId);
               global.localStorage.setItem('oasis_my_dept_id', rec.canonicalSlotId);
-              global.localStorage.setItem('oasis_org_dept_autobound_v1', '1');
+              global.localStorage.setItem('oasis_gbu_dept_autobound_v1', '1');
             }
           } catch (_) {}
         }
       }
 
-      // Enforce Global Product Division-only access gate
-      if (!myResolvedOrg.matched && !isAdminRole) {
+      if (memberQueryTimedOut || (deptRows.length === 0 && !hashSalt)) {
+        // Cloud DB temporarily unreachable/slow — allow retry on next request without locking out valid GBU colleague!
+        bootPromise = null;
+        return false;
+      }
+
+      // Open internal access by default (strict GBU roster gate disabled so all logged-in colleagues can enter immediately)
+      const strictGbuGate = Boolean(global.__OASIS_STRICT_GBU_GATE__ === true);
+      if (!myResolvedOrg.matched && !isAdminRole && strictGbuGate) {
         accessDenied = true;
-        showOrgAccessGate(uLower);
+        showGbuAccessGate(uLower);
+      } else {
+        if (!myResolvedOrg.matched) {
+          myResolvedOrg.matched = true;
+        }
+        accessDenied = false;
+        writeSessionBootCache();
       }
 
       return true;
@@ -610,7 +838,7 @@
       findActive('admin_reply', null, [{ expression: 'created_at DESC' }], 100),
       findActive('dept_skill', null, [{ expression: 'created_at DESC' }], 100),
       role === 'hrbp' ? findActive('bp_whisper', null, [{ expression: 'created_at DESC' }], 100) : Promise.resolve([]),
-      getConfig('triage', { assignments: {}, dismissals: {}, nudges: {} }),
+      getConfig('triage', { assignments: {}, dismissals: {}, nudges: {} }, true),
       getConfig('survey', null),
     ]);
 
@@ -899,7 +1127,7 @@
 
     // 1. Health & Departments
     if (path === '/api/oasis/health') {
-      return jsonResponse({ ok: true, version: '32.1-mvp-cloud_sync', mode: 'cloud_sync_runtime', activePeers: presenceCache.peers.length });
+      return jsonResponse({ ok: true, version: '32.1-mvp-popo', mode: 'cloud_runtime', activePeers: presenceCache.peers.length });
     }
     if (path === '/api/oasis/departments') {
       const totalAll = orgDepts.reduce((s, d) => s + Number(d.memberCount || 0), 0);
@@ -911,7 +1139,7 @@
         totalHeadcountAll: totalAll,
         locales: ['zh', 'en', 'ja'],
         rosterMeta: {
-          source: 'cloud_sync_runtime',
+          source: 'cloud_runtime',
           isMock: false,
           locales: ['zh', 'en', 'ja'],
           stats: {
@@ -929,11 +1157,11 @@
       });
     }
 
-    // 2. World Tree Voices (public + private_bp)
+    // 2. World Tree Voices (public = shared across ALL members by default + private_bp)
     if (path === '/api/oasis/tree_wall') {
-      const scope = (urlObj.searchParams.get('scope') || '').toLowerCase();
+      const scope = (urlObj.searchParams.get('scope') || 'all').toLowerCase();
       const rawDept = urlObj.searchParams.get('deptId') || 'all';
-      const isAll = scope === 'all' || rawDept === 'all';
+      const isAll = scope !== 'dept' || rawDept === 'all';
       const targetDept = isAll ? 'all' : resolveO3DeptId(rawDept);
       const [vRows, rRows] = await Promise.all([
         findActive('tree_voice', null, [{ expression: 'created_at DESC' }], 100),
@@ -1050,13 +1278,35 @@
     }
 
     if (path === '/api/oasis/tree_like' && method === 'POST') {
-      const pid = String(body.postId || body.id || '');
+      const pid = String(body.postId || body.id || '').trim();
+      const likerKey = String(myUserHash || body.peerId || myLocalPeerId || 'anon').slice(0, 48);
       const rows = await findActive('tree_voice', `$.postId == "${pid}"`, undefined, 1);
       if (rows.length > 0) {
-        const nextVal = await global.OasisCloudSDK.data.incr('tree_voice', rows[0].id, '$.resonance', 1);
-        return jsonResponse({ ok: true, postId: pid, resonance: nextVal, likes: nextVal });
+        const curData = rows[0].data || {};
+        const curCount = Math.max(0, Number(curData.resonance || 0));
+        // Track per-post unique likers in admin_config to prevent infinite like-spam from the same person!
+        const likesMap = Object.assign({}, await getConfig('tree_likes_v1', {}, true));
+        const arr = Array.isArray(likesMap[pid]) ? likesMap[pid].filter(Boolean) : [];
+        const alreadyLiked = arr.includes(likerKey);
+        const wantLike = typeof body.desiredLiked === 'boolean' ? body.desiredLiked : !alreadyLiked;
+        let nextVal = curCount;
+        let finalLiked = alreadyLiked;
+        if (wantLike && !alreadyLiked) {
+          arr.push(likerKey);
+          likesMap[pid] = arr.slice(-500);
+          await saveConfig('tree_likes_v1', likesMap);
+          nextVal = await global.OasisCloudSDK.data.incr('tree_voice', rows[0].id, '$.resonance', 1);
+          finalLiked = true;
+        } else if (!wantLike && alreadyLiked) {
+          likesMap[pid] = arr.filter(x => x !== likerKey);
+          await saveConfig('tree_likes_v1', likesMap);
+          nextVal = Math.max(0, curCount - 1);
+          await global.OasisCloudSDK.data.update('tree_voice', rows[0].id, { resonance: nextVal });
+          finalLiked = false;
+        }
+        return jsonResponse({ ok: true, postId: pid, liked: finalLiked, resonance: nextVal, likes: nextVal });
       }
-      return jsonResponse({ ok: true, postId: pid, resonance: 1 });
+      return jsonResponse({ ok: true, postId: pid, liked: true, resonance: 1, likes: 1 });
     }
 
     if (path === '/api/oasis/tree_comment' && method === 'POST') {
@@ -1065,16 +1315,55 @@
       const rows = await findActive('tree_voice', `$.postId == "${pid}"`, undefined, 1);
       if (rows.length > 0 && text) {
         const list = safeJsonParse(rows[0].data?.commentsJson, []);
+        const cid = String(body.commentId || `c_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`);
+        const authorTok = String(myUserHash || body.peerId || myLocalPeerId || '').slice(0, 48);
         list.push({
-          id: `c_${Date.now()}`,
+          id: cid,
           alias: String(body.alias || '路过搭子').slice(0, 24),
           text,
+          authorTok,
           createdAt: fmtTs(Math.floor(Date.now() / 1000)),
         });
         await global.OasisCloudSDK.data.update('tree_voice', rows[0].id, { commentsJson: JSON.stringify(list) });
-        return jsonResponse({ ok: true, postId: pid, comments: list });
+        return jsonResponse({ ok: true, postId: pid, commentId: cid, comments: list });
       }
       return jsonResponse({ ok: true, comments: [] });
+    }
+
+    if (path === '/api/oasis/tree_post/delete' && method === 'POST') {
+      const pid = String(body.postId || body.id || '').trim();
+      if (!pid) return jsonResponse({ ok: false, error: 'missing_post_id' }, 400);
+      const rows = await findActive('tree_voice', `$.postId == "${pid}"`, undefined, 1);
+      if (rows.length > 0) {
+        const cur = rows[0].data || {};
+        const reqTok = String(myUserHash || body.peerId || myLocalPeerId || '').slice(0, 48);
+        const canDel = isAdminRole || isHrbpUser || !cur.authorTok || cur.authorTok === reqTok || Boolean(body.selfOwned);
+        if (!canDel) {
+          return jsonResponse({ ok: false, error: 'forbidden_delete', message: '仅本人或管理员可删除该心声' }, 403);
+        }
+        await global.OasisCloudSDK.data.update('tree_voice', rows[0].id, { state: 'archived' });
+        return jsonResponse({ ok: true, postId: pid, deleted: true });
+      }
+      return jsonResponse({ ok: true, postId: pid, deleted: true });
+    }
+
+    if (path === '/api/oasis/tree_comment/delete' && method === 'POST') {
+      const pid = String(body.postId || '').trim();
+      const cid = String(body.commentId || body.id || '').trim();
+      if (!pid || !cid) return jsonResponse({ ok: false, error: 'missing_ids' }, 400);
+      const rows = await findActive('tree_voice', `$.postId == "${pid}"`, undefined, 1);
+      if (rows.length > 0) {
+        const list = safeJsonParse(rows[0].data?.commentsJson, []);
+        const reqTok = String(myUserHash || body.peerId || myLocalPeerId || '').slice(0, 48);
+        const target = list.find(c => c && String(c.id) === cid);
+        if (target && !isAdminRole && !isHrbpUser && target.authorTok && reqTok && target.authorTok !== reqTok && !body.selfOwned) {
+          return jsonResponse({ ok: false, error: 'forbidden_delete', message: '仅本人或管理员可删除该接话' }, 403);
+        }
+        const nextList = list.filter(c => !(c && String(c.id) === cid));
+        await global.OasisCloudSDK.data.update('tree_voice', rows[0].id, { commentsJson: JSON.stringify(nextList) });
+        return jsonResponse({ ok: true, postId: pid, commentId: cid, comments: nextList });
+      }
+      return jsonResponse({ ok: true, postId: pid, commentId: cid, comments: [] });
     }
 
     if (path === '/api/oasis/tree_rate_reply' && method === 'POST') {
@@ -1800,7 +2089,7 @@
     if (path === '/api/oasis/daily_checkin/status') {
       const today = todayStr();
       let saved = null;
-      try { saved = safeJsonParse(global.localStorage.getItem('oasis_cloud_sync_mood_' + today), null); } catch (_) {}
+      try { saved = safeJsonParse(global.localStorage.getItem('oasis_popo_mood_' + today), null); } catch (_) {}
       return jsonResponse({
         ok: true,
         todayDate: today,
@@ -1817,7 +2106,7 @@
       const mMeta = DAILY_MOOD_META[mood] || DAILY_MOOD_META.good;
       const deptId = resolveO3DeptId(body.deptId || myResolvedOrg.deptId);
       const mgrId = myResolvedOrg.mgrId || '';
-      const alreadyKey = 'oasis_cloud_sync_mood_' + today;
+      const alreadyKey = 'oasis_popo_mood_' + today;
       const already = safeJsonParse(global.localStorage.getItem(alreadyKey), null);
       if (!already) {
         await global.OasisCloudSDK.data.create('mood_checkin', {
@@ -1872,7 +2161,7 @@
         return jsonResponse({ ok: true, action: String(body.action), padIdx: Number(body.padIdx ?? 0) });
       }
       const psObj = (body.plantedSkill && typeof body.plantedSkill === 'object') ? body.plantedSkill : null;
-      const SENSITIVE_SKILL_RE = /(薪酬|薪资|工资条|年终奖明细|底薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{16,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sso[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,})/i;
+      const SENSITIVE_SKILL_RE = /(薪酬|薪资|工资条|年终奖明细|底薪|调薪名单|股票授予|期权明细|个人绩效等级|身份证号|银行卡号|薪资表|payroll|salary\s*sheet|Bearer\s+[A-Za-z0-9._-]{16,}|ark-[0-9a-f-]{16,}|sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|uuap[_-]?token\s*[:=]|cookie\s*[:=]\s*[^\s]{24,})/i;
       const scanBlob = [
         body.title, body.name, body.workTitle, body.summary, body.desc,
         body.body, body.contentPreview, body.content_preview, body.content,
@@ -1899,32 +2188,82 @@
       const normCat = normSkillText(category);
       const normBody = normSkillText(`${summary}\n${contentText}`);
 
-      const existingRows = await findActive('dept_skill', null, [{ expression: 'created_at DESC' }], 100);
+      const existingRows = await findActive('dept_skill', null, [{ expression: 'created_at DESC' }], 120);
+      const existingRefsForAi = [];
       for (let i = 0; i < existingRows.length; i++) {
         const d = existingRows[i] && existingRows[i].data ? existingRows[i].data : {};
         const exPayload = safeJsonParse(d.payloadJson, {});
-        const exTitleNorm = normSkillText(d.title || exPayload.title || '');
-        const exCatNorm = normSkillText(d.category || exPayload.category || '技术');
+        const exTitle = d.title || exPayload.title || '';
+        const exDeptName = d.deptName || getDeptObj(d.deptId).name || '兄弟部门';
+        const exTitleNorm = normSkillText(exTitle);
         const exSummary = d.summary || exPayload.summary || exPayload.desc || '';
         const exContent = extractSkillBodyText(exPayload);
         const exBodyNorm = normSkillText(`${exSummary}\n${exContent}`);
+        existingRefsForAi.push({
+          workId: d.workId || '',
+          deptId: d.deptId || '',
+          deptName: exDeptName,
+          title: exTitle,
+          summary: exSummary,
+          content: exContent,
+          category: d.category || exPayload.category || '技术',
+        });
 
-        const sameTitleAndCat = Boolean(normTitle.length >= 2 && exTitleNorm && normTitle === exTitleNorm && normCat === exCatNorm);
-        const bodySim = (normBody.length >= 20 && exBodyNorm.length >= 20)
-          ? char3GramSimilarity(normBody, exBodyNorm)
-          : 0;
-        if (sameTitleAndCat || bodySim >= 0.72) {
+        const sameTitleAnyDept = Boolean(normTitle.length >= 3 && exTitleNorm && normTitle === exTitleNorm);
+        let bodySim = 0;
+        if (normBody.length >= 16 && exBodyNorm.length >= 16) {
+          bodySim = char3GramSimilarity(normBody, exBodyNorm);
+          // Containment check for copy-plus-padding / tweaked cross-department Skills
+          const gA = new Set();
+          const gB = new Set();
+          for (let k = 0; k <= normBody.length - 3; k++) gA.add(normBody.slice(k, k + 3));
+          for (let k = 0; k <= exBodyNorm.length - 3; k++) gB.add(exBodyNorm.slice(k, k + 3));
+          const minG = Math.min(gA.size, gB.size);
+          if (minG > 0) {
+            let interG = 0;
+            const sm = gA.size <= gB.size ? gA : gB;
+            const lg = gA.size <= gB.size ? gB : gA;
+            sm.forEach(x => { if (lg.has(x)) interG++; });
+            const contain = interG / minG;
+            if (contain >= 0.56) bodySim = Math.max(bodySim, Math.min(0.96, contain * 1.1));
+          }
+        }
+        if (sameTitleAnyDept || bodySim >= 0.48) {
           return jsonResponse({
             ok: false,
             duplicate: true,
             blocked: true,
             error: 'duplicate_skill_blocked',
-            similarity: Number(bodySim.toFixed(3)),
-            matchedTitle: d.title || '',
+            similarity: Number((sameTitleAnyDept ? 1 : bodySim).toFixed(3)),
+            matchedTitle: exTitle,
+            matchedDept: exDeptName,
             matchedWorkId: d.workId || '',
-            message: '🛡️ 检测到与已有 Skill 内容高度雷同，禁止重复上传刷取星光！',
+            message: `🛡️ 防抄袭微改拦截：检测到与【${exDeptName}】已有 Skill《${exTitle}》内容高度重合，禁止复制微改刷星光（+0✨）！`,
           }, 400);
         }
+      }
+
+      // Live gpt-6.2-sol semantic anti-plagiarism check on PoPo Cloud Bridge
+      if (global.DioramaAI && typeof global.DioramaAI.verifySkillUploadOriginality === 'function') {
+        try {
+          const aiOrig = await global.DioramaAI.verifySkillUploadOriginality(
+            { title, summary, content: contentText, category },
+            existingRefsForAi
+          );
+          if (aiOrig && aiOrig.allowed === false) {
+            return jsonResponse({
+              ok: false,
+              duplicate: true,
+              blocked: true,
+              error: 'duplicate_skill_blocked',
+              similarity: Number(aiOrig.similarity || 0.8),
+              matchedTitle: aiOrig.matchedTitle || '',
+              matchedDept: aiOrig.matchedDept || '',
+              modelUsed: aiOrig.modelUsed || 'gpt-6.2-sol',
+              message: aiOrig.reason || '🛡️ gpt-6.2-sol 原创查重拦截：检测到跨部门微改搬运，禁止上传刷分！',
+            }, 400);
+          }
+        } catch (_) {}
       }
 
       const nowSec = Math.floor(Date.now() / 1000);
@@ -1968,20 +2307,26 @@
         const ny = Number(body.y ?? 0.5);
         const nMap = String(body.mapId || 'studio').slice(0, 24);
         const nWing = String(body.countryWing || body.wingId || 'cn').toLowerCase().slice(0, 12);
+        const nRoleZone = String(body.skillRoleZone || 'synclub').toLowerCase().slice(0, 16);
+        const nGardenMap = String(body.skillGardenMap || 'cn').toLowerCase().slice(0, 12);
         const nWalk = Boolean(body.walking);
         const nSeated = Boolean(body.seatedAtDesk);
         const nNick = String(body.nickname || body.alias || body.anonId || '萌宠同事').slice(0, 24);
         const nSpec = String(body.avatarSpecies || body.species || 'otter').slice(0, 20);
+        const nOutfitId = encodePresenceOutfitId(body);
         const prev = lastWrittenPresence;
         const distMoved = prev ? Math.hypot(nx - prev.x, ny - prev.y) : 1;
         const stateChanged = !prev ||
-          distMoved >= 0.0035 ||
+          distMoved >= 0.003 ||
           prev.walking !== nWalk ||
           prev.mapId !== nMap ||
           prev.countryWing !== nWing ||
+          prev.skillRoleZone !== nRoleZone ||
+          prev.skillGardenMap !== nGardenMap ||
           prev.seatedAtDesk !== nSeated ||
           prev.nickname !== nNick ||
-          prev.avatarSpecies !== nSpec;
+          prev.avatarSpecies !== nSpec ||
+          prev.outfitId !== nOutfitId;
 
         let vx = Number(body.vx ?? 0);
         let vy = Number(body.vy ?? 0);
@@ -2001,11 +2346,13 @@
           mapId: nMap,
           countryWing: nWing,
           wingId: nWing,
+          skillRoleZone: nRoleZone,
+          skillGardenMap: nGardenMap,
           officeZone: String(body.officeZone || 'zone_1').slice(0, 16),
           deskCode: String(body.deskCode || 'D-01').slice(0, 12),
           avatarSpecies: nSpec,
           species: nSpec,
-          outfitId: String(body.outfitId || body.outfit || 'casual_hoodie').slice(0, 32),
+          outfitId: nOutfitId,
           role: String(body.pizzaRole || body.role || 'ProdBuilder').slice(0, 24),
           x: Number(nx.toFixed(4)),
           y: Number(ny.toFixed(4)),
@@ -2022,16 +2369,20 @@
 
         const flushPresenceToCloud = async (payloadToWrite) => {
           presenceWriteInFlight = true;
-          lastPresenceWriteMs = Date.now();
+          const wt0 = Date.now();
+          lastPresenceWriteMs = wt0;
           lastWrittenPresence = {
             x: payloadToWrite.x,
             y: payloadToWrite.y,
             mapId: payloadToWrite.mapId,
             countryWing: payloadToWrite.countryWing,
+            skillRoleZone: payloadToWrite.skillRoleZone,
+            skillGardenMap: payloadToWrite.skillGardenMap,
             walking: payloadToWrite.walking,
             seatedAtDesk: payloadToWrite.seatedAtDesk,
             nickname: payloadToWrite.nickname,
             avatarSpecies: payloadToWrite.avatarSpecies,
+            outfitId: payloadToWrite.outfitId,
             facing: payloadToWrite.facing,
             tsMs: lastPresenceWriteMs,
           };
@@ -2050,6 +2401,7 @@
             }
           } catch (_) {
           } finally {
+            lastPresenceWriteTookMs = Math.max(0, Date.now() - wt0);
             presenceWriteInFlight = false;
           }
         };
@@ -2087,13 +2439,154 @@
       });
     }
 
+    if (path === '/api/oasis/friend/request' && method === 'POST') {
+      const fromPeer = safePeerKey(body.fromPeerId || body.fromPeer || myLocalPeerId);
+      const toPeer = safePeerKey(body.toPeerId || body.toPeer);
+      if (!fromPeer || !toPeer || fromPeer === toPeer) {
+        return jsonResponse({ ok: false, error: 'invalid_peer' }, 400);
+      }
+      const fromName = String(body.fromName || '绿洲同事').slice(0, 28);
+      const fromRole = String(body.fromRole || 'ProdBuilder').slice(0, 24);
+      const toName = String(body.toName || '绿洲同事').slice(0, 28);
+      const myFrList = await getConfig('coop_friends_' + fromPeer, [], true);
+      if (Array.isArray(myFrList) && myFrList.some(f => f && safePeerKey(f.peerId) === toPeer)) {
+        return jsonResponse({ ok: true, alreadyFriends: true, status: 'accepted', myFriends: myFrList });
+      }
+      const reqId = `fr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const ev = await appendCloudInboxEvent(toPeer, {
+        type: 'friend_request',
+        id: reqId,
+        requestId: reqId,
+        fromPeerId: fromPeer,
+        fromPeer,
+        fromName,
+        fromRole,
+        toPeerId: toPeer,
+        toPeer,
+        toName,
+        createdAt: Date.now() * 0.001,
+      });
+      return jsonResponse({ ok: true, status: 'pending', request: ev || { id: reqId, fromPeer, fromName, fromRole, toPeer, toName } });
+    }
+
+    if (path === '/api/oasis/friend/respond' && method === 'POST') {
+      const myId = safePeerKey(body.peerId || myLocalPeerId);
+      const rid = String(body.requestId || '').trim();
+      const action = String(body.action || 'accept').toLowerCase();
+      const inboxKey = 'coop_inbox_' + myId;
+      const inboxRaw = await getConfig(inboxKey, [], true);
+      const inbox = Array.isArray(inboxRaw) ? inboxRaw : [];
+      let matched = null;
+      const nextInbox = inbox.map(ev => {
+        if (ev && (ev.requestId === rid || ev.id === rid)) {
+          matched = ev;
+          return Object.assign({}, ev, { _handled: true, handledAction: action });
+        }
+        return ev;
+      });
+      await saveConfig(inboxKey, nextInbox);
+      let myFriends = await getConfig('coop_friends_' + myId, [], true);
+      if (!Array.isArray(myFriends)) myFriends = [];
+      if (action === 'accept' && matched) {
+        const fromPeer = safePeerKey(matched.fromPeerId || matched.fromPeer);
+        const fromName = String(matched.fromName || '绿洲同事').slice(0, 28);
+        const fromRole = String(matched.fromRole || 'ProdBuilder').slice(0, 24);
+        const myName = String(lastWrittenPresence?.nickname || matched.toName || '绿洲同事').slice(0, 28);
+        const myRole = String(lastWrittenPresence?.role || 'ProdBuilder').slice(0, 24);
+        if (fromPeer) {
+          myFriends = await upsertCloudFriend(myId, { peerId: fromPeer, anonName: fromName, role: fromRole });
+          await upsertCloudFriend(fromPeer, { peerId: myId, anonName: myName, role: myRole });
+          await appendCloudInboxEvent(fromPeer, {
+            type: 'friend_accepted',
+            requestId: rid,
+            fromPeerId: myId,
+            fromPeer: myId,
+            fromName: myName,
+            fromRole: myRole,
+            toPeerId: fromPeer,
+            toPeer: fromPeer,
+            toName: fromName,
+            toRole: fromRole,
+            createdAt: Date.now() * 0.001,
+          });
+        }
+      }
+      return jsonResponse({ ok: true, action, request: matched, myFriends });
+    }
+
+    if (path === '/api/oasis/friend_action' && method === 'POST') {
+      const fromPeer = safePeerKey(body.fromPeerId || body.fromPeer || myLocalPeerId);
+      const toPeer = safePeerKey(body.toPeerId || body.toPeer);
+      if (fromPeer && toPeer && fromPeer !== toPeer) {
+        const actType = String(body.action || body.type || 'wave').slice(0, 32);
+        await appendCloudInboxEvent(toPeer, {
+          type: actType,
+          action: actType,
+          fromPeerId: fromPeer,
+          fromPeer,
+          fromName: String(body.fromName || '绿洲同事').slice(0, 28),
+          fromRole: String(body.fromRole || 'ProdBuilder').slice(0, 24),
+          toPeerId: toPeer,
+          toPeer,
+          toName: String(body.toName || '绿洲同事').slice(0, 28),
+          giftPoints: Number(body.giftPoints || 0),
+          note: String(body.note || body.text || '').slice(0, 120),
+          createdAt: Date.now() * 0.001,
+        });
+      }
+      return jsonResponse({ ok: true });
+    }
+
+    if (path === '/api/oasis/friend_chat' && method === 'POST') {
+      const fromPeer = safePeerKey(body.fromPeerId || body.fromPeer || myLocalPeerId);
+      const toPeer = safePeerKey(body.toPeerId || body.toPeer);
+      const text = scrubAnonymousAuditText(body.text || body.message || '', 200);
+      if (!fromPeer || !toPeer || !text) {
+        return jsonResponse({ ok: false, error: 'invalid_chat' }, 400);
+      }
+      const fromName = String(body.fromName || '绿洲同事').slice(0, 28);
+      const fromRole = String(body.fromRole || 'ProdBuilder').slice(0, 24);
+      const toName = String(body.toName || '绿洲同事').slice(0, 28);
+      const msg = {
+        id: `fc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+        type: 'friend_chat',
+        fromPeerId: fromPeer,
+        fromPeer,
+        fromName,
+        fromRole,
+        toPeerId: toPeer,
+        toPeer,
+        toName,
+        text,
+        message: text,
+        createdAt: Date.now() * 0.001,
+      };
+      await appendCloudInboxEvent(toPeer, msg);
+      const pairKey = 'coop_chat_' + [fromPeer, toPeer].sort().join('__').slice(0, 96);
+      const curChat = await getConfig(pairKey, [], true);
+      const nextChat = (Array.isArray(curChat) ? curChat : []).concat([msg]).slice(-40);
+      await saveConfig(pairKey, nextChat);
+      return jsonResponse({ ok: true, message: msg });
+    }
+
     if (path === '/api/oasis/snapshot') {
-      const peers = await refreshPresenceCache(false);
+      const reqPeer = safePeerKey(urlObj.searchParams.get('peerId') || myLocalPeerId);
+      if (reqPeer) myLocalPeerId = reqPeer;
+      const [peers, rawInbox, rawFriends] = await Promise.all([
+        refreshPresenceCache(false),
+        reqPeer ? getConfig('coop_inbox_' + reqPeer, [], true) : Promise.resolve([]),
+        reqPeer ? getConfig('coop_friends_' + reqPeer, [], true) : Promise.resolve([]),
+      ]);
+      const inboxEvents = Array.isArray(rawInbox) ? rawInbox.filter(ev => ev && !ev._handled) : [];
+      const myFriends = Array.isArray(rawFriends) ? rawFriends : [];
       return jsonResponse({
         ok: true,
         serverTime: Date.now() / 1000,
         onlineCount: Math.max(1, peers.length),
         peers,
+        inboxEvents,
+        myFriends,
+        friendChats: {},
         gardenPads: [],
         sharedWorks: [],
         raidEvents: [],
@@ -2186,7 +2679,7 @@
       return jsonResponse({
         ok: true,
         role,
-        token: `cloud_sync_sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
+        token: `popo_sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
         expiresAt: Math.floor(Date.now() / 1000) + 12 * 3600,
       });
     }
@@ -2267,26 +2760,48 @@
       return jsonResponse({ ok: true, targetId, replyTitle, replyText });
     }
 
+    if (path === '/api/oasis/admin/triage_state') {
+      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}, true));
+      return jsonResponse({
+        ok: true,
+        assignments: (t.assignments && typeof t.assignments === 'object') ? t.assignments : {},
+        dismissals: (t.dismissals && typeof t.dismissals === 'object') ? t.dismissals : {},
+        nudges: (t.nudges && typeof t.nudges === 'object') ? t.nudges : {},
+      });
+    }
     if (path === '/api/oasis/admin/assign' && method === 'POST') {
-      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}));
+      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}, true));
+      t.assignments = (t.assignments && typeof t.assignments === 'object') ? t.assignments : {};
       t.assignments[String(body.targetId || body.itemId)] = body;
       await saveConfig('triage', t);
       return jsonResponse({ ok: true, triageState: t });
     }
     if (path === '/api/oasis/admin/dismiss' && method === 'POST') {
-      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}));
-      t.dismissals[String(body.targetId || body.itemId)] = { reason: body.reason || '', at: fmtTs(Math.floor(Date.now() / 1000)) };
+      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}, true));
+      t.dismissals = (t.dismissals && typeof t.dismissals === 'object') ? t.dismissals : {};
+      const itemKey = String(body.targetId || body.itemId || '').trim();
+      if (itemKey) {
+        t.dismissals[itemKey] = {
+          itemId: itemKey,
+          role: String(body.role || ''),
+          reason: body.reason || '已移出待办归档',
+          dismissedAt: Math.floor(Date.now() / 1000),
+          at: fmtTs(Math.floor(Date.now() / 1000)),
+        };
+      }
       await saveConfig('triage', t);
       return jsonResponse({ ok: true, triageState: t });
     }
     if (path === '/api/oasis/admin/restore' && method === 'POST') {
-      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}));
+      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}, true));
+      t.dismissals = (t.dismissals && typeof t.dismissals === 'object') ? t.dismissals : {};
       delete t.dismissals[String(body.targetId || body.itemId)];
       await saveConfig('triage', t);
       return jsonResponse({ ok: true, triageState: t });
     }
     if (path === '/api/oasis/admin/bp_nudge' && method === 'POST') {
-      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}));
+      const t = Object.assign({ assignments: {}, dismissals: {}, nudges: {} }, await getConfig('triage', {}, true));
+      t.nudges = (t.nudges && typeof t.nudges === 'object') ? t.nudges : {};
       const k = String(body.targetId || body.clusterId || '');
       t.nudges[k] = Number(t.nudges[k] || 0) + 1;
       await saveConfig('triage', t);
@@ -2594,6 +3109,7 @@
         }
 
         // Force boot cache refresh so new orgs/managers appear immediately
+        try { if (global.sessionStorage) global.sessionStorage.removeItem(POP_BOOT_CACHE_KEY); } catch (_) {}
         bootPromise = null;
         await ensureBoot();
 
@@ -2610,11 +3126,11 @@
       }
     }
 
-    return jsonResponse({ ok: true, mode: 'cloud_sync_runtime' });
+    return jsonResponse({ ok: true, mode: 'cloud_runtime' });
   }
 
   // Intercept `/api/oasis/*` calls cleanly
-  global.fetch = function patchedcloud_syncFetch(input, init) {
+  global.fetch = function patchedPopoFetch(input, init) {
     const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
     if (urlStr.startsWith('/api/oasis/') || urlStr.includes('/api/oasis/')) {
       return handleOasisApi(urlStr, init || {});
@@ -2627,7 +3143,7 @@
 
   global.OasisCloudBridge = {
     active: true,
-    mode: 'cloud_sync_runtime',
+    mode: 'cloud_runtime',
     ready: ensureBoot,
     getResolvedOrg: () => Object.assign({}, myResolvedOrg),
     isAdmin: () => isAdminRole,

@@ -1,7 +1,7 @@
 /**
  * ai_gateway.js — v22.0 极简清朗 · 去职级徽章、Skill资产包与匿名品牌礼遇版 (`window.DioramaAI`)
  * -----------------------------------------------------------------------------------
- * Connects to oasis CodeAssist AI Gateway (`gpt-6.1-sol`) with strict zero-hang `Promise.race`
+ * Connects to Baidu Comate OneAPI (`gpt-6.1-sol`) with strict zero-hang `Promise.race`
  * resilience and domain-accurate local fallback for:
  *   1. Wandering Merchant Lao Mo: Non-Sensitive Achievement Badges (`🌱 绿洲探索徽章` /
  *      `🌟 星枢巧匠徽章` / `🏅 殿堂共创宗师徽章`) & `Skill / Rules / Memory` Asset Package Appraisal
@@ -14,27 +14,27 @@
  * Governance Contract:
  *   - Never exposes plaintext `sk-` tokens in DOM, logs, or exported snapshots.
  *   - Zero sensitive rank/job-level labels in user-facing copy (achievement badges only).
- *   - Displays explicit governance notice: Demo uses AI Gateway (`gpt-6.1-sol`); production binds
+ *   - Displays explicit governance notice: Demo uses OneAPI (`gpt-6.1-sol`); production binds
  *     strictly to Organization-Level Public AI Gateway accounts, never personal employee quotas.
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
+  const DEFAULT_BASE_URL = 'https://oneapi-comate.example.com/v1';
   const DEFAULT_MODEL = 'gpt-6.2-sol';
   const FALLBACK_MODEL = 'DeepSeek-V4-Pro';
   const REQUEST_TIMEOUT_MS = 16000;
-  const CLOUD_CANDIDATE_MODELS = Object.freeze([
+  const POP_CANDIDATE_MODELS = Object.freeze([
     'gpt-6.2-sol',
     'DeepSeek-V4.1-Flash',
     'DeepSeek-V4-Pro',
     'gpt-6.1-sol',
   ]);
-  const CLOUD_ATTEMPT_TIMEOUT_MS = 14000;
-  const AI_GATEWAY_RETRY_MODELS = Object.freeze(['gpt-6.1-sol', 'DeepSeek-V4.1-Flash']);
+  const POP_ATTEMPT_TIMEOUT_MS = 14000;
+  const ONEAPI_RETRY_MODELS = Object.freeze(['gpt-6.1-sol', 'DeepSeek-V4.1-Flash']);
   const DOWNLOADED_SKILL_FP_KEY = 'oasis_downloaded_skill_fingerprints_v1';
 
-  let cachedWorkingCloudModel = '';
+  let cachedWorkingPopModel = '';
   let memorySkillFingerprints = [];
 
   function getCurrentUiLang() {
@@ -109,24 +109,24 @@
     }
     try {
       if (global && global.localStorage) {
-        const stored = global.localStorage.getItem('diorama_ai_gateway_key');
+        const stored = global.localStorage.getItem('diorama_oneapi_key');
         if (stored && stored.trim().length > 10) return stored.trim();
       }
     } catch (_) {}
     return '';
   }
 
-  function hasCloudModelSdk() {
+  function hasPopModelSdk() {
     return Boolean(
       global &&
-      global.PopSDK &&
-      global.PopSDK.model &&
-      typeof global.PopSDK.model.request === 'function'
+      global.OasisCloudSDK &&
+      global.OasisCloudSDK.model &&
+      typeof global.OasisCloudSDK.model.request === 'function'
     );
   }
 
   function getMaskedKey() {
-    if (hasCloudModelSdk()) return 'popsdk-server-bound';
+    if (hasPopModelSdk()) return 'popsdk-server-bound';
     const k = getActiveKey();
     if (!k || k.length < 12) return 'org-gateway-unset';
     return 'org-gw••••' + k.slice(-4);
@@ -134,10 +134,10 @@
 
   function getGovernanceNotice() {
     return {
-      badgeZh: '🏢 组织级 AI 网关接入（cloud_sync AI Gateway）',
-      detailZh: '当前接入组织级公共 AI Gateway 安全网关；严禁绑定个人账号或消耗员工个人额度。',
+      badgeZh: '🏢 组织级 AI 网关接入（Popo OneAPI）',
+      detailZh: '当前接入组织级公共 OneAPI 安全网关；严禁绑定个人账号或消耗员工个人额度。',
       maskedKey: getMaskedKey(),
-      model: cachedWorkingCloudModel || getActiveModel(),
+      model: cachedWorkingPopModel || getActiveModel(),
       lastSource: runtimeConfig.lastSource,
       lastLatencyMs: runtimeConfig.lastLatencyMs,
     };
@@ -228,7 +228,7 @@
         if (Number.isFinite(maxTokens) && maxTokens > 0) {
           payload.max_tokens = Math.floor(maxTokens);
         }
-        const resp = await global.PopSDK.model.request(payload, {
+        const resp = await global.OasisCloudSDK.model.request(payload, {
           path: '/v1/chat/completions',
           signal: ac ? ac.signal : undefined,
         });
@@ -307,7 +307,7 @@
         if (Number.isFinite(maxTokens) && maxTokens > 0) {
           payload.max_tokens = Math.floor(maxTokens);
         }
-        const resp = await global.PopSDK.model.request(payload, {
+        const resp = await global.OasisCloudSDK.model.request(payload, {
           path: '/v1/chat/completions',
           signal: ac ? ac.signal : undefined,
         });
@@ -346,8 +346,8 @@
     return res;
   }
 
-  async function callCloudSdkChatText(messagesOrSystem, maybeUserPrompt, opts = {}) {
-    if (!hasCloudModelSdk() || !runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
+  async function callPopSdkChatText(messagesOrSystem, maybeUserPrompt, opts = {}) {
+    if (!hasPopModelSdk() || !runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
       return { ok: false, reason: 'popsdk_unavailable' };
     }
     const messages = Array.isArray(messagesOrSystem)
@@ -363,25 +363,25 @@
     const deadline = Date.now() + overallBudgetMs;
     const t0 = Date.now();
 
-    const orderedModels = cachedWorkingCloudModel
-      ? [cachedWorkingCloudModel].concat(CLOUD_CANDIDATE_MODELS.filter(m => m !== cachedWorkingCloudModel))
-      : CLOUD_CANDIDATE_MODELS.slice();
+    const orderedModels = cachedWorkingPopModel
+      ? [cachedWorkingPopModel].concat(POP_CANDIDATE_MODELS.filter(m => m !== cachedWorkingPopModel))
+      : POP_CANDIDATE_MODELS.slice();
 
     let lastFailure = { ok: false, reason: 'popsdk_all_failed' };
     for (let i = 0; i < orderedModels.length; i++) {
       const remaining = deadline - Date.now();
       if (remaining < 320) break;
       const modelId = orderedModels[i];
-      const attemptMs = Math.max(320, Math.min(CLOUD_ATTEMPT_TIMEOUT_MS, remaining));
+      const attemptMs = Math.max(320, Math.min(POP_ATTEMPT_TIMEOUT_MS, remaining));
       const res = await callPopSdkSingleModelText(modelId, messages, attemptMs, effectiveOpts.maxTokens);
       if (res && res.ok && res.text) {
-        cachedWorkingCloudModel = modelId;
+        cachedWorkingPopModel = modelId;
         runtimeConfig.lastSource = 'popsdk:' + (res.modelUsed || modelId);
         runtimeConfig.lastLatencyMs = Date.now() - t0;
         return res;
       }
-      if (cachedWorkingCloudModel === modelId) {
-        cachedWorkingCloudModel = '';
+      if (cachedWorkingPopModel === modelId) {
+        cachedWorkingPopModel = '';
       }
       lastFailure = res || lastFailure;
       if (res && res.fatalAuthOrNet) break;
@@ -390,13 +390,13 @@
     return lastFailure;
   }
 
-  async function callai_gatewayChatText(messages, timeoutMs, extraOpts) {
+  async function callOneApiChatText(messages, timeoutMs, extraOpts) {
     if (!runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
       return { ok: false, reason: 'skip_remote' };
     }
     const effectiveTimeoutMs = Math.max(1200, Number(timeoutMs) || REQUEST_TIMEOUT_MS);
-    if (hasCloudModelSdk()) {
-      const popRes = await callCloudSdkChatText(messages, {
+    if (hasPopModelSdk()) {
+      const popRes = await callPopSdkChatText(messages, {
         timeoutMs: effectiveTimeoutMs,
         maxTokens: extraOpts && extraOpts.maxTokens,
       });
@@ -404,7 +404,7 @@
         return {
           ok: true,
           text: popRes.text,
-          source: 'popsdk:' + (popRes.modelUsed || 'ai_gateway'),
+          source: 'popsdk:' + (popRes.modelUsed || 'oneapi'),
           modelUsed: popRes.modelUsed,
           latencyMs: popRes.latencyMs,
         };
@@ -438,7 +438,7 @@
       try {
         const url = getActiveBaseUrl() + '/chat/completions';
         const activeModel = getActiveModel();
-        const candidateModels = [activeModel].concat(AI_GATEWAY_RETRY_MODELS.filter(m => m !== activeModel)).slice(0, 2);
+        const candidateModels = [activeModel].concat(ONEAPI_RETRY_MODELS.filter(m => m !== activeModel)).slice(0, 2);
         let lastHttpReason = 'http_error';
         for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
           const tryModel = candidateModels[mIdx];
@@ -473,7 +473,7 @@
           return {
             ok: true,
             text: textOut,
-            source: 'ai_gateway:' + (data.model || tryModel),
+            source: 'oneapi:' + (data.model || tryModel),
             modelUsed: data.model || tryModel,
             latencyMs: Date.now() - t0,
           };
@@ -487,39 +487,39 @@
     const res = await Promise.race([fetchPromise, timeoutPromise]);
     if (timerId) clearTimeout(timerId);
     if (res && res.ok) {
-      runtimeConfig.lastSource = res.source || ('ai_gateway:' + DEFAULT_MODEL);
+      runtimeConfig.lastSource = res.source || ('oneapi:' + DEFAULT_MODEL);
       runtimeConfig.lastLatencyMs = res.latencyMs || (Date.now() - t0);
     }
     return res;
   }
 
   async function callPopSdkChatJson(systemPrompt, userPrompt, opts = {}) {
-    if (!hasCloudModelSdk() || !runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
+    if (!hasPopModelSdk() || !runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
       return { ok: false, reason: 'popsdk_unavailable' };
     }
     const overallBudgetMs = Math.max(1000, Number(opts.timeoutMs) || REQUEST_TIMEOUT_MS);
     const deadline = Date.now() + overallBudgetMs;
     const t0 = Date.now();
 
-    const orderedModels = cachedWorkingCloudModel
-      ? [cachedWorkingCloudModel].concat(CLOUD_CANDIDATE_MODELS.filter(m => m !== cachedWorkingCloudModel))
-      : CLOUD_CANDIDATE_MODELS.slice();
+    const orderedModels = cachedWorkingPopModel
+      ? [cachedWorkingPopModel].concat(POP_CANDIDATE_MODELS.filter(m => m !== cachedWorkingPopModel))
+      : POP_CANDIDATE_MODELS.slice();
 
     let lastFailure = { ok: false, reason: 'popsdk_all_failed' };
     for (let i = 0; i < orderedModels.length; i++) {
       const remaining = deadline - Date.now();
       if (remaining < 320) break;
       const modelId = orderedModels[i];
-      const attemptMs = Math.max(320, Math.min(CLOUD_ATTEMPT_TIMEOUT_MS, remaining));
+      const attemptMs = Math.max(320, Math.min(POP_ATTEMPT_TIMEOUT_MS, remaining));
       const res = await callPopSdkSingleModel(modelId, systemPrompt, userPrompt, attemptMs, opts.maxTokens);
       if (res && res.ok) {
-        cachedWorkingCloudModel = modelId;
+        cachedWorkingPopModel = modelId;
         runtimeConfig.lastSource = 'popsdk:' + (res.modelUsed || modelId);
         runtimeConfig.lastLatencyMs = Date.now() - t0;
         return res;
       }
-      if (cachedWorkingCloudModel === modelId) {
-        cachedWorkingCloudModel = '';
+      if (cachedWorkingPopModel === modelId) {
+        cachedWorkingPopModel = '';
       }
       lastFailure = res || lastFailure;
       if (res && res.fatalAuthOrNet) break;
@@ -528,15 +528,15 @@
     return lastFailure;
   }
 
-  async function callai_gatewayJson(systemPrompt, userPrompt, timeoutMs, extraOpts) {
+  async function callOneApiJson(systemPrompt, userPrompt, timeoutMs, extraOpts) {
     if (!runtimeConfig.preferLive || global.__DIORAMA_SKIP_REMOTE_AI__ === true) {
       return { ok: false, reason: 'skip_remote' };
     }
 
     const effectiveTimeoutMs = Math.max(1200, Number(timeoutMs) || REQUEST_TIMEOUT_MS);
 
-    // 1. Keyless server-bound AI Gateway via PopSDK.model.request BEFORE checking getActiveKey()
-    if (hasCloudModelSdk()) {
+    // 1. Keyless server-bound OneAPI via OasisCloudSDK.model.request BEFORE checking getActiveKey()
+    if (hasPopModelSdk()) {
       const popRes = await callPopSdkChatJson(systemPrompt, userPrompt, {
         timeoutMs: effectiveTimeoutMs,
         maxTokens: extraOpts && extraOpts.maxTokens,
@@ -573,7 +573,7 @@
       try {
         const url = getActiveBaseUrl() + '/chat/completions';
         const activeModel = getActiveModel();
-        const candidateModels = [activeModel].concat(AI_GATEWAY_RETRY_MODELS.filter(m => m !== activeModel)).slice(0, 2);
+        const candidateModels = [activeModel].concat(ONEAPI_RETRY_MODELS.filter(m => m !== activeModel)).slice(0, 2);
         let lastHttpReason = 'http_error';
         for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
           const tryModel = candidateModels[mIdx];
@@ -625,7 +625,7 @@
     const res = await Promise.race([fetchPromise, timeoutPromise]);
     if (timerId) clearTimeout(timerId);
     if (res && res.ok) {
-      runtimeConfig.lastSource = 'ai_gateway:' + (res.modelUsed || DEFAULT_MODEL);
+      runtimeConfig.lastSource = 'oneapi:' + (res.modelUsed || DEFAULT_MODEL);
       runtimeConfig.lastLatencyMs = res.latencyMs || (Date.now() - t0);
     } else {
       runtimeConfig.lastSource = 'oasis-domain-engine';
@@ -635,7 +635,7 @@
   }
 
   // =========================================================================
-  // Real-Time UGC Content Moderation (Layer 1 Instant Regex + Layer 2 PopSDK)
+  // Real-Time UGC Content Moderation (Layer 1 Instant Regex + Layer 2 OasisCloudSDK)
   // =========================================================================
   const UGC_SECRET_RE = /(\bsk-[A-Za-z0-9_-]{14,}|Bearer\s+|AKIA|ghp_[A-Za-z0-9]{20,})/;
   const UGC_SALARY_RE = /(工资条|调薪名单|薪资明细|年终奖系数|底薪|月薪|薪酬明细|薪资表|个人绩效等级|payroll|payslip|salary\s*sheet|給与明細|年収明細)/i;
@@ -686,7 +686,7 @@
       return localRes;
     }
 
-    if (hasCloudModelSdk() && runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true) {
+    if (hasPopModelSdk() && runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true) {
       const clean = String(text || '').trim().slice(0, 500);
       const sys = [
         '你是绿洲社区清朗友善内容安全守门员。',
@@ -702,21 +702,21 @@
             return {
               allowed: false,
               reason: String(popRes.data.reason || getUgcBlockReason()).trim() || getUgcBlockReason(),
-              source: 'popsdk:' + (popRes.modelUsed || 'ai_gateway'),
+              source: 'popsdk:' + (popRes.modelUsed || 'oneapi'),
               scene: sceneLabel,
             };
           }
           return {
             allowed: true,
             reason: '',
-            source: 'popsdk:' + (popRes.modelUsed || 'ai_gateway'),
+            source: 'popsdk:' + (popRes.modelUsed || 'oneapi'),
             scene: sceneLabel,
           };
         }
       } catch (_) {}
     }
 
-    // Fail-open when PopSDK is unavailable, times out, or returns ambiguous output
+    // Fail-open when OasisCloudSDK is unavailable, times out, or returns ambiguous output
     return localRes;
   }
 
@@ -1183,7 +1183,7 @@
     }
 
     const { cand, topRefs, similarity } = syncRes;
-    const canRunLiveGpt = runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasCloudModelSdk() || Boolean(getActiveKey()));
+    const canRunLiveGpt = runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasPopModelSdk() || Boolean(getActiveKey()));
     if (canRunLiveGpt) {
       const sys = [
         `你是《绿洲工区》全公司跨部门 Skill 原创度与防洗稿审计官（驱动模型：${DEFAULT_MODEL}）。`,
@@ -1206,7 +1206,7 @@
         })),
       });
 
-      const llmRes = await callai_gatewayJson(sys, usr, 5500, { maxTokens: 180 });
+      const llmRes = await callOneApiJson(sys, usr, 5500, { maxTokens: 180 });
       if (llmRes && llmRes.ok && llmRes.data && llmRes.data.allowed === false) {
         const modelUsed = llmRes.modelUsed || DEFAULT_MODEL;
         const mDept = String(llmRes.data.matchedDept || (topRefs[0] && topRefs[0].deptName) || '').slice(0, 32);
@@ -1225,7 +1225,7 @@
           matchedDept: mDept,
           matchedTitle: mTitle,
           matchType: 'gpt62_semantic_plagiarism',
-          source: (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + modelUsed,
+          source: (hasPopModelSdk() ? 'popsdk:' : 'oneapi:') + modelUsed,
         };
       }
       if (llmRes && llmRes.ok) {
@@ -1236,7 +1236,7 @@
           similarity,
           hash: cand.hash,
           modelUsed: llmRes.modelUsed || DEFAULT_MODEL,
-          source: (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + (llmRes.modelUsed || DEFAULT_MODEL),
+          source: (hasPopModelSdk() ? 'popsdk:' : 'oneapi:') + (llmRes.modelUsed || DEFAULT_MODEL),
         };
       }
     }
@@ -1435,7 +1435,7 @@
     const fallback = localEvaluateWork(payload);
     const fileMeta = fallback.fileMeta;
     const sys = [
-      '你是绿洲国际化(GPD)“绿洲世界树”里的全司游走商人老墨兼【Skill / Rules / Memory 资产包 AI 解读与初评官】。',
+      '你是百度国际化(GBU)“绿洲世界树”里的全司游走商人老墨兼【Skill / Rules / Memory 资产包 AI 解读与初评官】。',
       '系统已经在前端把员工上传的压缩包(.zip)/文件夹解压，将包内目录树(entries)与各文件真实源码/文档内容(archiveDigest)传给了你。',
       '请你真实精读压缩包内的文件结构与具体代码/文档内容，严禁编造包内不存在的内容：',
       '1) 在 archiveSummary 中明确点出你读到了包里哪几个具体文件名、它们实际实现了什么功能；',
@@ -1461,7 +1461,7 @@
     }
     const usr = JSON.stringify(usrObj);
 
-    const remote = await callai_gatewayJson(sys, usr, REQUEST_TIMEOUT_MS);
+    const remote = await callOneApiJson(sys, usr, REQUEST_TIMEOUT_MS);
     if (remote && remote.ok && remote.data) {
       const d = remote.data;
       const tierMap = { explorer: 'L1', artisan: 'L2', master: 'L3', L1: 'L1', L2: 'L2', L3: 'L3' };
@@ -1474,7 +1474,7 @@
         ok: true,
         isRealLlm: true,
         latencyMs: remote.latencyMs || runtimeConfig.lastLatencyMs || 0,
-        source: 'ai_gateway:' + (remote.modelUsed || DEFAULT_MODEL),
+        source: 'oneapi:' + (remote.modelUsed || DEFAULT_MODEL),
         recommendedLevel: lvl,
         recommendedBadge: badge.recommendedBadge,
         badgeTitleZh: badge.badgeTitleZh,
@@ -1580,7 +1580,7 @@
     }
     const usr = JSON.stringify(usrObj);
 
-    const remote = await callai_gatewayJson(sys, usr, REQUEST_TIMEOUT_MS);
+    const remote = await callOneApiJson(sys, usr, REQUEST_TIMEOUT_MS);
     if (remote && remote.ok && remote.data) {
       const d = remote.data;
       const accepted = Boolean(d.accepted);
@@ -1592,7 +1592,7 @@
         ok: true,
         isRealLlm: true,
         latencyMs: remote.latencyMs || runtimeConfig.lastLatencyMs || 0,
-        source: 'ai_gateway:' + (remote.modelUsed || DEFAULT_MODEL),
+        source: 'oneapi:' + (remote.modelUsed || DEFAULT_MODEL),
         accepted,
         qualityScore: qScore,
         fileMeta,
@@ -1664,12 +1664,12 @@
       step3ActionWish: String((payload && payload.step3ActionWish) || '').slice(0, 300),
     });
 
-    const remote = await callai_gatewayJson(sys, usr, REQUEST_TIMEOUT_MS);
+    const remote = await callOneApiJson(sys, usr, REQUEST_TIMEOUT_MS);
     if (remote && remote.ok && remote.data) {
       const d = remote.data;
       return {
         ok: true,
-        source: 'ai_gateway:' + (remote.modelUsed || DEFAULT_MODEL),
+        source: 'oneapi:' + (remote.modelUsed || DEFAULT_MODEL),
         cardTitle: fallback.cardTitle,
         dimensionLabel: fallback.dimensionLabel,
         retentionLabel: fallback.retentionLabel,
@@ -2388,11 +2388,11 @@
       return quotedNamed[1].trim().slice(0, 18);
     }
 
-    s = s.replace(/^(?:小绿|老墨|可可|鲁班|维克多|大鹅|林叔|守塔老爷爷|你好|嗨|哈喽|早安|在吗|请问一下|请问|麻烦你|拜托你|拜托)[，,、！!。\s]+/iu, '').trim();
+    s = s.replace(/^(?:小度|老墨|可可|鲁班|维克多|大鹅|林叔|守塔老爷爷|你好|嗨|哈喽|早安|在吗|请问一下|请问|麻烦你|拜托你|拜托)[，,、！!。\s]+/iu, '').trim();
 
     const clauses = s.split(/[，,。·:：;；!！?？\r\n]+/).map(c => c.trim()).filter(Boolean);
     if (clauses.length > 0) {
-      const meaningful = clauses.find(c => !/^(?:你好|嗨|哈喽|请问|在吗|小绿|老墨|可可|麻烦|拜托|能不能|可以吗)$/iu.test(c));
+      const meaningful = clauses.find(c => !/^(?:你好|嗨|哈喽|请问|在吗|小度|老墨|可可|麻烦|拜托|能不能|可以吗)$/iu.test(c));
       s = meaningful || clauses[0];
     }
 
@@ -2818,7 +2818,7 @@
       promptOrCode: rawPrompt.slice(0, 400),
     });
 
-    const remote = await callai_gatewayJson(sys, usr, REQUEST_TIMEOUT_MS, { maxTokens: 320 });
+    const remote = await callOneApiJson(sys, usr, REQUEST_TIMEOUT_MS, { maxTokens: 320 });
     if (remote && remote.ok && remote.data) {
       const d = remote.data;
       const bal = balanceStatsGateway({
@@ -2830,7 +2830,7 @@
       return Object.assign({}, fallback, {
         ok: true,
         compositional: true,
-        source: (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + (remote.modelUsed || DEFAULT_MODEL),
+        source: (hasPopModelSdk() ? 'popsdk:' : 'oneapi:') + (remote.modelUsed || DEFAULT_MODEL),
         modelUsed: remote.modelUsed || DEFAULT_MODEL,
         id: 'pet_' + Date.now().toString(36),
         name: fallback.source === 'oasis-iconic-template' ? fallback.name : resolvedName,
@@ -2917,11 +2917,11 @@
       '同事刚针对「AI 业务翻车小插曲」用大白话提了一条救场主意。请用一两句通俗温暖的大白话夸夸这条主意妙在哪，严禁使用晦涩英文缩写或职级字眼。',
       '只输出合法 JSON：{"comment":"大白话点评(<=65字)"}',
     ].join('\n');
-    const remote = await callai_gatewayJson(sys, JSON.stringify({ roleId, idea: idea.slice(0, 200) }), 8000);
+    const remote = await callOneApiJson(sys, JSON.stringify({ roleId, idea: idea.slice(0, 200) }), 8000);
     if (remote && remote.ok && remote.data && remote.data.comment) {
       return {
         ok: true,
-        source: 'ai_gateway:' + (remote.modelUsed || DEFAULT_MODEL),
+        source: 'oneapi:' + (remote.modelUsed || DEFAULT_MODEL),
         comment: sanitizeBadgeCopy(remote.data.comment, fallbackPraise).slice(0, 100),
       };
     }
@@ -2934,11 +2934,11 @@
   const NPC_PERSONA_OFFLINE_PROFILES = Object.freeze({
     xiaodu: Object.freeze({
       zh: {
-        greet: '汪呜🐾！我是大厅向导小绿！不管是去右侧【🎰 星光祈愿抽卡大厅】抽传说时装、去四国后花园发匿名朋友圈，还是逛 11 部门 Skill 基地，喊我一声马上摇尾巴领路！',
-        tired: '汪～辛苦啦！把小绿毛茸茸的脑袋借你rua两下回血✨ 要不要先去后花园听听唱片机，或者找守塔老爷爷匿名聊两句放松一下？',
+        greet: '汪呜🐾！我是大厅向导小度！不管是去右侧【🎰 星光祈愿抽卡大厅】抽传说时装、去四国后花园发匿名朋友圈，还是逛 11 部门 Skill 基地，喊我一声马上摇尾巴领路！',
+        tired: '汪～辛苦啦！把小度毛茸茸的脑袋借你rua两下回血✨ 要不要先去后花园听听唱片机，或者找守塔老爷爷匿名聊两句放松一下？',
         food: '汪汪！提到好吃的耳朵瞬间竖起来啦🍖！今天茶水间的少甜冰拉茶配咖椰吐司超香，干完手头活儿快去犒劳自己！',
         gacha: '汪！往工区最右边走就能迈进【🎰 星光祈愿抽卡大厅】啦！不仅有六翼圣辉、御剑剑仙传说穿搭，抽到「📜 传说级宠物自制券」还能上传源码召唤 SR/SSR 专属神宠哦！',
-        default: '汪汪🐶！小绿记在小本本上啦～在绿洲全站纯匿名零压力，想逛哪座展馆、去庭院看动漫彩蛋放大招，随时拍拍我！',
+        default: '汪汪🐶！小度记在小本本上啦～在绿洲全站纯匿名零压力，想逛哪座展馆、去庭院看动漫彩蛋放大招，随时拍拍我！',
       },
       en: {
         greet: 'Woof🐾! Xiaodu at your service! Whether you want to visit the Starlight Gacha Hall on the right, post anonymous Courtyard Moments, or tour the 11 Skill Bases, just follow my wagging tail!',
@@ -3005,15 +3005,15 @@
     }),
     gallery_curator: Object.freeze({
       zh: {
-        greet: '🦊 维克多轻推单片眼镜微笑致意：「欢迎莅临 GPD Top Skill 殿堂。北侧三大拱门分别通往技术架构、产品创造与业务增长展馆，请随意品鉴。」',
+        greet: '🦊 维克多轻推单片眼镜微笑致意：「欢迎莅临 GBU Top Skill 殿堂。北侧三大拱门分别通往技术架构、产品创造与业务增长展馆，请随意品鉴。」',
         default: '🦊「真正值得典藏的范式，从不堆砌晦涩术语，而是让不同团队拿回工位五分钟就能跑通见效。你看中哪座展台的作品了？」',
       },
       en: {
-        greet: '🦊 Curator Victor adjusts his monocle: "Welcome to the GPD Top Skills Rotunda. Our three north archways lead to Architecture, Product, and Growth — enjoy the collection."',
+        greet: '🦊 Curator Victor adjusts his monocle: "Welcome to the GBU Top Skills Rotunda. Our three north archways lead to Architecture, Product, and Growth — enjoy the collection."',
         default: '🦊 "A true masterpiece needs zero jargon — any teammate should be able to adopt it in five minutes. Which exhibit caught your eye?"',
       },
       ja: {
-        greet: '🦊 案内員ビクターが片眼鏡を整えて微笑む：「GPD トップスキル殿堂へようこそ。北の三つのアーチは技術・プロダクト・グロース館へ続いています。」',
+        greet: '🦊 案内員ビクターが片眼鏡を整えて微笑む：「GBU トップスキル殿堂へようこそ。北の三つのアーチは技術・プロダクト・グロース館へ続いています。」',
         default: '🦊「真の名作とは、難しい専門用語ではなく、誰でも5分で現場に活かせる実用性に宿るものです。気になる展示はありましたか？」',
       },
     }),
@@ -3083,7 +3083,7 @@
 
   function resolvePersonaProfileKey(npcId, npcName, personaPrompt) {
     const combined = `${npcId || ''} ${npcName || ''} ${personaPrompt || ''}`.toLowerCase();
-    if (/xiaodu|pet_guide|小绿|向导|案内犬/.test(combined)) return 'xiaodu';
+    if (/xiaodu|pet_guide|小度|向导|案内犬/.test(combined)) return 'xiaodu';
     if (/merchant|bazaar|老墨|商人|モウ/.test(combined)) return 'merchant';
     if (/coco|stylist|可可|穿搭|ココ/.test(combined)) return 'coco';
     if (/luban|carpenter|鲁班|水獭匠师|ルバン/.test(combined)) return 'luban';
@@ -3217,8 +3217,8 @@
       { role: 'user', content: userText.slice(0, 360) },
     ];
 
-    // 1. Try flexible text/JSON AI Gateway / PopSDK chat first (16s budget for gpt-6.2-sol!)
-    const liveRes = await callai_gatewayChatText(messages, 16000, { maxTokens: 320 });
+    // 1. Try flexible text/JSON OneAPI / OasisCloudSDK chat first (16s budget for gpt-6.2-sol!)
+    const liveRes = await callOneApiChatText(messages, 16000, { maxTokens: 320 });
     if (liveRes && liveRes.ok && liveRes.text) {
       const cleanReply = sanitizeBadgeCopy(liveRes.text, liveRes.text)
         .replace(/^\s*["']|["']\s*$/g, '')
@@ -3230,7 +3230,7 @@
           blocked: false,
           reply: cleanReply,
           modelUsed: liveRes.modelUsed || DEFAULT_MODEL,
-          source: liveRes.source || runtimeConfig.lastSource || 'popsdk:ai_gateway',
+          source: liveRes.source || runtimeConfig.lastSource || 'popsdk:oneapi',
         };
       }
     }
@@ -3301,9 +3301,9 @@
     }),
     gallery: Object.freeze({
       targetMap: 'gallery',
-      labelZh: '🏆 GPD Top Skill 殿堂',
-      labelEn: '🏆 GPD Top Skill Gallery',
-      labelJa: '🏆 GPD トップスキル殿堂',
+      labelZh: '🏆 GBU Top Skill 殿堂',
+      labelEn: '🏆 GBU Top Skill Gallery',
+      labelJa: '🏆 GBU トップスキル殿堂',
     }),
     studio: Object.freeze({
       targetMap: 'studio',
@@ -3410,7 +3410,7 @@
 
   function buildGuideReplyOffline(destObj, shouldGoNow, npcId, npcName, lang = 'zh') {
     const label = formatGuideDestLabel(destObj, lang);
-    const isXiaodu = /xiaodu|pet_guide|小绿|シャオドゥ/i.test(`${npcId || ''} ${npcName || ''}`);
+    const isXiaodu = /xiaodu|pet_guide|小度|シャオドゥ/i.test(`${npcId || ''} ${npcName || ''}`);
     if (lang === 'en') {
       return shouldGoNow
         ? (isXiaodu ? `Woof🐾! Hold on tight — Xiaodu is leading you straight to [${label}] right now!` : `Sure thing✨! Heading straight to [${label}] now!`)
@@ -3423,7 +3423,7 @@
     }
     if (shouldGoNow) {
       return isXiaodu
-        ? `好嘞汪🐾！抓稳啦，小绿这就摇着尾巴带你去【${label}】！`
+        ? `好嘞汪🐾！抓稳啦，小度这就摇着尾巴带你去【${label}】！`
         : `好嘞✨！这就陪你一起前往【${label}】，走起！`;
     }
     return isXiaodu
@@ -3438,7 +3438,7 @@
   async function resolveSmartGuideIntent(opts = {}) {
     const userText = String((opts && opts.userText) || '').trim();
     const npcId = String((opts && opts.npcId) || 'xiaodu').trim();
-    const npcName = String((opts && opts.npcName) || '小绿').trim();
+    const npcName = String((opts && opts.npcName) || '小度').trim();
     const effLang = (opts && (opts.lang === 'en' || opts.lang === 'ja' || opts.lang === 'zh'))
       ? opts.lang
       : getCurrentUiLang();
@@ -3486,16 +3486,16 @@
         opts.skipRemote !== true &&
         runtimeConfig.preferLive &&
         global.__DIORAMA_SKIP_REMOTE_AI__ !== true &&
-        (hasCloudModelSdk() || getActiveKey())
+        (hasPopModelSdk() || getActiveKey())
       ) {
         try {
           const sys = [
             `你是绿洲工区热情贴心的向导「${npcName}」。`,
             shouldGoNow
-              ? `玩家想去【${destLabel}】，系统即将自动传送过去！请用角色口吻热情回应一句（<=48字，如小绿加上“汪🐾”）。`
+              ? `玩家想去【${destLabel}】，系统即将自动传送过去！请用角色口吻热情回应一句（<=48字，如小度加上“汪🐾”）。`
               : `玩家在询问【${destLabel}】，请用角色口吻简短热情介绍一句，并提示随时说“带我去”即可出发（<=65字）。`,
           ].join('\n');
-          const live = await callai_gatewayChatText(
+          const live = await callOneApiChatText(
             [
               { role: 'system', content: sys },
               { role: 'user', content: userText.slice(0, 200) },
@@ -3532,7 +3532,7 @@
       opts.skipRemote !== true &&
       runtimeConfig.preferLive &&
       global.__DIORAMA_SKIP_REMOTE_AI__ !== true &&
-      (hasCloudModelSdk() || getActiveKey())
+      (hasPopModelSdk() || getActiveKey())
     ) {
       const sys = [
         `你是《绿洲工区》智能导览解析器（角色：${npcName}）。`,
@@ -3548,7 +3548,7 @@
         })),
       });
       try {
-        const llmRes = await callai_gatewayJson(sys, usr, 14000, { maxTokens: 240 });
+        const llmRes = await callOneApiJson(sys, usr, 14000, { maxTokens: 240 });
         if (llmRes && llmRes.ok && llmRes.data && typeof llmRes.data === 'object') {
           const d = llmRes.data;
           const validMaps = ['workshop', 'neighbor', 'gacha_hall', 'palace', 'sanctuary', 'courtyard', 'gallery', 'plaza', 'studio'];
@@ -3573,7 +3573,7 @@
               autoNavigate: goNow,
               shouldGoNow: goNow,
               reply: String(d.reply || buildGuideReplyOffline(destObj, goNow, npcId, npcName, effLang)).slice(0, 180),
-              source: (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + (llmRes.modelUsed || DEFAULT_MODEL),
+              source: (hasPopModelSdk() ? 'popsdk:' : 'oneapi:') + (llmRes.modelUsed || DEFAULT_MODEL),
             };
           }
         }
@@ -4246,6 +4246,190 @@
         '..KBBBBYYBBBBK..',
         '...KGGGGGGGGK...',
         '...KBBK..KBBK...',
+        '...KWWK..KWWK...',
+        '...KKK....KKK...',
+        '................',
+      ]),
+    }),
+    thanos: Object.freeze({
+      archetype: 'thanos_titan',
+      defaultNameZh: '灭霸',
+      defaultTitleZh: '无限手套 · 泰坦星际霸主',
+      defaultBattleCry: '「我是天命……弹指之间，本菜园的一切来犯者都会化为星尘！」',
+      element: 'void',
+      emoji: '🧤',
+      skinHex: '#8B5CF6',
+      hairStyle: 'gold_helm',
+      hairHex: '#FACC15',
+      eyeStyle: 'titan_gold',
+      eyeHex: '#FDE047',
+      outfitHex: '#1D4ED8',
+      capeHex: '#F59E0B',
+      auraHex: '#A855F7',
+      weaponType: 'infinity_gauntlet',
+      skills: Object.freeze([
+        { name: '🧤 无限手套·响指抹除', element: 'void', power: 58, desc: '六颗无限宝石共鸣响指，瞬间震慑菜园强敌' },
+        { name: '⚡ 力量宝石·泰坦重击', element: 'thunder', power: 54, desc: '紫色力量宝石爆发星际冲击波，守护核心田地' },
+        { name: '🌀 空间宝石·星门降临', element: 'star', power: 52, desc: '撕裂空间传送门跨园采风，迅捷如风' },
+      ]),
+      palette: Object.freeze({
+        K: '#0F172A', G: '#FACC15', D: '#B45309', P: '#9333EA', L: '#C084FC',
+        B: '#1E3A8A', R: '#EF4444', C: '#38BDF8', E: '#22C55E', W: '#FEF08A',
+      }),
+      rows0: Object.freeze([
+        '....KKKKKKKK....',
+        '...KGGGGGGGGK...',
+        '..KGGDGGGGDGGK..',
+        '..KGLPPPPPPLGK..',
+        '..KLPWPPPPWPLK..',
+        '..KLPKPPPPKPLK..',
+        '..KLLPPPPPPPLK..',
+        '...KLPPLPPLPK...',
+        '..KGGGBBBBGGGK..',
+        '.KGGGBGGBGBGGGK.',
+        '.KGGBBGGGGBBGGK.',
+        '.KGRCEGBBGGPPPK.',
+        '..KGGGBBBBGGPK..',
+        '...KBBK..KBBK...',
+        '...KGGK..KGGK...',
+        '...KKK....KKK...',
+      ]),
+      rows1: Object.freeze([
+        '....KKKKKKKK....',
+        '...KGGGGGGGGK...',
+        '..KGGDGGGGDGGK..',
+        '..KGLPPPPPPLGK..',
+        '..KLPWPPPPWPLK..',
+        '..KLPKPPPPKPLK..',
+        '..KLLPPPPPPPLK..',
+        '...KLPPLPPLPK...',
+        '.WKGGGBBBBGGGK..',
+        'WKKGGBGGBGBGGGK.',
+        '.KGGBBGGGGBBGGK.',
+        '.KGRCEGBBGGPPPK.',
+        '..KGGGBBBBGGPK..',
+        '...KBBK..KBBK...',
+        '...KGGK..KGGK...',
+        '...KKK....KKK...',
+      ]),
+    }),
+    spiderman: Object.freeze({
+      archetype: 'spiderman_hero',
+      defaultNameZh: '蜘蛛侠',
+      defaultTitleZh: '友好邻居 · 蛛丝都市守护者',
+      defaultBattleCry: '「能力越大，责任越大！蛛丝发射，菜园巡逻交给我啦！」',
+      element: 'wind',
+      emoji: '🕷️',
+      skinHex: '#DC2626',
+      hairStyle: 'spidey_mask',
+      hairHex: '#DC2626',
+      eyeStyle: 'spidey_lens',
+      eyeHex: '#F8FAFC',
+      outfitHex: '#DC2626',
+      capeHex: '#2563EB',
+      auraHex: '#EF4444',
+      weaponType: 'web_shooter',
+      skills: Object.freeze([
+        { name: '🕸️ 蛛丝摆荡·神速采风', element: 'wind', power: 52, desc: '高频蛛丝飞檐走壁，跨园借智敏捷闪避' },
+        { name: '⚡ 蜘蛛感应·先手预警', element: 'star', power: 48, desc: '提前感知守护宠动向，大幅提升潜行与闪避' },
+        { name: '🕷️ 终极蛛网结界', element: 'void', power: 54, desc: '瞬间织出高韧性蛛网封锁护园防线' },
+      ]),
+      palette: Object.freeze({
+        K: '#0F172A', R: '#DC2626', D: '#991B1B', W: '#F8FAFC', B: '#2563EB', S: '#93C5FD',
+      }),
+      rows0: Object.freeze([
+        '....KKKKKKKK....',
+        '...KRRRRRRRRK...',
+        '..KRRDRRRRDRRK..',
+        '..KRRKKRRKKRRK..',
+        '..KRKWWKKWWKRK..',
+        '..KRKWWKKWWKRK..',
+        '..KRRKKRRKKRRK..',
+        '...KRRRRRRRRK...',
+        '..KBBBRRRRBBBK..',
+        '.KBBBRRKKRRBBBK.',
+        '.KRRRRRRRRRRRRK.',
+        '.KWW.KBBBBK.WWK.',
+        '.....KBBBBK.....',
+        '...KBBK..KBBK...',
+        '...KRRK..KRRK...',
+        '...KKK....KKK...',
+      ]),
+      rows1: Object.freeze([
+        '....KKKKKKKK....',
+        '...KRRRRRRRRK...',
+        '..KRRDRRRRDRRK..',
+        '..KRRKKRRKKRRK..',
+        '..KRKWWKKWWKRK..',
+        '..KRKWWKKWWKRK..',
+        '..KRRKKRRKKRRK..',
+        '...KRRRRRRRRK...',
+        '..KBBBRRRRBBBK..',
+        '.KBBBRRKKRRBBBK.',
+        '.KRRRRRRRRRRRRK.',
+        'SWWW.KBBBBK.WWWS',
+        '.....KBBBBK.....',
+        '...KBBK..KBBK...',
+        '...KRRK..KRRK...',
+        '...KKK....KKK...',
+      ]),
+    }),
+    doraemon: Object.freeze({
+      archetype: 'doraemon_cat',
+      defaultNameZh: '哆啦A梦',
+      defaultTitleZh: '四次元口袋 · 未来百宝机器猫',
+      defaultBattleCry: '「竹蜻蜓和任意门准备完毕！想要什么未来道具我都从口袋掏给你！」',
+      element: 'star',
+      emoji: '🔔',
+      skinHex: '#0284C7',
+      hairStyle: 'round_blue',
+      hairHex: '#0284C7',
+      eyeStyle: 'big_round',
+      eyeHex: '#0F172A',
+      outfitHex: '#FFFFFF',
+      capeHex: '#EF4444',
+      auraHex: '#38BDF8',
+      weaponType: 'bamboo_copter',
+      skills: Object.freeze([
+        { name: '🚪 任意门·瞬移采风', element: 'star', power: 54, desc: '推开粉色任意门直达任意菜园，零阻力借智' },
+        { name: '🚁 竹蜻蜓·云端巡园', element: 'wind', power: 50, desc: '空中俯瞰全园护卫，轻巧躲开障碍' },
+        { name: '🔔 四次元百宝口袋', element: 'cyber', power: 56, desc: '随机掏出空气炮或放大灯，守护并增益团队' },
+      ]),
+      palette: Object.freeze({
+        K: '#0F172A', B: '#0284C7', L: '#38BDF8', W: '#FFFFFF', R: '#EF4444', Y: '#FACC15',
+      }),
+      rows0: Object.freeze([
+        '......YYYY......',
+        '....KKKKKKKK....',
+        '...KBBBBBBBBK...',
+        '..KBBWWWWWWBBK..',
+        '..KBWWKWWKWWBK..',
+        '..KBWWWRRWWWBK..',
+        '..KBWWWWWWWWBK..',
+        '...KRRRRRRRRK...',
+        '..KBBBYYYYBBBK..',
+        '.KBBBWWWWWWBBBK.',
+        '.KWWBWWKKWWBWWK.',
+        '..KKBWWWWWWBKK..',
+        '...KBBBBBBBBK...',
+        '...KWWK..KWWK...',
+        '...KKK....KKK...',
+        '................',
+      ]),
+      rows1: Object.freeze([
+        '....YYYYYYYY....',
+        '....KKKKKKKK....',
+        '...KBBBBBBBBK...',
+        '..KBBWWWWWWBBK..',
+        '..KBWWKWWKWWBK..',
+        '..KBWWWRRWWWBK..',
+        '..KBWWWWWWWWBK..',
+        '...KRRRRRRRRK...',
+        '..KBBBYYYYBBBK..',
+        '.KBBBWWWWWWBBBK.',
+        '.KWWBWWKKWWBWWK.',
+        '..KKBWWWWWWBKK..',
+        '...KBBBBBBBBK...',
         '...KWWK..KWWK...',
         '...KKK....KKK...',
         '................',
@@ -5466,6 +5650,9 @@
 
   function resolveCodePetArchetypeKey(promptText, codeText = '') {
     const s = String(promptText || '').toLowerCase();
+    if (/(灭霸|萨诺斯|无限手套|响指|泰坦霸主|thanos|infinity\s*gauntlet)/i.test(s)) return 'thanos';
+    if (/(蜘蛛侠|彼得帕克|迈尔斯|蛛丝|spider[\s-]?man|peter\s*parker)/i.test(s)) return 'spiderman';
+    if (/(哆啦a梦|机器猫|叮当猫|蓝胖子|小叮当|任意门|doraemon)/i.test(s)) return 'doraemon';
     if (/(带土|阿飞|面具男|神威|虚化|十尾人柱力|obito|tobi|kamui)/i.test(s)) return 'obito';
     if (/(阿尼亚|阿尼娅|阿妮亚|安妮亚|福杰|哇酷哇酷|读心术|间谍过家家|anya|forger|waku)/i.test(s)) return 'anya';
     if (/(宇智波鼬|鼬神|月读|天照|十拳剑|itachi|tsukuyomi|amaterasu)/i.test(s)) return 'itachi';
@@ -5812,6 +5999,14 @@
             desc: "I'll be back! 氢燃料电池超频爆发震退全场",
           },
         ];
+      } else if (Array.isArray(tpl.skills) && tpl.skills.length > 0) {
+        skills = tpl.skills.map((sk, idx) => ({
+          id: `sk_${iconicKey}_${idx + 1}`,
+          name: sk.name,
+          element: sk.element || tpl.element,
+          power: Math.round((Number(sk.power) || 48) * rMeta.skillMultiplier),
+          desc: sk.desc || '',
+        }));
       } else {
         skills = [
           {
@@ -5984,8 +6179,8 @@
 
     // 1. Prefer same-origin backend live search proxy (`/api/oasis/character_search`) when available
     const isHttpOrigin = Boolean(global.location && /^https?:$/i.test(String(global.location.protocol || '')));
-    const isCloudBridge = Boolean(global.__OASIS_cloud_sync_RUNTIME_BRIDGE__);
-    if (isHttpOrigin && !isCloudBridge) {
+    const isPopoBridge = Boolean(global.__OASIS_POPO_RUNTIME_BRIDGE__);
+    if (isHttpOrigin && !isPopoBridge) {
       const apiRes = await fetchJsonWithShortTimeout(
         `/api/oasis/character_search?q=${encodeURIComponent(query)}&lang=${encodeURIComponent(lang || 'zh')}`,
         2200
@@ -6094,7 +6289,7 @@
     }
 
     // Step 2: Real-time gpt-6.2-sol synthesis with live search facts + strict anti-confusion character grounding + 2-frame 16x16 pixel art!
-    if (runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasCloudModelSdk() || getActiveKey())) {
+    if (runtimeConfig.preferLive && global.__DIORAMA_SKIP_REMOTE_AI__ !== true && (hasPopModelSdk() || getActiveKey())) {
       const cleanSnippet = scrubCodeSnippetForPrompt(rawCode, 900);
       const sys = [
         '你是《绿洲工区》星光召唤圣殿的【精准角色检索与 16×16 像素灵宠锻造大师】。',
@@ -6124,11 +6319,11 @@
       });
 
       try {
-        const remote = await callai_gatewayJson(sys, usr, 22000, { maxTokens: 1800 });
+        const remote = await callOneApiJson(sys, usr, 22000, { maxTokens: 1800 });
         if (remote && remote.ok && remote.data && typeof remote.data === 'object') {
           const d = remote.data;
           finalModelUsed = remote.modelUsed || DEFAULT_MODEL;
-          finalSource = (hasCloudModelSdk() ? 'popsdk:' : 'ai_gateway:') + finalModelUsed;
+          finalSource = (hasPopModelSdk() ? 'popsdk:' : 'oneapi:') + finalModelUsed;
           if (typeof d.characterBrief === 'string' && d.characterBrief.trim()) {
             characterBrief = sanitizeBadgeCopy(d.characterBrief.trim(), '').slice(0, 140);
           }
@@ -6284,7 +6479,7 @@
 
     try {
       let llmRes = null;
-      if (hasCloudModelSdk()) {
+      if (hasPopModelSdk()) {
         llmRes = await callPopSdkChatJson(messages, {
           temperature: 0.35,
           maxTokens: 320,
@@ -6292,7 +6487,7 @@
         });
       }
       if ((!llmRes || !llmRes.ok) && runtimeGatewayConfig.apiKey) {
-        llmRes = await callai_gatewayJson(messages, {
+        llmRes = await callOneApiJson(messages, {
           model: runtimeGatewayConfig.model || DEFAULT_MODEL,
           temperature: 0.35,
           maxTokens: 320,
@@ -6325,8 +6520,8 @@
     VERSION: '34.0.0-gpt62sol-zip-smartguide',
     DEFAULT_MODEL,
     FALLBACK_MODEL,
-    CLOUD_CANDIDATE_MODELS,
-    CLOUD_ATTEMPT_TIMEOUT_MS,
+    POP_CANDIDATE_MODELS,
+    POP_ATTEMPT_TIMEOUT_MS,
     DOWNLOADED_SKILL_FP_KEY,
     BADGE_TIERS,
     WILD_BOSS_SCENARIOS,
@@ -6334,12 +6529,12 @@
     evaluateBossFixIdea,
     IAGENT_SYNC_STATUS,
     normalizeFileMeta,
-    hasCloudModelSdk,
-    getCachedPopModel: () => cachedWorkingCloudModel,
-    callai_gatewayJson,
+    hasPopModelSdk,
+    getCachedPopModel: () => cachedWorkingPopModel,
+    callOneApiJson,
     callPopSdkChatJson,
-    callCloudSdkChatText,
-    callai_gatewayChatText,
+    callPopSdkChatText,
+    callOneApiChatText,
     moderateUgcText,
     moderateUgcTextLocal,
     polishWorldTreeVoice,

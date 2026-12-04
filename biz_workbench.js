@@ -1,6 +1,6 @@
 /* ============================================================================
- * 《绿洲世界树（v20.0 团队IM在线状态联动 & New Pizza Team AI 实战工坊版）》
- * 绿洲数创 Global Product Division & 新加坡日常干活省事神器 + 团队IM状态&Pizza角色联动 + 游走商人AI秘籍同步 + 15类密钥打码
+ * 《绿洲世界树（v20.0 如流在线状态联动 & New Pizza Team AI 实战工坊版）》
+ * 百度 GBU & 新加坡日常干活省事神器 + 如流状态&Pizza角色联动 + 游走商人AI秘籍同步 + 15类密钥打码
  * File: biz_workbench.js
  * Global Export: window.DioramaBiz (compat aliases: window.OasisAudio, window.OasisBizTools)
  * Owner: @biz-productivity
@@ -217,7 +217,7 @@
   // 1. THREE PLAIN-SPOKEN REAL WORK DELIVERABLE GENERATORS
   // --------------------------------------------------------------------------
 
-  // ① 写张免开会拍板卡（发到团队IM群/邮件，到点没人反对就直接干，省得晚上 8 点后拉会！）
+  // ① 写张免开会拍板卡（发到如流群/邮件，到点没人反对就直接干，省得晚上 8 点后拉会！）
   function buildAsyncDecisionCard(paramsOrRaw, deadlineHoursArg) {
     const isObj = paramsOrRaw && typeof paramsOrRaw === 'object' && !Array.isArray(paramsOrRaw);
     const rawTopic = isObj ? paramsOrRaw.topic : paramsOrRaw;
@@ -257,7 +257,7 @@
         `   → Reply to this email ONLY if you spot a blocker. If there are no objections by the deadline, we will go ahead with the Default Plan.`,
         ``,
         `---`,
-        `📋【中文团队IM群同步版 · 免拉夜会】`,
+        `📋【中文如流群同步版 · 免拉夜会】`,
         `• 要拍板的事：${topic}`,
         `• 默认怎么干：${defaultPlan}`,
         `• 提意见截止：${dueStr}（到点没人反对就直接推进啦！）`,
@@ -343,7 +343,7 @@
     const isObj = paramsOrRaw && typeof paramsOrRaw === 'object' && !Array.isArray(paramsOrRaw);
     const feat = String(isObj ? paramsOrRaw.feature : paramsOrRaw || '').trim() ||
       '支持 HR 一键给新加坡外包发签证续签提醒邮件（排查样例：准证号 S8912345D，电话 +65 9123 4567）';
-    const hasOutbound = Boolean((isObj && paramsOrRaw.hasOutbound) || /邮件|通知|供应商|外包|客户|外发|webhook|团队IM/i.test(feat));
+    const hasOutbound = Boolean((isObj && paramsOrRaw.hasOutbound) || /邮件|通知|供应商|外包|客户|外发|webhook|如流/i.test(feat));
     const hasCronTz = Boolean((isObj && paramsOrRaw.hasCronTz) || /定时|截止|账期|日历|公假|SLA|续签|toISOString|UTC/i.test(feat));
     const hasLlm = Boolean((isObj && paramsOrRaw.hasLlm) || /AI|大模型|Agent|Prompt|提问词|生成|提取|总结/i.test(feat));
 
@@ -481,7 +481,7 @@
       picked.en,
       ``,
       `--------------------------------------------------`,
-      `💬【中文群里同步话术（发团队IM群直接粘这段）】`,
+      `💬【中文群里同步话术（发如流群直接粘这段）】`,
       `• 跟进事项：${pts}`,
       `• 约定反馈时间：${deadline}`,
       `• 小贴士：${picked.memo}`,
@@ -584,7 +584,7 @@
     },
     p6: {
       title: '把群里上百条七嘴八舌的聊天，30秒理成待办清单',
-      body: '请帮我把下面这串团队IM群聊天记录浓缩成三句话：1) 已经拍板定下来的事；2) 还没吵出结果需要老板拍板的点；3) 谁在周几前要做啥：\n【把群聊记录贴在这儿】',
+      body: '请帮我把下面这串如流群聊天记录浓缩成三句话：1) 已经拍板定下来的事；2) 还没吵出结果需要老板拍板的点；3) 谁在周几前要做啥：\n【把群聊记录贴在这儿】',
     },
   });
 
@@ -1431,7 +1431,7 @@
     },
     statusSignKey: 'coding',
     statusSignNote: '',
-    deskMaskRaw: '报错排查：拉库 https://deploy:GitTok_9988@git.oasis-studio.example/global/app.git 会话 Cookie: BDUSS=BdussSec9988; STOKEN=Stok7766 登录头 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjg4fQ.sigX99 密钥 bce-v3/ALTAK-9876543210/sk99 连接 mysql://app:Prod#2026@10.24.18.9:3306 免密 ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB 客户 13812345678 (+65 9123 4567) 准证 G1234567N 护照 E1234567A 卡号 6222021234567890 邮箱 zhang@example.com',
+    deskMaskRaw: '报错排查：拉库 https://deploy:GitTok_9988@icode.example.com/gbu/app.git 会话 Cookie: BDUSS=BdussSec9988; STOKEN=Stok7766 登录头 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjg4fQ.sigX99 密钥 bce-v3/ALTAK-9876543210/sk99 连接 mysql://app:Prod#2026@10.24.18.9:3306 免密 ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB 客户 13812345678 (+65 9123 4567) 准证 G1234567N 护照 E1234567A 卡号 6222021234567890 邮箱 zhang@example.com',
     deskReplyDraft: '今晚十点的临时会改成发文档对齐吧，我明早第一时间跟进',
     deskReplyPreset: 'cancel_night_call',
     deskStarSearch: '',
@@ -1797,11 +1797,15 @@
     return { ok: true, action: 'switch_map', target: safeTarget };
   }
 
-  // v33.5 Anonymous Skill Garden Helpers (3 Role Zones × 4 Country Garden Maps = 12 Zones)
+  // v33.8 Skill Garden Helpers (7 Business Line Zones × 4 Country Garden Maps = 28 Zones)
   const SKILL_GARDEN_ROLES_BIZ = Object.freeze({
-    bizdriver:   Object.freeze({ id: 'bizdriver',   icon: '🚀', labelZh: 'BizDriver 业务增长',   shortZh: 'BizDriver',   legacyRole: 'Business Driver', pizzaRoleId: 'biz_driver' }),
-    architect:   Object.freeze({ id: 'architect',   icon: '🛠️', labelZh: 'Architect 技术架构',   shortZh: 'Architect',   legacyRole: 'Architect',       pizzaRoleId: 'architect' }),
-    prodbuilder: Object.freeze({ id: 'prodbuilder', icon: '🎨', labelZh: 'ProdBuilder 产品创变', shortZh: 'ProdBuilder', legacyRole: 'Product Builder', pizzaRoleId: 'prod_builder' }),
+    synclub:  Object.freeze({ id: 'synclub',  icon: '🤖', labelZh: 'SynClub 菜园',  shortZh: 'SynClub',  legacyRole: 'SynClub',  pizzaRoleId: 'prod_builder' }),
+    gravity:  Object.freeze({ id: 'gravity',  icon: '🌌', labelZh: 'Gravity 菜园',  shortZh: 'Gravity',  legacyRole: 'Gravity',  pizzaRoleId: 'prod_builder' }),
+    mediago:  Object.freeze({ id: 'mediago',  icon: '📣', labelZh: 'MediaGo 菜园',  shortZh: 'MediaGo',  legacyRole: 'MediaGo',  pizzaRoleId: 'biz_driver' }),
+    inapp:    Object.freeze({ id: 'inapp',    icon: '📱', labelZh: 'InApp 菜园',    shortZh: 'InApp',    legacyRole: 'InApp',    pizzaRoleId: 'biz_driver' }),
+    facemoji: Object.freeze({ id: 'facemoji', icon: '🎭', labelZh: 'Facemoji 菜园', shortZh: 'Facemoji', legacyRole: 'Facemoji', pizzaRoleId: 'prod_builder' }),
+    simeji:   Object.freeze({ id: 'simeji',   icon: '🍄', labelZh: 'Simeji 菜园',   shortZh: 'Simeji',   legacyRole: 'Simeji',   pizzaRoleId: 'prod_builder' }),
+    voiskey:  Object.freeze({ id: 'voiskey',  icon: '🎙️', labelZh: 'Voiskey 菜园',  shortZh: 'Voiskey',  legacyRole: 'Voiskey',  pizzaRoleId: 'architect' }),
   });
 
   const SKILL_GARDEN_MAPS_BIZ = Object.freeze({
@@ -1817,9 +1821,15 @@
       return ds.normalizeSkillRoleZone(rawRole);
     }
     const s = String(rawRole || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
-    if (s.includes('biz') || s.includes('business') || s.includes('业务') || s.includes('增长')) return 'bizdriver';
-    if (s.includes('arch') || s.includes('技术') || s.includes('架构')) return 'architect';
-    return 'prodbuilder';
+    if (SKILL_GARDEN_ROLES_BIZ[s]) return s;
+    if (s.includes('synclub') || s === 'deptagent') return 'synclub';
+    if (s.includes('gravity') || s === 'deptsearch') return 'gravity';
+    if (s.includes('mediago') || s === 'deptmultimodal' || s.includes('biz')) return 'mediago';
+    if (s.includes('inapp') || s === 'deptgrowth') return 'inapp';
+    if (s.includes('facemoji') || s === 'deptdata' || s.includes('prod')) return 'facemoji';
+    if (s.includes('simeji') || s === 'deptsglocal') return 'simeji';
+    if (s.includes('voiskey') || s === 'deptinfra' || s.includes('arch')) return 'voiskey';
+    return 'synclub';
   }
 
   function resolveBizSkillGardenMap(rawMap) {
@@ -2343,19 +2353,19 @@
       const curTitle = wrap.querySelector('[data-sgu-field="title"]')?.value || '';
       const curBody = wrap.querySelector('[data-sgu-field="body"]')?.value || '';
       wrap.innerHTML = [
-        '<div role="dialog" aria-label="匿名上传原创 Skill 到 3角色×4国田园" style="width:min(620px,95vw);background:#FFF8EA;border:3px solid #1E1B18;border-radius:20px;box-shadow:0 10px 0 #1E1B18,0 24px 48px rgba(30,27,24,0.42);padding:18px 20px;color:#1E1B18;display:flex;flex-direction:column;gap:11px;">',
+        '<div role="dialog" aria-label="上传原创 Skill 到 7大业务线×4国田园" style="width:min(640px,95vw);background:#FFF8EA;border:3px solid #1E1B18;border-radius:20px;box-shadow:0 10px 0 #1E1B18,0 24px 48px rgba(30,27,24,0.42);padding:18px 20px;color:#1E1B18;display:flex;flex-direction:column;gap:11px;">',
         '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #1E1B18;padding-bottom:10px;">',
         '    <div>',
-        '      <div style="font-size:16px;font-weight:900;">🌾 匿名发布原创 Skill · 3角色 × 4国田园</div>',
-        '      <div style="font-size:11.5px;font-weight:700;color:#57534E;margin-top:2px;">🔒 100% 匿名归档，不展示真实子部门与姓名 · 跨 12 区防抄袭微改自动核验</div>',
+        '      <div style="font-size:16px;font-weight:900;">🌾 发布原创 Skill · 7 大业务线 × 4 国田园</div>',
+        '      <div style="font-size:11.5px;font-weight:700;color:#57534E;margin-top:2px;">🔒 100% 匿名归档（SynClub / Gravity / MediaGo / InApp / Facemoji / Simeji / Voiskey）· 跨区防抄袭微改自动核验</div>',
         '    </div>',
         '    <button type="button" data-sgu-close="1" style="background:#FAF0DC;border:2px solid #1E1B18;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:900;cursor:pointer;">✕</button>',
         '  </div>',
-        `  <div style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:12px;font-weight:900;">1️⃣ 选择匿名角色分区：</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${roleBtns}</div></div>`,
+        `  <div style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:12px;font-weight:900;">1️⃣ 选择业务线菜园分区：</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${roleBtns}</div></div>`,
         `  <div style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:12px;font-weight:900;">2️⃣ 选择四国主题田园地图：</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${mapBtns}</div></div>`,
-        `  <div style="font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:10px;background:#FEF3C7;border:1.5px solid #1E1B18;color:#78350F;">📍 目标匿名田园：${esc(zNow.zoneTag)}</div>`,
+        `  <div style="font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:10px;background:#FEF3C7;border:1.5px solid #1E1B18;color:#78350F;">📍 目标菜园分区：${esc(zNow.zoneTag)}</div>`,
         `  <input type="text" data-sgu-field="title" value="${esc(curTitle)}" placeholder="一句话 Skill 标题（如：多语种 UI 截断自动巡检工作流）…" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;font-size:13px;font-weight:700;color:#1E1B18;" />`,
-        `  <textarea rows="4" data-sgu-field="body" placeholder="粘贴你的原创 Prompt / SOP / 脚本步骤（系统将自动跨全部 12 座田园查重防抄袭）…" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;font-size:12.5px;font-weight:600;color:#1E1B18;resize:vertical;">${esc(curBody)}</textarea>`,
+        `  <textarea rows="4" data-sgu-field="body" placeholder="粘贴你的原创 Prompt / SOP / 脚本步骤（系统将自动跨全部业务线田园查重防抄袭）…" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:2px solid #1E1B18;background:#FFFDF7;font-size:12.5px;font-weight:600;color:#1E1B18;resize:vertical;">${esc(curBody)}</textarea>`,
         statusMsg ? `<div style="padding:7px 10px;border-radius:10px;border:1.8px solid #1E1B18;background:${isErr ? '#FEE2E2' : '#DCFCE7'};color:${isErr ? '#991B1B' : '#14532D'};font-size:12px;font-weight:800;">${esc(statusMsg)}</div>` : '',
         '  <div style="display:flex;justify-content:flex-end;gap:8px;">',
         '    <button type="button" data-sgu-close="1" style="padding:7px 14px;border-radius:10px;border:2px solid #1E1B18;background:#FAF0DC;font-size:12.5px;font-weight:900;cursor:pointer;">取消</button>',
@@ -3174,7 +3184,7 @@
     const cardText = [
       `🤝【休假 / 暂离清爽交接卡 · 工位 ${deskCode}】`,
       `🗓️ 暂离时段：${winObj.labelZh}`,
-      `🙋 代班搭子：${buddyZh}（紧急线上事项可直接团队IM找 Ta 搭把手，常规留言我归岗第一时间回复）`,
+      `🙋 代班搭子：${buddyZh}（紧急线上事项可直接如流找 Ta 搭把手，常规留言我归岗第一时间回复）`,
       `📌 待跟进事项（共 ${items.length} 项）：`,
       zhLines,
       ...(extraNote ? [`📎 交接备注：${extraNote}`] : []),
@@ -3565,13 +3575,13 @@
     uiSession.weeklyReportPreview = reportText;
     if (opts.copy !== false) {
       safeCopyClipboard(reportText);
-      const fmtLabel = fmt === 'doc' ? '文档列表版' : '团队IM纯文本版';
+      const fmtLabel = fmt === 'doc' ? '文档列表版' : '如流纯文本版';
       recordDeskHistoryEntry({ kind: 'weekly_report', icon: '📅', label: `周五周报(${fmtLabel})`, title: `本周五日汇总 · ${fmtLabel}`, content: reportText });
       notifyDailyProgress('biz_tool');
       AudioEngine.sfx('choice');
       uiSession.deskNotice = fmt === 'doc'
         ? '📝 已切为【文档列表版】并复制，直贴知识库超清爽！'
-        : '📋 已切为【团队IM纯文本版】并复制，直贴群聊超顺手！';
+        : '📋 已切为【如流纯文本版】并复制，直贴群聊超顺手！';
     }
     refreshMountedContainers();
     const res = { ok: true, format: fmt, reportText };
@@ -3597,7 +3607,7 @@
     uiSession.weeklyReportPreview = reportText;
     uiSession.todoSubMode = 'weekly';
     safeCopyClipboard(reportText);
-    const fmtLabel = fmt === 'doc' ? '文档列表版' : '团队IM纯文本版';
+    const fmtLabel = fmt === 'doc' ? '文档列表版' : '如流纯文本版';
     recordDeskHistoryEntry({ kind: 'weekly_report', icon: '📅', label: `周五周报(${fmtLabel})`, title: `本周五日汇总(${fmtLabel} · ${getSgtYmd()})`, content: reportText });
     notifyDailyProgress('biz_tool');
 
@@ -3708,8 +3718,8 @@
         categories.email += 1;
         return `${firstCh}***@${domain}`;
       })
-      // 6) Internal test / corporate domains (*.oasis-studio.example, *.bce-internal.com, *.svc.cluster.local, *.internal, *.corp, etc.)
-      .replace(/(?:(?<![a-zA-Z0-9-])\.?(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*(?:oasis-intranet\.com|bce-internal\.com|bd-int\.com|oasis-inc\.com|svc\.cluster\.local|cluster\.local)|(?<![a-zA-Z0-9.-])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:internal|corp|intranet|localdomain|lan|local))(?::\d{2,5})?\b/gi, () => {
+      // 6) Internal test / corporate domains (*.example.com, *.bce-internal.com, *.svc.cluster.local, *.internal, *.corp, etc.)
+      .replace(/(?:(?<![a-zA-Z0-9-])\.?(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*(?:corp-internal\.example|svc\.cluster\.local|cluster\.local)|(?<![a-zA-Z0-9.-])(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:internal|corp|intranet|localdomain|lan|local))(?::\d{2,5})?\b/gi, () => {
         categories.internal_domain += 1;
         return '[内网域名***]';
       })
@@ -3797,9 +3807,9 @@
       'Cookie: BDUSS=BdussLiveVal998877; STOKEN=StokenVal665544; SESSIONID=SessId332211',
       'mysql://admin:Sup3r@DbPass!@10.24.18.9:3306/core',
       'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjEwOH0.sigVerify88',
-      'openai=APIKEY_DEMO_9876543210 bce=bce-v3/ALTAK-11223344/2026-11-25T08:00:00Z/sig aws=AKIAIOSFODNN7EXAMPLE',
+      'openai=sk-proj-AbCdEf9876543210 bce=bce-v3/ALTAK-11223344/2026-11-25T08:00:00Z/sig aws=AKIAIOSFODNN7EXAMPLE',
       'redis_password="RedisSecretValue#99"',
-      'mail=zhangsan@example.com ops@pay-gray.oasis-studio.example',
+      'mail=zhangsan@example.com ops@pay-gray.example.com',
       'url=https://api-staging.bce-internal.com:8443/v1',
       'node=192.168.31.45:9090',
       'pass=G1234567N passport=E1234567A',
@@ -3810,9 +3820,9 @@
     const forbiddenPlain = [
       'BEGIN OPENSSH PRIVATE KEY', 'b3BlbnNzaC1rZXktdjE', 'AAAAB3NzaC1yc2E',
       'GitPat_Sec2026!', 'BdussLiveVal998877', 'StokenVal665544', 'SessId332211',
-      'Sup3r@DbPass!', 'eyJhbGciOiJIUzI1NiJ9', 'APIKEY_DEMO_9876543210',
+      'Sup3r@DbPass!', 'eyJhbGciOiJIUzI1NiJ9', 'sk-proj-AbCdEf9876543210',
       'ALTAK-11223344', 'AKIAIOSFODNN7EXAMPLE', 'RedisSecretValue#99',
-      'zhangsan@', 'oasis-studio.example', 'bce-internal.com', '10.24.18.9', '192.168.31.45',
+      'zhangsan@', 'example.com', 'bce-internal.com', '10.24.18.9', '192.168.31.45',
       'G1234567N', 'E1234567A', '0212 3456', '9123 4567', '13812345678',
     ];
     const leakedTokens = forbiddenPlain.filter(tok => stats.cleaned.includes(tok));
@@ -4254,7 +4264,7 @@
     AudioEngine.sfx(rewarded ? 'reward' : 'choice');
     const msg = rewarded
       ? '🎉 双语 3 行清爽会议邀约已复制！首次使用跨国排会钟奖励 +15✨ 积分！'
-      : '📋 双语 3 行清爽会议邀约已复制到剪贴板，直接贴进团队IM或日历吧！';
+      : '📋 双语 3 行清爽会议邀约已复制到剪贴板，直接贴进如流或日历吧！';
     uiSession.deskNotice = msg;
     uiSession.lastRewardNotice = msg;
     logMsg(msg);
@@ -4967,7 +4977,7 @@
             <option value="48" ${Number(f.deadlineHours) === 48 ? 'selected' : ''}>⏱️ 48 小时</option>
           </select>
           <select class="dbiz-sel" style="width:auto;flex:0.85" data-biz-field="rfc-channel">
-            <option value="infoflow" ${f.channel === 'infoflow' ? 'selected' : ''}>💬 发团队IM群</option>
+            <option value="infoflow" ${f.channel === 'infoflow' ? 'selected' : ''}>💬 发如流群</option>
             <option value="email" ${f.channel === 'email' ? 'selected' : ''}>✉️ 双语邮件</option>
           </select>
           <button class="btn sm blue" data-biz-act="gen-run" data-kind="rfc">📋 生成拍板卡 (+✨)</button>
@@ -5535,7 +5545,7 @@
           <div class="dbiz-row" style="justify-content:space-between;margin-bottom:6px;gap:6px">
             <span class="dbiz-lbl" style="margin:0;color:#1E1B18">📄 打勾后一键生成干净周报直接复制走：</span>
             <div class="dbiz-row" style="gap:5px">
-              <button type="button" class="dbiz-subpill ${wkFmt === 'plain' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="plain" title="切换团队IM纯文本格式">纯文本</button>
+              <button type="button" class="dbiz-subpill ${wkFmt === 'plain' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="plain" title="切换如流纯文本格式">纯文本</button>
               <button type="button" class="dbiz-subpill ${wkFmt === 'doc' ? 'active' : ''}" style="padding:2px 8px;font-size:11px" data-biz-act="desk-weekly-format" data-format="doc" title="切换知识库列表格式">文档版</button>
               <button type="button" class="dbiz-subpill" style="padding:2px 9px;font-size:11px" data-biz-act="desk-summary">${summaryRewardedToday ? '📋 复制今日小结' : '📝 今日小结 (+15✨)'}</button>
               <button type="button" class="btn xs ${ledger.canClaimWeeklyReward ? 'amber' : 'blue'}" data-biz-act="desk-weekly-report">
@@ -6070,7 +6080,7 @@
         uiSession.genKind = 'rfc';
         const cardTxt = runGenerator('rfc', uiSession.rfcForm);
         safeCopyClipboard(cardTxt);
-        const shieldMsg = '🛡️ 已为你取消熬夜会，一键生成【免开会拍板卡】并复制进剪贴板，直接发团队IM群就行！';
+        const shieldMsg = '🛡️ 已为你取消熬夜会，一键生成【免开会拍板卡】并复制进剪贴板，直接发如流群就行！';
         uiSession.deskNotice = shieldMsg;
         uiSession.lastRewardNotice = shieldMsg;
         rerenderAnyContainer(containerEl);
@@ -6165,7 +6175,7 @@
         notifyDailyProgress('biz_tool');
         AudioEngine.sfx('choice');
         uiSession.deskNotice = isZh
-          ? '📋 得体中文回复已复制，直接粘贴回团队IM消息吧！'
+          ? '📋 得体中文回复已复制，直接粘贴回如流消息吧！'
           : '📋 自然新加坡英文回复已复制，直接粘贴回邮件或群聊吧！';
         logMsg(uiSession.deskNotice);
         rerenderAnyContainer(containerEl);
@@ -6330,7 +6340,7 @@
         const txt = outEl ? outEl.value : (getState()?.genOut || '');
         safeCopyClipboard(txt);
         AudioEngine.sfx('choice');
-        uiSession.lastRewardNotice = '📋 已经复制到剪贴板啦！直接去团队IM（InfoFlow）或邮箱粘贴发送就行！';
+        uiSession.lastRewardNotice = '📋 已经复制到剪贴板啦！直接去如流（InfoFlow）或邮箱粘贴发送就行！';
         logMsg(uiSession.lastRewardNotice);
         renderIntoContainer(containerEl, mountedEntries.get(containerEl) || {});
         return;

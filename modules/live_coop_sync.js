@@ -607,7 +607,15 @@
 
   function getMyOutfitSnapshot() {
     const st = getDSState();
-    const w = st && st.wardrobe ? st.wardrobe : null;
+    let w = null;
+    try {
+      if (global.DioramaWardrobe && typeof global.DioramaWardrobe.getState === 'function') {
+        w = global.DioramaWardrobe.getState();
+      }
+    } catch (_) {}
+    if (!w || typeof w !== 'object') {
+      w = st && st.wardrobe ? st.wardrobe : null;
+    }
     const outfitId = cleanSingleLine(w?.equippedOutfitId || 'outfit_001', 32, 'outfit_001');
     if (w && w.mode === 'custom' && w.customParts && typeof w.customParts === 'object') {
       return {
@@ -959,7 +967,7 @@
         : ((global.DioramaState && typeof global.DioramaState.getCountryWing === 'function')
             ? global.DioramaState.getCountryWing()
             : 'cn'),
-      skillRoleZone: String((getDSState() && getDSState().activeSkillRoleZone) || 'bizdriver').toLowerCase(),
+      skillRoleZone: String((getDS()?.getSkillGardenZone?.()?.roleZone) || (getDSState() && (getDSState().skillRoleZone || getDSState().activeSkillRoleZone)) || 'synclub').toLowerCase(),
       skillGardenMap: String((getDSState() && getDSState().activeSkillGardenMap) || 'cn').toLowerCase(),
       x: Number(x.toFixed(4)),
       y: Number(y.toFixed(4)),
@@ -1813,12 +1821,26 @@
     const displayName = formatPeerDisplayName(anonName);
     const ownerTag = shortOwnerTag(anonName);
     const roleShort = normalizeRoleLabel(rawPeer.role || (prev ? prev.role : '') || 'ProdBuilder');
-    const species = cleanSingleLine(rawPeer.species || (prev ? prev.species : ''), 24, 'otter').toLowerCase();
+    const species = cleanSingleLine(rawPeer.species || rawPeer.avatarSpecies || (prev ? prev.species : ''), 24, 'otter').toLowerCase();
     const deptId = cleanSingleLine(rawPeer.deptId || rawPeer.dept_id || (prev ? prev.deptId : '') || 'dept_agent', 32, 'dept_agent');
     const deptName = cleanSingleLine(rawPeer.deptName || rawPeer.dept_name || DEPT_NAME_BY_ID[deptId] || (prev ? prev.deptName : '') || '新加坡智能体组', 48, '新加坡智能体组');
-    const incomingOutfitObj = rawPeer.outfit && typeof rawPeer.outfit === 'object' ? rawPeer.outfit : null;
+    let incomingOutfitObj = rawPeer.outfit && typeof rawPeer.outfit === 'object' ? rawPeer.outfit : null;
+    const rawOutfitIdStr = String(
+      rawPeer.outfitId || rawPeer.outfit_id || (typeof rawPeer.outfit === 'string' ? rawPeer.outfit : '') || incomingOutfitObj?.outfitId || (prev ? prev.outfitId : '') || 'outfit_001'
+    ).trim();
+    if (!incomingOutfitObj && rawOutfitIdStr.startsWith('mix|')) {
+      const mParts = rawOutfitIdStr.split('|');
+      incomingOutfitObj = {
+        mode: 'custom',
+        outfitId: 'custom_mix',
+        headId: mParts[1] || 'head_none',
+        topId: mParts[2] || 'top_bear_hoodie',
+        accId: mParts[3] || 'acc_none',
+        dyeId: mParts[4] || 'dye_default',
+      };
+    }
     const outfitId = cleanSingleLine(
-      rawPeer.outfitId || rawPeer.outfit_id || (typeof rawPeer.outfit === 'string' ? rawPeer.outfit : '') || incomingOutfitObj?.outfitId || (prev ? prev.outfitId : '') || 'outfit_001',
+      incomingOutfitObj ? (incomingOutfitObj.outfitId || 'custom_mix') : (rawOutfitIdStr === 'casual_hoodie' ? 'outfit_001' : rawOutfitIdStr),
       32,
       'outfit_001'
     );
@@ -2481,7 +2503,7 @@
         : ((global.DioramaState && typeof global.DioramaState.getCountryWing === 'function')
             ? global.DioramaState.getCountryWing()
             : 'cn'),
-      skillRoleZone: String((getDSState() && getDSState().activeSkillRoleZone) || 'bizdriver').toLowerCase(),
+      skillRoleZone: String((getDS()?.getSkillGardenZone?.()?.roleZone) || (getDSState() && (getDSState().skillRoleZone || getDSState().activeSkillRoleZone)) || 'synclub').toLowerCase(),
       skillGardenMap: String((getDSState() && getDSState().activeSkillGardenMap) || 'cn').toLowerCase(),
       deskCode,
       x,
@@ -5486,17 +5508,24 @@
     // Direct 1-click teammate interaction on canvas using exact screen-projected `(pt.x, pt.y - spriteDrawH * 0.5)`
     cvs.addEventListener('click', e => {
       if (activeInteractPeerId) return;
-      let hit = findLivePeerAtClient(cvs, e.clientX, e.clientY);
+      const startMapId = getLocalPlayerCoords().mapId;
+      let hit = findLivePeerAtClient(cvs, e.clientX, e.clientY, startMapId);
       if (!hit) {
         const pt = clientToWorldNorm(cvs, e.clientX, e.clientY);
-        if (pt) hit = findLivePeerNear(pt.x, pt.y, undefined, 0.038);
+        if (pt) hit = findLivePeerNear(pt.x, pt.y, startMapId, 0.032);
       }
       if (!hit) return;
+      // Do not open peer card if click actually landed on a map portal gate or triggered a scene switch
       setTimeout(() => {
         if (activeInteractPeerId) return;
+        const nowMapId = getLocalPlayerCoords().mapId;
+        if (nowMapId !== startMapId) return;
         if (global.OasisDialogue && typeof global.OasisDialogue.isOpen === 'function' && global.OasisDialogue.isOpen()) return;
-        openLivePeerInteractModal(hit);
-      }, 24);
+        // Re-verify peer is still visible in this exact room/wing
+        const stillHere = getLivePeersForMap(nowMapId).find(p => p && p.peerId === hit.peerId);
+        if (!stillHere) return;
+        openLivePeerInteractModal(stillHere);
+      }, 36);
     });
 
     if (global.addEventListener) {
@@ -5727,12 +5756,50 @@
     pruneStalePeers();
     const targetMap = normalizeMapId(mapId || getLocalPlayerCoords().mapId);
     const activeZone = targetMap === 'studio' ? getActiveOfficeZone(zoneIdOpt) : null;
+    const isMvp = Boolean(global.OASIS_MVP_MODE !== false);
+    const myWing = (() => {
+      try {
+        const ds = global.DioramaState;
+        const raw = ds && typeof ds.getCountryWing === 'function'
+          ? ds.getCountryWing()
+          : (ds?.state?.countryWing || 'cn');
+        const w = String(raw || 'cn').toLowerCase().trim();
+        return ['cn', 'us', 'sg', 'jp'].includes(w) ? w : 'cn';
+      } catch (_) {
+        return 'cn';
+      }
+    })();
+    const myGarden = (() => {
+      try {
+        const ds = global.DioramaState;
+        return {
+          roleZone: String(ds?.getSkillRoleZone?.() || ds?.state?.skillRoleZone || 'bizdriver').toLowerCase().trim(),
+          gardenMap: String(ds?.getSkillGardenMap?.() || ds?.state?.skillGardenMap || 'cn').toLowerCase().trim(),
+        };
+      } catch (_) {
+        return { roleZone: 'bizdriver', gardenMap: 'cn' };
+      }
+    })();
     const list = [];
 
     for (const peer of peersById.values()) {
       if (peer.peerId === myPeerId) continue;
       if (peer.mapId !== targetMap) continue;
-      if (targetMap === 'studio' && (peer.officeZone || 'zone_1') !== activeZone) continue;
+      if (targetMap === 'studio') {
+        if (isMvp) {
+          const pWing = String(peer.countryWing || peer.wingId || 'cn').toLowerCase().trim();
+          if (pWing !== myWing) continue;
+        } else if ((peer.officeZone || 'zone_1') !== activeZone) {
+          continue;
+        }
+      } else if (targetMap === 'courtyard' && isMvp) {
+        const pWing = String(peer.countryWing || peer.wingId || 'cn').toLowerCase().trim();
+        if (pWing !== myWing) continue;
+      } else if (targetMap === 'neighbor' || targetMap === 'workshop') {
+        const pRole = String(peer.skillRoleZone || 'bizdriver').toLowerCase().trim();
+        const pGarden = String(peer.skillGardenMap || 'cn').toLowerCase().trim();
+        if (pRole !== myGarden.roleZone || pGarden !== myGarden.gardenMap) continue;
+      }
       list.push({
         ...peer,
         isFriend: isLiveFriend(peer.peerId),
@@ -6014,9 +6081,10 @@
       const dw = global.DioramaWardrobe;
       if (dw && typeof dw.renderWorldAvatar === 'function') {
         try {
+          const isCustomMix = Boolean(peer.outfit && typeof peer.outfit === 'object');
           const ok = dw.renderWorldAvatar(ctx, px, py, drawSize, {
-            outfit: peer.outfit || peer.outfitId || 'outfit_001',
-            outfitId: peer.outfitId || 'outfit_001',
+            outfit: isCustomMix ? peer.outfit : (peer.outfitId || peer.outfit || 'outfit_001'),
+            outfitId: isCustomMix ? undefined : (peer.outfitId || 'outfit_001'),
             species,
             pose: avatarOpts.pose,
             facing,
@@ -6274,10 +6342,10 @@
       }
 
       const ageSec = Math.max(0, (perfNow - (peer.lastServerUpdateMs || perfNow)) / 1000);
-      const activelyWalking = Boolean(peer.walking && ageSec < 0.85);
-      const leadT = activelyWalking ? Math.min(0.24, ageSec * 0.6) : 0;
-      let goalX = clampNum(peer.x + (peer.vx || 0) * leadT, 0.04, 0.96, peer.x);
-      let goalY = clampNum(peer.y + (peer.vy || 0) * leadT, 0.12, 0.94, peer.y);
+      const activelyWalking = Boolean(peer.walking && ageSec < 1.2);
+      // Zero-overshoot smooth glide directly toward latest confirmed target (eliminates cloud-poll rubber-banding/twitching!)
+      let goalX = clampNum(peer.x, 0.04, 0.96, peer.x);
+      let goalY = clampNum(peer.y, 0.12, 0.94, peer.y);
 
       if (!activelyWalking) {
         const nudged = resolveAntiStackedGoal(peer, targetMap, goalX, goalY, occupiedCoords);
@@ -6291,18 +6359,29 @@
       const dist = Math.hypot(dx, dy);
       peer._frameStepDist = dist;
 
-      const step = Math.max(0.28, dist * 7.5) * dt;
-      if (dist <= step) {
+      // Critically damped exponential smoothing (silky 60fps glide, never overshoots or snaps backward)
+      const alpha = 1 - Math.exp(-8.5 * Math.min(0.1, Math.max(0.001, dt)));
+      const prevDispX = peer.displayX;
+      const prevDispY = peer.displayY;
+      if (dist <= 0.0008) {
         peer.displayX = goalX;
         peer.displayY = goalY;
-      } else if (dist > 0) {
-        peer.displayX += (dx / dist) * step;
-        peer.displayY += (dy / dist) * step;
-        peer.facing = dx < -0.001 ? -1 : (dx > 0.001 ? 1 : (peer.facing || 1));
+      } else {
+        peer.displayX += dx * alpha;
+        peer.displayY += dy * alpha;
+        // Hysteresis deadzone prevents rapid left/right sprite flipping jitter
+        if (Math.abs(dx) > 0.0045) {
+          peer.facing = dx < 0 ? -1 : 1;
+        }
       }
 
-      if (dist > 0.002 || activelyWalking) {
-        peer.walkPhase = (peer.walkPhase || 0) + dt * 12;
+      const movedPx = Math.hypot(peer.displayX - prevDispX, peer.displayY - prevDispY);
+      if (movedPx > 0.00045 || dist > 0.0045) {
+        peer._walkHoldUntil = perfNow + 180;
+      }
+      const visiblyWalking = Boolean(dist > 0.0045 || (peer._walkHoldUntil && perfNow < peer._walkHoldUntil));
+      if (visiblyWalking) {
+        peer.walkPhase = (peer.walkPhase || 0) + dt * 9.5;
         peer._isVisiblyWalking = true;
       } else {
         peer._isVisiblyWalking = false;

@@ -7,7 +7,7 @@
  * v22.0 Clarity, Real iAgent Debugging & Storytelling Companionship Highlights:
  *  1. 🏛️ 东北门【知识画廊】（银狐首席鉴赏官·维克多）一等公民直达路由 + 鎏金画框实战范式品鉴；
  *  2. 👾【驯服野生 AI · iAgent 真实脱敏异常日志 #IA-409 排查与异步合击破盾】（支持贴入 Skill/护栏排查思路 + 一键提交合击破盾 ✨+80 + 💎×1）；
- *  3. ☀️ 清爽日常三目标（团队IM状态开启元气一天 / 世界树与灯塔真实发声或+1共鸣 / 老墨上传 Skill 资产包或跨部串门）+ 🧋 吧台/南门市场品牌周边礼遇（ANON-GPD-XXXX 匿名核销码直兑）；
+ *  3. ☀️ 清爽日常三目标（如流状态开启元气一天 / 世界树与灯塔真实发声或+1共鸣 / 老墨上传 Skill 资产包或跨部串门）+ 🧋 吧台/南门市场品牌周边礼遇（ANON-GBU-XXXX 匿名核销码直兑）；
  *  4. 🪪 去职级徽章：同事与自身展示清爽角色标签（🧭BizDriver / 🚀ProdBuilder / 🏗️Architect）+ 探索/巧匠/共创宗师成长徽章；
  *  5. 🗼 西门海边灯塔【海风围炉夜话 · 守塔老爷爷陪聊】温情陪伴 + 物理级 `.rpg-slot-host` 晶窗隔离 (#GM-01)。
  * ============================================================================ */
@@ -102,7 +102,7 @@
       lineTree: '「全站纯匿名体验 · 免填姓名工号。可以挂公开心声，或切到『🔒 匿名与 BP 对话（BP 完全不知道你是谁）』。」',
       palaceSpeaker: '🎁 星光兑换柜台 · 唯一匿名码换实物',
       palaceGreeting: '「欢迎来到【🎁 星光兑换】！平时坚持打卡与原创分享攒下的星光，可在此生成 OASIS-XXXX-XXXX 唯一匿名兑换码，线下找行政/BP 领实物，全程不问姓名工号！」',
-      palaceLeave: '🚪 回全球产品事业群工区 / 我的工区',
+      palaceLeave: '🚪 回国际化事业部工区 / 我的工区',
     },
     en: {
       bpTabCompose: '🌙 1-on-1 Anon BP Chat',
@@ -135,7 +135,7 @@
       submitPriv: '🔒 Send Anonymously to BP (+10✨)',
       submitPub: '🪙 Post to World Tree (+10✨)',
       scopeDept: '🏡 My Dept',
-      scopeAll: '🌍 All GPD',
+      scopeAll: '🌍 All GBU',
       sortResonance: '🔥 Top Resonance',
       sortLatest: '🕒 Latest',
       voteHit: n => `👍 Helpful (${n})`,
@@ -150,7 +150,7 @@
       lineTree: '"100% anonymous—no name or ID needed. Share a public idea or switch to 🔒 Anonymous Chat with BP."',
       palaceSpeaker: '🎁 Starlight Store · Anonymous Merch Codes',
       palaceGreeting: '"Welcome to the Starlight Redemption Store! Save Starlight through steady participation to claim physical merch via unlinkable OASIS-XXXX-XXXX codes—zero name or ID asked!"',
-      palaceLeave: '🚪 Back to My Workspace (GPD)',
+      palaceLeave: '🚪 Back to My Workspace (GBU)',
     },
     ja: {
       bpTabCompose: '🌙 1対1 匿名BP相談',
@@ -470,14 +470,14 @@
                 id: t.id,
                 done: Boolean(t.done),
                 label: t.id === 'open_blindbox' || idx === 0
-                  ? '① 同步团队IM状态开启元气一天'
+                  ? '① 同步如流状态开启元气一天'
                   : (t.id === 'visit_tree' || idx === 1
                     ? '② 世界树/灯塔真实发声或+1共鸣'
                     : '③ 老墨上传 Skill 资产包或跨部串门'),
                 target: t.id === 'open_blindbox' ? 'my_desk' : (t.id === 'visit_tree' ? 'sanctuary' : 'workshop'),
               }))
             : [
-                { id: 'open_blindbox', done: Boolean(s.blindboxOpened), label: '① 同步团队IM状态开启元气一天', target: 'my_desk' },
+                { id: 'open_blindbox', done: Boolean(s.blindboxOpened), label: '① 同步如流状态开启元气一天', target: 'my_desk' },
                 { id: 'visit_tree', done: Boolean(getState()?.sanctuaryRevealed), label: '② 世界树/灯塔真实发声或+1共鸣', target: 'sanctuary' },
                 { id: 'workshop_or_social', done: false, label: '③ 老墨上传 Skill 资产包或跨部串门', target: 'workshop' },
               ];
@@ -501,7 +501,7 @@
     const tTree = Boolean(d.tasks?.tree || st?.sanctuaryRevealed);
     const tWork = Boolean(d.tasks?.work || d.tasks?.workshop || d.tasks?.bazaar);
     const items = [
-      { id: 'open_blindbox', done: tBox, label: '① 同步团队IM状态开启元气一天', target: 'my_desk' },
+      { id: 'open_blindbox', done: tBox, label: '① 同步如流状态开启元气一天', target: 'my_desk' },
       { id: 'visit_tree', done: tTree, label: '② 世界树/灯塔真实发声或+1共鸣', target: 'sanctuary' },
       { id: 'workshop_or_social', done: tWork, label: '③ 老墨上传 Skill 资产包或跨部串门', target: 'workshop' },
     ];
@@ -599,9 +599,9 @@
 
   // Six Cardinal Map Topology (`'gallery'` and `'neighbor'` preserved cleanly — NEVER force-redirected!)
   const SIX_CARDINAL_MAPS = [
-    { id: 'studio',     icon: '🏢', shortLabel: '🏢 全球产品事业群工区 / 我的工区', label: '🏢 全球产品事业群工区 / 我的工区', portalCoords: { x: 0.500, y: 0.520 }, desc: '自由漫步、挂今日头顶状态 (+10✨)、随身换装与直通各核心区域' },
+    { id: 'studio',     icon: '🏢', shortLabel: '🏢 国际化事业部工区 / 我的工区', label: '🏢 国际化事业部工区 / 我的工区', portalCoords: { x: 0.500, y: 0.520 }, desc: '自由漫步、挂今日头顶状态 (+10✨)、随身换装与直通各核心区域' },
     { id: 'sanctuary',  icon: '🌳', shortLabel: '🌳 世界树',         label: '🌳 世界树 · 公开心声 & 🔒 匿名与 BP 对话', portalCoords: { x: 0.500, y: 0.175 }, desc: '全站纯匿名体验 · 公开心声墙、匿名与 BP 对话及团队回应公告' },
-    { id: 'gallery',    icon: '🏆', shortLabel: '🏆 GPD Top Skill', label: '🏆 GPD Top Skill · 同事真实试用榜单', portalCoords: { x: 0.855, y: 0.215 }, desc: '同事下载试用后人工打分精选，实用 Skill 一键下载试用' },
+    { id: 'gallery',    icon: '🏆', shortLabel: '🏆 GBU Top Skill', label: '🏆 GBU Top Skill · 同事真实试用榜单', portalCoords: { x: 0.855, y: 0.215 }, desc: '同事下载试用后人工打分精选，实用 Skill 一键下载试用' },
     { id: 'workshop',   icon: '🌱', shortLabel: '🌱 本部门 Skill 基地',     label: '🌱 本部门 Skill 基地 · 原创上传 & 灵宠串门', portalCoords: { x: 0.925, y: 0.515 }, desc: '上传原创 Skill (+35✨) · 带灵宠去隔壁基地串门 (+5~10✨)' },
     { id: 'palace',     icon: '🎁', shortLabel: '🎁 星光兑换',       label: '🎁 星光兑换 · 唯一兑换码换实物', portalCoords: { x: 0.500, y: 0.855 }, desc: '用星光直兑公司实物好礼 · 唯一兑换码 (OASIS-XXXX-XXXX) 找行政/BP领奖' },
     { id: 'lighthouse', icon: '🔒', shortLabel: '🔒 匿名与 BP 对话', label: '🔒 匿名与 BP 对话（BP 完全不知道你是谁）', portalCoords: { x: 0.085, y: 0.515 }, desc: '全站纯匿名体验 · BP 完全不知道你是谁' },
@@ -702,7 +702,7 @@
   // 2B. V3.5 COWORKER FRIENDSHIP, DEPT REVEAL & 1-ON-1 FREE CHAT ADAPTER
   // --------------------------------------------------------------------------
   const FALLBACK_DEPTS = [
-    { dept: '绿洲国际 GPD · 搜索策略组', deptShort: 'GBU搜索组' },
+    { dept: '百度国际 GBU · 搜索策略组', deptShort: 'GBU搜索组' },
     { dept: '新加坡研发中心 · 智能体平台组', deptShort: 'SG智能体组' },
     { dept: '商业化增长 · 东南亚本地化组', deptShort: '东南亚本地化' },
     { dept: 'AI 原生应用产品组', deptShort: 'AI产品组' },
@@ -1036,7 +1036,7 @@
       return `嘿嘿被老朋友夸得心里暖洋洋的💛！跟靠谱搭子一块干活就是舒心，咱们继续互相打掩护！`;
     }
     if (/早|晚安|你好|嗨|哈喽|在吗|hi|hello/i.test(t)) {
-      return `嗨老朋友💛！今天同步团队IM状态开启元气一天了吗？在【${deptFull}】随时给你留着热茶，常来聊！`;
+      return `嗨老朋友💛！今天同步如流状态开启元气一天了吗？在【${deptFull}】随时给你留着热茶，常来聊！`;
     }
     return `收到啦～跟老朋友畅聊几句浑身轻松✨！咱们【${deptShort}】随时给你留着少甜冰拉茶，忙完这波准点收工！`;
   }
@@ -1054,27 +1054,29 @@
 
     // v33.0: Prefer live AI coworker persona dialogue when DioramaAI.chatWithPersona is available
     if (global.DioramaAI && typeof global.DioramaAI.chatWithPersona === 'function') {
-      let chatArr = null;
-      if (typeof ds.getFriendChat === 'function') {
-        try { chatArr = ds.getFriendChat(cwId); } catch (_) {}
+      // IMPORTANT: `ds.getFriendChat(cwId)` returns a cloned copy under normalized `cw_${idx}`, so mutate backing store directly!
+      const backing = (ds.raw && typeof ds.raw === 'object') ? ds.raw : st;
+      const chatKey = (profile && profile.id)
+        ? String(profile.id)
+        : (Number.isInteger(profile && profile.idx) ? `cw_${profile.idx}` : String(cwId));
+      if (!backing.friendChats || typeof backing.friendChats !== 'object') backing.friendChats = {};
+      if (!Array.isArray(backing.friendChats[chatKey]) || backing.friendChats[chatKey].length === 0) {
+        backing.friendChats[chatKey] = getFriendMessages(cwId, entity).map(m => ({ ...m }));
       }
-      if (!Array.isArray(chatArr)) {
-        if (!st.friendChats || typeof st.friendChats !== 'object') st.friendChats = {};
-        if (!Array.isArray(st.friendChats[cwId])) st.friendChats[cwId] = getFriendMessages(cwId, entity).slice();
-        chatArr = st.friendChats[cwId];
-      }
+      const chatArr = backing.friendChats[chatKey];
       const historySnap = chatArr.filter(m => m && !m._pendingAi).slice(-8);
       chatArr.push({ from: 'me', text: clean, ts: '刚刚' });
       const pendingMsg = { from: 'friend', text: '✦ 正在思考回复…', ts: '刚刚', _pendingAi: true };
       chatArr.push(pendingMsg);
-      try { ds.emit?.('friend:chatUpdated', { cwId }); } catch (_) {}
+      try { ds.saveNow?.(); } catch (_) {}
+      try { ds.emit?.('friend:chatUpdated', { cwId: chatKey }); } catch (_) {}
       if (typeof onUpdated === 'function') onUpdated();
 
       (async () => {
         let replyText = '';
         try {
           const res = await global.DioramaAI.chatWithPersona({
-            npcId: cwId,
+            npcId: chatKey,
             npcName: profile.alias || '邻座搭子',
             personaPrompt: `你是绿洲工区【${profile.dept}】的同事搭子「${profile.alias}」（工位 ${profile.deskCode}），性格热情松弛、懂AI研发提效也爱聊美食下午茶与准点下班，正在工位与好友轻松聊天。`,
             userText: clean,
@@ -1086,14 +1088,16 @@
         if (!replyText) {
           replyText = generateFallbackFriendReply(profile, clean);
         }
-        const idx = chatArr.indexOf(pendingMsg);
+        const liveArr = (backing.friendChats && Array.isArray(backing.friendChats[chatKey])) ? backing.friendChats[chatKey] : chatArr;
+        const idx = liveArr.indexOf(pendingMsg);
         if (idx >= 0) {
-          chatArr.splice(idx, 1, { from: 'friend', text: replyText, ts: '刚刚' });
+          liveArr.splice(idx, 1, { from: 'friend', text: replyText, ts: '刚刚' });
         } else {
-          chatArr.push({ from: 'friend', text: replyText, ts: '刚刚' });
+          liveArr.push({ from: 'friend', text: replyText, ts: '刚刚' });
         }
+        try { ds.saveNow?.(); } catch (_) {}
         playSfx('water');
-        try { ds.emit?.('friend:reply', { cwId, text: replyText }); } catch (_) {}
+        try { ds.emit?.('friend:reply', { cwId: chatKey, text: replyText }); } catch (_) {}
         if (typeof onUpdated === 'function') onUpdated();
       })();
       return true;
@@ -1128,7 +1132,7 @@
   // 2B. V4.0 WARDROBE (108 OUTFITS) & 6-DEPARTMENT GARDEN ARCHIPELAGO ADAPTERS
   // --------------------------------------------------------------------------
   const WARDROBE_SERIES_META = [
-    { idx: 1, key: 'casual',  icon: '👕', title: '大厂日常与潮牌',     range: '#001~#018', desc: '绿洲萌熊蓝连帽卫衣、极客冲锋衣、白领摩卡西装、松弛卫衣套装' },
+    { idx: 1, key: 'casual',  icon: '👕', title: '大厂日常与潮牌',     range: '#001~#018', desc: '度熊蓝连帽卫衣、极客冲锋衣、白领摩卡西装、松弛卫衣套装' },
     { idx: 2, key: 'hanfu',   icon: '🪭', title: '国风锦绣与古韵',     range: '#019~#036', desc: '青玉流云汉服、锦鲤贺岁唐装、水墨竹叶书生袍、江湖侠客披风' },
     { idx: 3, key: 'nanyang', icon: '🌴', title: '新加坡与南洋度假',   range: '#037~#054', desc: '鱼尾狮海风花衬衫、娘惹刺绣礼服、南洋咖椰围裙、圣淘沙冲浪装' },
     { idx: 4, key: 'fantasy', icon: '🚀', title: '奇幻星辰与机甲科幻', range: '#055~#072', desc: '星辰守望法师袍、霓虹机甲风衣、森林精灵斗篷、深空宇航服' },
@@ -1137,7 +1141,7 @@
   ];
 
   const FALLBACK_SAMPLE_OUTFITS = [
-    { id: 'outfit_001', code: '#001', name: '绿洲萌熊蓝连帽卫衣',   category: 'casual',  color: '#38bdf8' },
+    { id: 'outfit_001', code: '#001', name: '度熊蓝连帽卫衣',   category: 'casual',  color: '#38bdf8' },
     { id: 'outfit_005', code: '#005', name: '设计师贝雷针织衫', category: 'casual',  color: '#f59e0b' },
     { id: 'outfit_019', code: '#019', name: '青玉流云汉服',     category: 'hanfu',   color: '#34d399' },
     { id: 'outfit_020', code: '#020', name: '锦鲤贺岁唐装',     category: 'hanfu',   color: '#fb7185' },
@@ -1155,7 +1159,7 @@
     const dw = getWardrobeApi();
     const st = getState();
     const wState = st?.wardrobe || {};
-    let equippedName = '绿洲萌熊蓝连帽卫衣';
+    let equippedName = '度熊蓝连帽卫衣';
     let equippedCode = '#001';
     let unlockedCount = 68;
     let totalCount = 108;
@@ -3948,7 +3952,7 @@
 
   // =========================================================================
   // v33.0 Universal NPC Live AI Chat Dock (`💬 与 TA 自由对话（AI 实时在线）`)
-  // Covers: 小绿 (xiaodu), 老墨 (merchant), 可可 (coco), 鲁班 (luban),
+  // Covers: 小度 (xiaodu), 老墨 (merchant), 可可 (coco), 鲁班 (luban),
   //         维克多 (gallery_curator), 看门大鹅 (neighbor_goose), 工位同事, 自制灵宠
   // =========================================================================
   const npcAiChatHistories = new Map();
@@ -3980,13 +3984,13 @@
     const lang = getRpgLang();
     const trDock = (zh, en, ja) => (lang === 'en' ? en : (lang === 'ja' ? ja : zh));
 
-    // 1. 小绿 (`xiaodu` / `pet_guide`)
-    if (rawId === 'pet_guide' || rawKind === 'xiaodu' || rawKind === 'pet_guide' || speaker.includes('小绿')) {
+    // 1. 小度 (`xiaodu` / `pet_guide`)
+    if (rawId === 'pet_guide' || rawKind === 'xiaodu' || rawKind === 'pet_guide' || speaker.includes('小度')) {
       return {
         key: 'xiaodu',
         npcId: 'xiaodu',
-        npcName: trDock('小绿', 'Xiaodu', 'シャオドゥ'),
-        personaPrompt: '你是绿洲工区大厅向导柯基犬「小绿」，热情摇尾巴、俏皮贴心，熟悉四大国家工区、星光抽卡大厅（直抽东方瑞兽/治愈萌兽/星灵奇幻/赛博机甲多品类SSR灵宠与限定华服）、星光商店（兑换实物好礼与宠物自制券）、四国后花园匿名朋友圈与唱片机、世界树匿名BP对话、以及按 BizDriver/Architect/ProdBuilder 三大角色×四国主题分区的匿名 Skill 菜园广场。',
+        npcName: trDock('小度', 'Xiaodu', 'シャオドゥ'),
+        personaPrompt: '你是绿洲工区大厅向导柯基犬「小度」，热情摇尾巴、俏皮贴心，熟悉四大国家工区、星光抽卡大厅（直抽东方瑞兽/治愈萌兽/星灵奇幻/赛博机甲多品类SSR灵宠与限定华服）、星光商店（兑换实物好礼与宠物自制券）、四国后花园匿名朋友圈与唱片机、世界树匿名BP对话、以及按 BizDriver/Architect/ProdBuilder 三大角色×四国主题分区的匿名 Skill 菜园广场。',
         quickChips: [
           trDock('🌱 你能带我去我的菜园吗？', '🌱 Take me to my garden?', '🌱 マイ菜園へ連れて行って！'),
           trDock('🕶️ 我想做个终结者', '🕶️ Make me a Terminator', '🕶️ ターミネーターを作って'),
@@ -4738,7 +4742,7 @@
   // 6. V3.5 WARM PLAIN-SPOKEN NPC DIALOGUES (XIAODU + FRIENDSHIP + DAILY BOX)
   // --------------------------------------------------------------------------
 
-  // === v9.0 🎬 小绿 45 秒七大世界全景导览 (`startGrandWorldTour` · 随时按键/点地 0ms 自由接管) ===
+  // === v9.0 🎬 小度 45 秒七大世界全景导览 (`startGrandWorldTour` · 随时按键/点地 0ms 自由接管) ===
   let fallbackTourState = null;
 
   function stopFallbackGrandTour(reason = 'manual_takeover') {
@@ -4767,9 +4771,9 @@
       { mapId: 'sanctuary', x: 0.50, y: 0.45, caption: '🎬 第 2 站【🌳 北门·水镜世界树】：匿名发声与「+1 我也卡在这」共鸣墙，14 天阳光回信木牌公开透明！' },
       { mapId: 'gallery', x: 0.50, y: 0.50, caption: '🎬 第 3 站【🏛️ 东北门·知识画廊】：银狐首席鉴赏官维克多策展三大角色实用好招数，一键临摹入星标夹！' },
       { mapId: 'workshop', x: 0.50, y: 0.52, caption: '🎬 第 4 站【🏡 东门·部门 Skill 基地】：盖工坊、把作品种进田地、领养灵宠，穿过右上花拱门还能步行去 6 大兄弟部门花园串门！' },
-      { mapId: 'palace', x: 0.50, y: 0.50, caption: '🎬 第 5 站【👑 南门·皇家星光珍宝殿】：每日攒积分直兑咖啡茶饮与市场品牌周边礼遇（匿名核销码 ANON-GPD-XXXX 直兑）！' },
+      { mapId: 'palace', x: 0.50, y: 0.50, caption: '🎬 第 5 站【👑 南门·皇家星光珍宝殿】：每日攒积分直兑咖啡茶饮与市场品牌周边礼遇（匿名核销码 ANON-GBU-XXXX 直兑）！' },
       { mapId: 'lighthouse', x: 0.50, y: 0.48, caption: '🎬 第 6 站【🗼 西门·海边匿名灯塔】：围炉听守塔老爷爷讲温暖海风故事，1对1匿名给真人 HRBP 说句悄悄话！' },
-      { mapId: 'studio', x: 0.50, y: 0.52, caption: '🎉 小绿 45 秒六大地图全景导览圆满收官！欢迎自由漫步绿洲～' },
+      { mapId: 'studio', x: 0.50, y: 0.52, caption: '🎉 小度 45 秒六大地图全景导览圆满收官！欢迎自由漫步绿洲～' },
     ];
 
     let idx = 0;
@@ -4777,7 +4781,7 @@
     const onTakeoverKey = (ev) => {
       if (/^(w|a|s|d|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Escape| )$/i.test(ev.key)) {
         stopFallbackGrandTour('key_takeover');
-        notifyWhisper('🐾 已丝滑接管行动！小绿乖巧跟在你身边摇尾巴～');
+        notifyWhisper('🐾 已丝滑接管行动！小度乖巧跟在你身边摇尾巴～');
       }
     };
     const onTakeoverPointer = (ev) => {
@@ -4817,7 +4821,7 @@
         ds.switchMap(stop.mapId);
       }
       notifyWhisper(stop.caption);
-      emitVfxBurst(stop.x, stop.y, '🐶✨ 小绿全景导览中', '#fde047', 'tour');
+      emitVfxBurst(stop.x, stop.y, '🐶✨ 小度全景导览中', '#fde047', 'tour');
       ds?.emit('tour:step', {
         stepIndex: idx,
         totalSteps: stops.length,
@@ -4843,7 +4847,7 @@
     return { ok: true, fallback: true };
   }
 
-  // === NEW NPC: 🐶 大厅向导·小绿 (Genshin-Inspired Beginner Guide, Handbook & 11-Farm Map) ===
+  // === NEW NPC: 🐶 大厅向导·小度 (Genshin-Inspired Beginner Guide, Handbook & 11-Farm Map) ===
   function openPetGuideDialogue(entity) {
     const ds = getDS();
     const st = getState();
@@ -4861,7 +4865,7 @@
     const desk = desksArr[st.deskIndex] || desksArr[0] || { x: 0.35, y: 0.55, code: st.deskCode };
 
     const patReactions = [
-      '「汪呜～好舒服呀！小绿把尾巴摇成小螺旋桨，顺手叼给你 ✦10 星光零花钱！」',
+      '「汪呜～好舒服呀！小度把尾巴摇成小螺旋桨，顺手叼给你 ✦10 星光零花钱！」',
       '「汪汪！蹭蹭你的手心～累了随时来大厅摸摸我，送你 ✦10 星光加满好心情！」',
       '「嗷呜～耳朵都开心得飞机耳啦！这 ✦10 星光快揣兜里去礼遇店换杯冰奶茶吧～」',
     ];
@@ -4870,11 +4874,11 @@
       id: 'pet_guide',
       entity,
       mood: 'amber',
-      speaker: '🐶 大厅向导 · 小绿',
+      speaker: '🐶 大厅向导 · 小度',
       titleBadge: `新手见闻 ${doneCnt}/5 · 角色田园导览`,
       portrait: 'svg:pet',
       lines: [
-        '「汪！我是大厅向导小绿，哪儿不懂尽管问我！第一次来可以让我用地面金光一步步带你玩（5步拿满 ✦200 星光），也能直接前往《🌾 Skill 菜园广场》按 BizDriver / Architect / ProdBuilder 三大角色逛四国匿名田园～」',
+        '「汪！我是大厅向导小度，哪儿不懂尽管问我！第一次来可以让我用地面金光一步步带你玩（5步拿满 ✦200 星光），也能直接前往《🌾 Skill 菜园广场》按 BizDriver / Architect / ProdBuilder 三大角色逛四国匿名田园～」',
       ],
       choices: [
         {
@@ -4890,7 +4894,7 @@
         },
         {
           key: '2',
-          label: '📖 打开《小绿见闻录》（看新手奖励 & 玩法大白话）',
+          label: '📖 打开《小度见闻录》（看新手奖励 & 玩法大白话）',
           variant: 'emerald',
           action: () => {
             close('xiaodu_open_quests');
@@ -4914,7 +4918,7 @@
         },
         {
           key: '4',
-          label: '🦴 摸摸小绿狗头 (+10✨)',
+          label: '🦴 摸摸小度狗头 (+10✨)',
           variant: 'amber',
           action: () => {
             if (typeof ds.addPoints === 'function') {
@@ -4923,7 +4927,7 @@
             playSfx('coin');
             emitVfxBurst(entity?.x ?? 0.50, entity?.y ?? 0.58, '🦴 汪汪！+10✨', '#fde047', 'celebrate');
             const pickLine = patReactions[Math.floor(Math.random() * patReactions.length)];
-            notifyWhisper('🐶 你摸了摸小绿毛茸茸的脑袋，小绿开心转圈送你 +10✨ 星光！');
+            notifyWhisper('🐶 你摸了摸小度毛茸茸的脑袋，小度开心转圈送你 +10✨ 星光！');
             say(pickLine);
           },
         },
@@ -4944,7 +4948,7 @@
             leadWithXiaodu(
               'my_desk',
               { x: desk.x, y: Math.min(0.89, desk.y + 0.02) },
-              `🐶 小绿摇着尾巴在前面带路啦：「汪！跟我来，这就是你的固定工位【${st.deskCode}】～」`
+              `🐶 小度摇着尾巴在前面带路啦：「汪！跟我来，这就是你的固定工位【${st.deskCode}】～」`
             );
           },
         },
@@ -5021,7 +5025,7 @@
             ${info.items.map(it => `
               <div class="order-row">
                 <span>${it.done ? '✅' : '⬜'} <b>${esc(it.label)}</b></span>
-                ${!it.done ? `<button type="button" class="btn xs primary" data-go-daily="${esc(it.target)}">🐾 让小绿带我去</button>` : `<span class="tag emerald">已搞定</span>`}
+                ${!it.done ? `<button type="button" class="btn xs primary" data-go-daily="${esc(it.target)}">🐾 让小度带我去</button>` : `<span class="tag emerald">已搞定</span>`}
               </div>
             `).join('')}
           </div>
@@ -5062,7 +5066,7 @@
               : safeMap === 'gallery'
                 ? { x: 0.855, y: 0.215 }
                 : { x: 0.925, y: 0.515 };
-          leadWithXiaodu(rawTgt === 'my_desk' ? 'my_desk' : safeMap, coords, '🐶 小绿摇着尾巴在前面给你带路啦！');
+          leadWithXiaodu(rawTgt === 'my_desk' ? 'my_desk' : safeMap, coords, '🐶 小度摇着尾巴在前面给你带路啦！');
         });
       });
     };
@@ -5112,7 +5116,7 @@
           </div>
           <div class="rpg-slot-card">
             <div class="rpg-slot-row" style="margin-bottom:8px">
-              <b>💬 团队IM正向在线状态</b>
+              <b>💬 如流正向在线状态</b>
               <span class="tag">${esc(curPizza.badge)}</span>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -5129,7 +5133,7 @@
           btn.addEventListener('click', () => {
             const picked = setRuliuStatusSafe(btn.getAttribute('data-box-ruliu'), entity);
             renderBoxContent();
-            say(`☀️ 团队IM状态已同步：【${picked.label}】`);
+            say(`☀️ 如流状态已同步：【${picked.label}】`);
           });
         });
       };
@@ -5189,7 +5193,7 @@
       const cleaned = String(raw || '')
         .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, () => { bump(); return 'Bearer [令牌***]'; })
         .replace(/\b(?:sk-[A-Za-z0-9_-]{12,}|AKIA[0-9A-Z]{12,}|bce-v3\/[A-Za-z0-9/_-]+)\b/g, () => { bump(); return '[密钥***]'; })
-        .replace(/\b[a-z0-9.-]+\.oasis-intranet\.com\b/gi, () => { bump(); return '[内网域名***]'; })
+        .replace(/\b[a-z0-9.-]+\.corp-internal\.example\b/gi, () => { bump(); return '[内网域名***]'; })
         .replace(/\b1[3-9]\d{9}\b/g, () => { bump(); return '[手机号***]'; })
         .replace(/\b[STFGM]\d{7}[A-Z]\b/gi, () => { bump(); return '[准证号***]'; })
         .replace(/\b[EK]\d{7}[A-Z]?\b/g, () => { bump(); return '[护照号***]'; })
@@ -5621,7 +5625,7 @@
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0">
             <span style="font-size:12px;font-weight:900;color:#1E1B18">💬 与 TA 自由对话（AI 实时在线）</span>
-            <span class="rpg-ai-online-pill">🟢 AI Gateway 实时响应</span>
+            <span class="rpg-ai-online-pill">🟢 OneAPI 实时响应</span>
           </div>
           <div class="rpg-friend-chat-box" id="rpg-friend-chat-scroll"></div>
           <div class="rpg-chip-row" aria-label="好友快捷话题气泡">
@@ -6035,13 +6039,13 @@
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let tail = '';
     for (let i = 0; i < 4; i++) tail += chars[Math.floor(Math.random() * chars.length)];
-    return `ANON-GPD-${tail}`;
+    return `ANON-GBU-${tail}`;
   }
 
   const FEATURED_VOUCHER_FALLBACKS = [
     { id: 'g_grab', icon: '🎟️', name: '绿洲限定贴纸包 / 能量零食礼券', originalCost: 880, discountedCost: 850, discount: 30 },
     { id: 'g_desk_mat', icon: '🖱️', name: '绿洲定制大号护腕桌垫', originalCost: 1680, discountedCost: 1650, discount: 30 },
-    { id: 'g_tumbler', icon: '🥤', name: '绿洲萌熊双层不锈钢保温随行杯', originalCost: 2280, discountedCost: 2250, discount: 30 },
+    { id: 'g_tumbler', icon: '🥤', name: '度熊双层不锈钢保温随行杯', originalCost: 2280, discountedCost: 2250, discount: 30 },
     { id: 'g_yakun', icon: '🎁', name: '定制主题周边礼盒', originalCost: 3600, discountedCost: 3570, discount: 30 },
   ];
 
@@ -6071,7 +6075,7 @@
   const STARLIGHT_FALLBACK_GOODS = [
     { id: 'g_grab',      tier: 'daily',     tierLabel: '🎁 实物轻享', icon: '🎟️', name: '绿洲限定贴纸包 / 能量零食礼券', cost: 880,  desc: '稳扎稳打参与约 3–4 周即可兑换限定贴纸包或办公能量零食礼盒。' },
     { id: 'g_desk_mat',  tier: 'daily',     tierLabel: '🎁 实物轻享', icon: '🖱️', name: '绿洲定制大号护腕桌垫', cost: 1680, desc: '防滑包边绘本风大号桌垫，线下凭唯一兑换码找行政/BP 领奖，不问姓名工号。' },
-    { id: 'g_tumbler',   tier: 'monthly',   tierLabel: '🐻 品牌周边', icon: '🥤', name: '绿洲萌熊双层不锈钢保温随行杯', cost: 2280, desc: '316不锈钢长效保温随行杯，坚持参与约 2 个月可凭唯一兑换码找行政/BP 领实物。' },
+    { id: 'g_tumbler',   tier: 'monthly',   tierLabel: '🐻 品牌周边', icon: '🥤', name: '度熊双层不锈钢保温随行杯', cost: 2280, desc: '316不锈钢长效保温随行杯，坚持参与约 2 个月可凭唯一兑换码找行政/BP 领实物。' },
     { id: 'g_yakun',     tier: 'monthly',   tierLabel: '🐻 品牌周边', icon: '🎁', name: '定制主题周边礼盒', cost: 3600, desc: '高颜值定制主题周边礼盒，凭唯一兑换码 OASIS-XXXX-XXXX 找行政/BP 领奖。' },
     { id: 'g_spa',       tier: 'half_year', tierLabel: '🎒 数码办公礼', icon: '🎒', name: '品牌联名机能双肩包 / 卫衣礼盒', cost: 5800, desc: '通勤电脑双肩包或重磅卫衣礼盒，唯一兑换码直兑。' },
     { id: 'g_xm6',       tier: 'half_year', tierLabel: '⌨️ 数码办公礼', icon: '⌨️', name: '客制化静音机械键盘', cost: 8800, desc: '办公人气静音机械键盘，凭码找行政/BP 领实物。' },
@@ -6241,13 +6245,13 @@
         slotEl.innerHTML = `
           <div class="rpg-dept-pill-bar" style="justify-content:space-between;border-color:rgba(251,191,36,0.52);background:rgba(46,28,12,0.72)">
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-              <span style="font-size:11px;color:#fde68a;font-weight:800">⚡ 大厅吧台匿名秒兑（补贴 -${featQuick.discount}✨ · ANON-GPD-XXXX）：</span>
+              <span style="font-size:11px;color:#fde68a;font-weight:800">⚡ 大厅吧台匿名秒兑（补贴 -${featQuick.discount}✨ · ANON-GBU-XXXX）：</span>
               <button type="button" class="rpg-dept-pill active" data-quick-bar-id="${esc(featQuick.id)}" data-quick-bar-name="${esc(featQuick.name)}" data-quick-bar-cost="${featQuick.discountedCost}">
                 ${esc(featQuick.icon)} 今日补贴·${esc(featQuick.name)} (${featQuick.discountedCost}✨)
               </button>
               <button type="button" class="rpg-dept-pill" data-quick-bar-id="g_grab" data-quick-bar-name="绿洲限定贴纸包 / 能量零食礼券" data-quick-bar-cost="880">🎟️ 限定贴纸礼券 (880✨)</button>
               <button type="button" class="rpg-dept-pill" data-quick-bar-id="g_desk_mat" data-quick-bar-name="绿洲定制大号护腕桌垫" data-quick-bar-cost="1680">🖱️ 定制桌垫 (1,680✨)</button>
-              <button type="button" class="rpg-dept-pill" data-quick-bar-id="g_tumbler" data-quick-bar-name="绿洲萌熊双层不锈钢保温随行杯" data-quick-bar-cost="2280">🥤 保温随行杯 (2,280✨)</button>
+              <button type="button" class="rpg-dept-pill" data-quick-bar-id="g_tumbler" data-quick-bar-name="度熊双层不锈钢保温随行杯" data-quick-bar-cost="2280">🥤 保温随行杯 (2,280✨)</button>
             </div>
             <button type="button" class="btn xs amber" id="rpg-bar-go-palace">👑 南门·市场品牌周边礼遇</button>
           </div>
@@ -6286,7 +6290,7 @@
               <button type="button" class="rpg-dept-pill active" data-stab="wallet">🎫 我的福利卡包 (${vouchers.length})</button>
             </div>
             ${vouchers.length === 0
-              ? `<div class="rpg-slot-card"><div class="sec-sub">🎫 卡包里还没有兑换券呢！切回【🌟 星光福利柜台】，咖啡茶饮与市场品牌周边礼遇均可凭匿名核销码 (ANON-GPD-XXXX) 直兑～</div></div>`
+              ? `<div class="rpg-slot-card"><div class="sec-sub">🎫 卡包里还没有兑换券呢！切回【🌟 星光福利柜台】，咖啡茶饮与市场品牌周边礼遇均可凭匿名核销码 (ANON-GBU-XXXX) 直兑～</div></div>`
               : `<div class="rpg-mini-grid">${vouchers.map(v => `
                   <div class="rpg-slot-card">
                     <div class="rpg-slot-row">
@@ -6465,7 +6469,7 @@
       titleBadge: buildKopitiamBadgeText(),
       portrait: 'svg:barista',
       lines: [
-        `「靓仔来啦！阿林叔的【星光福利社】主打咖啡茶饮与市场品牌周边礼遇：现磨咖啡、霸王茶姬（今日补贴【${featured.icon}${featured.name}】立减${featured.discount}✨仅${featured.discountedCost}✨）、定制卫衣、机械键盘与降噪耳机均可纯用 ✨星光积分换取匿名核销码（ANON-GPD-XXXX）直兑，快挑吧！」`,
+        `「靓仔来啦！阿林叔的【星光福利社】主打咖啡茶饮与市场品牌周边礼遇：现磨咖啡、霸王茶姬（今日补贴【${featured.icon}${featured.name}】立减${featured.discount}✨仅${featured.discountedCost}✨）、定制卫衣、机械键盘与降噪耳机均可纯用 ✨星光积分换取匿名核销码（ANON-GBU-XXXX）直兑，快挑吧！」`,
       ],
       mountCallback: (el) => mountStore(el, activeStoreTab),
       onClose: () => { if (unsubStore) unsubStore(); },
@@ -6534,7 +6538,7 @@
       greetingLine = '「这里是品牌旗舰实物好礼展柜，兑换后生成唯一 OASIS 兑换码，线下凭码领奖无隐私负担！」';
     } else if (eid === 'palace_monthly_vault') {
       speakerTitle = '🎁 品牌限定实物展柜 · 星光兑换';
-      greetingLine = '「这里有定制桌垫（1,680✨）、绿洲萌熊双层保温随行杯（2,280✨）、定制周边礼盒（3,600✨）等实物好礼，凭 OASIS 唯一兑换码找行政/BP 领实物！」';
+      greetingLine = '「这里有定制桌垫（1,680✨）、度熊双层保温随行杯（2,280✨）、定制周边礼盒（3,600✨）等实物好礼，凭 OASIS 唯一兑换码找行政/BP 领实物！」';
     } else if (eid === 'palace_voucher_vault') {
       speakerTitle = '🎟️ 我的兑换码 · 星光兑换';
       greetingLine = '「这里妥善保存着你已兑换的所有 OASIS-XXXX-XXXX 唯一兑换码，随时一键复制，线下凭码找行政/BP 领奖，全程不问姓名工号！」';
@@ -6630,7 +6634,7 @@
 
     const fallbackDefs = [
       { id: 'ach_tree',       icon: '🌱', title: '初探大树',     desc: '第一次走进北门水镜庭院看望咱组大树',               unlocked: Boolean(st.sanctuaryRevealed) },
-      { id: 'ach_blindbox',   icon: '☀️', title: '元气开工王',   desc: '在固定工位一键同步今日团队IM状态开启元气一天',         unlocked: Boolean(daily.boxOpened) },
+      { id: 'ach_blindbox',   icon: '☀️', title: '元气开工王',   desc: '在固定工位一键同步今日如流状态开启元气一天',         unlocked: Boolean(daily.boxOpened) },
       { id: 'ach_wardrobe',   icon: '👗', title: '百变穿搭客',   desc: '点自己小人打开随身衣橱换新衣或切换 Pizza 角色',     unlocked: wInfo.equippedId !== 'outfit_001' || wInfo.unlockedCount > 68 },
       { id: 'ach_polaroid',   icon: '📸', title: '拍立得星探',   desc: '在随身衣橱拍下第一张今日穿搭拍立得画报卡',         unlocked: hasSnapshot },
       { id: 'ach_kiosk',      icon: '💌', title: '筑铺交友家',   desc: '在东门部门基地亲手盖起一座【同心茶叙小铺】',       unlocked: hasKiosk },
@@ -6890,7 +6894,7 @@
     const ty = entity?.y ?? 0.44;
     ds?.emit('sanctuary:teaParty', { x: tx, y: ty });
     emitVfxBurst(tx, ty, '🍵 树下全组茶话会花雨庆典!', '#fde047', 'celebrate');
-    notifyWhisper('🍵 沙沙～水镜大树洒下漫天暖金银杏与粉樱花雨，领路小犬小绿正围着树根欢快转圈伴舞呢！');
+    notifyWhisper('🍵 沙沙～水镜大树洒下漫天暖金银杏与粉樱花雨，领路小犬小度正围着树根欢快转圈伴舞呢！');
     return { ok: true, fallback: true };
   }
 
@@ -7245,8 +7249,8 @@
         blocked: true,
         autoConverted: false,
         guardrailMessage: isComment
-          ? '🛡️ 小绿护栏拦截：检测到不当用语或纯情绪攻击，接话未发出。若有具体解决思路或共鸣，请直接描述问题，AI 会帮你温和化表达～'
-          : '🛡️ 小绿护栏拦截：检测到不当用语或纯情绪宣泄，未挂上世界树。如果遇到了具体的工具或协作卡点，请直接描述问题，AI 会自动帮你转换为温和得体的改进建议！',
+          ? '🛡️ 小度护栏拦截：检测到不当用语或纯情绪攻击，接话未发出。若有具体解决思路或共鸣，请直接描述问题，AI 会帮你温和化表达～'
+          : '🛡️ 小度护栏拦截：检测到不当用语或纯情绪宣泄，未挂上世界树。如果遇到了具体的工具或协作卡点，请直接描述问题，AI 会自动帮你转换为温和得体的改进建议！',
       };
     }
     return {
@@ -7254,8 +7258,8 @@
       autoConverted: true,
       convertedText: autoConvertConstructiveZh(rawText, isComment),
       conversionNotice: isComment
-        ? '✨ 检测到激烈措辞，小绿护栏已自动温和化转换后发出！'
-        : '✨ 检测到激烈措辞，小绿护栏已自动为你温和化转换后挂上世界树！',
+        ? '✨ 检测到激烈措辞，小度护栏已自动温和化转换后发出！'
+        : '✨ 检测到激烈措辞，小度护栏已自动为你温和化转换后挂上世界树！',
     };
   }
 
@@ -7306,7 +7310,7 @@
       return {
         blocked: true,
         polishedText: clean,
-        improvedNote: '🛡️ 小绿护栏提示：当前输入暂无具体工作场景内容。请补充想分享的感受、观察或协作建议，AI 即可帮你润色得更自然得体！',
+        improvedNote: '🛡️ 小度护栏提示：当前输入暂无具体工作场景内容。请补充想分享的感受、观察或协作建议，AI 即可帮你润色得更自然得体！',
       };
     }
     const sentiment = detectLocalVoiceSentiment(clean);
@@ -7349,7 +7353,7 @@
       id: 'mr_cross_collab_02',
       category: '跨部门协作',
       replyTitle: '推行双周排期冻结窗口 + 跨时区三行异步拍板卡',
-      replyText: '已与上下游搜索及商业化团队拉齐双周排期冻结机制；冲刺期新增需求须同步明确置换顺延项，跨时区非紧急事项统一采用团队IM三行拍板卡次日晨间锁结论。',
+      replyText: '已与上下游搜索及商业化团队拉齐双周排期冻结机制；冲刺期新增需求须同步明确置换顺延项，跨时区非紧急事项统一采用如流三行拍板卡次日晨间锁结论。',
       managerRole: '绿洲共建组 & 组织HRBP',
       createdAt: '4天前',
       votes: { hit: 22, mid: 4, miss: 1 },
@@ -7406,7 +7410,7 @@
       polishedUsed: false,
       createdAt: '2天前',
       comments: [
-        { id: 'c_104', text: '可以顺手接进团队IM Webhook，PR 改了协议自动 @ 下游小队！', createdAt: '2天前' },
+        { id: 'c_104', text: '可以顺手接进如流 Webhook，PR 改了协议自动 @ 下游小队！', createdAt: '2天前' },
       ],
     },
     {
@@ -7450,7 +7454,7 @@
     {
       postId: 'tp_seed_07',
       category: '工具与提效',
-      text: '部分周度项目进度需要在两张表格重复填报，若能从团队IM任务卡自动汇总生成周报摘要能省不少手工时间。',
+      text: '部分周度项目进度需要在两张表格重复填报，若能从如流任务卡自动汇总生成周报摘要能省不少手工时间。',
       resonance: 19,
       likedByMe: false,
       visibility: 'public',
@@ -7526,9 +7530,9 @@
     loading: false,
     activeTab: 'compose', // 'compose' | 'wall' | 'announce'
     privateMode: false,   // false = public, true = private_bp
-    wallScope: 'dept',    // 'dept' | 'all'
-    deptId: 'dept_agent',
-    deptName: '新加坡智能体组',
+    wallScope: 'all',     // Shared across ALL members (`全体人员`) by default!
+    deptId: 'all',
+    deptName: '全体业务线 · 世界树',
     treeVersion: 0,
     treeState: 'thriving',
     treeStateMeta: null,
@@ -7603,16 +7607,23 @@
       const raw = global.localStorage && global.localStorage.getItem(TREE_WALL_LOCAL_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return parsed;
+        if (parsed && typeof parsed === 'object') {
+          if (!parsed.myPostIds || typeof parsed.myPostIds !== 'object') parsed.myPostIds = {};
+          if (!parsed.myCommentIds || typeof parsed.myCommentIds !== 'object') parsed.myCommentIds = {};
+          return parsed;
+        }
       }
     } catch (_) {}
-    return { userPosts: [], userReplies: [], likes: {}, comments: {} };
+    return { userPosts: [], userReplies: [], likes: {}, comments: {}, myPostIds: {}, myCommentIds: {} };
   }
 
   function writeLocalTreeStore(data) {
     try {
       if (global.localStorage) {
-        global.localStorage.setItem(TREE_WALL_LOCAL_KEY, JSON.stringify(data || {}));
+        const safe = (data && typeof data === 'object') ? data : {};
+        if (!safe.myPostIds || typeof safe.myPostIds !== 'object') safe.myPostIds = {};
+        if (!safe.myCommentIds || typeof safe.myCommentIds !== 'object') safe.myCommentIds = {};
+        global.localStorage.setItem(TREE_WALL_LOCAL_KEY, JSON.stringify(safe));
       }
     } catch (_) {}
   }
@@ -8130,6 +8141,19 @@
       .tw-act-btn:hover { background:#FDE68A; }
       .tw-act-btn.liked { background:#FEE2E2; border-color:#991B1B; color:#991B1B; }
       .tw-act-btn.comm-open { background:#E0F2FE; border-color:#0369A1; color:#0C4A6E; }
+      .tw-act-btn.tw-del-btn {
+        margin-left:auto; padding:3px 10px; font-size:11.5px;
+        background:#FFF5F5; border-color:rgba(153,27,27,0.55); color:#991B1B;
+        box-shadow:0 1.5px 0 rgba(153,27,27,0.45);
+      }
+      .tw-act-btn.tw-del-btn:hover { background:#FEE2E2; border-color:#991B1B; }
+      .tw-comm-del-btn {
+        margin-left:6px; padding:1px 6px; border-radius:999px;
+        border:1px solid rgba(153,27,27,0.45); background:#FFF5F5; color:#991B1B;
+        font-size:10.5px; font-weight:700; cursor:pointer; vertical-align:middle;
+        line-height:1.35;
+      }
+      .tw-comm-del-btn:hover { background:#FEE2E2; border-color:#991B1B; }
       .tw-comments-drawer {
         margin-top:4px; padding:10px 12px; border-radius:12px; background:#F5EBD6; border:2px solid #2A231D;
         display:flex; flex-direction:column; gap:6px;
@@ -8281,6 +8305,9 @@
         return `<div style="text-align:center;padding:36px 18px;color:#94a3b8;font-size:13px">该分类下暂无留言，快来挂上第一片真实心声树叶吧 🌱</div>`;
       }
       const nowSec = Date.now() / 1000;
+      const ownStore = readLocalTreeStore();
+      const myPostIds = ownStore.myPostIds || {};
+      const myCommentIds = ownStore.myCommentIds || {};
       return filteredPosts.map((p, idx) => {
         const pid = String(p.postId || p.id || `post_${idx}`);
         const postText = String(p.text || p.content || '').trim();
@@ -8293,6 +8320,7 @@
         const isJustPosted = Boolean(p.isJustPosted || (p.createdAtTs && (nowSec - Number(p.createdAtTs)) < 900) || postTime === '刚刚');
         const isAutoConv = Boolean(p.autoConverted || p.convertedFromHarsh);
         const showDeptBadge = treeWallRuntime.wallScope === 'all' && p.deptName;
+        const isMyPost = Boolean(myPostIds[pid] || p.isMine);
 
         return `
           <div class="tw-post-card ${isJustPosted ? 'just-posted' : ''}" data-tw-post-card="${esc(pid)}" data-tw-idx="${idx + 1}">
@@ -8311,13 +8339,18 @@
               <span style="font-size:11.5px;color:#574B3F;font-weight:600">${esc(p.authorAlias || '绿洲树友')} · ${esc(postTime)}</span>
             </div>
             <div style="font-size:14px;line-height:1.62;color:#1E1B18;word-break:break-word">${esc(postText)}</div>
-            <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+            <div style="display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap">
               <button type="button" class="tw-act-btn ${p.likedByMe ? 'liked' : ''}" data-tw-like="${esc(pid)}">
                 ❤️ 同感共鸣 (${Number(p.resonance || 0)})
               </button>
               <button type="button" class="tw-act-btn ${commOpen ? 'comm-open' : ''}" data-tw-toggle-comm="${esc(pid)}">
                 💬 队友接话 (${comms.length})
               </button>
+              ${isMyPost ? `
+                <button type="button" class="tw-act-btn tw-del-btn" data-tw-del-post="${esc(pid)}" title="删除你的这条世界树心声">
+                  🗑️ 删除
+                </button>
+              ` : ''}
             </div>
             ${commOpen ? `
               <div class="tw-comments-drawer">
@@ -8327,10 +8360,13 @@
                       const commText = String(c.text || c.content || '').trim();
                       const commAlias = String(c.authorAlias || '匿名队友');
                       const commTime = formatFriendlyTreeTime(c.createdAt || c.timeAgo, c.createdAtTs);
+                      const cid = String(c.commentId || c.id || '').trim();
+                      const isMyComm = Boolean(cid && (myCommentIds[cid] || c.isMine));
                       return `
                         <div style="font-size:12.5px;color:#1E1B18;padding:4px 0;border-bottom:1px dashed rgba(42,35,29,0.20);line-height:1.5">
                           <span style="color:#166534;font-weight:800">💬 ${esc(commAlias)}：</span>${esc(commText)}
                           <span style="color:#574B3F;font-size:11px;margin-left:6px">${esc(commTime)}</span>
+                          ${isMyComm ? `<button type="button" class="tw-comm-del-btn" data-tw-del-comm="${esc(cid)}" data-tw-post-id="${esc(pid)}" title="删除你的这条接话">🗑️ 删除</button>` : ''}
                         </div>
                       `;
                     }).join('')}
@@ -8355,42 +8391,130 @@
     const bindFeedCardEvents = (feedEl) => {
       if (!feedEl) return;
 
-      // Like (`POST /api/oasis/tree_like`)
+      // Like (`POST /api/oasis/tree_like`) — 1 vote per user with in-flight guard so rapid clicking NEVER stacks infinite likes!
+      const likeInFlight = new Set();
       feedEl.querySelectorAll('[data-tw-like]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const pid = btn.getAttribute('data-tw-like');
+          if (!pid || likeInFlight.has(pid)) return;
           const post = treeWallRuntime.posts.find(x => String(x.postId || x.id) === pid);
           if (!post) return;
+          likeInFlight.add(pid);
           const prevScroll = feedEl.scrollTop;
           const wasLiked = Boolean(post.likedByMe);
-          post.likedByMe = !wasLiked;
-          post.resonance = Math.max(0, Number(post.resonance || 0) + (post.likedByMe ? 1 : -1));
+          const desiredLiked = !wasLiked;
+          post.likedByMe = desiredLiked;
+          post.resonance = Math.max(0, Number(post.resonance || 0) + (desiredLiked ? 1 : -1));
           const store = readLocalTreeStore();
           if (!store.likes) store.likes = {};
           if (!store.likeRewarded) store.likeRewarded = {};
           store.likes[pid] = post.likedByMe;
-          let gotLikeBonus = false;
+          let gainedLikePts = 0;
           if (post.likedByMe && !store.likeRewarded[pid]) {
             store.likeRewarded[pid] = true;
-            gotLikeBonus = Boolean(ds?.addPoints?.(2, 'tree_like'));
+            const liveDs = getDS();
+            const beforeLikePts = Number(getState()?.points || 0);
+            liveDs?.addPoints?.(2, 'tree_like');
+            const afterLikePts = Number(getState()?.points ?? beforeLikePts);
+            gainedLikePts = Math.max(0, afterLikePts - beforeLikePts);
+            try { global.DioramaUI?.syncHud?.(); } catch (_) {}
           }
           writeLocalTreeStore(store);
           playSfx('water');
           if (post.likedByMe) {
-            emitVfxBurst(0.5, 0.48, gotLikeBonus ? '❤️ 同感共鸣 +2✨!' : '❤️ 同感共鸣 +1!', '#fb7185');
+            emitVfxBurst(0.5, 0.48, gainedLikePts > 0 ? `❤️ 同感共鸣 +${gainedLikePts}✨!` : '❤️ 同感共鸣 +1!', '#fb7185');
           }
           renderFeedOnly(prevScroll, true);
 
-          const res = await apiTreeRequest('/api/oasis/tree_like', {
+          try {
+            const res = await apiTreeRequest('/api/oasis/tree_like', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ postId: pid, peerId: resolveMyLivePeerId(), desiredLiked }),
+            });
+            if (res && res.ok) {
+              post.resonance = Number(res.resonance ?? post.resonance);
+              post.likedByMe = Boolean(res.liked ?? post.likedByMe);
+              const s2 = readLocalTreeStore();
+              if (!s2.likes) s2.likes = {};
+              s2.likes[pid] = post.likedByMe;
+              writeLocalTreeStore(s2);
+              renderFeedOnly(feedEl.scrollTop, true);
+            }
+          } finally {
+            likeInFlight.delete(pid);
+          }
+        });
+      });
+
+      // Self-Delete Own Post (`POST /api/oasis/tree_post/delete`)
+      feedEl.querySelectorAll('[data-tw-del-post]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const pid = btn.getAttribute('data-tw-del-post');
+          if (!pid) return;
+          const prevScroll = feedEl.scrollTop;
+          treeWallRuntime.posts = (Array.isArray(treeWallRuntime.posts) ? treeWallRuntime.posts : [])
+            .filter(x => String(x?.postId || x?.id || '') !== pid);
+          delete treeWallRuntime.expandedCommentPostIds[pid];
+          delete treeWallRuntime.commentDrafts[pid];
+          delete treeWallRuntime.commentNotices[pid];
+          const store = readLocalTreeStore();
+          if (Array.isArray(store.userPosts)) {
+            store.userPosts = store.userPosts.filter(x => String(x?.postId || x?.id || '') !== pid);
+          }
+          if (store.myPostIds) delete store.myPostIds[pid];
+          if (store.likes) delete store.likes[pid];
+          if (store.comments) delete store.comments[pid];
+          writeLocalTreeStore(store);
+          playSfx('choice');
+          notifyWhisper('🗑️ 已删除你的这条世界树心声');
+          renderFeedOnly(prevScroll, true);
+
+          await apiTreeRequest('/api/oasis/tree_post/delete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ postId: pid, peerId: resolveMyLivePeerId() }),
+            body: JSON.stringify({
+              postId: pid,
+              peerId: resolveMyLivePeerId(),
+              selfOwned: true,
+            }),
           });
-          if (res && res.ok) {
-            post.resonance = Number(res.resonance ?? post.resonance);
-            post.likedByMe = Boolean(res.liked ?? post.likedByMe);
-            renderFeedOnly(feedEl.scrollTop, true);
+        });
+      });
+
+      // Self-Delete Own Comment (`POST /api/oasis/tree_comment/delete`)
+      feedEl.querySelectorAll('[data-tw-del-comm]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const cid = btn.getAttribute('data-tw-del-comm');
+          const pid = btn.getAttribute('data-tw-post-id');
+          if (!cid || !pid) return;
+          const prevScroll = feedEl.scrollTop;
+          const post = (Array.isArray(treeWallRuntime.posts) ? treeWallRuntime.posts : [])
+            .find(x => String(x?.postId || x?.id || '') === pid);
+          if (post && Array.isArray(post.comments)) {
+            post.comments = post.comments.filter(c => c && String(c.commentId || c.id || '') !== cid && String(c.id || '') !== cid);
+            post.commentCount = post.comments.length;
           }
+          const store = readLocalTreeStore();
+          if (store.comments && Array.isArray(store.comments[pid])) {
+            store.comments[pid] = store.comments[pid].filter(c => c && String(c.commentId || c.id || '') !== cid && String(c.id || '') !== cid);
+          }
+          if (store.myCommentIds) delete store.myCommentIds[cid];
+          writeLocalTreeStore(store);
+          playSfx('choice');
+          notifyWhisper('🗑️ 已删除你的这条接话');
+          renderFeedOnly(prevScroll, true);
+
+          await apiTreeRequest('/api/oasis/tree_comment/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              postId: pid,
+              commentId: cid,
+              peerId: resolveMyLivePeerId(),
+              selfOwned: true,
+            }),
+          });
         });
       });
 
@@ -8428,17 +8552,18 @@
             ? (global.DioramaHRBP.scrubPiiPlainText(rawTxt) || rawTxt)
             : rawTxt;
           const prevScroll = feedEl.scrollTop;
+          const commentId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
           btn.disabled = true;
 
           const res = await apiTreeRequest('/api/oasis/tree_comment', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ postId: pid, peerId: resolveMyLivePeerId(), text: cleanTxt }),
+            body: JSON.stringify({ postId: pid, peerId: resolveMyLivePeerId(), commentId, text: cleanTxt }),
           });
           btn.disabled = false;
 
           if (res && res.blocked) {
-            const msg = String(res.guardrailMessage || '🛡️ 小绿护栏拦截：检测到不当用语或纯情绪攻击，接话未发出。');
+            const msg = String(res.guardrailMessage || '🛡️ 小度护栏拦截：检测到不当用语或纯情绪攻击，接话未发出。');
             treeWallRuntime.commentNotices[pid] = { kind: 'alert', text: msg };
             notifyWhisper(msg);
             renderFeedOnly(prevScroll, true);
@@ -8446,18 +8571,19 @@
           }
 
           const post = treeWallRuntime.posts.find(x => String(x.postId || x.id) === pid);
+          let convertedNotice = '';
           if (res && res.ok) {
             treeWallRuntime.commentDrafts[pid] = '';
+            const ownStore = readLocalTreeStore();
+            ownStore.myCommentIds[commentId] = true;
+            const returnedCid = String(res.commentId || res.comment?.commentId || res.comment?.id || '').trim();
+            if (returnedCid) ownStore.myCommentIds[returnedCid] = true;
+            writeLocalTreeStore(ownStore);
             if (post && Array.isArray(res.comments)) {
               post.comments = res.comments;
             }
             if (res.autoConverted) {
-              const notice = String(res.conversionNotice || '✨ 检测到激烈措辞，小绿护栏已自动温和化转换后发出！');
-              treeWallRuntime.commentNotices[pid] = { kind: 'ok', text: notice };
-              notifyWhisper(notice);
-            } else {
-              delete treeWallRuntime.commentNotices[pid];
-              notifyWhisper('💬 匿名接话已发出，奖励 +5✨ 星光！');
+              convertedNotice = String(res.conversionNotice || '✨ 检测到激烈措辞，小度护栏已自动温和化转换后发出！');
             }
           } else {
             // Static / offline mode 2-tier guardrail
@@ -8471,8 +8597,10 @@
             const finalCommTxt = localGuard.autoConverted ? localGuard.convertedText : cleanTxt;
             treeWallRuntime.commentDrafts[pid] = '';
             const newComm = {
-              id: 'cm_' + Date.now().toString(36),
+              id: commentId,
+              commentId,
               authorAlias: '绿洲树友',
+              isMine: true,
               text: finalCommTxt,
               content: finalCommTxt,
               createdAt: '刚刚',
@@ -8485,20 +8613,39 @@
             if (!store.comments) store.comments = {};
             if (!Array.isArray(store.comments[pid])) store.comments[pid] = [];
             store.comments[pid].push(newComm);
+            store.myCommentIds[commentId] = true;
             writeLocalTreeStore(store);
             if (localGuard.autoConverted) {
-              treeWallRuntime.commentNotices[pid] = { kind: 'ok', text: localGuard.conversionNotice };
-              notifyWhisper(localGuard.conversionNotice);
-            } else {
-              delete treeWallRuntime.commentNotices[pid];
-              notifyWhisper('💬 匿名接话已发出，奖励 +5✨ 星光！');
+              convertedNotice = String(localGuard.conversionNotice || '✨ 检测到激烈措辞，小度护栏已自动温和化转换后发出！');
             }
           }
 
-          ds?.addPoints?.(5, 'tree_comment');
+          const liveDs = getDS();
+          const beforePts = Number(getState()?.points || 0);
+          liveDs?.addPoints?.(5, 'tree_comment');
+          const afterPts = Number(getState()?.points ?? beforePts);
+          const gainedPts = Math.max(0, afterPts - beforePts);
+          try { global.DioramaUI?.syncHud?.(); } catch (_) {}
+
+          if (convertedNotice) {
+            treeWallRuntime.commentNotices[pid] = { kind: 'ok', text: convertedNotice };
+            notifyWhisper(gainedPts > 0 ? `${convertedNotice}（+${gainedPts}✨ 星光）` : convertedNotice);
+          } else {
+            delete treeWallRuntime.commentNotices[pid];
+            notifyWhisper(gainedPts > 0
+              ? `💬 匿名接话已发出，奖励 +${gainedPts}✨ 星光！`
+              : '💬 匿名接话已发出！（今日接话星光已达上限，明天继续～）');
+          }
+
           markDailyStep('tree');
           playSfx('coin');
-          emitVfxBurst(0.5, 0.48, '💬 队友匿名接话 +5✨!', '#34d399', 'celebrate');
+          emitVfxBurst(
+            0.5,
+            0.48,
+            gainedPts > 0 ? `💬 队友匿名接话 +${gainedPts}✨!` : '💬 队友匿名接话已发出!',
+            '#34d399',
+            'celebrate'
+          );
           renderFeedOnly(prevScroll, true);
         });
       });
@@ -8727,10 +8874,7 @@
         tabBodyHtml = `
           <div class="tw-toolbar">
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap" role="tablist" aria-label="留言分类筛选">
-              <div class="tw-scope-switch" role="tablist" aria-label="世界树可见范围切换">
-                <button type="button" class="tw-scope-btn ${treeWallRuntime.wallScope === 'dept' ? 'active' : ''}" data-tw-scope="dept">🏡 本部门</button>
-                <button type="button" class="tw-scope-btn ${treeWallRuntime.wallScope === 'all' ? 'active' : ''}" data-tw-scope="all">🌍 全绿洲</button>
-              </div>
+              <span class="tw-scope-btn active" style="cursor:default;pointer-events:none;border-radius:999px;padding:4px 10px;">🌍 全体人员共享</span>
               ${TREE_CATEGORY_PILLS.map(c => `
                 <button type="button" class="tw-pill ${treeWallRuntime.categoryFilter === c.id ? 'active' : ''}" data-tw-cat="${esc(c.id)}">
                   ${esc(c.label)}
@@ -8753,7 +8897,7 @@
         const myVotes = readLeaderReplyVotes();
         tabBodyHtml = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;border-radius:12px;background:#FEF3C7;border:2px solid #1E1B18;font-size:12.5px;color:#1E1B18;font-weight:800">
-            <span>📢 这里汇总展示本部门官方回应与落地进展，欢迎点一下「👍 答到了 / 😐 一般 / 👎 没答到」给出真实反馈！</span>
+            <span>📢 这里汇总展示全体官方回应与落地进展，欢迎点一下「👍 答到了 / 😐 一般 / 👎 没答到」给出真实反馈！</span>
             <a href="admin.html" target="_blank" rel="noopener" class="btn xs amber" style="text-decoration:none">📊 管理后台 →</a>
           </div>
           ${treeWallRuntime.announceFlash ? `<div class="tw-conversion-banner">${esc(treeWallRuntime.announceFlash)}</div>` : ''}
@@ -8950,14 +9094,14 @@
           if (preGuard.triggered && preGuard.tier === 'block') {
             treeWallRuntime.polishing = false;
             treeWallRuntime.originalBeforePolish = '';
-            treeWallRuntime.guardrailAlert = '🛡️ 小绿护栏提示：当前输入暂无具体工作场景内容。请补充想分享的感受、观察或协作建议，AI 即可帮你润色！';
+            treeWallRuntime.guardrailAlert = '🛡️ 小度护栏提示：当前输入暂无具体工作场景内容。请补充想分享的感受、观察或协作建议，AI 即可帮你润色！';
             notifyWhisper(treeWallRuntime.guardrailAlert);
             renderWall(0);
             return;
           }
 
           let res = null;
-          // 1. Prefer real LLM polish (`window.DioramaAI.polishWorldTreeVoice`) so cloud_sync & AI Gateway use live AI!
+          // 1. Prefer real LLM polish (`window.DioramaAI.polishWorldTreeVoice`) so PoPo & OneAPI use live AI!
           if (global.DioramaAI && typeof global.DioramaAI.polishWorldTreeVoice === 'function') {
             try {
               const aiRes = await global.DioramaAI.polishWorldTreeVoice(curTxt, { lang: getLang() });
@@ -8984,7 +9128,7 @@
           treeWallRuntime.polishing = false;
           if (res && res.blocked) {
             treeWallRuntime.originalBeforePolish = '';
-            treeWallRuntime.guardrailAlert = String(res.guardrailMessage || '🛡️ 小绿护栏提示：请补充具体的工作感受或协作建议后再润色。');
+            treeWallRuntime.guardrailAlert = String(res.guardrailMessage || '🛡️ 小度护栏提示：请补充具体的工作感受或协作建议后再润色。');
             notifyWhisper(treeWallRuntime.guardrailAlert);
             renderWall(0);
             return;
@@ -9114,9 +9258,10 @@
             treeWallRuntime.originalBeforePolish = '';
             treeWallRuntime.polishedUsed = false;
             treeWallRuntime.polishNote = '';
-            const ptsBeforePriv = Number(st?.points || 0);
-            ds?.addPoints?.(10, 'bp_whisper');
-            const awardedPriv = (Number(st?.points || 0) - ptsBeforePriv) > 0;
+            const ptsBeforePriv = Number(getState()?.points || 0);
+            getDS()?.addPoints?.(10, 'bp_whisper');
+            const awardedPriv = (Number(getState()?.points ?? ptsBeforePriv) - ptsBeforePriv) > 0;
+            try { global.DioramaUI?.syncHud?.(); } catch (_) {}
             ds?.updateMats?.({ wood: 2, leaf: 2 });
             markDailyStep('tree');
             playSfx('coin');
@@ -9165,7 +9310,7 @@
           if (res && res.blocked) {
             const blockMsg = String(
               res.guardrailMessage ||
-              '🛡️ 小绿护栏拦截：检测到不当用语或纯情绪宣泄，未挂上世界树。请描述具体问题，AI 会自动帮你转化为温和建设性表达！'
+              '🛡️ 小度护栏拦截：检测到不当用语或纯情绪宣泄，未挂上世界树。请描述具体问题，AI 会自动帮你转化为温和建设性表达！'
             );
             treeWallRuntime.guardrailAlert = blockMsg;
             playSfx('choice');
@@ -9176,15 +9321,20 @@
 
           let conversionNotice = '';
           if (res && res.ok && res.post) {
-            const newId = String(res.post.postId || '');
+            const newId = String(res.post.postId || res.post.id || '');
+            if (newId) {
+              const ownStore = readLocalTreeStore();
+              ownStore.myPostIds[newId] = true;
+              writeLocalTreeStore(ownStore);
+            }
             treeWallRuntime.posts = [
               res.post,
-              ...treeWallRuntime.posts.filter(p => String(p.postId || '') !== newId),
+              ...treeWallRuntime.posts.filter(p => String(p.postId || p.id || '') !== newId),
             ];
             if (res.autoConverted || res.convertedFromHarsh) {
               conversionNotice = String(
                 res.conversionNotice ||
-                '✨ 检测到激烈措辞，小绿护栏已自动为你温和化转换后挂上世界树！'
+                '✨ 检测到激烈措辞，小度护栏已自动为你温和化转换后挂上世界树！'
               );
             }
             if (res.treeState) {
@@ -9211,6 +9361,7 @@
               deptId: myDeptId,
               authorPeerId: myPeer,
               authorAlias: '绿洲树友',
+              isMine: true,
               category: cat,
               text: finalBody,
               content: finalBody,
@@ -9229,6 +9380,7 @@
             const store = readLocalTreeStore();
             if (!Array.isArray(store.userPosts)) store.userPosts = [];
             store.userPosts.unshift(fallbackPost);
+            store.myPostIds[fallbackPost.postId] = true;
             writeLocalTreeStore(store);
             treeWallRuntime.posts.unshift(fallbackPost);
             if (st?.treeMode === 'petrified') {
@@ -9243,9 +9395,10 @@
           treeWallRuntime.polishNote = '';
 
           if (st) st.treeMatClaimable = true;
-          const ptsBeforeTree = Number(st?.points || 0);
-          ds?.addPoints?.(10, 'tree_post');
-          const awardedTreePost = (Number(st?.points || 0) - ptsBeforeTree) > 0;
+          const ptsBeforeTree = Number(getState()?.points || 0);
+          getDS()?.addPoints?.(10, 'tree_post');
+          const awardedTreePost = (Number(getState()?.points ?? ptsBeforeTree) - ptsBeforeTree) > 0;
+          try { global.DioramaUI?.syncHud?.(); } catch (_) {}
           ds?.updateMats?.({ wood: 2, leaf: 2 });
           markDailyStep('tree');
           playSfx('coin');
@@ -9806,7 +9959,7 @@
               <div style="height:6px;border-radius:999px;background:#F5EBD6;border:1px solid #2A231D;overflow:hidden;margin:6px 0">
                 <div style="height:100%;width:${tp.tierNum >= 2 ? 100 : Math.max(starPct2, worksCnt >= 1 ? 100 : 0)}%;background:linear-gradient(90deg,#16A34A,#0284C7)"></div>
               </div>
-              <div style="font-size:11px;color:#574B3F">解锁权益：月度绿洲萌熊限定手办、联名双肩包与客制化静音键盘礼遇</div>
+              <div style="font-size:11px;color:#574B3F">解锁权益：月度度熊限定手办、联名双肩包与客制化静音键盘礼遇</div>
             </div>
 
             <div style="padding:11px 12px;border-radius:14px;background:${tp.tierNum === 3 ? '#FEF3C7' : '#FFFFFF'};border:2px solid ${tp.tierNum === 3 ? '#D97706' : '#2A231D'}">
@@ -9985,7 +10138,7 @@
             bizBtn.addEventListener('click', () => {
               if (global.DioramaBiz && typeof global.DioramaBiz.renderBuildingToolPanel === 'function') {
                 updatePanel(null, el => global.DioramaBiz.renderBuildingToolPanel(el, curB.linkedTool, { buildingId: curB.id, padIdx }));
-                say(`⚡ 已经打开【${curB.name}】里的办公偷懒小工具啦，填句话就能生成直接复制进团队IM或邮件！`);
+                say(`⚡ 已经打开【${curB.name}】里的办公偷懒小工具啦，填句话就能生成直接复制进如流或邮件！`);
               }
             });
           }
@@ -10341,7 +10494,7 @@
   }
 
   const CUSTOM_AI_PET_ARCHETYPES = [
-    { id: 'cyber_puffer', icon: '🐡', name: '星泡大肥鱼 · 慢呼吸引导员', trait: '🫧 陪你稳住节奏 · 看守小院顺手帮收果露', color: '#38bdf8' },
+    { id: 'cyber_puffer', icon: '🐡', name: '泡泡大肥鱼 · 慢呼吸引导员', trait: '🫧 陪你稳住节奏 · 看守小院顺手帮收果露', color: '#38bdf8' },
     { id: 'flash_shiba',  icon: '🐕', name: '闪电小柴犬 · 兜底防错搭档', trait: '🚀 产品救场加成 · 网络一卡提醒切友好核价提示', color: '#fbbf24' },
     { id: 'star_capy',    icon: '🦫', name: '顶橘卡皮巴拉 · 情绪稳定王', trait: '🍊 佛系镇院萌宠 · 稳稳巡逻Skill 基地攒星光', color: '#fb923c' },
     { id: 'fox_guard',    icon: '🦊', name: '暖阳小灵狐 · 底价守门员',   trait: '🧭 商业规矩加成 · 帮团队盯紧最低折扣红线', color: '#f59e0b' },
@@ -10570,7 +10723,7 @@
       roleBadge: '🏗️Architect · 👑 3阶·宗师',
       frameLabel: '🖼️ 3号鎏金画框',
       title: '百条错题本回归检查与 15 类隐私打码锁',
-      author: 'GPD 搜索架构组 · 阿呆',
+      author: 'GBU 搜索架构组 · 阿呆',
       body: '上线前必跑 100 条真实历史错题本检查（达不到 95% 准度自动拦住不发版），出口统一给手机号、准证号、密钥套上 15 类自动打码锁。',
     },
     {
@@ -10578,7 +10731,7 @@
       roleBadge: '🚀ProdBuilder · 🌟 2阶·巧匠',
       frameLabel: '🖼️ 4号鎏金画框',
       title: '免开会 15 分钟三选一拍板卡',
-      author: 'GPD 效率平台组 · 阿泽',
+      author: 'GBU 效率平台组 · 阿泽',
       body: '告别晚间跨时区拉长会：把分歧浓缩成「方案A/B对比 + 兜底办法 + 推荐勾选项」，群里打勾 15 分钟定案准点下班。',
     },
   ];
@@ -12070,7 +12223,7 @@
     });
   }
 
-  // === 🪞 随身百变衣橱 & New Pizza Team 3-Role + 团队IM状态 (`openSelfAvatarWardrobe` · 原地秒开零切图) ===
+  // === 🪞 随身百变衣橱 & New Pizza Team 3-Role + 如流状态 (`openSelfAvatarWardrobe` · 原地秒开零切图) ===
   function mountWardrobeOrFallback(slotEl, opts = {}) {
     const dw = getWardrobeApi();
     if (dw && typeof dw.renderWardrobePanel === 'function') {
@@ -12197,7 +12350,7 @@
       if (res || typeof dw.exportOotdLookbookPng === 'function') {
         playSfx('camera');
         emitVfxBurst(entity?.x ?? 0.5, entity?.y ?? 0.49, opts.partnerId ? '👯 咔嚓！双人实景旅拍已出片!' : '🏞️ 咔嚓！四大实景旅拍拍立得已出片!', '#fde047', 'celebrate');
-        say(safeText(res?.message, '🏞️ 咔嚓！720×920 高清拍立得画报已就绪！支持一键切换【✨ 随身聚光台 / 🌸 水镜大树银杏花雨 / 🌅 海岬灯塔晚霞星海 / 🐪 东门驼铃暖金灯火】四大实景旅拍背景，还能拉好友、可可或小绿同框（每日首拍送 +20✨）！'));
+        say(safeText(res?.message, '🏞️ 咔嚓！720×920 高清拍立得画报已就绪！支持一键切换【✨ 随身聚光台 / 🌸 水镜大树银杏花雨 / 🌅 海岬灯塔晚霞星海 / 🐪 东门驼铃暖金灯火】四大实景旅拍背景，还能拉好友、可可或小度同框（每日首拍送 +20✨）！'));
         return;
       }
     }
@@ -12890,7 +13043,7 @@
       return true;
     }
 
-    // 1. Instant Self-Avatar Wardrobe + New Pizza Team 3-Role + 团队IM状态 Overlay
+    // 1. Instant Self-Avatar Wardrobe + New Pizza Team 3-Role + 如流状态 Overlay
     if (
       rawKind === 'self_avatar' || rawKind === 'player_self' || rawKind === 'wardrobe_mirror' ||
       matchKind('self_avatar') || matchKind('player_self') || matchKind('wardrobe_mirror') ||

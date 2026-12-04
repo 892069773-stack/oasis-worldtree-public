@@ -1,5 +1,5 @@
 /* ============================================================================
- * 《绿洲 · 世界树（v22.0 极简清朗视觉减负版）》 2.5x/4K 超清同轴纸娃娃、团队IM在线与跨部资产复用引擎
+ * 《绿洲 · 世界树（v22.0 极简清朗视觉减负版）》 2.5x/4K 超清同轴纸娃娃、如流在线与跨部资产复用引擎
  * File: scene_engine.js
  * Global Export: window.DioramaEngine
  * Owner: @scene-engine
@@ -43,9 +43,6 @@
     } else {
       const nextVis = normalizeTreeVisualState(rawState);
       global.__oasisTreeVisualOverride = nextVis;
-      if (nextVis === 'withered') ensureMapBgLoaded('sanctuary_withered', { highPriority: true });
-      else if (nextVis === 'petrified') ensureMapBgLoaded('sanctuary_frozen', { highPriority: true });
-      else ensureMapBgLoaded('sanctuary', { highPriority: true });
       try {
         if (ds && typeof ds.setTreeMode === 'function') {
           ds.setTreeMode(nextVis);
@@ -85,11 +82,6 @@
     const prev = sanctuaryMode;
     sanctuaryMode = next;
     sanctuaryPrivacyMode = next === 'bp_healing';
-    if (next === 'bp_healing') {
-      ensureMapBgLoaded('sanctuary_bp_temple', { highPriority: true });
-    } else {
-      ensureMapBgLoaded('sanctuary', { highPriority: true });
-    }
     if (opts.closePicker !== false) {
       try { closeSanctuaryModePicker(); } catch (_) {}
     }
@@ -302,9 +294,13 @@
   const SKILL_PLAZA_WORLD_W = 1720;
   const SKILL_PLAZA_WORLD_H = 960;
   const FALLBACK_SKILL_ROLE_ZONES = Object.freeze({
-    bizdriver: Object.freeze({ id: 'bizdriver', icon: '🚀', labelZh: 'BizDriver 业务增长', labelEn: 'BizDriver Growth', labelJa: 'BizDriver 事業成長', shortZh: 'BizDriver', accent: '#D97706' }),
-    architect: Object.freeze({ id: 'architect', icon: '🛠️', labelZh: 'Architect 技术架构', labelEn: 'Architect Tech', labelJa: 'Architect 技術設計', shortZh: 'Architect', accent: '#0F766E' }),
-    prodbuilder: Object.freeze({ id: 'prodbuilder', icon: '🎨', labelZh: 'ProdBuilder 产品创变', labelEn: 'ProdBuilder Product', labelJa: 'ProdBuilder プロダクト', shortZh: 'ProdBuilder', accent: '#DB2777' }),
+    synclub:  Object.freeze({ id: 'synclub',  icon: '🤖', labelZh: 'SynClub 菜园',  labelEn: 'SynClub Garden',  labelJa: 'SynClub 菜園',  shortZh: 'SynClub',  accent: '#0F766E' }),
+    gravity:  Object.freeze({ id: 'gravity',  icon: '🌌', labelZh: 'Gravity 菜园',  labelEn: 'Gravity Garden',  labelJa: 'Gravity 菜園',  shortZh: 'Gravity',  accent: '#4F46E5' }),
+    mediago:  Object.freeze({ id: 'mediago',  icon: '📣', labelZh: 'MediaGo 菜园',  labelEn: 'MediaGo Garden',  labelJa: 'MediaGo 菜園',  shortZh: 'MediaGo',  accent: '#D97706' }),
+    inapp:    Object.freeze({ id: 'inapp',    icon: '📱', labelZh: 'InApp 菜园',    labelEn: 'InApp Garden',    labelJa: 'InApp 菜園',    shortZh: 'InApp',    accent: '#0284C7' }),
+    facemoji: Object.freeze({ id: 'facemoji', icon: '🎭', labelZh: 'Facemoji 菜园', labelEn: 'Facemoji Garden', labelJa: 'Facemoji 菜園', shortZh: 'Facemoji', accent: '#DB2777' }),
+    simeji:   Object.freeze({ id: 'simeji',   icon: '🍄', labelZh: 'Simeji 菜园',   labelEn: 'Simeji Garden',   labelJa: 'Simeji 菜園',   shortZh: 'Simeji',   accent: '#EA580C' }),
+    voiskey:  Object.freeze({ id: 'voiskey',  icon: '🎙️', labelZh: 'Voiskey 菜园',  labelEn: 'Voiskey Garden',  labelJa: 'Voiskey 菜園',  shortZh: 'Voiskey',  accent: '#7C3AED' }),
   });
   const FALLBACK_SKILL_GARDEN_MAPS = Object.freeze({
     cn: Object.freeze({ id: 'cn', flag: '🇨🇳', labelZh: '中国 · 青绿梯田园', labelEn: 'China · Emerald Terrace', labelJa: '中国・青緑段々菜園', shortZh: '🇨🇳 青绿梯田', shortEn: '🇨🇳 Emerald Terrace', shortJa: '🇨🇳 青緑梯田', bgKey: 'skill_garden_cn', bg: 'maps/map_skill_garden_cn.webp?v=33.6', fallbackBgKey: 'dept_farm_07', accent: '#0F766E' }),
@@ -333,8 +329,16 @@
         }
       } catch (_) {}
     }
-    const rawRole = String(st?.skillRoleZone || st?.pizzaRole || 'prodbuilder').toLowerCase();
-    const roleZone = rawRole.includes('biz') ? 'bizdriver' : (rawRole.includes('arch') ? 'architect' : 'prodbuilder');
+    const rawRole = String(st?.skillRoleZone || st?.myDeptId || 'synclub').toLowerCase().replace(/[\s_-]+/g, '');
+    const roleZone = FALLBACK_SKILL_ROLE_ZONES[rawRole]
+      ? rawRole
+      : (rawRole.includes('gravity') ? 'gravity'
+        : rawRole.includes('mediago') || rawRole.includes('biz') ? 'mediago'
+        : rawRole.includes('inapp') ? 'inapp'
+        : rawRole.includes('facemoji') || rawRole.includes('prod') ? 'facemoji'
+        : rawRole.includes('simeji') ? 'simeji'
+        : rawRole.includes('voiskey') || rawRole.includes('arch') ? 'voiskey'
+        : 'synclub');
     const rawMap = String(st?.skillGardenMap || st?.countryWing || 'cn').toLowerCase();
     const gardenMap = FALLBACK_SKILL_GARDEN_MAPS[rawMap] ? rawMap : 'cn';
     const roleMeta = FALLBACK_SKILL_ROLE_ZONES[roleZone];
@@ -764,9 +768,6 @@
 
     settingCountryWingGuard = true;
     activeCountryWingCache = nextWing;
-    if (meta && meta.bgKey) {
-      ensureMapBgLoaded(meta.bgKey, { highPriority: true });
-    }
 
     try {
       if (typeof localStorage !== 'undefined') {
@@ -1152,8 +1153,8 @@
     studio_wing2:         'maps/map_studio_wing2.webp?v=31.0',
     studio_wing3:         'maps/map_studio_wing3.webp?v=31.0',
     studio_wing4:         'maps/map_studio_wing4.webp?v=31.0',
-    pizza_kitchen:        'maps/map_studio.webp?v=31.0',
-    gacha:                'maps/map_gacha_hall.webp?v=33.0',
+    pizza_kitchen:        'maps/map_pizza_kitchen.webp?v=31.0',
+    gacha:                'maps/map_gacha.webp?v=31.0',
     gacha_hall:           'maps/map_gacha_hall.webp?v=33.0',
     gallery:              'maps/map_gallery.webp?v=33.0',
     gallery_futuristic:   'maps/map_gallery_futuristic.webp?v=31.0',
@@ -1179,7 +1180,7 @@
     dept_farm_11:         'maps/dept_farm_11.webp',
   };
 
-  // v32.6 GPD Top Skill Museum Sub-Galleries (`gallery_pizza`, `gallery_architect`, `gallery_prod`, `gallery_biz`)
+  // v32.6 GBU Top Skill Museum Sub-Galleries (`gallery_pizza`, `gallery_architect`, `gallery_prod`, `gallery_biz`)
   const GALLERY_TILE_SLOTS = Object.freeze([0.135, 0.378, 0.622, 0.865]);
   const GALLERY_SUB_WINGS = Object.freeze({
     gallery_pizza: Object.freeze({
@@ -1189,9 +1190,9 @@
       shortZh: '披萨共创馆',
       shortEn: 'Pizza Co-Creation Wing',
       shortJa: 'ピザ共創館',
-      titleZh: '🍕 披萨共创馆 · GPD Top Skill',
-      titleEn: '🍕 Pizza Co-Creation Wing · GPD Top Skill',
-      titleJa: '🍕 ピザ共創館・GPD Top Skill',
+      titleZh: '🍕 披萨共创馆 · GBU Top Skill',
+      titleEn: '🍕 Pizza Co-Creation Wing · GBU Top Skill',
+      titleJa: '🍕 ピザ共創館・GBU Top Skill',
       bgKey: 'gallery_pizza_museum',
       bg: 'maps/map_gallery_pizza_museum.webp?v=31.0',
       tintRgba: 'rgba(249, 115, 22, 0.06)',
@@ -1207,9 +1208,9 @@
       shortZh: '技术架构馆',
       shortEn: 'Architecture Wing',
       shortJa: '技術アーキ館',
-      titleZh: '🏗️ 技术架构馆 · GPD Top Skill',
-      titleEn: '🏗️ Architecture Wing · GPD Top Skill',
-      titleJa: '🏗️ 技術アーキ館・GPD Top Skill',
+      titleZh: '🏗️ 技术架构馆 · GBU Top Skill',
+      titleEn: '🏗️ Architecture Wing · GBU Top Skill',
+      titleJa: '🏗️ 技術アーキ館・GBU Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(56, 189, 248, 0.09)',
@@ -1225,9 +1226,9 @@
       shortZh: '产品创造馆',
       shortEn: 'Product Wing',
       shortJa: 'プロダクト館',
-      titleZh: '🚀 产品创造馆 · GPD Top Skill',
-      titleEn: '🚀 Product Wing · GPD Top Skill',
-      titleJa: '🚀 プロダクト館・GPD Top Skill',
+      titleZh: '🚀 产品创造馆 · GBU Top Skill',
+      titleEn: '🚀 Product Wing · GBU Top Skill',
+      titleJa: '🚀 プロダクト館・GBU Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(168, 85, 247, 0.09)',
@@ -1243,9 +1244,9 @@
       shortZh: '业务增长馆',
       shortEn: 'Growth Wing',
       shortJa: 'グロース館',
-      titleZh: '📈 业务增长馆 · GPD Top Skill',
-      titleEn: '📈 Growth Wing · GPD Top Skill',
-      titleJa: '📈 グロース館・GPD Top Skill',
+      titleZh: '📈 业务增长馆 · GBU Top Skill',
+      titleEn: '📈 Growth Wing · GBU Top Skill',
+      titleJa: '📈 グロース館・GBU Top Skill',
       bgKey: 'gallery_futuristic',
       bg: 'maps/map_gallery_futuristic.webp?v=31.0',
       tintRgba: 'rgba(16, 185, 129, 0.09)',
@@ -1290,7 +1291,7 @@
       { id: 'art_p1', wing: 'gallery_pizza', roleKey: 'pizza', title: '跨海全栈智能工单披萨', author: '林哲 × 吴奈 × 周敏', rating: 5.0, aiTag: '🍕 披萨满配', badge: 'AI First', summary: '研发搭流式Agent + 产品定体验卡 + 业务控ROI，工单解决提速4.2倍！', palette: ['#f97316', '#fde047', '#7c2d12'] },
       { id: 'art_p2', wing: 'gallery_pizza', roleKey: 'pizza', title: '狮城多语种极速客服披萨', author: '王凯 × 郑洁', rating: 4.9, aiTag: 'Agent 5★', badge: '🍕 披萨满配', summary: '中英马来三语毫秒级意图识别与知识库自动更新闭环。', palette: ['#ea580c', '#fed7aa', '#431407'] },
       { id: 'art_p3', wing: 'gallery_pizza', roleKey: 'pizza', title: '大促黄金爆款素材炉', author: '陈默 × 周敏', rating: 4.9, aiTag: 'AI First', badge: 'Prompt 精选', summary: '多模态视觉生成 + 海外合规秒检 + 投放归因一条龙。', palette: ['#d97706', '#fef08a', '#78350f'] },
-      { id: 'art_p4', wing: 'gallery_pizza', roleKey: 'pizza', title: '团队IM群聊30秒拍板神器', author: '孙悦 × 吴奈', rating: 4.8, aiTag: 'Prompt 精选', badge: '🍕 披萨满配', summary: '免开会决策卡自动提炼、风险打标、一键抄送责任人。', palette: ['#f59e0b', '#ffedd5', '#713f12'] },
+      { id: 'art_p4', wing: 'gallery_pizza', roleKey: 'pizza', title: '如流群聊30秒拍板神器', author: '孙悦 × 吴奈', rating: 4.8, aiTag: 'Prompt 精选', badge: '🍕 披萨满配', summary: '免开会决策卡自动提炼、风险打标、一键抄送责任人。', palette: ['#f59e0b', '#ffedd5', '#713f12'] },
       { id: 'art_p5', wing: 'gallery_pizza', roleKey: 'pizza', title: '东南亚新品冷启动引擎', author: '赵阳 × 郑洁 × 瑞灿', rating: 4.8, aiTag: 'Agent 5★', badge: 'AI First', summary: '用户洞察抓取到落地页A/B测试自动发布。', palette: ['#fb923c', '#fef3c7', '#7c2d12'] },
       { id: 'art_p6', wing: 'gallery_pizza', roleKey: 'pizza', title: '代码评审与PRD对齐披萨', author: '瑞灿 × 吴奈', rating: 4.8, aiTag: 'AI First', badge: '🍕 披萨满配', summary: 'PR提交自动对照需求文档验收标准，遗漏项标红提醒。', palette: ['#c2410c', '#fde68a', '#451a03'] },
       { id: 'art_p7', wing: 'gallery_pizza', roleKey: 'pizza', title: '数据波动自动归因厨房', author: '赵阳 × 周敏', rating: 4.7, aiTag: 'Prompt 精选', badge: 'Agent 5★', summary: '晨间指标异动自动下钻8个维度并输出人话复盘建议。', palette: ['#f97316', '#fef9c3', '#78350f'] },
@@ -1494,201 +1495,46 @@
   let bpHoodedElderImg = null;
   let bpHoodedElderImgReady = false;
 
-  // v33.5.1 Priority Lazy-Loading Asset Manager (slashes initial boot maps from 41 maps / 20 MB -> 1 map / ~0.58 MB!)
-  const CORE_STUDIO_SPRITE_SET = new Set([
-    'char_otter', 'char_ghost', 'char_capybara', 'char_cat',
-    'char_shiba', 'char_redpanda', 'char_stylist',
-    'seat_otter', 'seat_shiba', 'seat_cat', 'seat_redpanda',
-    'pet_corgi_walk1', 'pet_corgi_walk2', 'pet_corgi_sit', 'pet_corgi_hop',
-    'prop_beacon',
-  ]);
-  const bgPrefetchQueue = [];
-  let bgPrefetchActive = false;
-  let deferredSpritesLoaded = false;
-
-  function loadSpriteKey(key, highPriority = false) {
-    if (!key || sprites[key] !== undefined) return;
-    const img = new Image();
-    img.decoding = 'async';
-    try { img.fetchPriority = highPriority ? 'high' : 'low'; } catch (_) {}
-    img.onerror = () => { sprites[key] = null; };
-    img.src = `sprites/${key}.webp`;
-    sprites[key] = img;
-  }
-
-  function loadDeferredSprites() {
-    if (deferredSpritesLoaded) return;
-    deferredSpritesLoaded = true;
-    SPRITE_KEYS.forEach(key => {
-      if (!CORE_STUDIO_SPRITE_SET.has(key)) loadSpriteKey(key, false);
-    });
-    if (typeof Image !== 'undefined') {
-      if (!gramophonePropImg) {
-        const gImg = new Image();
-        gImg.decoding = 'async';
-        try { gImg.fetchPriority = 'low'; } catch (_) {}
-        gImg.onload = () => { gramophoneImgReady = true; };
-        gImg.onerror = () => { gramophoneImgReady = false; };
-        gImg.src = 'sprites/cameos/prop_gramophone.png?v=33.0';
-        gramophonePropImg = gImg;
-      }
-      if (!bpHoodedElderImg) {
-        const bpImg = new Image();
-        bpImg.decoding = 'async';
-        try { bpImg.fetchPriority = 'low'; } catch (_) {}
-        bpImg.onload = () => {
-          bpHoodedElderImgReady = true;
-          sprites.npc_bp_hooded_elder = bpImg;
-        };
-        bpImg.onerror = () => { bpHoodedElderImgReady = false; };
-        bpImg.src = 'sprites/npcs/npc_bp_hooded_elder.png?v=33.0';
-        bpHoodedElderImg = bpImg;
-        sprites.npc_bp_hooded_elder = bpImg;
-      }
-    }
-  }
-
-  function pumpBgPrefetchQueue() {
-    if (bgPrefetchActive) return;
-    while (bgPrefetchQueue.length > 0) {
-      const nextId = bgPrefetchQueue.shift();
-      if (!nextId || !MAP_BG_FILES[nextId] || bgImages[nextId]) continue;
-      bgPrefetchActive = true;
-      const done = () => {
-        bgPrefetchActive = false;
-        setTimeout(pumpBgPrefetchQueue, 400);
-      };
-      ensureMapBgLoaded(nextId, { highPriority: false, onLoad: done, onError: done });
-      return;
-    }
-  }
-
-  function queueBgPrefetch(ids, delayMs = 950) {
-    if (!Array.isArray(ids) || !ids.length) return;
-    ids.forEach(id => {
-      if (id && MAP_BG_FILES[id] && !bgImages[id] && !bgPrefetchQueue.includes(id)) {
-        bgPrefetchQueue.push(id);
-      }
-    });
-    if (!bgPrefetchActive && bgPrefetchQueue.length > 0) {
-      setTimeout(pumpBgPrefetchQueue, Math.max(150, delayMs));
-    }
-  }
-
-  function ensureMapBgLoaded(id, opts = {}) {
-    if (!id || !MAP_BG_FILES[id]) return null;
-    const existing = bgImages[id];
-    if (existing) {
-      if (bgReady[id] && typeof opts.onLoad === 'function') {
-        try { opts.onLoad(existing); } catch (_) {}
-      }
-      return existing;
-    }
-    const img = new Image();
-    img.decoding = 'async';
-    try { img.fetchPriority = opts.highPriority ? 'high' : 'low'; } catch (_) {}
-    img.onload = () => {
-      bgReady[id] = true;
-      if (typeof opts.onLoad === 'function') {
-        try { opts.onLoad(img); } catch (_) {}
-      }
-    };
-    img.onerror = () => {
-      bgReady[id] = false;
-      if (typeof opts.onError === 'function') {
-        try { opts.onError(img); } catch (_) {}
-      }
-    };
-    img.src = MAP_BG_FILES[id];
-    bgImages[id] = img;
-    if (id.startsWith('dept_farm_')) {
-      sprites[id] = img;
-    }
-    return img;
-  }
-
-  function resolvePrimaryBgKeyForMap(mapId, stOpt) {
-    const st = stOpt || getState();
-    const ds = getDS();
-    if (mapId === 'studio') {
-      return getCountryWingMeta(null, st).bgKey || 'studio_cn';
-    }
-    if (mapId === 'courtyard') {
-      return getCourtyardThemeMeta(null, st).bgKey || 'courtyard_cn';
-    }
-    if (mapId === 'sanctuary') {
-      if (sanctuaryMode === 'bp_healing') return 'sanctuary_bp_temple';
-      const vis = resolveSanctuaryTreeVisualState(st);
-      if (vis === 'withered') return 'sanctuary_withered';
-      if (vis === 'petrified') return 'sanctuary_frozen';
-      return 'sanctuary';
-    }
-    if (isGallerySubMap(mapId)) {
-      const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
-      return wing.bgKey || 'gallery';
-    }
-    if (mapId === 'skill_plaza') {
-      return 'skill_plaza';
-    }
-    if (mapId === 'gacha' || mapId === 'gacha_hall') {
-      return 'gacha_hall';
-    }
-    if (mapId === 'workshop' || mapId === 'neighbor') {
-      try {
-        const sgZone = getActiveSkillGardenZone(ds, st);
-        return (sgZone && sgZone.mapMeta && sgZone.mapMeta.bgKey) || 'skill_garden_cn';
-      } catch (_) {
-        return 'skill_garden_cn';
-      }
-    }
-    return MAP_BG_FILES[mapId] ? mapId : 'studio_cn';
-  }
-
-  function prefetchBgForScene(mapId) {
-    const primary = resolvePrimaryBgKeyForMap(mapId);
-    ensureMapBgLoaded(primary, { highPriority: true });
-    if (mapId === 'studio') {
-      queueBgPrefetch(['plaza', 'gacha_hall'], 1200);
-    } else if (mapId === 'plaza') {
-      queueBgPrefetch(['sanctuary', 'skill_plaza', 'gallery', 'palace'], 1000);
-    } else if (mapId === 'skill_plaza') {
-      queueBgPrefetch(['skill_garden_cn', 'skill_garden_us', 'skill_garden_sg', 'skill_garden_jp'], 900);
-    } else if (mapId === 'sanctuary') {
-      queueBgPrefetch(['sanctuary_bp_temple', 'sanctuary_withered', 'sanctuary_frozen'], 850);
-    } else if (mapId === 'gallery') {
-      queueBgPrefetch(['gallery_futuristic', 'gallery_pizza_museum'], 900);
-    }
-  }
-
   function preloadAssets() {
-    const st = getState();
-    const curMap = (st && st.currentMap) || 'studio';
-    const initialBgKey = resolvePrimaryBgKeyForMap(curMap, st);
-
-    let postBootFired = false;
-    const onFirstPaintReady = () => {
-      if (postBootFired) return;
-      postBootFired = true;
-      setTimeout(() => {
-        loadDeferredSprites();
-        if (curMap === 'studio') {
-          queueBgPrefetch(['plaza'], 950);
-        }
-      }, 450);
-    };
-
-    // 1. Load ONLY the active initial 1 map at high priority (~0.58 MB instead of 20 MB!)
-    ensureMapBgLoaded(initialBgKey, {
-      highPriority: true,
-      onLoad: onFirstPaintReady,
-      onError: onFirstPaintReady,
+    Object.entries(MAP_BG_FILES).forEach(([id, src]) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => { bgReady[id] = true; };
+      img.onerror = () => { bgReady[id] = false; };
+      img.src = src;
+      bgImages[id] = img;
+      if (id.startsWith('dept_farm_')) {
+        sprites[id] = img;
+      }
     });
-    setTimeout(onFirstPaintReady, 2200);
 
-    // 2. Load ONLY tiny core studio sprites immediately (~0.43 MB)
     SPRITE_KEYS.forEach(key => {
-      if (CORE_STUDIO_SPRITE_SET.has(key)) loadSpriteKey(key, true);
+      const img = new Image();
+      img.decoding = 'async';
+      img.onerror = () => { sprites[key] = null; };
+      img.src = `sprites/${key}.webp`;
+      sprites[key] = img;
     });
+
+    if (typeof Image !== 'undefined') {
+      const gImg = new Image();
+      gImg.decoding = 'async';
+      gImg.onload = () => { gramophoneImgReady = true; };
+      gImg.onerror = () => { gramophoneImgReady = false; };
+      gImg.src = 'sprites/cameos/prop_gramophone.png?v=33.0';
+      gramophonePropImg = gImg;
+
+      const bpImg = new Image();
+      bpImg.decoding = 'async';
+      bpImg.onload = () => {
+        bpHoodedElderImgReady = true;
+        sprites.npc_bp_hooded_elder = bpImg;
+      };
+      bpImg.onerror = () => { bpHoodedElderImgReady = false; };
+      bpImg.src = 'sprites/npcs/npc_bp_hooded_elder.png?v=33.0';
+      bpHoodedElderImg = bpImg;
+      sprites.npc_bp_hooded_elder = bpImg;
+    }
   }
 
   function getDS() {
@@ -3377,18 +3223,18 @@
 
     const mvp = isMvpMode();
 
-    // 1A. Ensure `gallery` (`🏆 GPD Top Skill` in MVP: 3 Centered Role TOP 1 + 3 Architectural Sub-Gallery Wings)
+    // 1A. Ensure `gallery` (`🏆 GBU Top Skill` in MVP: 3 Centered Role TOP 1 + 3 Architectural Sub-Gallery Wings)
     if (!ds.MAPS.gallery) {
       ds.MAPS.gallery = {
         id: 'gallery',
         bg: 'maps/map_gallery.webp?v=33.0',
         icon: mvp ? '🏆' : '🏛️',
-        shortZh: mvp ? 'GPD Top Skill' : '知识画廊',
-        shortEn: mvp ? 'GPD Top Skill' : 'Knowledge Gallery',
-        shortJa: mvp ? 'GPD Top Skill' : 'ナレッジギャラリー',
-        titleZh: mvp ? '🏆 GPD Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆',
-        titleEn: mvp ? '🏆 GPD Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings',
-        titleJa: mvp ? '🏆 GPD Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー',
+        shortZh: mvp ? 'GBU Top Skill' : '知识画廊',
+        shortEn: mvp ? 'GBU Top Skill' : 'Knowledge Gallery',
+        shortJa: mvp ? 'GBU Top Skill' : 'ナレッジギャラリー',
+        titleZh: mvp ? '🏆 GBU Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆',
+        titleEn: mvp ? '🏆 GBU Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings',
+        titleJa: mvp ? '🏆 GBU Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー',
         subtitleZh: mvp ? '点击中央 3 座大理石 TOP 1 展台，或步入北侧 3 座拱门展馆直接逛展复用' : '中央 4 座巅峰 TOP 1 精品 · 推门步入四大未来科技长廊展馆',
         subtitleEn: mvp ? 'Click 3 Marble TOP 1 Pedestals or Walk Through the 3 North Archways' : '4 Pinnacle TOP 1 Pedestals · 4 Futuristic Museum Wings',
         curatorPos: mvp
@@ -3402,12 +3248,12 @@
     }
     ds.MAPS.gallery.bg = 'maps/map_gallery.webp?v=33.0';
     ds.MAPS.gallery.icon = mvp ? '🏆' : '🏛️';
-    ds.MAPS.gallery.shortZh = mvp ? 'GPD Top Skill' : '知识画廊';
-    ds.MAPS.gallery.shortEn = mvp ? 'GPD Top Skill' : 'Knowledge Gallery';
-    ds.MAPS.gallery.shortJa = mvp ? 'GPD Top Skill' : 'ナレッジギャラリー';
-    ds.MAPS.gallery.titleZh = mvp ? '🏆 GPD Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆';
-    ds.MAPS.gallery.titleEn = mvp ? '🏆 GPD Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings';
-    ds.MAPS.gallery.titleJa = mvp ? '🏆 GPD Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー';
+    ds.MAPS.gallery.shortZh = mvp ? 'GBU Top Skill' : '知识画廊';
+    ds.MAPS.gallery.shortEn = mvp ? 'GBU Top Skill' : 'Knowledge Gallery';
+    ds.MAPS.gallery.shortJa = mvp ? 'GBU Top Skill' : 'ナレッジギャラリー';
+    ds.MAPS.gallery.titleZh = mvp ? '🏆 GBU Top Skill · 3大方向 TOP 1 & 主题展馆' : '🏛️ 知识画廊 · 中央主厅 & 四大未来科技展馆';
+    ds.MAPS.gallery.titleEn = mvp ? '🏆 GBU Top Skill · 3 Role TOP 1 & Wings' : '🏛️ Knowledge Gallery · Main Hall & 4 Futuristic Wings';
+    ds.MAPS.gallery.titleJa = mvp ? '🏆 GBU Top Skill · 3部門 TOP 1 & テーマ展示館' : '🏛️ ナレッジギャラリー';
     ds.MAPS.gallery.subtitleZh = mvp ? '点击中央 3 座大理石 TOP 1 展台，或步入北侧 3 座拱门展馆直接逛展复用' : '中央 4 座巅峰 TOP 1 精品 · 推门步入四大未来科技长廊展馆';
     ds.MAPS.gallery.curatorPos = mvp
       ? { x: 0.145, y: 0.650, standPos: { x: 0.215, y: 0.680 }, r: 0.100 }
@@ -3461,9 +3307,9 @@
             y: 0.730,
             r: 0.048,
             targetSpawn: { x: activeWing.standX, y: activeWing.standY },
-            labelZh: mvp ? '🚪 返回 GPD Top Skill 主厅' : '🚪 返回知识画廊大厅',
-            labelEn: '🚪 Back to GPD Top Skill Hall',
-            labelJa: '🚪 GPD Top Skill ホールへ戻る',
+            labelZh: mvp ? '🚪 返回 GBU Top Skill 主厅' : '🚪 返回知识画廊大厅',
+            labelEn: '🚪 Back to GBU Top Skill Hall',
+            labelJa: '🚪 GBU Top Skill ホールへ戻る',
             color: wing.glowHex,
             vfx: 'return_arch',
           },
@@ -3508,7 +3354,7 @@
     ds.MAPS.palace.conciergePos = { x: 0.500, y: 0.300, standPos: { x: 0.500, y: 0.375 }, r: 0.115 };
     ds.MAPS.palace.legendaryOutfitsPos = { x: 0.200, y: 0.480, standPos: { x: 0.265, y: 0.525 }, r: 0.110 };
     ds.MAPS.palace.petScrollVaultPos = { x: 0.800, y: 0.480, standPos: { x: 0.735, y: 0.525 }, r: 0.110 };
-    ds.MAPS.palace.defaultSpawn = { x: 0.500, y: 0.760 };
+    ds.MAPS.palace.defaultSpawn = { x: 0.500, y: 0.545 };
     ds.MAPS.palace.walkBounds = { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.920 };
     ds.MAPS.palace.portals = [
       {
@@ -3546,7 +3392,7 @@
       titleZh: '🏛️ 绿洲中央广场 · 5大标志入口',
       titleEn: '🏛️ Oasis Central Plaza · 5 Iconic Gateways',
       titleJa: '🏛️ オアシス中央プラザ · 5大ランドマーク入口',
-      subtitleZh: '点击或走近四周 5 座标志建筑大门，一键畅游世界树、GPD Top Skill、部门 Skill 基地与星光兑换',
+      subtitleZh: '点击或走近四周 5 座标志建筑大门，一键畅游世界树、GBU Top Skill、部门 Skill 基地与星光兑换',
       subtitleEn: 'Click or walk into any of the 5 iconic gateways around the sunlit plaza',
       defaultSpawn: { x: 0.500, y: 0.520 },
       walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.220, maxY: 0.880 },
@@ -3577,9 +3423,9 @@
           standY: 0.320,
           r: 0.074,
           targetSpawn: { x: 0.500, y: 0.740 },
-          labelZh: '🏆 GPD Top Skill',
-          labelEn: '🏆 GPD Top Skill',
-          labelJa: '🏆 GPD Top Skill',
+          labelZh: '🏆 GBU Top Skill',
+          labelEn: '🏆 GBU Top Skill',
+          labelJa: '🏆 GBU Top Skill',
           color: '#38bdf8',
           vfx: 'holo_arch',
         },
@@ -3593,9 +3439,9 @@
           standY: 0.480,
           r: 0.074,
           targetSpawn: { x: 0.330, y: 0.780 },
-          labelZh: '🌾 Skill 菜园广场（3角色 × 4国田园）',
-          labelEn: '🌾 Skill Garden Plaza (3 Roles × 4 Maps)',
-          labelJa: '🌾 スキル菜園広場（3役割 × 4菜園）',
+          labelZh: '🌾 Skill 菜园广场（7 大业务线 × 4 国田园）',
+          labelEn: '🌾 Skill Garden Plaza (7 Business Lines × 4 Maps)',
+          labelJa: '🌾 スキル菜園広場（7事業ライン × 4菜園）',
           color: '#f59e0b',
           vfx: 'amber_gears',
         },
@@ -3608,7 +3454,7 @@
           standX: 0.500,
           standY: 0.700,
           r: 0.074,
-          targetSpawn: { x: 0.500, y: 0.760 },
+          targetSpawn: { x: 0.500, y: 0.545 },
           labelZh: '👑 星光兑奖圣殿（实物豪礼 · 传说宠物券 · 5★神装）',
           labelEn: '👑 Royal Starlight Treasury (Gifts · Pet Scrolls · 5★ Outfits)',
           labelJa: '👑 皇室スターライト聖殿（実物景品・伝説ペット券・5★衣装）',
@@ -3625,9 +3471,9 @@
           standY: 0.500,
           r: 0.074,
           returnToOwnDesk: true,
-          labelZh: '🏢 回我的工区（全球产品事业群）',
-          labelEn: '🏢 Back to My Hub (GPD)',
-          labelJa: '🏢 マイオフィスへ戻る（GPD）',
+          labelZh: '🏢 回我的工区（国际化事业部）',
+          labelEn: '🏢 Back to My Hub (GBU)',
+          labelJa: '🏢 マイオフィスへ戻る（GBU）',
           color: '#a78bfa',
           vfx: 'office_arch',
         },
@@ -3643,73 +3489,139 @@
       shortZh: tScene('landmark.skillPlaza', '🌾 Skill 菜园广场', '🌾 Skill Garden Plaza', '🌾 スキル菜園広場'),
       shortEn: 'Skill Garden Plaza',
       shortJa: 'スキル菜園広場',
-      titleZh: '🌾 Skill 菜园广场 · 三大角色分区入口',
-      titleEn: '🌾 Skill Garden Plaza · 3 Role Zone Gateways',
-      titleJa: '🌾 スキル菜園広場・3役割エリア入口',
-      subtitleZh: '全站 100% 匿名 Skill 田园 · 走进任意角色拱门，自由切换中/美/新/日四国田园！',
-      subtitleEn: '100% Anonymous Skill Gardens · Walk into BizDriver, Architect or ProdBuilder to explore 4 Country Gardens!',
-      subtitleJa: '100%匿名スキル菜園・3役割ゲートから中/米/SG/日の4菜園へ！',
-      defaultSpawn: { x: 0.330, y: 0.780 },
-      walkBounds: { minX: 0.080, maxX: 0.920, minY: 0.340, maxY: 0.930 },
+      titleZh: '🌾 Skill 菜园广场 · 7 大业务线分区入口',
+      titleEn: '🌾 Skill Garden Plaza · 7 Business Line Gateways',
+      titleJa: '🌾 スキル菜園広場・7事業ライン入口',
+      subtitleZh: '选择任意业务线分区（SynClub / Gravity / MediaGo / InApp / Facemoji / Simeji / Voiskey），自由切换中/美/新/日四国田园！',
+      subtitleEn: 'Choose SynClub / Gravity / MediaGo / InApp / Facemoji / Simeji / Voiskey to explore 4 Country Gardens!',
+      subtitleJa: '7事業ラインゲートから中/米/SG/日の4菜園へ！',
+      defaultSpawn: { x: 0.500, y: 0.780 },
+      walkBounds: { minX: 0.060, maxX: 0.940, minY: 0.280, maxY: 0.930 },
       portals: [
         {
-          id: 'portal_skill_plaza_to_bizdriver',
+          id: 'portal_skill_plaza_to_synclub',
           to: 'workshop',
-          roleZone: 'bizdriver',
+          roleZone: 'synclub',
           dir: 'NW',
-          x: 0.195,
-          y: 0.395,
-          standX: 0.235,
-          standY: 0.560,
-          r: 0.084,
+          x: 0.165,
+          y: 0.360,
+          standX: 0.195,
+          standY: 0.455,
+          r: 0.066,
           targetSpawn: { x: 0.500, y: 0.770 },
-          labelZh: '🚀 BizDriver 业务增长田园',
-          labelEn: '🚀 BizDriver Growth Garden',
-          labelJa: '🚀 BizDriver 事業成長菜園',
-          subZh: '市场增长 / 商业化 / ROI / 运营策略 Skill',
-          subEn: 'Growth / ROI / Monetization / Ops Skills',
-          subJa: '市場成長・商業化・ROI・運営スキル',
-          color: '#D97706',
-          vfx: 'skill_role_arch',
-        },
-        {
-          id: 'portal_skill_plaza_to_architect',
-          to: 'workshop',
-          roleZone: 'architect',
-          dir: 'N',
-          x: 0.500,
-          y: 0.365,
-          standX: 0.500,
-          standY: 0.525,
-          r: 0.086,
-          targetSpawn: { x: 0.500, y: 0.770 },
-          labelZh: '🛠️ Architect 技术架构田园',
-          labelEn: '🛠️ Architect Tech Garden',
-          labelJa: '🛠️ Architect 技術設計菜園',
-          subZh: 'Agent 工程 / 代码脚本 / 研发提效 Skill',
-          subEn: 'Agent Eng / Code Scripts / Dev Velocity Skills',
-          subJa: 'Agent開発・コード・開発効率化スキル',
+          labelZh: '🤖 SynClub 菜园',
+          labelEn: '🤖 SynClub Garden',
+          labelJa: '🤖 SynClub 菜園',
+          subZh: 'AI 社交与角色陪伴 Skill',
           color: '#0F766E',
           vfx: 'skill_role_arch',
         },
         {
-          id: 'portal_skill_plaza_to_prodbuilder',
+          id: 'portal_skill_plaza_to_gravity',
           to: 'workshop',
-          roleZone: 'prodbuilder',
-          dir: 'NE',
-          x: 0.805,
-          y: 0.395,
-          standX: 0.765,
-          standY: 0.560,
-          r: 0.084,
+          roleZone: 'gravity',
+          dir: 'N',
+          x: 0.388,
+          y: 0.320,
+          standX: 0.388,
+          standY: 0.425,
+          r: 0.066,
           targetSpawn: { x: 0.500, y: 0.770 },
-          labelZh: '🎨 ProdBuilder 产品创变田园',
-          labelEn: '🎨 ProdBuilder Product Garden',
-          labelJa: '🎨 ProdBuilder プロダクト菜園',
-          subZh: 'PRD 工作流 / 原型设计 / Prompt 编排 Skill',
-          subEn: 'PRD Workflows / Prototyping / Prompt Design',
-          subJa: 'PRDワークフロー・プロトタイプ・Prompt設計',
+          labelZh: '🌌 Gravity 菜园',
+          labelEn: '🌌 Gravity Garden',
+          labelJa: '🌌 Gravity 菜園',
+          subZh: '互动社区与引力增长 Skill',
+          color: '#4F46E5',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_mediago',
+          to: 'workshop',
+          roleZone: 'mediago',
+          dir: 'N',
+          x: 0.612,
+          y: 0.320,
+          standX: 0.612,
+          standY: 0.425,
+          r: 0.066,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '📣 MediaGo 菜园',
+          labelEn: '📣 MediaGo Garden',
+          labelJa: '📣 MediaGo 菜園',
+          subZh: '智能投放与商业化引擎 Skill',
+          color: '#D97706',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_inapp',
+          to: 'workshop',
+          roleZone: 'inapp',
+          dir: 'NE',
+          x: 0.835,
+          y: 0.360,
+          standX: 0.805,
+          standY: 0.455,
+          r: 0.066,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '📱 InApp 菜园',
+          labelEn: '📱 InApp Garden',
+          labelJa: '📱 InApp 菜園',
+          subZh: '应用内生态与产品矩阵 Skill',
+          color: '#0284C7',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_facemoji',
+          to: 'workshop',
+          roleZone: 'facemoji',
+          dir: 'W',
+          x: 0.240,
+          y: 0.575,
+          standX: 0.285,
+          standY: 0.655,
+          r: 0.066,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🎭 Facemoji 菜园',
+          labelEn: '🎭 Facemoji Garden',
+          labelJa: '🎭 Facemoji 菜園',
+          subZh: '全球输入法与创意表情 Skill',
           color: '#DB2777',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_simeji',
+          to: 'workshop',
+          roleZone: 'simeji',
+          dir: 'N',
+          x: 0.500,
+          y: 0.545,
+          standX: 0.500,
+          standY: 0.640,
+          r: 0.066,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🍄 Simeji 菜园',
+          labelEn: '🍄 Simeji Garden',
+          labelJa: '🍄 Simeji 菜園',
+          subZh: '日本输入法与潮玩体验 Skill',
+          color: '#EA580C',
+          vfx: 'skill_role_arch',
+        },
+        {
+          id: 'portal_skill_plaza_to_voiskey',
+          to: 'workshop',
+          roleZone: 'voiskey',
+          dir: 'E',
+          x: 0.760,
+          y: 0.575,
+          standX: 0.715,
+          standY: 0.655,
+          r: 0.066,
+          targetSpawn: { x: 0.500, y: 0.770 },
+          labelZh: '🎙️ Voiskey 菜园',
+          labelEn: '🎙️ Voiskey Garden',
+          labelJa: '🎙️ Voiskey 菜園',
+          subZh: 'AI 语音与智能交互 Skill',
+          color: '#7C3AED',
           vfx: 'skill_role_arch',
         },
         {
@@ -3747,7 +3659,7 @@
       ],
     };
 
-    // 2. Patch `studio` (`🏢 我的工区（全球产品事业群）` — 4 Mega Country Wings CN/US/SG/JP × 80 seats = 320 seats!):
+    // 2. Patch `studio` (`🏢 我的工区（国际化事业部）` — 4 Mega Country Wings CN/US/SG/JP × 80 seats = 320 seats!):
     // In MVP mode: Calm enclosed office wing with 80 desks, colleagues, Country Wing Globe Signpost, and ONE grand North doorway `(0.500, 0.145)` to `plaza`!
     if (ds.MAPS.studio) {
       const wingMeta = getCountryWingMeta(null, st);
@@ -3889,7 +3801,7 @@
             x: 0.500,
             y: 0.905,
             r: 0.072,
-            targetSpawn: { x: 0.500, y: 0.680 },
+            targetSpawn: { x: 0.500, y: 0.545 },
             labelZh: '👑 礼遇殿',
             labelEn: '👑 Palace',
             color: '#fbbf24',
@@ -4008,7 +3920,7 @@
         shortEn: 'Anonymous Skill Garden',
         titleZh: '🌾 匿名 Skill 田园 · 灵宠串门采风 & 切磋',
         titleEn: '🌾 Anonymous Skill Garden · Pet Visit & Skill Exchange',
-        subtitleZh: '点击或按 [E] 切磋采风 Skill · 右上角自由切换 3 角色 × 4 国田园',
+        subtitleZh: '点击或按 [E] 切磋采风 Skill · 右上角自由切换 7 大业务线 × 4 国田园',
         subtitleEn: 'Click or [E] on Plots or Guardian Pets to Clash & Exchange Skills',
         defaultSpawn: { x: 0.500, y: 0.720 },
         walkBounds: { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 },
@@ -4022,6 +3934,20 @@
     ds.MAPS.neighbor.defaultSpawn = { x: 0.500, y: 0.720 };
     ds.MAPS.neighbor.walkBounds = { minX: 0.025, maxX: 0.975, minY: 0.120, maxY: 0.960 };
     ds.MAPS.neighbor.portals = [
+      {
+        id: 'portal_neighbor_to_studio',
+        to: 'studio',
+        dir: 'S',
+        x: 0.240,
+        y: 0.920,
+        r: 0.072,
+        returnToOwnDesk: true,
+        labelZh: '🏢 直接回我的工区',
+        labelEn: '🏢 Back to My Office',
+        labelJa: '🏢 オフィスへ戻る',
+        color: '#f59e0b',
+        vfx: 'return_arch',
+      },
       {
         id: 'portal_neighbor_to_skill_plaza',
         to: 'skill_plaza',
@@ -4211,10 +4137,10 @@
 
   const COWORKER_TEMPLATES = [
     { seatSprite: 'seat_shiba',    standSprite: 'char_capybara', species: '水豚阿呆',   num: '089', role: 'Architect',       state: 'focus',   bubble: '🟢 正盯着双屏查接口响应耗时呢' },
-    { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫小橘', num: '512', role: 'Business Driver', state: 'collab',  bubble: '🟡 刚在团队IM跟新加坡同事对齐完排期表' },
+    { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫小橘', num: '512', role: 'Business Driver', state: 'collab',  bubble: '🟡 刚在如流跟新加坡同事对齐完排期表' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬旺财',   num: '607', role: 'Product Builder', state: 'ai_pair', bubble: '🟣 结对跑通 AI 提问词，省了半天活！' },
     { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫团子', num: '315', role: 'Business Driver', state: 'focus',   bubble: '🟢 开着番茄钟清爽整理本周进展呢' },
-    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭阿泽',   num: '204', role: 'Product Builder', state: 'collab',  bubble: '🟡 写张免开会拍板卡发团队IM，今晚准点溜' },
+    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭阿泽',   num: '204', role: 'Product Builder', state: 'collab',  bubble: '🟡 写张免开会拍板卡发如流，今晚准点溜' },
     { seatSprite: 'seat_cat',      standSprite: 'char_capybara', species: '水豚慢吞吞', num: '418', role: 'Architect',       state: 'ai_pair', bubble: '🟣 正跟 AI 助手结对重构推理模块呢' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫咪咪', num: '731', role: 'Product Builder', state: 'focus',   bubble: '🟢 中午去吃亚坤咖椰吐司还是海南鸡饭呢' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬小黄',   num: '146', role: 'Architect',       state: 'focus',   bubble: '🟢 冰美式续命成功，手感丝滑火热！' },
@@ -4223,12 +4149,12 @@
     { seatSprite: 'seat_shiba',    standSprite: 'char_capybara', species: '水豚波波',   num: '256', role: 'Business Driver', state: 'collab',  bubble: '🟡 正在给亚太伙伴回双语协作邮件呢' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫花花', num: '394', role: 'Architect',       state: 'ai_pair', bubble: '🟣 AI 结对攒星光，准备去南门珍宝殿兑键盘' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬阿柴',   num: '571', role: 'Product Builder', state: 'focus',   bubble: '🟢 东门基地空木框还能种上传的作品灵田！' },
-    { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫栗子', num: '662', role: 'Business Driver', state: 'collab',  bubble: '🟡 帮新同学在团队IM同步狮城安家指南呢' },
-    { seatSprite: 'seat_otter',    standSprite: 'char_capybara', species: '水豚阿噗',   num: '708', role: 'Product Builder', state: 'ai_pair', bubble: '🟣 团队IM群消息一键总结，30秒理清待办啦' },
+    { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫栗子', num: '662', role: 'Business Driver', state: 'collab',  bubble: '🟡 帮新同学在如流同步狮城安家指南呢' },
+    { seatSprite: 'seat_otter',    standSprite: 'char_capybara', species: '水豚阿噗',   num: '708', role: 'Product Builder', state: 'ai_pair', bubble: '🟣 如流群消息一键总结，30秒理清待办啦' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫年糕', num: '185', role: 'Architect',       state: 'break',   bubble: '🔵 茶歇充个电，伸个懒腰活动下肩膀～' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬豆丁',   num: '440', role: 'Business Driver', state: 'focus',   bubble: '🟢 核对多语言文案有没有超长截断' },
     { seatSprite: 'seat_redpanda', standSprite: 'char_redpanda', species: '小熊猫松果', num: '952', role: 'Architect',       state: 'ai_pair', bubble: '🟣 AI 结对跑完上线前隐私自检，稳稳当当' },
-    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭星泡',   num: '337', role: 'Product Builder', state: 'focus',   bubble: '🟢 刚去北门给世界树浇了水，领到木头啦' },
+    { seatSprite: 'seat_otter',    standSprite: 'char_otter',    species: '水獭泡泡',   num: '337', role: 'Product Builder', state: 'focus',   bubble: '🟢 刚去北门给世界树浇了水，领到木头啦' },
     { seatSprite: 'seat_cat',      standSprite: 'char_capybara', species: '水豚橘子',   num: '619', role: 'Architect',       state: 'collab',  bubble: '🟡 刚从中央广场东门逛遍了 6 大兄弟 Skill 基地！' },
     { seatSprite: 'seat_cat',      standSprite: 'char_cat',      species: '三花猫布丁', num: '804', role: 'Business Driver', state: 'focus',   bubble: '🟢 打算去东门基地找游走商人老墨换图纸' },
     { seatSprite: 'seat_shiba',    standSprite: 'char_shiba',    species: '柴犬麦麦',   num: '293', role: 'Product Builder', state: 'break',   bubble: '🔵 喝口热拉茶茶歇充电两分钟～' },
@@ -4503,6 +4429,9 @@
   let coworkers = [];
 
   function rebuildCoworkers() {
+    // Removed all fake ambient coworker NPCs per team feedback — maps display ONLY real live multiplayer colleagues + functional NPCs!
+    coworkers = [];
+    return;
     const ds = getDS();
     if (!ds) return;
     const desks = ds.STUDIO_DESKS || [];
@@ -4554,8 +4483,8 @@
         species: tpl.species,
         alias: (profBase && profBase.alias) || tpl.species.slice(-2),
         anonName: (profBase && profBase.anonName) || name,
-        trueDept: (profBase && profBase.trueDept) || '绿洲国际 GPD · 搜索策略组',
-        trueDeptShort: (profBase && profBase.trueDeptShort) || 'GPD 搜索组',
+        trueDept: (profBase && profBase.trueDept) || '百度国际 GBU · 搜索策略组',
+        trueDeptShort: (profBase && profBase.trueDeptShort) || 'GBU 搜索组',
         deskIdx: d.idx,
         deskCode: d.code,
         zoneLabel: d.zoneLabel,
@@ -4620,8 +4549,8 @@
     );
     const alias = (profile && profile.alias) || cw.alias || cw.species || cw.name;
     const anonName = (profile && profile.anonName) || cw.anonName || cw.name;
-    const dept = (profile && (profile.trueDept || profile.dept)) || cw.trueDept || '绿洲国际 GPD · 搜索策略组';
-    const deptShort = (profile && (profile.trueDeptShort || profile.deptShort)) || cw.trueDeptShort || 'GPD 搜索组';
+    const dept = (profile && (profile.trueDept || profile.dept)) || cw.trueDept || '百度国际 GBU · 搜索策略组';
+    const deptShort = (profile && (profile.trueDeptShort || profile.deptShort)) || cw.trueDeptShort || 'GBU 搜索组';
     const infMeta = resolveInfoflowStatusMeta(profile?.infoflowStatus || cw.infoflowStatus || cw.state);
     const roleMeta = resolveCoworkerRoleMeta(cw.role, cw.idx || 0, profile);
     return {
@@ -4645,7 +4574,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 3. RUNTIME ENGINE, SMOOTH CAMERA-FOLLOW WORLD & CORGI GUIDE "小绿" STATE
+  // 3. RUNTIME ENGINE, SMOOTH CAMERA-FOLLOW WORLD & CORGI GUIDE "小度" STATE
   // --------------------------------------------------------------------------
   let canvas = null;
   let ctx = null;
@@ -4683,7 +4612,11 @@
   function getDefaultUserZoomForMap(mapId) {
     const id = mapId || 'studio';
     if (id === 'lighthouse') return 1.85;
-    if (id === 'palace' || id === 'courtyard') {
+    if (id === 'palace') {
+      // Wide grand-hall panoramic framing on entry (`~0.62x` or viewport cover min, zero black bars)
+      return Number(Math.max(getMinUserZoomForMap(id), 0.62).toFixed(2));
+    }
+    if (id === 'courtyard') {
       return Number(Math.max(getMinUserZoomForMap(id), PANORAMIC_DEFAULT_ZOOM).toFixed(2));
     }
     if (id === 'skill_plaza') return 0.95;
@@ -4721,7 +4654,7 @@
   };
 
   const pet = {
-    name: '小绿',
+    name: '小度',
     x: 0.542,
     y: 0.492,
     facing: -1,
@@ -6353,8 +6286,8 @@
       '<div style="width:min(860px,96vw);max-height:90vh;overflow-y:auto;background:#FFF8EA;border:3px solid #1E1B18;border-radius:18px;padding:18px 20px;color:#1E1B18;box-shadow:0 12px 0 #1E1B18,0 24px 48px rgba(30,27,24,0.45);">',
       '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">',
       '    <div>',
-      '      <div style="font-size:17px;font-weight:900;color:#1E1B18;">🌾 匿名 Skill 田园总图 · 3 大角色 × 4 国主题田园</div>',
-      '      <div style="font-size:12px;color:#57534E;font-weight:700;margin-top:2px;">100% 匿名分区（BizDriver / Architect / ProdBuilder）× 中国/美国/新加坡/日本 4 座主题田园，一键直达！</div>',
+      '      <div style="font-size:17px;font-weight:900;color:#1E1B18;">🌾 Skill 田园总图 · 7 大业务线 × 4 国主题田园</div>',
+      '      <div style="font-size:12px;color:#57534E;font-weight:700;margin-top:2px;">7 大业务线（SynClub / Gravity / MediaGo / InApp / Facemoji / Simeji / Voiskey）× 中国/美国/新加坡/日本 4 座主题田园，一键直达！</div>',
       '    </div>',
       '    <button type="button" data-tp-close="1" style="background:#FFFBF0;border:2px solid #1E1B18;color:#1E1B18;border-radius:999px;width:32px;height:32px;cursor:pointer;font-weight:900;box-shadow:0 2px 0 #1E1B18;">✕</button>',
       '  </div>',
@@ -6626,7 +6559,7 @@
         id: 'pet_guide_xiaodu',
         kind: 'pet_guide',
         mapId: 'studio',
-        name: triScene('领路小犬 · 小绿', 'Xiaodu · Guide Corgi', '案内犬・シャオドゥ', curLang),
+        name: triScene('领路小犬 · 小度', 'Xiaodu · Guide Corgi', '案内犬・シャオドゥ', curLang),
         sprite: 'portrait_pet',
         x: pet.x,
         y: pet.y,
@@ -6635,7 +6568,7 @@
         interactionRadius: 0.095,
         priority: greeted ? 4 : 5,
         promptLabel: triScene(
-          '🐶 领路小犬小绿 · 点击或按 [E] 聊聊',
+          '🐶 领路小犬小度 · 点击或按 [E] 聊聊',
           '🐶 Ask Xiaodu · Click or [E]',
           '🐶 案内犬シャオドゥと話す・クリック / [E]',
           curLang
@@ -7151,7 +7084,7 @@
         interactionRadius: 0.098,
         priority: 6,
         promptLabel: triScene(
-          '💠 菜园传送锚点 · 点击或按 [E] 切换 3角色 × 4国田园',
+          '💠 菜园传送锚点 · 点击或按 [E] 切换 7 大业务线 × 4 国田园',
           '💠 Skill Garden Waypoint · Switch 3 Roles × 4 Gardens',
           '💠 菜園転送ポイント・3役割 × 4菜園を切替',
           curLang
@@ -7563,7 +7496,7 @@
         interactionRadius: 0.098,
         priority: 6,
         promptLabel: triScene(
-          '💠 菜园传送锚点 · 点击或按 [E] 切换 3角色 × 4国田园',
+          '💠 菜园传送锚点 · 点击或按 [E] 切换 7 大业务线 × 4 国田园',
           '💠 Skill Garden Waypoint · Switch 3 Roles × 4 Gardens',
           '💠 菜園転送ポイント・3役割 × 4菜園を切替',
           curLang
@@ -7719,7 +7652,7 @@
         });
       });
     } else if (mapId === 'gallery') {
-      // Central GPD Top Skill Hall (MVP: 3 Centered Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways!)
+      // Central GBU Top Skill Hall (MVP: 3 Centered Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways!)
       const curPos = (mapMeta && mapMeta.curatorPos) || (mvp
         ? { x: 0.145, y: 0.650, standPos: { x: 0.215, y: 0.680 } }
         : { x: 0.500, y: 0.255, standPos: { x: 0.500, y: 0.335 } });
@@ -7820,16 +7753,16 @@
       const tiles = getGalleryWingTiles(mapId);
       const artworks = getGalleryWingArtworks(mapId);
 
-      // Left Return Doorway to Central GPD Top Skill Hall
+      // Left Return Doorway to Central GBU Top Skill Hall
       list.push({
         id: 'gallery_sub_exit_left',
         kind: 'gallery_sub_exit_left',
         mapId,
         wingDef: wing,
         name: triScene(
-          mvp ? '🚪 返回 GPD Top Skill 主厅' : '🚪 返回知识画廊大厅',
-          '🚪 Return to GPD Top Skill Hall',
-          '🚪 GPD Top Skill ホールへ戻る',
+          mvp ? '🚪 返回 GBU Top Skill 主厅' : '🚪 返回知识画廊大厅',
+          '🚪 Return to GBU Top Skill Hall',
+          '🚪 GBU Top Skill ホールへ戻る',
           curLang
         ),
         sprite: 'prop_beacon',
@@ -7841,9 +7774,9 @@
         interactionRadius: 0.105,
         priority: 6,
         promptLabel: triScene(
-          mvp ? '🚪 返回 GPD Top Skill 主厅 · 点我返回' : '🚪 返回知识画廊大厅 · 点我返回',
-          '🚪 Return to GPD Top Skill Hall · Click',
-          '🚪 GPD Top Skill ホールへ戻る・クリック',
+          mvp ? '🚪 返回 GBU Top Skill 主厅 · 点我返回' : '🚪 返回知识画廊大厅 · 点我返回',
+          '🚪 Return to GBU Top Skill Hall · Click',
+          '🚪 GBU Top Skill ホールへ戻る・クリック',
           curLang
         ),
       });
@@ -8575,21 +8508,9 @@
       }
     }
 
-    // Sacred World Tree Coin-Toss Animation + Direct 1-Click Open World Tree Compose Modal (Public Mode)!
+    // Direct 1-Click Open World Tree Compose Modal (Coin-toss VFX fires upon actual submission in rpg_dialogue.js!)
     if (entity.kind === 'world_tree') {
       setSanctuaryPrivacyMode(false);
-      triggerWorldTreeCoinToss({ fromX: player.x, fromY: player.y, isRemote: false });
-      if (global.OasisModules && global.OasisModules.QuickInteract && typeof global.OasisModules.QuickInteract.tryQuickInteract === 'function') {
-        try {
-          global.OasisModules.QuickInteract.tryQuickInteract(entity, {
-            spawnFloatText,
-            spawnGachaConfettiBurst,
-            dioramaState: getDS(),
-            dioramaEconomy: global.DioramaEconomy,
-            state: getState(),
-          });
-        } catch (_) {}
-      }
       if (global.OasisDialogue && typeof global.OasisDialogue.openWorldTreeDialogue === 'function') {
         global.OasisDialogue.openWorldTreeDialogue({ initialTab: 'compose', privateMode: false });
         return true;
@@ -8774,6 +8695,12 @@
       }
     }
 
+    // Close any open peer/dialogue overlays cleanly before changing map so modals never leak into the destination scene
+    pendingInteractEntity = null;
+    try { global.OasisModules?.LiveCoop?.closeLivePeerInteractModal?.(); } catch (_) {}
+    try { global.OasisDialogue?.close?.(); } catch (_) {}
+    try { global.DioramaUI?.closePopovers?.(); } catch (_) {}
+
     // Seamless legacy redirects (`wardrobe` -> Self Overlay, `bazaar` -> Merchant in `workshop`); `neighbor` is a genuine 6-map archipelago!
     if (toMap === 'wardrobe') {
       openSelfWardrobe();
@@ -8853,7 +8780,7 @@
         ? sgZoneSw.labelJa
         : (isEn ? sgZoneSw.labelEn : sgZoneSw.fullLabelZh);
     } else if (toMap === 'skill_plaza') {
-      titleText = triScene('🌾 Skill 菜园广场 · 三大角色入口', '🌾 Skill Garden Plaza · 3 Role Zones', '🌾 スキル菜園広場・3役割エリア', langNow);
+      titleText = triScene('🌾 Skill 菜园广场 · 7 大业务线分区', '🌾 Skill Garden Plaza · 7 Business Lines', '🌾 スキル菜園広場・7事業ライン', langNow);
     } else if (toMap === 'courtyard') {
       const ct = getCourtyardThemeMeta(null, st);
       titleText = isJa
@@ -8862,7 +8789,6 @@
     }
 
     portalCooldownUntil = performance.now() + 1800;
-    try { prefetchBgForScene(toMap); } catch (_) {}
     player.waypoints = [];
     player.onArrive = null;
     pendingInteractEntity = null;
@@ -9052,7 +8978,7 @@
     }
   }
 
-  // Corgi Guide Pet "小绿" True Lead-The-Way Escort (v20.0 5-Map Cardinal Architecture!)
+  // Corgi Guide Pet "小度" True Lead-The-Way Escort (v20.0 5-Map Cardinal Architecture!)
   function leadPlayerWithPet(rawTarget) {
     patchV4WorldLayout();
     const ds = getDS();
@@ -9115,7 +9041,7 @@
 
       let petGoal = { x: 0.462, y: 0.235 };
       let playerGoal = { x: 0.498, y: 0.178 };
-      let bark = '🐾 汪汪！跟紧小绿摇尾巴的小屁股～';
+      let bark = '🐾 汪汪！跟紧小度摇尾巴的小屁股～';
       let onPlayerReach = null;
       let keepSeatedTarget = false;
 
@@ -9183,7 +9109,7 @@
         petGoal = { x: 0.455, y: 0.825 };
         playerGoal = { x: 0.500, y: 0.905 };
         bark = '👑 汪汪！南门进去就是【皇室星辉兑奖圣殿】换实物大奖、传说宠物券与5★神装啦！';
-        onPlayerReach = () => switchScene('palace', { x: 0.500, y: 0.760 }, { viaPortal: true });
+        onPlayerReach = () => switchScene('palace', { x: 0.500, y: 0.545 }, { viaPortal: true });
       } else if (target === 'bazaar' || target === 'market' || target === 'wandering_merchant' || target === 'merchant') {
         petGoal = { x: 0.875, y: 0.495 };
         playerGoal = { x: 0.935, y: 0.525 };
@@ -9219,7 +9145,7 @@
       pet.waypoints = computeMapWaypoints('studio', pet.x, pet.y, petGoal.x, petGoal.y, false);
       pet.barkBubble = bark;
       pet.barkTimer = 4.4;
-      spawnFloatText(pet.x, pet.y - 0.06, '🐾 汪汪！小绿带你去！', '#fde047');
+      spawnFloatText(pet.x, pet.y - 0.06, '🐾 汪汪！小度带你去！', '#fde047');
 
       walkTo(playerGoal.x, playerGoal.y, onPlayerReach, { keepSeatedTarget });
     };
@@ -9250,7 +9176,7 @@
       tryRandomOutfit: true,
       titleZh: '💻 第 1/6 站 · 阳光AI原生大厅 · Pizza小队与随身换装',
       titleEn: '💻 Stop 1/6 · AI-Native Office Hall · Pizza Squad & Wardrobe',
-      narrationZh: '🐶 小绿：D-08 是你的专属转椅！4大特色工区自由切换，右上角大门直通【🍕 披萨共创厨房】～',
+      narrationZh: '🐶 小度：D-08 是你的专属转椅！4大特色工区自由切换，右上角大门直通【🍕 披萨共创厨房】～',
       narrationEn: '🐶 Xiaodu: D-08 is your fixed desk! Switch 4 Studio Wings & enter the Pizza Co-Creation Kitchen!',
       barkZh: '🐾 第1站：专属工位 D-08！随时组队去披萨厨房拼出满配大作哟～',
       durationSec: 7.2,
@@ -9264,7 +9190,7 @@
       petOffsetY: -0.012,
       titleZh: '🌳 第 2/6 站 · 北门世界树 · 公开心声与BP私聊',
       titleEn: '🌳 Stop 2/6 · Sacred World Tree & BP Private Guardian',
-      narrationZh: '🐶 小绿：点击中央世界树留公开心声，点击树下BP守护者私聊，右侧木牌看部门公告！',
+      narrationZh: '🐶 小度：点击中央世界树留公开心声，点击树下BP守护者私聊，右侧木牌看部门公告！',
       narrationEn: '🐶 Xiaodu: Click the World Tree for public voices, BP Guardian for private chat, and the right board for announcements!',
       barkZh: '🌳 北门世界树超温馨！公开心声和BP私聊都在这儿～',
       durationSec: 7.2,
@@ -9278,7 +9204,7 @@
       petOffsetY: 0.015,
       titleZh: '🏆 第 3/6 站 · 东北门部门 Top Skill 展馆',
       titleEn: '🏆 Stop 3/6 · Dept Top Skill Museum',
-      narrationZh: '🐶 小绿：主大厅精选技术架构、产品创造、业务增长 3 座 TOP 1 展台，点击进馆细赏同事大作！',
+      narrationZh: '🐶 小度：主大厅精选技术架构、产品创造、业务增长 3 座 TOP 1 展台，点击进馆细赏同事大作！',
       narrationEn: '🏆 Xiaodu: Main Hall showcases 3 role TOP-1 pedestals plus 3 futuristic museum corridors!',
       barkZh: '🏆 部门 Top Skill 展馆！点击任意展台或大门直接逛展～',
       durationSec: 7.6,
@@ -9292,7 +9218,7 @@
       petOffsetY: -0.022,
       titleZh: '🌱 第 4/6 站 · 部门 Skill 基地 · 上传 Skill 与灵宠偷菜',
       titleEn: '🌱 Stop 4/6 · Dept Skill Base · Skills & Pet Stealing',
-      narrationZh: '🐶 小绿：点击掌柜上传 Skill 种田，点击炼金炉领养守田灵宠，去隔壁 Skill 基地切磋偷 Skill！',
+      narrationZh: '🐶 小度：点击掌柜上传 Skill 种田，点击炼金炉领养守田灵宠，去隔壁 Skill 基地切磋偷 Skill！',
       narrationEn: '🐶 Xiaodu: Click Boss to upload Skills, adopt a Pet, and clash across all 11 dept Skill bases!',
       barkZh: '🌱 部门 Skill 基地！上传 Skill、养灵宠、去隔壁偷菜全在这儿～',
       durationSec: 8.0,
@@ -9306,7 +9232,7 @@
       petOffsetY: 0.015,
       titleZh: '🎁 第 5/6 站 · 南门星光兑换（换实物好礼）',
       titleEn: '🎁 Stop 5/6 · South Gate Starlight Exchange',
-      narrationZh: '🐶 小绿：南门直通星光兑换！用日常攒的星光免费换咖啡券、绿洲萌熊周边与旗舰好礼！',
+      narrationZh: '🐶 小度：南门直通星光兑换！用日常攒的星光免费换咖啡券、度熊周边与旗舰好礼！',
       narrationEn: '🐶 Xiaodu: South Gate leads to Starlight Exchange — redeem coffee vouchers, merch & flagship rewards!',
       barkZh: '🎁 南门星光兑换！攒够星光直接免费换真礼物～',
       durationSec: 7.4,
@@ -9320,7 +9246,7 @@
       petOffsetY: -0.015,
       titleZh: '🗼 第 6/6 站 · 海边守塔老者与私密倾诉',
       titleEn: '🗼 Stop 6/6 · Seaside Lighthouse & Keeper',
-      narrationZh: '🐶 小绿：随时点击地面就能自由接管探索全岛，逛完马上回大厅咯！',
+      narrationZh: '🐶 小度：随时点击地面就能自由接管探索全岛，逛完马上回大厅咯！',
       narrationEn: '🐶 Xiaodu: Click anywhere on the floor anytime to take over freely!',
       barkZh: '🌊 海风好舒服！随时点击地面就能自由逛啦～',
       durationSec: 7.4,
@@ -9371,7 +9297,7 @@
       switchWorkshopDepartment('home', { silent: true });
       switchScene('studio', null, { force: true });
       spawnAchievementHaloBurst(player.x, player.y - 0.02);
-      spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎉 小绿六图星枢全景导览圆满完成！', '#fde047');
+      spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎉 小度六图星枢全景导览圆满完成！', '#fde047');
       if (typeof ds.emit === 'function') {
         ds.emit('tour:completed', { totalSteps: GRAND_TOUR_STOPS.length });
       }
@@ -9448,7 +9374,7 @@
 
     setCameraZoom(1.04);
     spawnPolaroidSparkleBurst(player.x, player.y - 0.03);
-    spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎬 小绿全景导览开启！（点击地面随时自由接管）', '#fde047');
+    spawnFloatText(player.x, Math.max(0.08, player.y - 0.14), '🎬 小度全景导览开启！（点击地面随时自由接管）', '#fde047');
 
     if (typeof ds.emit === 'function') {
       ds.emit('tour:started', { totalSteps: GRAND_TOUR_STOPS.length });
@@ -9471,7 +9397,7 @@
       ds.emit('tour:stopped', { reason, stepIndex: prevIdx });
     }
     if (reason !== 'silent') {
-      spawnFloatText(player.x, Math.max(0.08, player.y - 0.13), '🐾 已自由接管！随时找小绿继续逛～', '#6ee7b7');
+      spawnFloatText(player.x, Math.max(0.08, player.y - 0.13), '🐾 已自由接管！随时找小度继续逛～', '#6ee7b7');
     }
     return true;
   }
@@ -9739,13 +9665,13 @@
       }
       playSceneSfx('tea');
 
-      spawnFloatText(0.500, 0.255, '🍵 水镜大树全组茶话会开启！小绿欢快绕树伴舞～', '#fde68a');
+      spawnFloatText(0.500, 0.255, '🍵 水镜大树全组茶话会开启！小度欢快绕树伴舞～', '#fde68a');
 
       if (emitEvent && typeof ds.emit === 'function') {
         ds.emit('sanctuary:teaParty', {
           ok: true,
           mapId: 'sanctuary',
-          petName: '小绿',
+          petName: '小度',
           durationSec: treeTeaParty.duration,
           x: 0.500,
           y: 0.520,
@@ -9759,7 +9685,7 @@
         ds.emit('sanctuary:teaParty', {
           ok: true,
           mapId: 'sanctuary',
-          petName: '小绿',
+          petName: '小度',
           durationSec: treeTeaParty.duration,
           x: 0.500,
           y: 0.520,
@@ -9779,8 +9705,8 @@
     return {
       ok: true,
       mapId: 'sanctuary',
-      petName: '小绿',
-      message: '🍵 水镜大树茶话会花雨已开启！小绿正围着大树欢快转圈伴舞呢～',
+      petName: '小度',
+      message: '🍵 水镜大树茶话会花雨已开启！小度正围着大树欢快转圈伴舞呢～',
     };
   }
 
@@ -10071,12 +9997,16 @@
       return;
     }
 
-    // 0C. Direct click on Self Hover Pill or Self Overhead Nameplate -> Randomize Cute Species (Shift+Click opens Wardrobe)
-    if (pointInScreenHitbox(pt, selfWardrobePillHitbox) || pointInScreenHitbox(pt, selfNameplateHitbox)) {
+    // 0C. Direct click on Self Hover Pill opens Wardrobe; clicking Self Nameplate opens Identity Card (NEVER random-morphs character!)
+    if (pointInScreenHitbox(pt, selfWardrobePillHitbox)) {
+      openSelfWardrobe();
+      return;
+    }
+    if (pointInScreenHitbox(pt, selfNameplateHitbox)) {
       if (shiftKey) {
         openSelfWardrobe();
-      } else {
-        triggerRandomizeSelfSpecies();
+      } else if (global.DioramaUI && typeof global.DioramaUI.toggleNicknamePopover === 'function') {
+        global.DioramaUI.toggleNicknamePopover();
       }
       return;
     }
@@ -10092,22 +10022,16 @@
     const mapId = st.currentMap;
     const mapMeta = ds.MAPS[mapId];
 
-    // 1B. Click Own Character Anywhere across Maps -> Randomize 10 Cute Pet Avatars (Shift+Click opens Wardrobe!)
-    const selfClick = getSelfPlayerScreenMetrics(pt);
-    if (selfClick.isClick) {
-      const nearestOtherPx = computeNearestOtherInteractiveScreenDistPx(pt, mapId, mapMeta);
-      const isSeatedAtMyDesk = Boolean(mapId === 'studio' && st.seatedAtDesk && !st.astral);
-      if (
-        (!isSeatedAtMyDesk && nearestOtherPx >= 24) ||
-        (isSeatedAtMyDesk && (shiftKey || (selfClick.isUpperHead && nearestOtherPx >= 22)))
-      ) {
-        pendingInteractEntity = null;
-        if (shiftKey) {
+    // 1B. Self-click random character switching removed per user feedback (only Shift+Click on self opens Wardrobe)
+    if (shiftKey) {
+      const selfClick = getSelfPlayerScreenMetrics(pt);
+      if (selfClick.isClick) {
+        const nearestOtherPx = computeNearestOtherInteractiveScreenDistPx(pt, mapId, mapMeta);
+        if (nearestOtherPx >= 24) {
+          pendingInteractEntity = null;
           openSelfWardrobe();
-        } else {
-          triggerRandomizeSelfSpecies();
+          return;
         }
-        return;
       }
     }
 
@@ -12686,6 +12610,12 @@
     const bx = viewW - w - 16;
     const by = viewH - h - 14;
     const cy = by + h / 2;
+    // Dynamically keep `#oasis-backpack-fab` 12px left of scaled Zoom Pill across ALL viewport widths/HiDPI ratios
+    const desiredBpSpacePx = w + 28;
+    if (desiredBpSpacePx !== drawCozyMiniCompass._lastBpSpacePx && typeof document !== 'undefined' && document.documentElement) {
+      drawCozyMiniCompass._lastBpSpacePx = desiredBpSpacePx;
+      try { document.documentElement.style.setProperty('--oasis-zoom-pill-space', `${desiredBpSpacePx}px`); } catch (_) {}
+    }
 
     const btnW = Math.round(32 * uiScale);
     const btnH = Math.round(26 * uiScale);
@@ -13087,15 +13017,13 @@
     if (portal.id === 'portal_plaza_to_studio') {
       return { x: 0.145, y: 0.420 };
     }
-    if (portal.id === 'portal_skill_plaza_to_bizdriver') {
-      return { x: 0.195, y: 0.255 };
-    }
-    if (portal.id === 'portal_skill_plaza_to_architect') {
-      return { x: 0.500, y: 0.195 };
-    }
-    if (portal.id === 'portal_skill_plaza_to_prodbuilder') {
-      return { x: 0.805, y: 0.255 };
-    }
+    if (portal.id === 'portal_skill_plaza_to_synclub') return { x: 0.165, y: 0.255 };
+    if (portal.id === 'portal_skill_plaza_to_gravity') return { x: 0.388, y: 0.215 };
+    if (portal.id === 'portal_skill_plaza_to_mediago') return { x: 0.612, y: 0.215 };
+    if (portal.id === 'portal_skill_plaza_to_inapp') return { x: 0.835, y: 0.255 };
+    if (portal.id === 'portal_skill_plaza_to_facemoji') return { x: 0.240, y: 0.470 };
+    if (portal.id === 'portal_skill_plaza_to_simeji') return { x: 0.500, y: 0.440 };
+    if (portal.id === 'portal_skill_plaza_to_voiskey') return { x: 0.760, y: 0.470 };
     if (portal.id === 'portal_skill_plaza_to_plaza') {
       return { x: 0.500, y: 0.860 };
     }
@@ -15725,7 +15653,7 @@
     }
   }
 
-  // v32.6 GPD Top Skill Central Hall — Subtle Real-Archway Threshold Glow (ZERO tacky colored boxes!)
+  // v32.6 GBU Top Skill Central Hall — Subtle Real-Archway Threshold Glow (ZERO tacky colored boxes!)
   function drawGalleryWingDoorWorld(px, py, wing, isFocused, t) {
     const pulse = 0.90 + Math.sin(t * 2.8 + (wing.doorX || 0) * 6) * 0.10;
     const accent = wing.accentHex || '#F59E0B';
@@ -15758,7 +15686,7 @@
     ctx.restore();
   }
 
-  // v32.6 GPD Top Skill TOP-1 Marble Pedestal Shimmer (ZERO oversized cards over domes; compact pill queued separately!)
+  // v32.6 GBU Top Skill TOP-1 Marble Pedestal Shimmer (ZERO oversized cards over domes; compact pill queued separately!)
   function drawGalleryTop1PedestalCrown(px, py, sc, isFocused, t) {
     const pulse = 0.90 + Math.sin(t * 2.6 + px * 0.02) * 0.10;
     const accent = sc.accentHex || '#F59E0B';
@@ -17289,6 +17217,8 @@
           setSkillGardenCtrlCollapsed(true);
         } else if (act === 'expand') {
           setSkillGardenCtrlCollapsed(false);
+        } else if (act === 'back-studio') {
+          switchScene('studio', null, { viaPortal: false, sitAtOwnDesk: true, force: true });
         } else if (act === 'back-skill-plaza') {
           switchScene('skill_plaza', { x: 0.330, y: 0.780 }, { viaPortal: true, force: true });
         } else if (act === 'switch-role') {
@@ -17307,13 +17237,14 @@
       : (curLang === 'ja'
         ? `${zone.roleMeta.icon} ${zone.roleMeta.shortZh || zone.roleMeta.labelJa} · ${zone.mapMeta.shortJa}`
         : `${zone.roleMeta.icon} ${zone.roleMeta.shortZh} · ${zone.mapMeta.shortZh}`);
+    const backStudioLbl = triScene('🏢 回我的工区', '🏢 My Office', '🏢 オフィスへ', curLang);
 
     if (collapsed) {
       const expandTxt = curLang === 'en'
         ? `${headerZoneTxt} ▾`
         : (curLang === 'ja' ? `${headerZoneTxt} ▾` : `${headerZoneTxt} · 展开 ▾`);
-      bar.style.cssText = 'position:fixed;top:58px;right:104px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;background:#FFF8EA;border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18,0 8px 18px rgba(30,27,24,0.20);padding:0 12px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;';
-      bar.innerHTML = `<button type="button" data-sg-act="expand" style="appearance:none;background:transparent;border:none;padding:0;margin:0;height:28px;line-height:28px;font-size:11.5px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${escHtmlScene(expandTxt)}</button>`;
+      bar.style.cssText = 'position:fixed;top:58px;right:104px;z-index:46;height:30px;max-height:32px;display:inline-flex;align-items:center;gap:6px;background:#FFF8EA;border:2px solid #1E1B18;border-radius:999px;box-shadow:0 3px 0 #1E1B18,0 8px 18px rgba(30,27,24,0.20);padding:0 6px 0 12px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;user-select:none;';
+      bar.innerHTML = `<button type="button" data-sg-act="expand" style="appearance:none;background:transparent;border:none;padding:0;margin:0;height:28px;line-height:28px;font-size:11.5px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${escHtmlScene(expandTxt)}</button><button type="button" data-sg-act="back-studio" style="appearance:none;background:#FEF08A;border:1.5px solid #1E1B18;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${backStudioLbl}</button>`;
       return;
     }
 
@@ -17328,13 +17259,17 @@
       return `<button type="button" data-sg-act="switch-map" data-garden-map="${id}" style="appearance:none;background:${isAct ? activeBg : '#FFFDF7'};border:${isAct ? '2px solid #1E1B18' : '1.5px solid #78716C'};box-shadow:${isAct ? '0 2px 0 #1E1B18' : 'none'};border-radius:9px;padding:4px 7px;font-size:11px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
     };
 
-    bar.style.cssText = 'position:fixed;top:58px;right:104px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:8px 10px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;max-width:358px;user-select:none;';
+    bar.style.cssText = 'position:fixed;top:58px;right:104px;z-index:46;background:#FFF8EA;border:2.5px solid #1E1B18;border-radius:16px;box-shadow:0 5px 0 #1E1B18,0 12px 24px rgba(30,27,24,0.22);padding:8px 10px;color:#1E1B18;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;max-width:440px;user-select:none;';
     bar.innerHTML = [
-      `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:900;padding:4px 8px;border-radius:8px;border:1.5px solid #1E1B18;background:#FEF3C7;color:#78350F;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtmlScene(headerZoneTxt)}</span><span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;"><button type="button" data-sg-act="back-skill-plaza" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${backPlazaLbl}</button><button type="button" data-sg-act="collapse" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${collapseLbl}</button></span></div>`,
-      '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">',
-      `  ${mkRoleBtn('bizdriver', '🚀 BizDriver', '#FDE68A')}`,
-      `  ${mkRoleBtn('architect', '🛠️ Architect', '#99F6E4')}`,
-      `  ${mkRoleBtn('prodbuilder', '🎨 ProdBuilder', '#FBCFE8')}`,
+      `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:900;padding:4px 8px;border-radius:8px;border:1.5px solid #1E1B18;background:#FEF3C7;color:#78350F;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtmlScene(headerZoneTxt)}</span><span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;"><button type="button" data-sg-act="back-studio" style="appearance:none;background:#FEF08A;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 #1E1B18;">${backStudioLbl}</button><button type="button" data-sg-act="back-skill-plaza" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${backPlazaLbl}</button><button type="button" data-sg-act="collapse" style="appearance:none;background:#FFFDF7;border:1.5px solid #1E1B18;border-radius:7px;padding:2px 6px;font-size:10px;font-weight:900;color:#1E1B18;cursor:pointer;white-space:nowrap;">${collapseLbl}</button></span></div>`,
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">',
+      `  ${mkRoleBtn('synclub',  '🤖 SynClub',  '#99F6E4')}`,
+      `  ${mkRoleBtn('gravity',  '🌌 Gravity',  '#C7D2FE')}`,
+      `  ${mkRoleBtn('mediago',  '📣 MediaGo',  '#FDE68A')}`,
+      `  ${mkRoleBtn('inapp',    '📱 InApp',    '#BAE6FD')}`,
+      `  ${mkRoleBtn('facemoji', '🎭 Facemoji', '#FBCFE8')}`,
+      `  ${mkRoleBtn('simeji',   '🍄 Simeji',   '#FED7AA')}`,
+      `  ${mkRoleBtn('voiskey',  '🎙️ Voiskey',  '#DDD6FE')}`,
       '</div>',
       '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">',
       `  ${mkMapBtn('cn', triScene('🇨🇳 青绿梯田', '🇨🇳 Emerald', '🇨🇳 青緑梯田', curLang), '#A7F3D0')}`,
@@ -17605,7 +17540,7 @@
         const welcomeSpot = computeXiaoduWelcomeSpot(st);
         pet.waypoints = computeMapWaypoints('studio', pet.x, pet.y, welcomeSpot.x, welcomeSpot.y, false);
         pet.mode = 'welcome_trot';
-        pet.barkBubble = '🐶 小绿：点我带你逛！';
+        pet.barkBubble = '🐶 小度：点我带你逛！';
         pet.barkTimer = 3.2;
       }
       return;
@@ -18548,40 +18483,29 @@
     const activeSanctuaryTreeVis = mapId === 'sanctuary' ? resolveSanctuaryTreeVisualState(st) : 'thriving';
     if (mapId === 'studio') {
       if (isMvpMode()) {
-        const wingBgKey = getCountryWingMeta(null, st).bgKey || 'studio_cn';
-        ensureMapBgLoaded(wingBgKey, { highPriority: true });
-        bgKey = bgReady[wingBgKey] ? wingBgKey : (bgReady.studio ? 'studio' : wingBgKey);
+        const wingBgKey = getCountryWingMeta(null, st).bgKey;
+        bgKey = (wingBgKey && bgReady[wingBgKey]) ? wingBgKey : 'studio';
       } else if (global.OasisModules && global.OasisModules.OfficeZones && typeof global.OasisModules.OfficeZones.getStudioBgKey === 'function') {
         const zBgKey = global.OasisModules.OfficeZones.getStudioBgKey();
-        if (zBgKey) ensureMapBgLoaded(zBgKey, { highPriority: true });
         if (zBgKey && bgReady[zBgKey]) bgKey = zBgKey;
-      } else {
-        ensureMapBgLoaded('studio', { highPriority: true });
       }
     } else if (mapId === 'courtyard') {
-      const ctBgKey = getCourtyardThemeMeta(null, st).bgKey || 'courtyard_cn';
-      ensureMapBgLoaded(ctBgKey, { highPriority: true });
-      bgKey = bgReady[ctBgKey] ? ctBgKey : (bgReady.courtyard ? 'courtyard' : ctBgKey);
+      const ctBgKey = getCourtyardThemeMeta(null, st).bgKey;
+      bgKey = (ctBgKey && bgReady[ctBgKey]) ? ctBgKey : 'courtyard';
     } else if (mapId === 'sanctuary') {
       if (sanctuaryMode === 'bp_healing') {
-        ensureMapBgLoaded('sanctuary_bp_temple', { highPriority: true });
         bgKey = 'sanctuary_bp_temple';
       } else if (activeSanctuaryTreeVis === 'withered') {
-        ensureMapBgLoaded('sanctuary_withered', { highPriority: true });
         bgKey = bgReady.sanctuary_withered ? 'sanctuary_withered' : 'sanctuary';
       } else if (activeSanctuaryTreeVis === 'petrified') {
-        ensureMapBgLoaded('sanctuary_frozen', { highPriority: true });
         bgKey = bgReady.sanctuary_frozen ? 'sanctuary_frozen' : 'sanctuary';
       } else {
-        ensureMapBgLoaded('sanctuary', { highPriority: true });
         bgKey = 'sanctuary';
       }
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
-      if (wing.bgKey) ensureMapBgLoaded(wing.bgKey, { highPriority: true });
       bgKey = (wing.bgKey && bgReady[wing.bgKey]) ? wing.bgKey : 'gallery';
     } else if (mapId === 'skill_plaza') {
-      ensureMapBgLoaded('skill_plaza', { highPriority: true });
       bgKey = (bgImages.skill_plaza && bgReady.skill_plaza && bgImages.skill_plaza.naturalWidth)
         ? 'skill_plaza'
         : ((bgImages.plaza && bgReady.plaza && bgImages.plaza.naturalWidth) ? 'plaza' : 'skill_plaza');
@@ -18589,14 +18513,11 @@
       const sgZoneBg = getActiveSkillGardenZone(ds, st);
       const primaryBgKey = sgZoneBg.mapMeta.bgKey || 'skill_garden_cn';
       const fallbackBgKey = sgZoneBg.mapMeta.fallbackBgKey || 'dept_farm_01';
-      ensureMapBgLoaded(primaryBgKey, { highPriority: true });
       activeFarmIdx = sgZoneBg.gardenMap === 'us' ? 7 : (sgZoneBg.gardenMap === 'sg' ? 0 : (sgZoneBg.gardenMap === 'jp' ? 10 : 6));
       bgKey = (bgImages[primaryBgKey] && bgReady[primaryBgKey] && bgImages[primaryBgKey].naturalWidth)
         ? primaryBgKey
         : fallbackBgKey;
       syncSkillGardenMapMeta(ds, st);
-    } else {
-      ensureMapBgLoaded(bgKey, { highPriority: true });
     }
     const bg = sprites[bgKey] || mapImages[bgKey] || bgImages[bgKey] || (mapId !== 'workshop' && mapId !== 'neighbor' && mapId !== 'sanctuary' ? bgImages[mapId] : null);
     if (isGallerySubMap(mapId)) {
@@ -18639,24 +18560,6 @@
       drawManorFarmFallbackBg(activeFarmIdx);
     } else if (bgImages[mapId] && bgReady[mapId] && bgImages[mapId].naturalWidth) {
       ctx.drawImage(bgImages[mapId], 0, 0, curMapW, curMapH);
-    } else {
-      ctx.fillStyle = '#F5EBD6';
-      ctx.fillRect(0, 0, curMapW, curMapH);
-      ctx.save();
-      ctx.fillStyle = '#FFF8EA';
-      ctx.strokeStyle = '#1E1B18';
-      ctx.lineWidth = 3;
-      const bw = 340, bh = 56, bx = Math.round((curMapW - bw) / 2), by = Math.round((curMapH - bh) / 2);
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 14) : ctx.rect(bx, by, bw, bh);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#1E1B18';
-      ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('✨ 正在加载高清场景，马上就好…', curMapW / 2, curMapH / 2);
-      ctx.restore();
     }
 
     if (mapId === 'neighbor' && activeDept && isNeighborGardenNightMode(ds, st)) {
@@ -19306,7 +19209,7 @@
         });
       }
 
-      // Wandering Guide Corgi Pet "🐶 小绿" (Supports `CozyOnboarding.getXiaoduLeadState` golden trail escort!)
+      // Wandering Guide Corgi Pet "🐶 小度" (Supports `CozyOnboarding.getXiaoduLeadState` golden trail escort!)
       const studioLeadState = global.OasisModules?.CozyOnboarding?.getXiaoduLeadState?.('studio', player, t);
       const hasStudioLeadOverride = Boolean(
         studioLeadState &&
@@ -19366,7 +19269,7 @@
               glow: 'rgba(251, 191, 36, 0.35)',
             });
           } else if (!isPetFocused && isWorldPtHovered(effPetX, effPetY, 0.052)) {
-            const msg = pet.barkTimer > 0 && pet.barkBubble ? pet.barkBubble : '🐶 小绿 · 点我带你逛';
+            const msg = pet.barkTimer > 0 && pet.barkBubble ? pet.barkBubble : '🐶 小度 · 点我带你逛';
             queueWorldBadge(effPetX, effPetY, -50, msg, {
               minimal: true,
               border: '#f59e0b',
@@ -20245,7 +20148,7 @@
                 treeTeaParty.petX,
                 treeTeaParty.petY,
                 -56,
-                triScene('🐶 小绿：大树茶话会转圈圈咯～🌸', '🐶 Xiaodu Tea Dance!', '🐶 シャオドゥ：お茶会ダンスだよ～🌸', curLang),
+                triScene('🐶 小度：大树茶话会转圈圈咯～🌸', '🐶 Xiaodu Tea Dance!', '🐶 シャオドゥ：お茶会ダンスだよ～🌸', curLang),
                 {
                   border: '#fbbf24',
                   color: '#fef3c7',
@@ -20787,7 +20690,7 @@
           drawGenshinWaypointSpire(0.660 * MAP_W, 0.270 * MAP_H, t, { scale: 1.02 });
           const nbWpAlpha = getProximityRevealAlpha(0.660, 0.270, NPC_LABEL_DIST, 0.072);
           if (!isEntityFocused('neighbor_teleport_waypoint') && nbWpAlpha > 0) {
-            queueWorldBadge(0.660, 0.270, -68, triScene('💠 菜园传送锚点 · 切换 3角色 × 4国田园', '💠 Teleport · Switch Skill Garden', '💠 転送ポイント・スキル菜園切替', curLang), {
+            queueWorldBadge(0.660, 0.270, -68, triScene('💠 菜园传送锚点 · 切换 7 大业务线 × 4 国田园', '💠 Teleport · Switch Skill Garden', '💠 転送ポイント・スキル菜園切替', curLang), {
               minimal: true,
               border: '#38bdf8',
               color: '#e0f2fe',
@@ -20946,7 +20849,7 @@
         });
       });
     } else if (mapId === 'gallery') {
-      // Central GPD Top Skill Hall: Curator + 3 Compact Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways
+      // Central GBU Top Skill Hall: Curator + 3 Compact Role TOP 1 Marble Pedestals + 3 Real North Architectural Archways
       const mvpGallery = isMvpMode();
       const curPos = (mapMeta && mapMeta.curatorPos) || (mvpGallery ? { x: 0.145, y: 0.650 } : { x: 0.500, y: 0.255 });
       drawQueue.push({
@@ -21048,7 +20951,7 @@
       });
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
-      // Left Exit Doorway back to Central GPD Top Skill Hall
+      // Left Exit Doorway back to Central GBU Top Skill Hall
       drawQueue.push({
         y: 0.720,
         draw: () => {
@@ -21060,9 +20963,9 @@
               0.720,
               -68,
               triScene(
-                isMvpMode() ? '🚪 返回 GPD Top Skill 主厅 · 点我' : '🚪 返回知识画廊大厅 · 点我',
-                '🚪 Back to GPD Top Skill Hall · Click',
-                '🚪 GPD Top Skill ホールへ戻る・クリック',
+                isMvpMode() ? '🚪 返回 GBU Top Skill 主厅 · 点我' : '🚪 返回知识画廊大厅 · 点我',
+                '🚪 Back to GBU Top Skill Hall · Click',
+                '🚪 GBU Top Skill ホールへ戻る・クリック',
                 curLang
               ),
               {
@@ -21270,43 +21173,54 @@
           draw: () => {
             if (isWingScopedMap) {
               // Country-wing-isolated live peer rendering for 4 mega country halls & 4 country courtyards (CN / US / SG / JP)!
+              // Critically damped exponential smoothing (zero velocity overshoot/twitching) + faithful synced outfits & species!
+              const frameNowMs = performance.now();
               for (let i = 0; i < livePeersHere.length; i++) {
                 const lp = livePeersHere[i];
                 if (!lp || !lp.peerId) continue;
                 const rawTx = Number(lp.x);
                 const rawTy = Number(lp.y);
                 if (!Number.isFinite(rawTx) || !Number.isFinite(rawTy)) continue;
-                const ageSinceSrvSec = lp.lastServerUpdateMs ? Math.max(0, (performance.now() - lp.lastServerUpdateMs) * 0.001) : 0;
-                const leadSec = (lp.walking && ageSinceSrvSec < 1.1) ? Math.min(0.22, ageSinceSrvSec * 0.45) : 0;
-                const goalX = Math.max(0.04, Math.min(0.96, rawTx + Number(lp.vx || 0) * leadSec));
-                const goalY = Math.max(0.12, Math.min(0.94, rawTy + Number(lp.vy || 0) * leadSec));
+                const goalX = Math.max(0.04, Math.min(0.96, rawTx));
+                const goalY = Math.max(0.12, Math.min(0.94, rawTy));
                 if (!Number.isFinite(lp.displayX)) lp.displayX = goalX;
                 if (!Number.isFinite(lp.displayY)) lp.displayY = goalY;
+                const prevFrameMs = Number(lp._sceneInterpMs || 0);
+                const dtSmooth = prevFrameMs > 0 ? Math.min(0.05, Math.max(0.008, (frameNowMs - prevFrameMs) * 0.001)) : 0.0167;
+                lp._sceneInterpMs = frameNowMs;
                 const dxp = goalX - lp.displayX;
                 const dyp = goalY - lp.displayY;
                 const distp = Math.hypot(dxp, dyp);
-                const stepP = Math.max(0.24, distp * 5.4) * 0.0167;
                 if (distp > 0.35) {
                   lp.displayX = goalX;
                   lp.displayY = goalY;
-                } else if (distp <= stepP) {
+                } else if (distp < 0.0005) {
                   lp.displayX = goalX;
                   lp.displayY = goalY;
-                } else if (distp > 0) {
-                  lp.displayX += (dxp / distp) * stepP;
-                  lp.displayY += (dyp / distp) * stepP;
-                  lp.facing = dxp < -0.0008 ? -1 : (dxp > 0.0008 ? 1 : (lp.facing || 1));
+                } else {
+                  const alpha = 1 - Math.exp(-8.5 * dtSmooth);
+                  lp.displayX += dxp * alpha;
+                  lp.displayY += dyp * alpha;
+                  if (Math.abs(dxp) > 0.0045) {
+                    lp.facing = dxp < 0 ? -1 : 1;
+                  }
                 }
-                const visiblyWalking = distp > 0.0022 || (Boolean(lp.walking) && ageSinceSrvSec < 1.2);
-                lp.walkPhase = visiblyWalking ? ((Number(lp.walkPhase) || 0) + 0.21) : 0;
-                const isSeatedPose = mapId === 'studio' && Boolean(lp.seatedAtDesk || !visiblyWalking) && !visiblyWalking;
+                if (distp > 0.0032) {
+                  lp._walkHoldUntil = frameNowMs + 180;
+                }
+                const visiblyWalking = distp > 0.0032 || (lp._walkHoldUntil && frameNowMs < lp._walkHoldUntil);
+                lp.walkPhase = visiblyWalking ? ((Number(lp.walkPhase) || 0) + dtSmooth * 10.5) : 0;
+                const isSeatedPose = mapId === 'studio' && Boolean(lp.seatedAtDesk) && !visiblyWalking;
+                const peerHasCustomOutfit = Boolean(lp.outfit && typeof lp.outfit === 'object');
                 drawPlayerSpeciesWorldAvatar(lp.displayX * curMapW, lp.displayY * curMapH, 52, {
                   pose: isSeatedPose ? 'seated' : (visiblyWalking ? 'walk' : 'stand'),
                   facing: lp.facing || 1,
                   walkPhase: lp.walkPhase,
-                  bob: visiblyWalking ? Math.abs(Math.sin(lp.walkPhase * 1.1)) * 2.2 : Math.abs(Math.sin(t * 3.0 + i)) * 1.4,
+                  bob: visiblyWalking ? Math.abs(Math.sin(lp.walkPhase * 1.05)) * 2.1 : Math.abs(Math.sin(t * 2.6 + i)) * 0.9,
                   species: lp.avatarSpecies || lp.species || 'otter',
-                  outfit: lp.outfitId || lp.outfit,
+                  outfit: peerHasCustomOutfit ? lp.outfit : (lp.outfitId || lp.outfit || 'outfit_001'),
+                  outfitId: peerHasCustomOutfit ? undefined : (lp.outfitId || 'outfit_001'),
+                  isLivePeer: true,
                 });
               }
             } else {
@@ -21364,14 +21278,14 @@
       }
     }
 
-    // Genshin Golden Guidance Companion: Render `🐶 小绿` Trotting Ahead on Any Non-Studio Map (`CozyOnboarding.getXiaoduLeadState`)!
+    // Genshin Golden Guidance Companion: Render `🐶 小度` Trotting Ahead on Any Non-Studio Map (`CozyOnboarding.getXiaoduLeadState`)!
     if (mapId !== 'studio') {
       const xiaoduLead = global.OasisModules?.CozyOnboarding?.getXiaoduLeadState?.(mapId, player, t);
       if (xiaoduLead && xiaoduLead.active !== false && Number.isFinite(Number(xiaoduLead.x)) && Number.isFinite(Number(xiaoduLead.y))) {
         const lx = Number(xiaoduLead.x);
         const ly = Number(xiaoduLead.y);
         const lFace = xiaoduLead.facing ? (xiaoduLead.facing < 0 ? -1 : 1) : (lx >= player.x ? 1 : -1);
-        const lBubble = String(xiaoduLead.bubble || xiaoduLead.speech || xiaoduLead.text || triScene('🐶 小绿：顺着地上金光跟我走哟～', '🐶 Xiaodu: Follow the golden trail!', '🐶 シャオドゥ：金の光についてきてね～', curLang)).trim();
+        const lBubble = String(xiaoduLead.bubble || xiaoduLead.speech || xiaoduLead.text || triScene('🐶 小度：顺着地上金光跟我走哟～', '🐶 Xiaodu: Follow the golden trail!', '🐶 シャオドゥ：金の光についてきてね～', curLang)).trim();
         drawQueue.push({
           y: ly,
           draw: () => {
@@ -21414,7 +21328,7 @@
             flip: grandTour.companionFacing,
             shadowWidthRatio: 0.34,
           });
-          queueWorldBadge(grandTour.companionX, grandTour.companionY, -54, stop ? stop.barkZh : '🐶 小绿全景领航中', {
+          queueWorldBadge(grandTour.companionX, grandTour.companionY, -54, stop ? stop.barkZh : '🐶 小度全景领航中', {
             border: '#fbbf24',
             font: '700 10.5px -apple-system, "PingFang SC", sans-serif',
             height: 21,
@@ -21710,7 +21624,7 @@
           y2: drawnNorm.y2 * viewH,
         };
       }
-      if (drawnNorm && String(b.text || '').includes('小绿')) {
+      if (drawnNorm && String(b.text || '').includes('小度')) {
         framePetBadgeRect = {
           x1: drawnNorm.x1 * viewW,
           y1: drawnNorm.y1 * viewH,

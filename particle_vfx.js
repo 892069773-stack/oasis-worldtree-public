@@ -1823,7 +1823,7 @@
       }
     }
 
-    // Wandering Corgi Pet Guide "Xiaodu" (小绿) cheerful paw-sparkle trail in Studio!
+    // Wandering Corgi Pet Guide "Xiaodu" (小度) cheerful paw-sparkle trail in Studio!
     if (mapId === 'studio' && Math.random() < 0.36 && global.DioramaEngine) {
       const pet = typeof global.DioramaEngine.getPet === 'function'
         ? global.DioramaEngine.getPet()

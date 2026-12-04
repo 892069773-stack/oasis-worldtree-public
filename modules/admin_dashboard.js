@@ -51,21 +51,21 @@
     nav_bp_announce: { zh: '📢 部门公告', en: '📢 Announcements', ja: '📢 全体お知らせ' },
     nav_bp_economy: { zh: '💰 经济与兑换', en: '💰 Starlight & Swag', ja: '💰 スターライト交換' },
     nav_bp_agent: { zh: '🤖 运营 Agent', en: '🤖 Ops Agent', ja: '🤖 運営エージェント' },
-    role_director: { zh: '总监（全BU）', en: 'Director (All BU)', ja: 'ディレクター（全BU）' },
-    role_dept_lead: { zh: '部门负责人（本部门）', en: 'Dept Lead (My Dept)', ja: '部門責任者（自部門）' },
+    role_director: { zh: '总监（全业务线）', en: 'Director (All Lines)', ja: 'ディレクター（全事業線）' },
+    role_dept_lead: { zh: '业务线负责人', en: 'Line Lead', ja: '事業線責任者' },
     role_bp: { zh: 'BP（氛围运营）', en: 'HRBP (Ops)', ja: 'HRBP（運営）' },
-    roleDesc_director: { zh: '全 BU 组织氛围与健康度总览', en: 'All-BU org climate & health overview', ja: '全BUの組織風土・健全性サマリー' },
-    roleDesc_dept_lead: { zh: '本部门聚合心声与 5 日回应台', en: 'Dept-only voice clusters & 5-day SLA', ja: '自部門の集約ボイス＆5営業日返信' },
+    roleDesc_director: { zh: '全业务线组织氛围与健康度总览', en: 'All business lines climate & health overview', ja: '全事業線の組織風土・健全性サマリー' },
+    roleDesc_dept_lead: { zh: '本业务线聚合心声与 5 日回应台', en: 'Business line voice clusters & 5-day SLA', ja: '自事業線の集約ボイス＆5営業日返信' },
     roleDesc_bp: { zh: '私密回音匣 · 调研拆分 · 核销台', en: 'Private inbox · Survey · Roster & Swag', ja: '専用ポスト・調査・名簿同期・景品核銷' },
-    teamScopeLabel: { zh: '看的团队：', en: 'Team Scope:', ja: '対象チーム：' },
-    scopeTabOrg: { zh: '🏢 按组织', en: '🏢 By Org', ja: '🏢 組織別' },
+    teamScopeLabel: { zh: '看的业务线：', en: 'Business Line:', ja: '対象事業線：' },
+    scopeTabOrg: { zh: '🏢 按业务线', en: '🏢 By Line', ja: '🏢 事業線別' },
     scopeTabMgr: { zh: '👤 按管理者', en: '👤 By Manager', ja: '👤 管理者別' },
     syncLive: { zh: '🔄 实时同步', en: '🔄 Live Sync', ja: '🔄 リアルタイム同期' },
     changePwdBtn: { zh: '⚙️ 修改密码', en: '⚙️ Password', ja: '⚙️ パスワード' },
     lockBtn: { zh: '🔒 锁定/切换账号', en: '🔒 Lock / Switch', ja: '🔒 ロック・切替' },
     gateTitle: { zh: '🔐 世界树 · 管理后台权限验证', en: '🔐 World Tree · Admin Access Gate', ja: '🔐 世界樹 · 管理画面アクセス認証' },
     gateSubtitle: {
-      zh: '请选择你的管理视角并输入对应密码（后续接入团队IM SSO 自动鉴权）',
+      zh: '请选择你的管理视角并输入对应密码（后续接入如流 SSO 自动鉴权）',
       en: 'Select your management role and enter its password (SSO integration coming next)',
       ja: '管理ロールを選択し、対応パスワードを入力してください（今後SSO自動認証に対応予定）'
     },
@@ -534,37 +534,51 @@
   }
 
   // -------------------------------------------------------------------------
-  // 2. Organization Catalog: 全 BU + 14 Standard Depts (11 O-3 + 3 Overseas) + <7人 Small Teams
-  //    Aligned 1:1 with oasis_sync_server.py DEPARTMENTS_14
+  // 2. Business Lines Catalog: 全业务线 + 7 大核心业务线 (SynClub, Gravity, MediaGo, InApp, Facemoji, Simeji, Voiskey)
   // -------------------------------------------------------------------------
   const STANDARD_14_DEPTS = [
-    // 11 O-3 Core Departments
-    { id: 'dept_agent', name: '新加坡智能体组', group: 'O-3部门', lead: '本部门负责人', memberCount: 58, isPilot: true, treeState: 'thriving' },
-    { id: 'dept_search', name: '搜索架构组', group: 'O-3部门', lead: '林哲', memberCount: 64, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_multimodal', name: '多模态大模型组', group: 'O-3部门', lead: '陈默', memberCount: 52, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_growth', name: '商业化增长组', group: 'O-3部门', lead: '周敏', memberCount: 46, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_infra', name: '云原生基建组', group: 'O-3部门', lead: '王凯', memberCount: 41, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_data', name: '数据智能平台组', group: 'O-3部门', lead: '赵阳', memberCount: 38, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_security', name: 'AI安全与风控组', group: 'O-3部门', lead: '孙悦', memberCount: 29, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_product', name: '核心产品体验组', group: 'O-3部门', lead: '产品体验负责人', memberCount: 44, isPilot: false, treeState: 'withered' },
-    { id: 'dept_eval', name: 'Agent评测与标准组', group: 'O-3部门', lead: 'Agent评测负责人', memberCount: 27, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_platform', name: '研发效能工程组', group: 'O-3部门', lead: '研发效能负责人', memberCount: 35, isPilot: false, treeState: 'petrified' },
-    { id: 'dept_ops', name: '用户运营增长组', group: 'O-3部门', lead: '郑洁', memberCount: 33, isPilot: false, treeState: 'thriving' },
-    // 3 Overseas Regions/Teams
-    { id: 'dept_overseas_sg', name: '海外·狮城研发中心', group: '海外大区', lead: 'Alex Tan', memberCount: 36, isPilot: false, treeState: 'thriving' },
-    { id: 'dept_overseas_apac', name: '海外·亚太本地化组', group: '海外大区', lead: 'Grace Lim', memberCount: 24, isPilot: false, treeState: 'withered' },
-    { id: 'dept_overseas_global', name: '海外·全球合规运营组', group: '海外大区', lead: 'David Lee', memberCount: 19, isPilot: false, treeState: 'thriving' }
+    { id: 'dept_agent',      name: 'SynClub',  group: '业务线', lead: 'SynClub 负责人',  memberCount: 58, isPilot: true,  treeState: 'thriving' },
+    { id: 'dept_search',     name: 'Gravity',  group: '业务线', lead: 'Gravity 负责人',  memberCount: 52, isPilot: false, treeState: 'thriving' },
+    { id: 'dept_growth',     name: 'MediaGo',  group: '业务线', lead: 'MediaGo 负责人',  memberCount: 48, isPilot: false, treeState: 'thriving' },
+    { id: 'dept_multimodal', name: 'InApp',    group: '业务线', lead: 'InApp 负责人',    memberCount: 44, isPilot: false, treeState: 'thriving' },
+    { id: 'dept_sg_local',   name: 'Facemoji', group: '业务线', lead: 'Facemoji 负责人', memberCount: 42, isPilot: false, treeState: 'thriving' },
+    { id: 'dept_ops',        name: 'Simeji',   group: '业务线', lead: 'Simeji 负责人',   memberCount: 40, isPilot: false, treeState: 'thriving' },
+    { id: 'dept_infra',      name: 'Voiskey',  group: '业务线', lead: 'Voiskey 负责人',  memberCount: 36, isPilot: false, treeState: 'thriving' }
   ];
 
   // < 7 人 Small Teams specifically demonstrating "雾中" Privacy Protection!
-  const SMALL_FOG_TEAMS = [
-    { id: 'dept_direct', name: '总监直属组', group: '直属小队', lead: '业务线总监', memberCount: 5, isPilot: false, treeState: 'thriving', isSmallFog: true }
-  ];
+  const SMALL_FOG_TEAMS = [];
 
   const LEGACY_DEPT_ALIASES = {
-    dept_ux: 'dept_product',
-    dept_eff: 'dept_platform',
-    dept_dir_direct: 'dept_direct',
+    bl_synclub: 'dept_agent',
+    synclub: 'dept_agent',
+    dept_o3_01: 'dept_agent',
+    bl_gravity: 'dept_search',
+    gravity: 'dept_search',
+    dept_o3_02: 'dept_search',
+    bl_mediago: 'dept_growth',
+    mediago: 'dept_growth',
+    dept_o3_03: 'dept_growth',
+    bl_inapp: 'dept_multimodal',
+    inapp: 'dept_multimodal',
+    dept_o3_04: 'dept_multimodal',
+    bl_facemoji: 'dept_sg_local',
+    facemoji: 'dept_sg_local',
+    dept_o3_05: 'dept_sg_local',
+    bl_simeji: 'dept_ops',
+    simeji: 'dept_ops',
+    dept_o3_06: 'dept_ops',
+    bl_voiskey: 'dept_infra',
+    voiskey: 'dept_infra',
+    dept_o3_07: 'dept_infra',
+    dept_ux: 'dept_sg_local',
+    dept_eff: 'dept_ops',
+    dept_product: 'dept_sg_local',
+    dept_platform: 'dept_ops',
+    dept_security: 'dept_infra',
+    dept_data: 'dept_growth',
+    dept_eval: 'dept_search',
+    dept_dir_direct: 'dept_agent',
     all: 'all_bu'
   };
 
@@ -575,20 +589,8 @@
   }
 
   function getCatalogDepartments() {
-    const live = (state && Array.isArray(state.departments) && state.departments.length > 0)
-      ? state.departments
-      : null;
-    if (live) {
-      return live.map(function (d) {
-        const fb = STANDARD_14_DEPTS.concat(SMALL_FOG_TEAMS).find(function (x) { return x.id === d.id; }) || {};
-        const mc = Number(d.memberCount ?? fb.memberCount ?? 20);
-        return Object.assign({}, fb, d, {
-          memberCount: mc,
-          isSmallFog: Boolean(d.fogMasked || mc < 7)
-        });
-      });
-    }
-    return STANDARD_14_DEPTS.concat(SMALL_FOG_TEAMS);
+    // Always display canonical 7 Business Lines (SynClub, Gravity, MediaGo, InApp, Facemoji, Simeji, Voiskey)
+    return STANDARD_14_DEPTS.slice();
   }
 
   function getCatalogManagers() {
@@ -2213,19 +2215,27 @@
   }
 
   async function syncV30Extras(effScope) {
-    // Hydrate persistent triage state cleanly from backend
+    // Hydrate persistent triage state cleanly from backend (never wipe valid local dismissals when payload omits them)
     try {
       const tr = await fetchJsonQuick('/api/oasis/admin/triage_state', { method: 'GET' }, 6000);
-      if (tr && tr.ok) {
+      if (tr && tr.ok && tr.dismissals && typeof tr.dismissals === 'object' && tr.assignments && typeof tr.assignments === 'object') {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const mergedDismissals = Object.assign({}, tr.dismissals);
+        // Preserve ultra-recent local dismissals (< 15s) in case an async dismiss POST is still settling in cloud DB
+        const localDismiss = (state.triage && state.triage.dismissals) || {};
+        Object.keys(localDismiss).forEach(function (k) {
+          const rec = localDismiss[k];
+          if (!mergedDismissals[k] && rec && Number(rec.dismissedAt || 0) >= nowSec - 15) {
+            mergedDismissals[k] = rec;
+          }
+        });
         state.triage = {
-          assignments: tr.assignments || {},
-          dismissals: tr.dismissals || {}
+          assignments: Object.assign({}, tr.assignments),
+          dismissals: mergedDismissals
         };
         saveStoredTriage(state.triage);
         if (state.data) {
-          // Re-apply triage against latest server data
           const fresh = Object.assign({}, state.data);
-          // Re-attach dismissed items if any were restored
           if (Array.isArray(fresh.dismissedPendingItems) && fresh.dismissedPendingItems.length > 0) {
             fresh.pendingItems = (fresh.pendingItems || []).concat(fresh.dismissedPendingItems);
           }

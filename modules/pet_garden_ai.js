@@ -3479,9 +3479,10 @@
           <div id="oasis-clash-outcome" style="margin-top:11px;padding:11px 14px;border-radius:12px;background:#FEF3C7;border:2.5px solid #1E1B18;text-align:center;font-size:13.5px;font-weight:900;color:#1E1B18;">
             ⚡ 灵宠技能交锋进行中（可点右上角「⚡ 立即结算」）…
           </div>
-          <div id="oasis-clash-actions" style="display:none;margin-top:11px;grid-template-columns:1fr 1fr;gap:10px;">
-            <button type="button" data-clash-act="copy-claim" style="padding:11px 14px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#BAE6FD;color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">${copyBtnLabel}</button>
-            <button type="button" data-clash-act="claim" style="padding:11px 14px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${primaryBtnBg};color:#1E1B18;font-size:13px;font-weight:900;cursor:pointer;">${primaryBtnLabel}</button>
+          <div id="oasis-clash-actions" style="display:none;margin-top:11px;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <button type="button" data-clash-act="copy-claim" style="padding:11px 10px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#BAE6FD;color:#1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">${copyBtnLabel}</button>
+            <button type="button" data-clash-act="claim" style="padding:11px 10px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:${primaryBtnBg};color:#1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">${primaryBtnLabel}</button>
+            <button type="button" data-clash-act="return-studio" style="padding:11px 10px;border-radius:12px;border:2.5px solid #1E1B18;box-shadow:0 3px 0 #1E1B18;background:#FEF08A;color:#1E1B18;font-size:12.5px;font-weight:900;cursor:pointer;">🏢 直接回我的工区</button>
           </div>
         </div>
       `;
@@ -3704,6 +3705,17 @@
             safeCopyClashText(cropCopyPayload);
           }
           closeAll();
+          return;
+        }
+        if (act === 'return-studio') {
+          closeAll();
+          try {
+            if (global.DioramaEngine && typeof global.DioramaEngine.switchScene === 'function') {
+              global.DioramaEngine.switchScene('studio', null, { viaPortal: false, sitAtOwnDesk: true, force: true });
+            } else if (global.DioramaState && typeof global.DioramaState.switchMap === 'function') {
+              global.DioramaState.switchMap('studio');
+            }
+          } catch (_) {}
           return;
         }
         if (act === 'claim' || act === 'close') {

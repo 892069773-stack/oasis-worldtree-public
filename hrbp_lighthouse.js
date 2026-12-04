@@ -69,7 +69,7 @@
       vitality: 91,
       delta: '+11%',
       color: '#f59e0b',
-      interactions: '团队IM拍板/换物 46次',
+      interactions: '如流拍板/换物 46次',
       sgNote: 'T03 异步拍板高效协同',
       topPrompt: '慢接口 30 秒定位瓶颈提问词',
     },
@@ -217,7 +217,7 @@
         }),
         Object.freeze({
           label: '🧪 含工位/手机护隐实测',
-          text: '我是 D-08 工位的张经理团队成员，手机 13812345678 邮箱 alex@oasis-studio.example，希望能更清楚了解下季度产品发力方向与跨产品复用安排。',
+          text: '我是 D-08 工位的张经理团队成员，手机 13812345678 邮箱 alex@baidu.com，希望能更清楚了解下季度产品发力方向与跨产品复用安排。',
         }),
       ]),
     }),
@@ -275,7 +275,7 @@
         }),
         Object.freeze({
           label: '📣 例会少念流水账多解卡点',
-          text: '周会希望能用团队IM共享文档替代轮流念进度，把讨论时间集中留给拍板解决一两个真正在卡壳的跨组难题。',
+          text: '周会希望能用如流共享文档替代轮流念进度，把讨论时间集中留给拍板解决一两个真正在卡壳的跨组难题。',
         }),
       ]),
     }),
@@ -296,13 +296,13 @@
         '③ 获批后 14 天内：预约核验并激活电子准证卡（连带家属签一并顺延）',
       ],
       vendorTo: 'sg-visa-ops@adecco.com; hr-sg@beyondsoft.com',
-      vendorCc: 'hrbp-sg-governance@oasis-studio-gpd.example',
+      vendorCc: 'hrbp-sg-governance@baidu-gbu.example',
       actionLabel: '复制催签证进度大白话双语邮件',
       templateNote: '请在本周五 17:30（新加坡时间）前反馈近期到期同事的 EP/DP 续办人力部回执单号。',
       mailSubject: '[跟进进度] 新加坡工作签/家属签续办递交回执确认 (SGT)',
       mailBody: [
         'To: sg-visa-ops@adecco.com; hr-sg@beyondsoft.com',
-        'Cc: hrbp-sg-governance@oasis-studio-gpd.example',
+        'Cc: hrbp-sg-governance@baidu-gbu.example',
         'Subject: [Gentle Follow-Up] Work Pass / Dependant Pass Renewal Submission Status (SGT)',
         '',
         'Hi Partner Team,',
@@ -325,13 +325,13 @@
         '③ 收到清税放行信（约7~10个工作日）：财务当天解冻并全额打款结清尾款！',
       ],
       vendorTo: 'payroll-sg@adecco.com; tax-compliance@beyondsoft.com',
-      vendorCc: 'finance-payroll-sg@oasis-studio-gpd.example',
+      vendorCc: 'finance-payroll-sg@baidu-gbu.example',
       actionLabel: '复制离职清税进度核对双语邮件',
       templateNote: '请按离职日期倒推 30 天核对税务局 IR21 申报进度，拿到清税放行单后立即安排尾款发放。',
       mailSubject: '[清税核对] 外籍同事离职 IR21 报税进度与放行打款确认 (SGT)',
       mailBody: [
         'To: payroll-sg@adecco.com; tax-compliance@beyondsoft.com',
-        'Cc: finance-payroll-sg@oasis-studio-gpd.example',
+        'Cc: finance-payroll-sg@baidu-gbu.example',
         'Subject: [Tax Clearance Check] IR21 Filing & Final Payout Release Timeline (SGT)',
         '',
         'Hi Payroll Team,',
@@ -349,17 +349,17 @@
       statute: '新加坡劳资政弹性工作安排三方指引与异步协同规范',
       deadlineRule: '员工正式发出书面申请后，主管须在 2 个月内给出合情合理的书面回复；跨时区非紧急事项统一优先采用异步拍板卡',
       steps: [
-        '① 先排好配合时段：保证每天 10:30–17:30（新加坡时间）团队IM核心在线高效响应，不耽误联调',
+        '① 先排好配合时段：保证每天 10:30–17:30（新加坡时间）如流核心在线高效响应，不耽误联调',
         '② 发封清爽邮件开口提：写明原因（如接送娃/长通勤）、每周居家天数与每日交付小结安排',
         '③ 试跑 4 周看效果：晚间跨时区非紧急事项统一改发「免开会拍板卡」，主管 2 个月内正式答复',
       ],
-      vendorTo: 'hrbp-sg-advisory@oasis-studio-gpd.example; sg-workplace-ops@beyondsoft.com',
-      vendorCc: 'gpd-org-health@oasis-studio-gpd.example',
+      vendorTo: 'hrbp-sg-advisory@baidu-gbu.example; sg-workplace-ops@beyondsoft.com',
+      vendorCc: 'gbu-org-health@baidu-gbu.example',
       actionLabel: '复制居家弹性办公开口申请双语模板',
-      templateNote: '核心在线配合时段定为 10:30–17:30（新加坡时间），晚间跨时区非紧急事项一律改发团队IM免开会拍板卡。',
+      templateNote: '核心在线配合时段定为 10:30–17:30（新加坡时间），晚间跨时区非紧急事项一律改发如流免开会拍板卡。',
       mailSubject: '[协同申请] 错峰/部分居家弹性办公安排沟通 (SGT)',
       mailBody: [
-        'To: [主管邮箱]; hrbp-sg-advisory@oasis-studio-gpd.example',
+        'To: [主管邮箱]; hrbp-sg-advisory@baidu-gbu.example',
         'Subject: Flexible Work Arrangement Proposal & Core Sync Commitment (SGT)',
         '',
         'Hi [Manager Name],',
@@ -370,7 +370,7 @@
         '',
         '--- 大白话中文开口模板 ---',
         '主管好！结合新加坡弹性办公指引和家里实际照护需求，我想申请下个月起每周【周三、周五】居家办公（可先试跑 4 周看看配合效果）：',
-        '1) 每天 10:30–17:30（新加坡时间）保证团队IM在线高效响应评审与联调；',
+        '1) 每天 10:30–17:30（新加坡时间）保证如流在线高效响应评审与联调；',
         '2) 每天下班前在群里发一条清晰待办完成小结，跨时区事项提前发免开会拍板卡对齐。你看这样安排合适吗？',
       ].join('\n'),
     },
@@ -384,10 +384,10 @@
       steps: [
         '① 抵新第 1~2 天：带齐原则批准信与护照完成体检/录指纹，手机装好 Singpass 领电子准证',
         '② 抵新第 3~4 天：凭电子准证与住址证明线上开好本地工资卡（DBS / OCBC），填进人事系统',
-        '③ 抵新第 5 天：认领固定工位、配置团队IM在线协同状态，找守塔老爷爷或同事加个好友！',
+        '③ 抵新第 5 天：认领固定工位、配置如流在线协同状态，找守塔老爷爷或同事加个好友！',
       ],
       vendorTo: 'sg-onboarding@beyondsoft.com; hr-sg@adecco.com',
-      vendorCc: 'hrbp-sg-advisory@oasis-studio-gpd.example',
+      vendorCc: 'hrbp-sg-advisory@baidu-gbu.example',
       actionLabel: '复制新人入职材料与工资卡登记核对信',
       templateNote: '已完成电子准证激活与本地银行发薪卡开户，请协助核对首月发薪与团体医疗保险生效状态。',
       mailSubject: '[新人报到] 新加坡电子准证与本地发薪账户登记确认 (SGT)',
@@ -407,7 +407,7 @@
   const SEASON_THEMES = Object.freeze([
     '🌧️ 南洋雨季护林周（全组攒满进度请喝下午茶）',
     '⚡ New Pizza Team 好工具共享月（ProdBuilder/Architect/BizDriver 省时复用）',
-    '🇸🇬 团队IM高效协同月（15分钟短会拍板·准点收工）',
+    '🇸🇬 如流高效协同月（15分钟短会拍板·准点收工）',
   ]);
 
   const WATER_PRESETS = Object.freeze([
@@ -468,9 +468,9 @@
     Object.freeze({ id: 'es_05', idx: 5,  icon: '🐚', title: '树洞免自证签',   tip: '宜：允许自己偶尔没电',   text: '累了就是累了，不需要向任何人证明自己有多能扛。在海角灯塔这儿，你可以放心卸下「靠谱大人」的壳，安安静静喘口气。' }),
     Object.freeze({ id: 'es_06', idx: 6,  icon: '🎧', title: '静音免打扰签',   tip: '宜：挂免打扰安心做事',   text: '群消息红点永远回不完，但属于你的好心情只有这一份。挂上耳机专注半小时，天塌下来也有免开会拍板卡顶着呢！' }),
     Object.freeze({ id: 'es_07', idx: 7,  icon: '🥐', title: '咖椰吐司早安签', tip: '宜：认真吃顿热乎早饭',   text: '别一睁眼就先翻工作群！先好好咬一口酥脆的黄油咖椰吐司，胃暖和了，今天那些难啃的硬骨头也就没那么吓人啦。' }),
-    Object.freeze({ id: 'es_08', idx: 8,  icon: '🌙', title: '异步清爽护眠签', tip: '宜：早睡养足精神头',     text: '晚上的长篇讨论，九成都能用明早一张团队IM三行拍板卡清清楚楚搞定。今晚早点钻进被窝睡个好觉，精神饱满最划算！' }),
+    Object.freeze({ id: 'es_08', idx: 8,  icon: '🌙', title: '异步清爽护眠签', tip: '宜：早睡养足精神头',     text: '晚上的长篇讨论，九成都能用明早一张如流三行拍板卡清清楚楚搞定。今晚早点钻进被窝睡个好觉，精神饱满最划算！' }),
     Object.freeze({ id: 'es_09', idx: 9,  icon: '🍀', title: '慢半拍也没事签', tip: '宜：按自己的节奏走',     text: '看别人走得飞快不用慌，每个人都有自己的时区和花期。你踏踏实实补上的每一个小细节，时间都会偷偷帮你攒成底气。' }),
-    Object.freeze({ id: 'es_10', idx: 10, icon: '🐶', title: '小绿摇尾巴签',   tip: '宜：下班去吃顿好的',     text: '就算今天开会嘴瓢了、脚本跑挂了，小绿见了你照样欢快摇尾巴！工作只是生活的一小块拼图，下班后的晚霞和美食才归你独享。' }),
+    Object.freeze({ id: 'es_10', idx: 10, icon: '🐶', title: '小度摇尾巴签',   tip: '宜：下班去吃顿好的',     text: '就算今天开会嘴瓢了、脚本跑挂了，小度见了你照样欢快摇尾巴！工作只是生活的一小块拼图，下班后的晚霞和美食才归你独享。' }),
     Object.freeze({ id: 'es_11', idx: 11, icon: '💎', title: '悄悄话化晶签',   tip: '宜：把烦心事丢进海里',   text: '有些委屈不想拿到台面上讲，一点都不丢人。把它留在海螺和海风里，转身只带走轻快的心情，你本来就值得被温柔对待。' }),
     Object.freeze({ id: 'es_12', idx: 12, icon: '🌈', title: '周三小确幸签',   tip: '宜：喊好友碰杯聊闲天',   text: '撑到周三就已经赢了一大半啦！喊上饭搭子碰杯热拉茶，聊点跟业务毫无关系的闲天，快乐立马满格续费。' }),
   ]);
@@ -571,8 +571,8 @@
     Object.freeze({
       id: 'internal_transfer',
       chipLabel: '🔄 想了解跨产品协作与复用机会',
-      label: '🔄 想了解 GPD 跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
-      shortLabel: '希望了解 GPD 跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
+      label: '🔄 想了解 GBU 跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
+      shortLabel: '希望了解 GBU 跨产品协作支持与经验复用机会（C Club/输入法/MeFree等）',
     }),
     Object.freeze({
       id: 'exhausted_watch',
@@ -760,7 +760,7 @@
       processTag: '🌙 跨时区联调与拍板环节',
       roleTag: '🚀 产品视角',
       deptScope: '🛡️ ≥7人母部门聚合',
-      description: '中新跨时区非紧急事项偶有临时拉会讨论，建议推广团队IM「三行免开会拍板卡」次日晨间锁结论。',
+      description: '中新跨时区非紧急事项偶有临时拉会讨论，建议推广如流「三行免开会拍板卡」次日晨间锁结论。',
       votes: 4,
       targetVotes: 7,
     }),
@@ -1423,7 +1423,7 @@
       tierStats: growthBadgeStats,
       galleryStats,
       assetHighlights,
-      summaryText: `团队IM在线协同健康度 ${infoflowHealth}% · 三角色（新芽/巧匠/宗师）好工具复用 ${totalReuse} 次（ProdBuilder ${prodUses} / Architect ${archUses} / BizDriver ${bizUses}）· ${galleryStats.summaryBadge}`,
+      summaryText: `如流在线协同健康度 ${infoflowHealth}% · 三角色（新芽/巧匠/宗师）好工具复用 ${totalReuse} 次（ProdBuilder ${prodUses} / Architect ${archUses} / BizDriver ${bizUses}）· ${galleryStats.summaryBadge}`,
     };
     Object.defineProperty(out, 'toString', { value: () => out.summaryText, enumerable: false });
     return out;
@@ -1557,7 +1557,7 @@
     if (!rawTarget) return;
     scrubbedEpoch = resetEpoch;
     const cleanText = (s) => String(s || '')
-      .replace(/\u8c46\u5305/g, '小绿')
+      .replace(/\u8c46\u5305/g, '小度')
       .replace(/\u50cf\u7d20/g, '手绘')
       .replace(/\u76f2\u7b7e/g, '不记名')
       .replace(/\u65e0\u75d5\u6d53\u7f29\u836f\u6c34|\u65e0\u75d5\u836f\u6c34/g, '悄悄话药水')
@@ -1570,7 +1570,7 @@
       .replace(/\u53bb\u6307\u7eb9|\u8131\u654f\u8f6c\u4ea4/g, '抹掉个人信息捎话')
       .replace(/跨时区\u5f02\u6b65\u51b3\u7b56\u5361/g, '免开会拍板卡')
       .replace(/\u975e\u4fb5\u5165\u5f0f\s*\x4f\x4e\x41|\x4f\x4e\x41|\u7ed3\u6784\u6d1e/gi, '跨组少来往')
-      .replace(/\u52a0\u73ed\u53d8\u7ea2|\u5de5\u4f4d\u4eae\u7ea2\u706f|\u5de5\u65f6\u76d1\u63a7|\u8003\u52e4\u76d1\u63a7/g, '团队IM在线协同健康度');
+      .replace(/\u52a0\u73ed\u53d8\u7ea2|\u5de5\u4f4d\u4eae\u7ea2\u706f|\u5de5\u65f6\u76d1\u63a7|\u8003\u52e4\u76d1\u63a7/g, '如流在线协同健康度');
 
     const assignIfChanged = (obj, key) => {
       if (!obj || typeof obj[key] !== 'string' || !obj[key]) return;
@@ -1848,7 +1848,7 @@
       markShield('内网地址');
       return '';
     });
-    txt = txt.replace(/(?:我的?)?(?:工号|员工号|团队IM号?|微信号?|账号|ID|uid|emp_?id)[:：\s#]*[A-Za-z0-9_-]{2,}/gi, () => {
+    txt = txt.replace(/(?:我的?)?(?:工号|员工号|如流号?|微信号?|账号|ID|uid|emp_?id)[:：\s#]*[A-Za-z0-9_-]{2,}/gi, () => {
       markShield('工号账号');
       return '';
     });
@@ -1929,7 +1929,7 @@
     // 7) 去情绪化口头禅 & 清理脱敏后残留连接词 + 温柔改写为建设性团队建议
     let cleaned = txt
       .replace(/(?:都快被打爆了?|都快炸了|全暴露了?)/g, '')
-      .replace(/(?:我的?|个人|联系)?(?:手机|电话|邮箱|工号|微信号?|团队IM号?)[\s，,、:：]*(?=[，,。！!？?）)]|$)/g, '')
+      .replace(/(?:我的?|个人|联系)?(?:手机|电话|邮箱|工号|微信号?|如流号?)[\s，,、:：]*(?=[，,。！!？?）)]|$)/g, '')
       .replace(/[（(][\s，,、；;。:：·/|-]*[）)]/g, '')
       .replace(/吐槽一下[:：]?|吐槽[:：]?|老实说[，,]?|说实话[，,]?|讲真[，,]?|(?:真的|实在|真是|简直|太|好)?(?:烦死了?|气死我?了?|受不了了?|服了|救命啊?|无语了?|太坑了?|坑死了?|太离谱了?|顶不住[啊了]?|累死了?|困死了?|崩溃了?|抓狂了?)|白白|足足/g, '')
       .replace(/^(?:我是?|本人是?|是)?(?:坐|在)?(?:工位|座位)?的?(?:相关负责人|相关同事)?(?:团队成员)?[，,、\s]*/g, '')
@@ -2159,7 +2159,7 @@
     ].join('\n');
     markDailyTask('workshop_or_social');
     playSfx('coin');
-    safeCopy(lines, `📋 已复制《狮城首周 6 步安家核对表》（${list.checkedCount}/6），直接贴团队IM发给新同事吧！`);
+    safeCopy(lines, `📋 已复制《狮城首周 6 步安家核对表》（${list.checkedCount}/6），直接贴如流发给新同事吧！`);
     refreshAllMounted(true);
     return lines;
   }
@@ -2285,13 +2285,13 @@
 
     if (q === 'ona' || /串门|来往|冷清|小院|流动|六大|部门/i.test(q)) {
       return st.siloBridged
-        ? `🎉【六大母部门互通（团队IM协同健康度 ${roleStats.infoflowHealth}%）】小院行脚商换物达 ${m.tradeCount} 次、好工具复用达 ${roleStats.totalReuse} 次！`
-        : `👀【六大母部门互通观察】团队IM日常协同搭手热络，小院换物 ${m.tradeCount} 次，鼓励多走花园石桥串门交流！`;
+        ? `🎉【六大母部门互通（如流协同健康度 ${roleStats.infoflowHealth}%）】小院行脚商换物达 ${m.tradeCount} 次、好工具复用达 ${roleStats.totalReuse} 次！`
+        : `👀【六大母部门互通观察】如流日常协同搭手热络，小院换物 ${m.tradeCount} 次，鼓励多走花园石桥串门交流！`;
     }
 
     if (q === 'ai_roles' || /工具|角色|省事|Builder|Architect|Driver|Pizza|复用|画廊|徽章|探索|巧匠|共创/i.test(q)) {
       const [rProd, rArch, rBiz] = roleStats.roles;
-      return `🍕【团队IM协同健康度 ${roleStats.infoflowHealth}% · 三角色（新芽/巧匠/宗师）& 🏛️知识画廊复用（共 ${roleStats.totalReuse} 次）】🚀 ${rProd.role} ${rProd.uses}次、🏗️ ${rArch.role} ${rArch.uses}次、🧭 ${rBiz.role} ${rBiz.uses}次 ｜ ${roleStats.growthBadgeStats.summaryBadge} ｜ ${roleStats.galleryStats.summaryBadge}！`;
+      return `🍕【如流协同健康度 ${roleStats.infoflowHealth}% · 三角色（新芽/巧匠/宗师）& 🏛️知识画廊复用（共 ${roleStats.totalReuse} 次）】🚀 ${rProd.role} ${rProd.uses}次、🏗️ ${rArch.role} ${rArch.uses}次、🧭 ${rBiz.role} ${rBiz.uses}次 ｜ ${roleStats.growthBadgeStats.summaryBadge} ｜ ${roleStats.galleryStats.summaryBadge}！`;
     }
 
     if (q === 'funnel_wall' || /寻因|漏斗|共鸣|卡在这|直通卡/i.test(q)) {
@@ -2305,7 +2305,7 @@
       return `🇸🇬【安心休息与驻外关怀】${shield.bannerZh}。工作签续办提前 90/60 天提醒，弹性办公申请 2 个月内书面回复，非紧急事项晚间改发三行拍板卡。`;
     }
 
-    return `💡【绿洲小助手】关于「${q}」：全员参与 235/235，团队IM协同健康度 ${roleStats.infoflowHealth}%，三角色好工具复用 ${roleStats.totalReuse} 次（<7人小团队已 100% 自动向上合并保护）。`;
+    return `💡【绿洲小助手】关于「${q}」：全员参与 235/235，如流协同健康度 ${roleStats.infoflowHealth}%，三角色好工具复用 ${roleStats.totalReuse} 次（<7人小团队已 100% 自动向上合并保护）。`;
   }
 
   // Smooth Curved Bezier Network Topology for Center Hub + All 6 ≥7-Person Parent Departments!
@@ -2429,7 +2429,7 @@
       `- **导出时间**：${nowSgt}（新加坡时间 UTC+8）`,
       `- **参与范围**：**${Q_SURVEY_BENCHMARK_235.badge}**（${Q_SURVEY_BENCHMARK_235.positioning}）`,
       `- **隐私与小团队合并保护**：${PRIVACY_REASSURANCE_PILL}（**${SMALL_TEAM_MERGE_BADGE}**：${mergeInfo.mergedSummary}）`,
-      `- **正向协同与好工具复用**：💬 团队IM在线协同健康度 **${roleStats.infoflowHealth}%** ｜ 🍕 三角色（${roleStats.growthBadgeStats.summaryBadge}）好工具复用 **${roleStats.totalReuse} 次** ｜ ${roleStats.galleryStats.summaryBadge}`,
+      `- **正向协同与好工具复用**：💬 如流在线协同健康度 **${roleStats.infoflowHealth}%** ｜ 🍕 三角色（${roleStats.growthBadgeStats.summaryBadge}）好工具复用 **${roleStats.totalReuse} 次** ｜ ${roleStats.galleryStats.summaryBadge}`,
       `- **安心休息保护**：${shield.bannerZh}`,
       ``,
       `## 一、团队三维晴雨与真实心声汇总（[示例基准数据] · 大树元气：${m.treeHealth} 分）`,
@@ -2440,7 +2440,7 @@
       `| **☀️ 方向信心** | **${m.confidence}%** | 盼多解读核心产品半年方向，打通跨组好工具复用 | ${qStats.dimensions[0].qualitativeWhy}（已收 ${qStats.dimensions[0].count} 条） |`,
       ``,
       `## 二、三角色（新芽/巧匠/宗师）& 🏛️知识画廊好工具复用`,
-      `- **💬 团队IM在线协同健康度**：**${roleStats.infoflowHealth}%**（15分钟短会三行纪要卡 + 跨时区免开会拍板卡普及）`,
+      `- **💬 如流在线协同健康度**：**${roleStats.infoflowHealth}%**（15分钟短会三行纪要卡 + 跨时区免开会拍板卡普及）`,
       `- **🏛️ 知识画廊与阶梯成长**：${roleStats.galleryStats.summaryBadge} ｜ 📐 ${roleStats.growthBadgeStats.summaryBadge}`,
       ...roleStats.roles.map(r => `- **${r.icon} ${r.title}**：累计复用 **${r.uses} 次**（占 ${r.sharePct}%）· 代表实践《${r.featuredAsset}》`),
       ``,
@@ -2461,7 +2461,7 @@
       ``,
       `## 五、海边灯塔温暖树洞与休息关怀`,
       `- **守塔老爷爷围炉陪伴 + 1对1匿名回音**：目前还有 **${m.unhandledInbox} 条**匿名心声待回信（公开树下零个人留痕）。`,
-      `- **异步高效协同**：${shield.bannerZh}，非紧急事项优先用团队IM三行异步拍板卡对齐。`,
+      `- **异步高效协同**：${shield.bannerZh}，非紧急事项优先用如流三行异步拍板卡对齐。`,
       ``,
     ].join('\n');
   }
@@ -2482,7 +2482,7 @@
       '团队风气分',
       '干活士气分',
       '方向信心认可度',
-      '团队IM协同与休息保障',
+      '如流协同与休息保障',
       '高频复用好工具(无工号)',
     ];
     const rows = [
@@ -2498,7 +2498,7 @@
         m.culture,
         m.morale,
         `${m.confidence}%`,
-        `团队IM在线协同健康度 ${roleStats.infoflowHealth}% · 三角色复用 ${roleStats.totalReuse}次`,
+        `如流在线协同健康度 ${roleStats.infoflowHealth}% · 三角色复用 ${roleStats.totalReuse}次`,
         st?.prompts?.[0]?.title || '需求漏边界自查提问词',
       ],
       ...depts.map((d) => [
@@ -2522,7 +2522,7 @@
       .join('\r\n');
   }
 
-  // 一页纸团队IM群纯享速览版（无表格乱码符号，一键复制可直接贴进团队IM群或工作群）
+  // 一页纸如流群纯享速览版（无表格乱码符号，一键复制可直接贴进如流群或工作群）
   function generateOnePageChatDigest() {
     const st = getState();
     const m = computeFourMetrics();
@@ -2565,8 +2565,8 @@
       `• 🔥 干活士气 ${m.morale}/100 ➔ 日常协同搭手暖心；期盼阶段小胜仗及时点名认可、打通测试号审批卡点`,
       `• ☀️ 方向信心 ${m.confidence}% ➔ 期盼多同步海外长线产品方向、打通跨组好工具复用减少重复造轮子`,
       ``,
-      `🍕 二、团队IM协同健康度 & 三角色（新芽/巧匠/宗师）/ 🏛️知识画廊好工具复用`,
-      `• 💬 团队IM在线协同健康度：${roleStats.infoflowHealth}%（15分钟短会纪要卡 + 免开会拍板卡）`,
+      `🍕 二、如流协同健康度 & 三角色（新芽/巧匠/宗师）/ 🏛️知识画廊好工具复用`,
+      `• 💬 如流在线协同健康度：${roleStats.infoflowHealth}%（15分钟短会纪要卡 + 免开会拍板卡）`,
       `• ⚡ 三角色好工具复用共 ${roleStats.totalReuse} 次：🚀 ${rProd.role} ${rProd.uses}次 (${rProd.sharePct}%) ｜ 🏗️ ${rArch.role} ${rArch.uses}次 (${rArch.sharePct}%) ｜ 🧭 ${rBiz.role} ${rBiz.uses}次 (${rBiz.sharePct}%)`,
       `• ${roleStats.galleryStats.summaryBadge} ｜ 📐 ${roleStats.growthBadgeStats.summaryBadge}`,
       ``,
@@ -2582,7 +2582,7 @@
     ].join('\n');
   }
 
-  // 三段式团队IM管理摘要
+  // 三段式如流管理摘要
   function generateThreePartManagementSummary() {
     const st = getState();
     const m = computeFourMetrics();
@@ -2604,11 +2604,11 @@
       : '本周持续收集中';
 
     return [
-      `【🌳 绿洲世界树｜部门晴雨三段式团队IM管理摘要】（${nowSgt} 新加坡时间 · ${Q_SURVEY_BENCHMARK_235.badge}）`,
+      `【🌳 绿洲世界树｜部门晴雨三段式如流管理摘要】（${nowSgt} 新加坡时间 · ${Q_SURVEY_BENCHMARK_235.badge}）`,
       ``,
       `①【📊 团队晴雨（[示例基准数据]）× 共鸣墙与灯塔树洞（共 ${qStats.totalVoices} 条匿名心声）】大树元气 ${m.treeHealth} 分 —— 🌱风气 ${m.culture}分（奖优罚劣获认可，盼多下场示范）；🔥士气 ${m.morale}分（日常协同给力，盼阶段认可激励）；☀️信心 ${m.confidence}%（盼长线方向解读与跨组复用）。`,
       ``,
-      `②【🍕 协同健康 · 新芽/巧匠/宗师 / 知识画廊复用 & 14天阳光回信】团队IM协同健康度 ${roleStats.infoflowHealth}%，三角色好工具复用 ${roleStats.totalReuse} 次（ProdBuilder ${rProd.uses} / Architect ${rArch.uses} / BizDriver ${rBiz.uses} · ${roleStats.galleryStats.summaryBadge}），🛂 六大部门串门集章 ${passportStats.stampedCount}/6、秘籍 ${pbStats.summaryTag}；14天回信临期：${pendingBrief}；已兑现：${answeredBrief}（下午茶进度 ${st?.seasonProgress ?? 84}%）。`,
+      `②【🍕 协同健康 · 新芽/巧匠/宗师 / 知识画廊复用 & 14天阳光回信】如流协同健康度 ${roleStats.infoflowHealth}%，三角色好工具复用 ${roleStats.totalReuse} 次（ProdBuilder ${rProd.uses} / Architect ${rArch.uses} / BizDriver ${rBiz.uses} · ${roleStats.galleryStats.summaryBadge}），🛂 六大部门串门集章 ${passportStats.stampedCount}/6、秘籍 ${pbStats.summaryTag}；14天回信临期：${pendingBrief}；已兑现：${answeredBrief}（下午茶进度 ${st?.seasonProgress ?? 84}%）。`,
       ``,
       `③【🛡️ <7人小团队强制向上合并 & 安心休息保护】严格执行「${SMALL_TEAM_MERGE_BADGE}」：C Club PCT · 4人、MeFree PCT · 5人、纯语音输入法 PCT · 4人已自动并入所属 ≥7人母部门聚合展示，绝不暴露个人；灯塔树洞待回音 ${m.unhandledInbox} 条；${shield.bannerZh}。`,
     ].join('\n');
@@ -2894,10 +2894,10 @@
 </head>
 <body>
   <main class="exec-page" data-report-kind="executive-onepage-html" data-report-version="21.0">
-    <nav class="exec-toolbar no-print" data-report-role="exec-toolbar" aria-label="高管简报打印与团队IM管理摘要操作栏">
+    <nav class="exec-toolbar no-print" data-report-role="exec-toolbar" aria-label="高管简报打印与如流管理摘要操作栏">
       <span id="exec-copy-toast" class="toolbar-toast">💡 单文件离线直开 · 零外部请求 · 灯塔三步寻因直通卡 × 世界树「+1 我也卡在这」共鸣墙</span>
       <div class="pills">
-        <button type="button" id="btn-copy-three-part" class="copy-summary-btn" data-exec-action="copy-three-part" onclick="copyExecThreePartSummary()">📋 复制三段式团队IM管理摘要</button>
+        <button type="button" id="btn-copy-three-part" class="copy-summary-btn" data-exec-action="copy-three-part" onclick="copyExecThreePartSummary()">📋 复制三段式如流管理摘要</button>
         <button type="button" id="btn-print-a4" class="print-btn" data-exec-action="print-a4" onclick="window.print()">🖨️ 打印 / 导出 A4 PDF</button>
       </div>
     </nav>
@@ -2947,15 +2947,15 @@
 
       <div class="exec-card">
         <div class="row-between" style="margin-bottom:6px">
-          <b style="font-size:13.5px;color:#3b2a1e">🍕 团队IM协同 · 阶梯成长（新芽/巧匠/宗师）&amp; 🏛️知识画廊复用</b>
-          <span class="pill-ok">💬 团队IM协同健康度 ${roleStats.infoflowHealth}%</span>
+          <b style="font-size:13.5px;color:#3b2a1e">🍕 如流协同 · 阶梯成长（新芽/巧匠/宗师）&amp; 🏛️知识画廊复用</b>
+          <span class="pill-ok">💬 如流协同健康度 ${roleStats.infoflowHealth}%</span>
         </div>
         ${renderExecCreamNetworkSvg(depts, Boolean(st?.siloBridged))}
         <div class="sg-note-box">
           <div class="pills">${rolePillsHtml}</div>
           <div>🏛️ <b>知识画廊与阶梯成长：</b>${esc(roleStats.galleryStats.summaryBadge)} ｜ 📐 ${esc(roleStats.growthBadgeStats.summaryBadge)}</div>
           <div>📬 <b>灯塔温暖树洞 × 世界树共鸣墙：</b>已聚合 <b>${qStats.totalVoices} 条</b>真实心声，待回音匿名心声 <b>${m.unhandledInbox} 条</b>（公开树下零个人留痕）。</div>
-          <div>🌤️ <b>异步协同与跨部互通：</b>${esc(shield.bannerZh)} ｜ 跨时区非紧急事项优先发团队IM免开会拍板卡</div>
+          <div>🌤️ <b>异步协同与跨部互通：</b>${esc(shield.bannerZh)} ｜ 跨时区非紧急事项优先发如流免开会拍板卡</div>
         </div>
       </div>
     </section>
@@ -3020,7 +3020,7 @@
         if (!text) return false;
         window.__LAST_EXEC_COPIED__ = text;
         window.__EXEC_COPY_FALLBACK_USED__ = false;
-        var doneMsg = '✅ 三段式团队IM管理摘要已复制！可直接 Ctrl+V / Cmd+V 贴进团队IM群';
+        var doneMsg = '✅ 三段式如流管理摘要已复制！可直接 Ctrl+V / Cmd+V 贴进如流群';
         try {
           if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             var p = navigator.clipboard.writeText(text);
@@ -3695,7 +3695,7 @@
         ownerRole: it.ownerRole || '相关团队主管',
         waitingTag: it.status || '等待主管回信中',
         suggestedPlan: it.suggestedPlan || (/文档|交接/.test(it.topic)
-          ? '整理一份统一的新人交接共享总表置顶在团队IM群公告，以后改动只更新同一份链接'
+          ? '整理一份统一的新人交接共享总表置顶在如流群公告，以后改动只更新同一份链接'
           : '这周先拉齐排期给大伙一个明确解决时间点'),
       }));
 
@@ -3741,7 +3741,7 @@
     markDailyTask('workshop_or_social');
     playSfx('coin');
     ds?.emit?.('sunlight:nudgeCopied', { id: item.id, daysLeft: item.daysLeft, topic: item.topic });
-    safeCopy(draft, `💬 已复制【⏳ 还剩 ${item.daysLeft} 天到期】温柔催办话术，发团队IM跟主管聊一点不尴尬${bonusMsg}！`);
+    safeCopy(draft, `💬 已复制【⏳ 还剩 ${item.daysLeft} 天到期】温柔催办话术，发如流跟主管聊一点不尴尬${bonusMsg}！`);
     refreshAllMounted(true);
     const nudgeOut = { ok: true, id: item.id, daysLeft: item.daysLeft, draft };
     Object.defineProperty(nudgeOut, 'toString', { value: () => draft, enumerable: false });
@@ -3832,7 +3832,7 @@
       .replace(/(?:(?:我的?|联系|个人|工作)?邮箱(?:号|地址)?(?:是|为)?[:：\s]*)?[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '')
       .replace(/(?:(?:我的?|新加坡|本地|国内|联系)?(?:手机|电话)号?码?(?:是|为)?[:：\s]*)?(?:(?:\+?86[-\s]?)?1[3-9]\d[-\s]?\d{4}[-\s]?\d{4}|(?:\+?65[-\s]?)?[689]\d{3}[-\s]?\d{4})\b/g, '')
       .replace(/(?:准证号?|证件号?)?[:：\s]*\b[STFGM]\d{7}[A-Z]\b/gi, '')
-      .replace(/(?:我的?)?(?:工号|员工号|团队IM号?|微信号?|账号|ID|uid|emp_?id)[:：\s#]*[A-Za-z0-9_-]{2,}/gi, '')
+      .replace(/(?:我的?)?(?:工号|员工号|如流号?|微信号?|账号|ID|uid|emp_?id)[:：\s#]*[A-Za-z0-9_-]{2,}/gi, '')
       .replace(/(?:在|坐|回)?\s*\b[A-Za-z]-\d{1,3}\b\s*(?:号?\s*(?:工位|座位|桌))?上?/g, '')
       .replace(/@[A-Za-z0-9_\u4e00-\u9fa5]{1,16}/g, '相关方');
     const surnameTitleRe = new RegExp(`(?:欧阳|司马|上官|诸葛|[${CN_SURNAME_CLASS}])(?:经理|主管|总监|总|老板|组长|队长|老师|工|哥|姐|同学)`, 'g');
@@ -4493,7 +4493,7 @@
     markDailyTask('workshop_or_social');
     playSfx('coin');
     emitBurst(0.45, 0.44, '📋 一页纸周报已复制!', '#34d399', 'hrbp_onepage');
-    safeCopy(digest, `✅ 已复制整篇一页纸周报全文，不用下载文件，直接贴进团队IM群就行啦${bonusMsg}！`);
+    safeCopy(digest, `✅ 已复制整篇一页纸周报全文，不用下载文件，直接贴进如流群就行啦${bonusMsg}！`);
     refreshAllMounted(true);
     return digest;
   }
@@ -5225,7 +5225,7 @@
 
           <div class="hrbp-clean-vitals" aria-label="世界树活力指数">
             <div class="hrbp-clean-vital-item">
-              <div class="hrbp-row-between"><span class="hrbp-clean-muted">💬 团队IM协同</span><b style="font-size:11.5px;color:#f1f5f9;font-variant-numeric:tabular-nums">${f.restHealth}分</b></div>
+              <div class="hrbp-row-between"><span class="hrbp-clean-muted">💬 如流协同</span><b style="font-size:11.5px;color:#f1f5f9;font-variant-numeric:tabular-nums">${f.restHealth}分</b></div>
               <div class="hrbp-slim-track"><div class="hrbp-slim-fill" style="width:${f.restHealth}%;background:#10b981"></div></div>
             </div>
             <div class="hrbp-clean-vital-item">
@@ -5802,7 +5802,7 @@
                 🖼️ 一键下载高管一页纸 HTML
               </button>
               <button type="button" class="btn xs emerald" style="border-radius:999px;font-weight:700" data-hrbp-action="copy-onepage-report">
-                📋 复制团队IM简报
+                📋 复制如流简报
               </button>
               <button type="button" class="btn xs blue" style="border-radius:999px" data-hrbp-action="export-csv">
                 📊 6母部门表(.csv)
@@ -6494,7 +6494,7 @@
     const summary = generateThreePartManagementSummary();
     markDailyTask('workshop_or_social');
     playSfx('coin');
-    safeCopy(summary, '📋 已复制《三段式团队IM管理摘要》，可直接贴进工作群！');
+    safeCopy(summary, '📋 已复制《三段式如流管理摘要》，可直接贴进工作群！');
     refreshAllMounted(true);
     return summary;
   }

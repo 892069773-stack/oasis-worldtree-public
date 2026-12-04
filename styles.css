@@ -782,7 +782,7 @@ body.dialogue-open .hall-anon-squad-pill {
   transform: translateY(-0.5px);
 }
 
-/* Top-Right Genshin Xiaodu Handbook (`📖 小绿指引`) & 11-Dept Map (`🗺️ 11部门导览 [M]`) */
+/* Top-Right Genshin Xiaodu Handbook (`📖 小度指引`) & 11-Dept Map (`🗺️ 11部门导览 [M]`) */
 .hud-xiaodu-btn,
 .hud-worldmap-btn {
   display: inline-flex;
@@ -3496,10 +3496,11 @@ body:has(.diorama-stage[data-scene]) .hud-capsule {
   border-color: #B45309 !important;
   color: #78350F !important;
 }
-.tag.blue {
-  background: #E0F2FE !important;
-  border-color: #0369A1 !important;
-  color: #0C4A6E !important;
+.tag.blue,
+.tag.cyan {
+  background: #DBEAFE !important;
+  border-color: #3B82F6 !important;
+  color: #1E3A8A !important;
 }
 .tag.violet {
   background: #EDE9FE !important;
@@ -3728,6 +3729,14 @@ body[data-scene] .keyhint-micro {
   color: #1E1B18 !important;
   text-shadow: none !important;
   pointer-events: auto !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
+.keyhint-micro.expanded,
+.diorama-stage[data-scene] ~ .keyhint-micro.expanded,
+body[data-scene] .keyhint-micro.expanded {
+  z-index: 48 !important;
+  overflow: visible !important;
 }
 .keyhint-toggle-btn {
   display: inline-flex;
@@ -3761,7 +3770,23 @@ body[data-scene] .keyhint-micro {
   color: #1E1B18;
 }
 .keyhint-micro.expanded .keyhint-body {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: min(76vw, 680px);
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: #FFF8EA;
+  border: 2.5px solid #1E1B18;
+  box-shadow: 0 4px 0 #1E1B18, 0 10px 24px rgba(30, 27, 24, 0.24);
+  color: #1E1B18;
+  line-height: 1.45;
+  white-space: normal;
 }
 .keyhint-micro kbd {
   background-color: #1E1B18 !important;
@@ -3776,6 +3801,9 @@ body[data-scene] .keyhint-micro {
   .keyhint-micro {
     left: 10px !important;
     bottom: 12px !important;
+  }
+  .keyhint-micro.expanded .keyhint-body {
+    max-width: calc(100vw - 24px);
   }
   .hud-quick-teleport {
     bottom: 12px !important;
@@ -4173,7 +4201,7 @@ body.oasis-mvp-mode [data-quick-map="lighthouse"] {
  *    keeps `#hud-lang-switcher` `flex-shrink: 0` and truncates flexible labels cleanly
  *    so right edge (`📊 管理后台` & `🌐 中 | EN | 日`) is NEVER clipped at `1180px–1440px`!
  * 2. Sanctuary & Gallery Whisper Offset — keeps `#live-whisper` clear of top-right
- *    floating switcher pills in World Tree & GPD Top Skill Hall.
+ *    floating switcher pills in World Tree & GBU Top Skill Hall.
  * ============================================================================ */
 .hud-capsule {
   gap: 4px !important;
@@ -4466,6 +4494,35 @@ button.hud-bag-btn {
 
 #oasis-palace-store-modal {
   z-index: 10700;
+}
+#oasis-palace-store-modal .royal-good-pill,
+.royal-good-card .royal-good-pill {
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+#oasis-palace-store-modal .royal-good-pill.pill-gold,
+.royal-good-card .royal-good-pill.pill-gold {
+  background: #FEF3C7 !important;
+  color: #78350F !important;
+  border: 1.5px solid #D97706 !important;
+}
+#oasis-palace-store-modal .royal-good-pill.pill-blue,
+.royal-good-card .royal-good-pill.pill-blue {
+  background: #DBEAFE !important;
+  color: #1E3A8A !important;
+  border: 1.5px solid #3B82F6 !important;
+}
+#oasis-palace-store-modal .royal-good-pill.pill-purple,
+.royal-good-card .royal-good-pill.pill-purple {
+  background: #F3E8FF !important;
+  color: #581C87 !important;
+  border: 1.5px solid #9333EA !important;
+}
+#oasis-palace-store-modal .royal-good-pill.pill-emerald,
+.royal-good-card .royal-good-pill.pill-emerald {
+  background: #DCFCE7 !important;
+  color: #14532D !important;
+  border: 1.5px solid #16A34A !important;
 }
 
 /* ============================================================================

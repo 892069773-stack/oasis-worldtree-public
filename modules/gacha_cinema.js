@@ -7,7 +7,7 @@
  * - Phase B: Pure CSS/Canvas Shooting-Star & Golden-Card Reveal Animations (ZERO external media files, 0 HTTP 404s!)
  * - 3 Original 5★ Signature Celebrations (Pure 2D Storybook Canvas + Procedural Web Audio):
  *     1. `capybara`   — 🍊 水豚大仙·金果天降 (Zen Fortune: sunglasses capybara on pastel rainbow cloud nods calmly -> giant golden yuzu splits!)
- *     2. `corgi_crit` — 🐶 小绿暴击·紫变金逆转！(Hilarious Fake-Out: calm 4★ purple fruit -> record scratch -> lobby Corgi 小绿 headbutts it to gold!)
+ *     2. `corgi_crit` — 🐶 小度暴击·紫变金逆转！(Hilarious Fake-Out: calm 4★ purple fruit -> record scratch -> lobby Corgi 小度 headbutts it to gold!)
  *     3. `tehtaric`   — ☕ 南洋拉茶·金杯倾泻 (Workplace Chill Epic: golden kopitiam teapot slow-mo pours liquid-gold starlight teh tarik -> golden fireworks!)
  * - Tactile 3D Flipping Blind-Box Fruit Card Reveal Stage (`世界树盲盒果实卡`) with staggered wave flip & Volcengine Ark 5★ blessing banner
  * - Zero CSS blur overlay filters, strict `esc()` XSS escaping, honors `DioramaState.isAudioMuted()`, clean legacy alias mapping
@@ -79,16 +79,16 @@
     corgi_crit: {
       id: 'corgi_crit',
       emoji: '🐶',
-      shortLabel: '🐶 小绿暴击·紫变金逆转',
+      shortLabel: '🐶 小度暴击·紫变金逆转',
       shortLabelEn: '🐶 Corgi Crit · Purple-to-Gold Flip',
       shortLabelJa: '🐶 コーギー会心・紫から金へ大逆転',
-      fullTitle: '小绿暴击 · 紫变金逆转！',
+      fullTitle: '小度暴击 · 紫变金逆转！',
       fullTitleEn: 'Xiaodu Corgi Crit · Golden Reversal!',
       fullTitleJa: 'シャオドゥ会心・黄金大逆転！',
-      subtitle: '本来只是紫果…小绿闪电头槌护主改命成金卡！',
+      subtitle: '本来只是紫果…小度闪电头槌护主改命成金卡！',
       subtitleEn: 'Looks like 4★ purple... until Corgi Xiaodu headbutts it into 5★ Gold!',
       subtitleJa: '4★紫かと思いきや…コーギーの頭突きで5★黄金カードへ大逆転！',
-      calloutSub: '小绿护主 · 紫变金暴击！',
+      calloutSub: '小度护主 · 紫变金暴击！',
       calloutSubEn: 'Corgi Crit · Purple to 5★ Gold!',
       calloutSubJa: 'シャオドゥ会心の一撃・5★黄金確定！',
       badge: '5★ 绿洲彩蛋 · 紫变金暴击',
@@ -896,9 +896,9 @@
       '心静自然出金！踩着彩云路过的水豚大仙把今日份头等奖轻轻放在你工位上啦！',
     ],
     corgi_crit: [
-      '本来以为只是紫果，大厅小绿一个闪电头槌直接帮你撞出 5★ 金光！护主改命太顶了！',
-      '紫变金暴击触发！小绿绝不允许自家同事当非酋，今天必须给小绿加双份鸡腿！',
-      '刚准备叹气就被小绿闪电截胡——一记快乐头槌劈开漫天金烟花，工区欧皇就是你！',
+      '本来以为只是紫果，大厅小度一个闪电头槌直接帮你撞出 5★ 金光！护主改命太顶了！',
+      '紫变金暴击触发！小度绝不允许自家同事当非酋，今天必须给小度加双份鸡腿！',
+      '刚准备叹气就被小度闪电截胡——一记快乐头槌劈开漫天金烟花，工区欧皇就是你！',
     ],
     tehtaric: [
       '南洋金壶高空慢拉星光茶瀑，绵密金泡炸开满屏好运——这波出金像头道拉茶一样丝滑！',
@@ -1094,32 +1094,36 @@
   function broadcastGachaRewardsClaimed(resultsList) {
     if (!Array.isArray(resultsList) || resultsList.length === 0) return;
     try {
+      const evDetail = { items: resultsList, ts: Date.now(), handled: false };
       if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
         global.dispatchEvent(new global.CustomEvent('oasis:gacha-rewards-claimed', {
-          detail: { items: resultsList, ts: Date.now() },
+          detail: evDetail,
         }));
       }
-      if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordGachaBatch === 'function') {
-        global.OasisBackpackUI.recordGachaBatch(resultsList);
-      } else if (global.OasisModules?.BackpackUI?.recordGachaBatch) {
-        global.OasisModules.BackpackUI.recordGachaBatch(resultsList);
+      // Fallback to direct Backpack recording ONLY when no event listener handled the dispatch
+      if (!evDetail.handled) {
+        if (global.OasisBackpackUI && typeof global.OasisBackpackUI.recordGachaBatch === 'function') {
+          global.OasisBackpackUI.recordGachaBatch(resultsList);
+        } else if (global.OasisModules?.BackpackUI?.recordGachaBatch) {
+          global.OasisModules.BackpackUI.recordGachaBatch(resultsList);
+        }
       }
     } catch (_) {}
   }
 
-  function openBackpackFromGacha() {
+  function openBackpackFromGacha(preferredTab) {
     stopGachaPriorityRevealSfxIfActive();
     closeCinema(true);
     closeLegendaryPetForgeModal();
     closeHallModal();
     try {
       if (global.OasisBackpackUI && typeof global.OasisBackpackUI.openBackpack === 'function') {
-        global.OasisBackpackUI.openBackpack();
+        global.OasisBackpackUI.openBackpack(preferredTab || 'outfits');
         return true;
       }
       const bpMod = global.OasisModules && (global.OasisModules.BackpackUI || global.OasisModules.OasisBackpackUI);
       if (bpMod && typeof bpMod.openBackpack === 'function') {
-        bpMod.openBackpack();
+        bpMod.openBackpack(preferredTab || 'outfits');
         return true;
       }
       const hudBtn = typeof document !== 'undefined'
@@ -1133,54 +1137,109 @@
     return false;
   }
 
+  function resolvePreferredBackpackTabForItem(item) {
+    const it = item || {};
+    if (it.isPhysicalTicket || it.kind === 'lucky_ticket' || it.kind === 'legendary_pet_ticket') return 'vouchers';
+    if (it.kind === 'pet') return 'pets';
+    if (it.outfitId || it.kind === 'outfit' || it.kind === 'accessory') return 'outfits';
+    return 'materials';
+  }
+
+  function equipGachaOutfitNow(item) {
+    if (!item || !item.outfitId) return false;
+    const oid = String(item.outfitId).trim();
+    if (!oid) return false;
+    try {
+      if (global.OasisAiCharStudio && typeof global.OasisAiCharStudio.clearEquippedPlayerAvatar === 'function') {
+        if (global.OasisAiCharStudio.getEquippedPlayerAvatar && global.OasisAiCharStudio.getEquippedPlayerAvatar()) {
+          global.OasisAiCharStudio.clearEquippedPlayerAvatar();
+        }
+      }
+    } catch (_) {}
+    try {
+      if (global.DioramaWardrobe && typeof global.DioramaWardrobe.unlockOutfit === 'function') {
+        global.DioramaWardrobe.unlockOutfit(oid, { source: 'starlight_gacha' });
+      }
+      if (global.DioramaState && typeof global.DioramaState.unlockOutfit === 'function') {
+        global.DioramaState.unlockOutfit(oid, { free: true, source: 'starlight_gacha' });
+      }
+      if (global.DioramaWardrobe && typeof global.DioramaWardrobe.equipOutfit === 'function') {
+        global.DioramaWardrobe.equipOutfit(oid);
+      } else if (global.DioramaState && typeof global.DioramaState.equipOutfit === 'function') {
+        global.DioramaState.equipOutfit(oid);
+      }
+    } catch (_) {}
+    try {
+      const aliasRaw = global.localStorage && global.localStorage.getItem('oasis_gacha_outfit_aliases_v1');
+      const aliasMap = aliasRaw ? JSON.parse(aliasRaw) : {};
+      aliasMap[oid] = {
+        gachaName: String(item.dispName || item.name || oid).slice(0, 48),
+        artSrc: String(item.artSrc || ''),
+        rarity: String(item.rarity || 'R'),
+        tsMs: Date.now(),
+      };
+      if (global.localStorage) {
+        global.localStorage.setItem('oasis_gacha_outfit_aliases_v1', JSON.stringify(aliasMap));
+      }
+    } catch (_) {}
+    try { global.DioramaUI?.syncHud?.(); } catch (_) {}
+    try {
+      const disp = String(item.dispName || item.name || oid);
+      if (global.DioramaUI && typeof global.DioramaUI.showWhisper === 'function') {
+        global.DioramaUI.showWhisper(`👕 已立即穿上【${disp}】！以后随时可在右下角【🎒 背包 → 👑 时装与角色外观】或顶栏【👗 随身换装】切换～`);
+      }
+    } catch (_) {}
+    return true;
+  }
+
   function getRewardDestinationLabel(item, langOpt) {
     const l = langOpt || getLang();
     const it = item || {};
     const idStr = String(it.baseId || it.id || '');
     if (it.kind === 'legendary_pet_ticket' || idStr.includes('legendary_pet_diy_ticket')) {
       return pickTrilingual(
-        '🎒 已存入右下角【背包 → 🎟️ 传说自制券】（可源码召唤 SR/SSR 神宠）',
-        '🎒 Stored in [Backpack → 🎟️ Legendary DIY Ticket] (Forge SR/SSR Code Pet)',
-        '🎒 右下【バッグ → 🎟️ 伝説自作券】に収納（SR/SSR神獣をコード召喚可能）',
+        '📍 去哪里用：右下角【🎒 背包 → 🎟️ 传说券】或右上角【🦊 宠物 → 造宠】',
+        '📍 Where to use: Bottom-right [🎒 Bag → 🎟️ Tickets] or Top-right [🦊 Pets]',
+        '📍 使い場所：右下【🎒 バッグ → 🎟️ 伝説券】または右上【🦊 ペット】',
         l
       );
     }
     if (it.isPhysicalTicket || it.kind === 'lucky_ticket' || idStr.includes('lucky_swag_ticket')) {
       return pickTrilingual(
-        '🎒 已存入右下角【背包 → 🎟️ 实物兑换码】（唯一匿名码线下领奖）',
-        '🎒 Stored in [Backpack → 🎟️ Merch Voucher] (Redeem offline anonymously)',
-        '🎒 右下【バッグ → 🎟️ 実物引換コード】に収納（匿名コードで景品交換）',
+        '📍 去哪里领：右下角【🎒 背包 → 🎟️ 实物兑换码】（凭唯一码线下兑奖）',
+        '📍 Where to claim: Bottom-right [🎒 Bag → 🎟️ Vouchers]',
+        '📍 受取場所：右下【🎒 バッグ → 🎟️ 引換コード】',
         l
       );
     }
     if (it.kind === 'pet') {
       return pickTrilingual(
-        '🎒 已存入右下角【背包 → 🦊 灵宠伙伴】及右上角【🦊 灵宠】',
-        '🎒 Stored in [Backpack → 🦊 Companions] & Top-Right [🦊 Pets]',
-        '🎒 右下【バッグ → 🦊 霊獣パートナー】および右上【🦊 霊獣】に収納',
+        '📍 去哪里看：右上角【🦊 宠物】与右下角【🎒 背包 → 🦊 灵宠伙伴】（可一键切出战）',
+        '📍 Where to equip: Top-right [🦊 Pets] & Bottom-right [🎒 Bag → 🦊 Pets]',
+        '📍 編成場所：右上【🦊 ペット】＆右下【🎒 バッグ → 🦊 霊獣】',
         l
       );
     }
     if (it.kind === 'outfit' || (it.kind === 'accessory' && it.outfitId && !it.mats)) {
       return pickTrilingual(
-        '🎒 已存入右下角【背包 → 👑 时装外观】（可一键穿戴）',
-        '🎒 Stored in [Backpack → 👑 Wardrobe Outfits] (1-click equip)',
-        '🎒 右下【バッグ → 👑 衣装外観】に収納（ワンタップで着替え可能）',
+        '📍 去哪里穿：可点下方【👕 立即穿上】，或随时在右下角【🎒 背包 → 👑 时装与角色外观】/ 顶栏【👗 随身换装】穿戴！',
+        '📍 Where to wear: Click [👕 Equip Now] below, or open [🎒 Bag → 👑 Outfits] / top bar [👗 Wardrobe]!',
+        '📍 着替え場所：下の【👕 今すぐ着る】または右下【🎒 バッグ → 👑 衣装】で着替え可能！',
         l
       );
     }
     if (it.kind === 'accessory' && it.outfitId && it.mats) {
       return pickTrilingual(
-        '🎒 已存入右下角【背包 → 👑 时装外观】（可一键穿戴）及【💎 星光建材】',
-        '🎒 Stored in [Backpack → 👑 Outfits] & [💎 Starlight Materials]',
-        '🎒 右下【バッグ → 👑 衣装外観】および【💎 星光素材】に収納',
+        '📍 去哪里穿：穿搭已入【🎒 背包 → 👑 时装外观】（点下方【👕 立即穿上】），附赠紫水晶等建材已入【💎 建材】！',
+        '📍 Where to wear: Outfit saved to [🎒 Bag → 👑 Outfits] (click [👕 Equip Now]); bonus gems in [💎 Materials]!',
+        '📍 着替え場所：衣装は【🎒 バッグ → 👑 衣装】（下の【👕 今すぐ着る】）、宝石素材は【💎 素材】に収納！',
         l
       );
     }
     return pickTrilingual(
-      '🎒 已存入右下角【背包 → 💎 星光建材】',
-      '🎒 Stored in [Backpack → 💎 Starlight Materials]',
-      '🎒 右下【バッグ → 💎 星光素材】に収納',
+      '📍 去哪里看：右下角【🎒 背包 → 💎 建材与最近战利品】',
+      '📍 Where to view: Bottom-right [🎒 Bag → 💎 Materials]',
+      '📍 確認場所：右下【🎒 バッグ → 💎 素材】',
       l
     );
   }
@@ -1366,7 +1425,7 @@
 
   function getPlayerContext() {
     let playerName = '绿洲探索者';
-    let deptName = '全球产品事业群工区';
+    let deptName = '国际化事业部工区';
     let points = 0;
     let pityCount = 0;
     let pityMax = MVP_PITY_MAX;
@@ -2415,7 +2474,7 @@
     ctx.restore();
   }
 
-  // Illustrated Lobby Corgi 小绿 (`🐶`) — Flying Hero Dive & Triumphant Wag Pose!
+  // Illustrated Lobby Corgi 小度 (`🐶`) — Flying Hero Dive & Triumphant Wag Pose!
   function drawLobbyCorgiHero(ctx, x, y, scale, mode, tSec) {
     ctx.save();
     ctx.translate(x, y);
@@ -3761,7 +3820,7 @@
           ctx.restore();
         }
       } else if (variant === 'corgi_crit') {
-        // 🐶 小绿暴击·紫变金逆转！(Hilarious Fake-Out Twist!)
+        // 🐶 小度暴击·紫变金逆转！(Hilarious Fake-Out Twist!)
         const isFreeze = tStory >= 0.80 && tStory < 1.10;
         const isCharge = tStory >= 1.10 && tStory < 1.62;
         const isImpact = tStory >= 1.62;
@@ -3858,7 +3917,7 @@
           }
         }
 
-        // ACT III: Corgi 小绿 streaks in from the left and HEADBUTTS the purple fruit!
+        // ACT III: Corgi 小度 streaks in from the left and HEADBUTTS the purple fruit!
         if (isCharge) {
           const ct = easeInOutCubic((tStory - 1.10) / 0.52);
           const corgiX = lerp(-w * 0.14, cushionX - 58 * scale, ct);
@@ -3866,12 +3925,12 @@
           drawLobbyCorgiHero(ctx, corgiX, corgiY, scale * 1.12, 'dive', tSec);
         }
 
-        // ACT IV: IMPACT! Purple shell shatters into BLINDING GOLDEN FIREWORKS & 小绿 celebrates!
+        // ACT IV: IMPACT! Purple shell shatters into BLINDING GOLDEN FIREWORKS & 小度 celebrates!
         if (isImpact) {
           const ti = tStory - 1.62;
           if (!calledComicBanner && typeof opts.onShowComicBanner === 'function') {
             calledComicBanner = true;
-            opts.onShowComicBanner('🐶 小绿护主暴击 · 紫变金！！');
+            opts.onShowComicBanner('🐶 小度护主暴击 · 紫变金！！');
           }
           if (ti >= 0.45 && !calledCallout && typeof opts.onShowCallout === 'function') {
             calledCallout = true;
@@ -3937,7 +3996,7 @@
             }
           });
 
-          // Triumphant Corgi 小绿 lands proudly beside the golden core wagging its tail!
+          // Triumphant Corgi 小度 lands proudly beside the golden core wagging its tail!
           const landX = lerp(cushionX - 64 * scale, cushionX - 96 * scale, easeOutCubic(clamp(ti / 0.45, 0, 1)));
           drawLobbyCorgiHero(ctx, landX, cushionY - 10 * scale, scale * 1.08, 'happy', tSec);
         }
@@ -5876,10 +5935,11 @@
       let pick = null;
 
       const isMerchBanner = poolKey === 'merch_voucher';
+      // Calibrated 5★ physical prize rate (0.5% base on Merch Banner, 0.15% on other banners; hard pity stays at 70 pulls)
       const ticketRatePct = pity >= pityMax
         ? 100
-        : (isMerchBanner ? (pity > 55 ? Math.min(50, 2.0 + (pity - 55) * 3.0) : 2.0) : (pity > 58 ? Math.min(45, 0.4 + (pity - 58) * 2.5) : 0.4));
-      const virtualSsrRatePct = isMerchBanner ? 0.0 : 1.8;
+        : (isMerchBanner ? (pity > 58 ? Math.min(48, 0.5 + (pity - 58) * 3.2) : 0.5) : (pity > 58 ? Math.min(40, 0.15 + (pity - 58) * 2.5) : 0.15));
+      const virtualSsrRatePct = isMerchBanner ? 0.0 : 1.4;
       const srRatePct = 18.0;
       const roll = Math.random() * 100;
 
@@ -6924,12 +6984,25 @@
             : pickTrilingual(`下一张 (${spotlightIdx + 2}/${items.length}) ▸`, `Next Card (${spotlightIdx + 2}/${items.length}) ▸`, `次のカード (${spotlightIdx + 2}/${items.length}) ▸`, lang);
           const unlimitedPts = isUnlimitedStarlight();
           const canAgainSingle = (typeof opts.onPullAgainSingle === 'function' || opts.isDemo) && (opts.isDemo || unlimitedPts || points >= singleCost);
+          const canEquipNow = Boolean(cur && cur.outfitId && !opts.isDemo);
+          const prefTab = resolvePreferredBackpackTabForItem(cur);
           btnRowEl.innerHTML = `
+            ${canEquipNow ? `<button type="button" class="ogc-act-btn primary" id="ogc-spot-equip-now" style="background:linear-gradient(135deg,#10B981,#059669);border-color:#6EE7B7;color:#FFFFFF">👕 ${esc(pickTrilingual('立即穿上这件穿搭', 'Equip Outfit Now', '今すぐ着る', lang))}</button>` : ''}
             <button type="button" class="ogc-spot-next-btn" id="ogc-spot-next-btn">${esc(nextLabel)}</button>
             ${isLast && canAgainSingle ? `<button type="button" class="ogc-act-btn secondary" id="ogc-spot-again-btn">${esc(opts.isDemo ? pickTrilingual('🎬 再看一遍', '🎬 Replay', '🎬 もう一度', lang) : pickTrilingual('🔁 再抽一次', '🔁 Pull Again', '🔁 もう一度引く', lang))}</button>` : ''}
-            ${isLast ? `<button type="button" class="ogc-open-backpack-btn" id="ogc-open-backpack-btn" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看已获奖励', '🎒 Open Backpack', '🎒 バッグで報酬を確認', lang))}</button>` : ''}
+            ${isLast ? `<button type="button" class="ogc-open-backpack-btn" id="ogc-open-backpack-btn" data-gacha-close="1">${esc(pickTrilingual('🎒 打开背包查看/穿戴', '🎒 Open Backpack', '🎒 バッグで確認', lang))}</button>` : ''}
           `;
 
+          const eqSpotBtn = btnRowEl.querySelector('#ogc-spot-equip-now');
+          if (eqSpotBtn) {
+            eqSpotBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (equipGachaOutfitNow(cur)) {
+                eqSpotBtn.textContent = pickTrilingual('✅ 已立即穿上！', '✅ Equipped!', '✅ 着用完了！', lang);
+                eqSpotBtn.disabled = true;
+              }
+            });
+          }
           const nextBtn = btnRowEl.querySelector('#ogc-spot-next-btn');
           if (nextBtn) {
             nextBtn.addEventListener('click', (ev) => {
@@ -6953,7 +7026,7 @@
           if (bpBtn) {
             bpBtn.addEventListener('click', (ev) => {
               ev.stopPropagation();
-              openBackpackFromGacha();
+              openBackpackFromGacha(prefTab);
             });
           }
         }
@@ -7154,7 +7227,7 @@
       const blessingTagLabel = variant === 'capybara'
         ? pickTrilingual('🍊 水豚大仙祝词', '🍊 Capybara Blessing', '🍊 カピバラ仙人の祝福', lang)
         : (variant === 'corgi_crit'
-          ? pickTrilingual('🐶 小绿暴击祝词', '🐶 Corgi Crit Blessing', '🐶 シャオドゥの祝福', lang)
+          ? pickTrilingual('🐶 小度暴击祝词', '🐶 Corgi Crit Blessing', '🐶 シャオドゥの祝福', lang)
           : pickTrilingual('☕ 流星金杯祝词', '☕ Starlight Blessing', '☕ スターライト祝福', lang));
 
       const blessingHtml = firstSsr
@@ -7273,21 +7346,46 @@
       }
 
       const detailBox = revealEl.querySelector('#ogc-detail-box');
+      let currentSelectedItem = items[selectedIdx] || items[0];
       function renderDetail(idx) {
         const it = items[idx] || items[0];
         if (!it || !detailBox) return;
+        currentSelectedItem = it;
         const destStr = getRewardDestinationLabel(it, lang);
         const catPill = it.petCategory ? ` ${renderPetCategoryPillHtml(it.petCategory, false)}` : '';
         const thumbHtml = it.artSrc
           ? `<div style="width:52px;height:52px;border-radius:10px;overflow:hidden;border:2px solid #FACC15;flex-shrink:0;"><img src="${esc(it.artSrc)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>`
           : `<div class="ogc-detail-ico">${esc(it.icon)}</div>`;
+        const canEquipOutfit = Boolean(it.outfitId && !opts.isDemo);
+        const equipBtnHtml = canEquipOutfit
+          ? `<div style="margin-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+               <button type="button" class="ogc-act-btn primary" id="ogc-detail-equip-now" style="padding:5px 14px;font-size:12.5px;background:linear-gradient(135deg,#10B981,#059669);border-color:#6EE7B7;color:#FFFFFF;">👕 ${esc(pickTrilingual('立即穿上这件穿搭', 'Equip Outfit Now', '今すぐ着る', lang))}</button>
+               <button type="button" class="ogc-act-btn secondary" id="ogc-detail-goto-wardrobe" style="padding:5px 12px;font-size:12px;">🎒 ${esc(pickTrilingual('去背包时装页查看', 'Open Bag Outfits', 'バッグ衣装へ', lang))}</button>
+             </div>`
+          : '';
         detailBox.innerHTML = `
           ${thumbHtml}
           <div class="ogc-detail-body">
             <div class="ogc-detail-name">${esc(it.dispName || it.name)}${catPill} <span style="font-size:12px;color:#38BDF8;font-weight:800">[${esc(it.rarity)} · ${'★'.repeat(it.stars)} · ${esc(it.dispReward || it.rewardText)}]</span></div>
             <div style="margin-top:3px;font-size:12px;font-weight:900;color:#67E8F9;">${esc(destStr)}</div>
             <div class="ogc-detail-desc">${esc(it.dispDesc || it.desc)}</div>
+            ${equipBtnHtml}
           </div>`;
+        const eqBtn = detailBox.querySelector('#ogc-detail-equip-now');
+        if (eqBtn) {
+          eqBtn.addEventListener('click', () => {
+            if (equipGachaOutfitNow(it)) {
+              eqBtn.textContent = pickTrilingual('✅ 已立即穿在身上！', '✅ Equipped Now!', '✅ 着用中！', lang);
+              eqBtn.disabled = true;
+            }
+          });
+        }
+        const gotoBtn = detailBox.querySelector('#ogc-detail-goto-wardrobe');
+        if (gotoBtn) {
+          gotoBtn.addEventListener('click', () => {
+            openBackpackFromGacha('outfits');
+          });
+        }
       }
       renderDetail(selectedIdx);
 
@@ -7310,7 +7408,7 @@
       const btnBackpack = revealEl.querySelector('#ogc-open-backpack-btn');
       if (btnBackpack) {
         btnBackpack.addEventListener('click', () => {
-          openBackpackFromGacha();
+          openBackpackFromGacha(resolvePreferredBackpackTabForItem(currentSelectedItem));
         });
       }
 

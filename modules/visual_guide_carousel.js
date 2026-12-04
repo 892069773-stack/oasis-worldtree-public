@@ -1,6 +1,6 @@
 /**
  * modules/visual_guide_carousel.js — 绿洲工区 5 步自然语言带图导览卡 + v33.0 实机金光强引导 (`OasisGoldenGuide`)
- * Route: 我的工区 -> 世界树 -> 本部门 Skill 基地 -> GPD Top Skill -> 后花园 & 星光抽卡大厅/兑换
+ * Route: 我的工区 -> 世界树 -> 本部门 Skill 基地 -> GBU Top Skill -> 后花园 & 星光抽卡大厅/兑换
  * Post-Intro Golden-Light Strict Guided Mode (`window.OasisGoldenGuide`):
  *   1. `step_mood`: Click `[今日心情]` or your glowing desk in `studio` to set overhead status;
  *   2. `step_gacha_portal`: Follow golden floor beam to Right-Side Gacha Hall Portal (`x: 0.935, y: 0.500`) -> `gacha_hall`;
@@ -45,7 +45,7 @@
 
   const UI_I18N = {
     zh: {
-      dialogLabel: '全球产品事业群工区导览',
+      dialogLabel: '国际化事业部工区导览',
       skipAll: '跳过 ×',
       skipStep: '跳过本步',
       prev: '← 上一步',
@@ -58,7 +58,7 @@
       stepAriaSuffix: ' 步',
     },
     en: {
-      dialogLabel: 'GPD Workspace Tour',
+      dialogLabel: 'GBU Workspace Tour',
       skipAll: 'Skip All ×',
       skipStep: 'Skip Step',
       prev: '← Back',
@@ -93,14 +93,14 @@
       targetMap: 'studio',
       spawnPos: { x: 0.500, y: 0.620 },
       image: 'maps/map_studio.webp?v=33.0',
-      tag: '① 全球产品事业群工区 / 我的工区 · 挂状态 +10✨',
+      tag: '① 国际化事业部工区 / 我的工区 · 挂状态 +10✨',
       title: '先在「我的工区」坐下，挂个今日头顶状态',
-      desc: '这里全程匿名，不用填姓名和工号。进门就是全球产品事业群工区（可自由切换中 / 美 / 新 / 日四大主题工区）。每天上线先选一个像微信一样的头顶状态（比如「☕ 咖啡续命中」或「🎧 沉浸攻坚中」），立领 +10✨ 星光；平时挂机每小时还会安静攒 +4✨（未领上限 24✨）。',
+      desc: '这里全程匿名，不用填姓名和工号。进门就是国际化事业部工区（可自由切换中 / 美 / 新 / 日四大主题工区）。每天上线先选一个像微信一样的头顶状态（比如「☕ 咖啡续命中」或「🎧 沉浸攻坚中」），立领 +10✨ 星光；平时挂机每小时还会安静攒 +4✨（未领上限 24✨）。',
       tip: '💡 点击地面就能走过去，靠近工位、大门或同事按 [E] 或直接鼠标点击即可互动。',
       en: {
-        tag: '① GPD Workspace / My Workspace · Overhead Status +10✨',
+        tag: '① GBU Workspace / My Workspace · Overhead Status +10✨',
         title: 'Take a Seat in My Workspace & Set Today’s Status',
-        desc: '100% anonymous—no real name or employee ID needed. Switch freely among CN / US / SG / JP themed GPD workspaces. Pick a WeChat-style overhead status each day (like "☕ Fueled by Coffee" or "🎧 Deep Focus") for +10✨ Starlight, plus +4✨/h passive yield (capped at 24✨ uncollected).',
+        desc: '100% anonymous—no real name or employee ID needed. Switch freely among CN / US / SG / JP themed GBU workspaces. Pick a WeChat-style overhead status each day (like "☕ Fueled by Coffee" or "🎧 Deep Focus") for +10✨ Starlight, plus +4✨/h passive yield (capped at 24✨ uncollected).',
         tip: '💡 Click anywhere to walk, or click / press [E] near desks, gates, and teammates.',
       },
       ja: {
@@ -165,19 +165,19 @@
       targetMap: 'gallery',
       spawnPos: { x: 0.500, y: 0.745 },
       image: 'maps/map_gallery.webp?v=33.0',
-      tag: '④ GPD Top Skill · 同事真实试用人工打分 +8✨',
-      title: '逛「GPD Top Skill」展厅，给好用的工具打个真分',
+      tag: '④ GBU Top Skill · 同事真实试用人工打分 +8✨',
+      title: '逛「GBU Top Skill」展厅，给好用的工具打个真分',
       desc: '这里没有虚头巴脑的机器打分，全靠同事们下载试用后的真实人工评分选出技术架构、产品创造、业务增长三大馆的代表作。下载别人分享的 Skill 实际用过之后，打个 1–5★ 同事试用分，每天可领 +8✨ 星光，帮大家筛出真正省时间的好工具。',
       tip: '💡 展厅右上角的总览卡片可以随时点「▴」收起，完全不挡看展视线。',
       en: {
-        tag: '④ GPD Top Skill · Real Peer Trial Rating +8✨',
-        title: 'Explore GPD Top Skill & Rate Tools After Trying Them',
+        tag: '④ GBU Top Skill · Real Peer Trial Rating +8✨',
+        title: 'Explore GBU Top Skill & Rate Tools After Trying Them',
         desc: 'No artificial AI scores here—rankings across Architecture, Product, and Growth wings come purely from colleagues who downloaded and tried each Skill. Rate a downloaded Skill (1–5★) once a day for +8✨.',
         tip: '💡 You can collapse the top-right overview card anytime with "▴" for a clean view.',
       },
       ja: {
-        tag: '④ GPD Top Skill・同僚のリアル試用評価 +8✨',
-        title: '「GPD Top Skill」展示館で実際に使ったツールを評価',
+        tag: '④ GBU Top Skill・同僚のリアル試用評価 +8✨',
+        title: '「GBU Top Skill」展示館で実際に使ったツールを評価',
         desc: '機械採点ではなく、実際にダウンロードして試した同僚たちの手作り評価で技術・プロダクト・グロースの代表作が決まります。試用後に1〜5★の評価をつけると1日1回 +8✨ を獲得！',
         tip: '💡 右上のランキング一覧は「▴」ボタンでいつでもコンパクトに折りたためます。',
       },

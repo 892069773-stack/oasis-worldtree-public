@@ -277,6 +277,9 @@
     pixelAnimFrame: 0,
     uiTickerId: null,
     recordedDropFingerprints: new Set(),
+    lastGachaBatchSig: '',
+    lastGachaBatchTs: 0,
+    recentGachaBatchSigs: new Map(),
   };
 
   let memoryDrops = null;
@@ -639,6 +642,12 @@
     }
   }
 
+  function normalizeDropSourceLabel(rawSource) {
+    const s = String(rawSource || '').trim();
+    if (!s || s === 'palace' || s === 'royal_palace' || s === 'store') return '👑 皇室兑奖圣殿';
+    return s.slice(0, 28);
+  }
+
   function recordRewardDrop(dropInput, opts = {}) {
     if (!dropInput || typeof dropInput !== 'object') return null;
     const nowMs = Number(dropInput.tsMs) || Date.now();
@@ -659,30 +668,76 @@
       ? Object.assign({}, dropInput.mats)
       : null;
     const matsSummary = String(dropInput.matsSummary || formatMatsSummary(matsObj) || '').slice(0, 96);
-
-    const entry = {
-      uid: 'drop_' + nowMs.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-      kind: String(dropInput.kind || 'reward'),
-      id: String(dropInput.id || dropInput.outfitId || ''),
-      name: String(dropInput.name || '星光珍藏奖励').slice(0, 60),
-      icon: String(dropInput.icon || '✨').slice(0, 8),
-      artSrc,
-      mats: matsObj,
-      matsSummary,
-      rarity: String(dropInput.rarity || 'SR').toUpperCase(),
-      source: String(dropInput.source || '星光圣殿').slice(0, 28),
-      code: String(dropInput.code || '').slice(0, 32),
-      count: Math.max(1, Number(dropInput.count) || 1),
-      tsMs: nowMs,
-      timeStr: formatShortTime(nowMs),
-      isNew: !state.backpackOpen,
-    };
+    const addQty = Math.max(1, Number(dropInput.count ?? dropInput.qty) || 1);
+    const ownedQtyVal = Number.isFinite(Number(dropInput.ownedQty)) ? Math.max(0, Math.floor(Number(dropInput.ownedQty))) : undefined;
+    const normSource = normalizeDropSourceLabel(dropInput.source || '星光圣殿');
+    const normName = String(dropInput.name || '星光珍藏奖励').slice(0, 60);
+    const normKind = String(dropInput.kind || 'reward');
+    const normGoodId = String(dropInput.goodId || '').trim();
+    const stackGroup = String(dropInput.stackGroup || '').trim();
 
     const list = loadRecentDrops();
-    list.unshift(entry);
-    saveRecentDrops(list);
+    const STACK_WINDOW_MS = 10 * 60 * 1000;
+    let entry = null;
 
-    const dropKind = String(dropInput.kind || '').toLowerCase();
+    if (stackGroup) {
+      const hitIdx = list.findIndex(existing => {
+        if (!existing || typeof existing !== 'object') return false;
+        const ageMs = nowMs - (Number(existing.tsMs) || 0);
+        if (ageMs < -5000 || ageMs > STACK_WINDOW_MS) return false;
+        if (existing.stackGroup && existing.stackGroup === stackGroup) return true;
+        // Also merge with legacy ungrouped entries for the same palace consumable
+        if (!existing.code && existing.name === normName && (existing.kind === normKind || existing.goodId === normGoodId)) {
+          return normalizeDropSourceLabel(existing.source) === normSource;
+        }
+        return false;
+      });
+      if (hitIdx >= 0) {
+        entry = list[hitIdx];
+        entry.count = Math.max(1, Number(entry.count ?? entry.qty) || 1) + addQty;
+        entry.qty = entry.count;
+        if (ownedQtyVal !== undefined) entry.ownedQty = ownedQtyVal;
+        if (normGoodId) entry.goodId = normGoodId;
+        entry.stackGroup = stackGroup;
+        entry.source = normSource;
+        entry.tsMs = nowMs;
+        entry.timeStr = formatShortTime(nowMs);
+        entry.isNew = !state.backpackOpen;
+        if (hitIdx > 0) {
+          list.splice(hitIdx, 1);
+          list.unshift(entry);
+        }
+        saveRecentDrops(list);
+      }
+    }
+
+    if (!entry) {
+      entry = {
+        uid: 'drop_' + nowMs.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        kind: normKind,
+        id: String(dropInput.id || dropInput.outfitId || normGoodId || ''),
+        goodId: normGoodId,
+        stackGroup,
+        name: normName,
+        icon: String(dropInput.icon || '✨').slice(0, 8),
+        artSrc,
+        mats: matsObj,
+        matsSummary,
+        rarity: String(dropInput.rarity || 'SR').toUpperCase(),
+        source: normSource,
+        code: String(dropInput.code || '').slice(0, 32),
+        count: addQty,
+        qty: addQty,
+        ownedQty: ownedQtyVal,
+        tsMs: nowMs,
+        timeStr: formatShortTime(nowMs),
+        isNew: !state.backpackOpen,
+      };
+      list.unshift(entry);
+      saveRecentDrops(list);
+    }
+
+    const dropKind = normKind.toLowerCase();
     if ((dropKind === 'pet' || dropKind === 'forged_pet') && !state.petHubOpen) {
       markNewPetUnseen(entry.id || entry.name);
     }
@@ -701,8 +756,44 @@
 
   function recordGachaBatch(resultsList) {
     if (!Array.isArray(resultsList) || !resultsList.length) return 0;
-    let added = 0;
     const baseTs = Date.now();
+    const BATCH_DEDUPE_WINDOW_MS = 2500;
+    // Short-window batch signature deduplication across duplicate emitter calls
+    // (preserves genuinely duplicate items INSIDE the same 10-pull resultsList array)
+    const batchSig = resultsList
+      .map((it, idx) => {
+        if (!it || typeof it !== 'object') return `_${idx}`;
+        return [
+          String(it.uid || ''),
+          String(it.id || ''),
+          String(it.outfitId || ''),
+          String(it.baseId || ''),
+          String(it.voucherCode || it.code || ''),
+          String(it.kind || ''),
+          String(it.rarity || it.stars || ''),
+          String(it.nameZh || it.name || it.title || ''),
+        ].join(':');
+      })
+      .join('|');
+    if (batchSig) {
+      state.recentGachaBatchSigs.forEach((ts, sig) => {
+        if (baseTs - ts > BATCH_DEDUPE_WINDOW_MS) {
+          state.recentGachaBatchSigs.delete(sig);
+        }
+      });
+      const prevSigTs = state.recentGachaBatchSigs.get(batchSig) || 0;
+      if (
+        (prevSigTs && baseTs - prevSigTs <= BATCH_DEDUPE_WINDOW_MS) ||
+        (state.lastGachaBatchSig === batchSig && baseTs - state.lastGachaBatchTs <= BATCH_DEDUPE_WINDOW_MS)
+      ) {
+        return 0;
+      }
+      state.lastGachaBatchSig = batchSig;
+      state.lastGachaBatchTs = baseTs;
+      state.recentGachaBatchSigs.set(batchSig, baseTs);
+    }
+
+    let added = 0;
     const batchNonce = `${baseTs.toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     const DS = global.DioramaState;
     const DW = global.DioramaWardrobe;
@@ -717,6 +808,17 @@
         : (/^outfit_\d{3}$/.test(rawId) ? rawId : '');
       if (matchedOid) {
         recordEarnedOutfitLocal(matchedOid);
+        try {
+          const rawAliases = safeLsGet('oasis_gacha_outfit_aliases_v1');
+          const aliasMap = rawAliases ? JSON.parse(rawAliases) : {};
+          aliasMap[matchedOid] = {
+            gachaName: String(it.nameZh || it.name || it.title || '').slice(0, 48),
+            artSrc: String(it.artSrc || it.img || ''),
+            rarity: r,
+            tsMs: baseTs + idx,
+          };
+          safeLsSet('oasis_gacha_outfit_aliases_v1', JSON.stringify(aliasMap));
+        } catch (_) {}
         try {
           if (DS && typeof DS.unlockOutfit === 'function') DS.unlockOutfit(matchedOid, { free: true, source: 'starlight_gacha' });
           if (DW && typeof DW.unlockOutfit === 'function') DW.unlockOutfit(matchedOid, { source: 'starlight_gacha' });
@@ -1093,10 +1195,10 @@
         display: none !important;
       }
 
-      /* Bottom-Right Gilded RPG Backpack FAB (Left of Zoom Pill at right:16px, w:~146px) */
+      /* Bottom-Right Gilded RPG Backpack FAB (Dynamically tracks scaled canvas Zoom Pill width with zero overlap!) */
       #${BACKPACK_FAB_ID} {
         position: fixed;
-        right: 172px;
+        right: var(--oasis-zoom-pill-space, 196px);
         bottom: 14px;
         z-index: 42;
         height: 36px;
@@ -1771,12 +1873,20 @@
       `
       : '';
 
-    // Strictly Owned 4★ SR & Everyday Starter Outfits (filtered strictly by unlockedSet.has)
+    // Strictly Owned 4★ SR & Everyday Starter Outfits (filtered strictly by unlockedSet.has, prioritizing newly gacha-pulled outfits!)
+    let gachaAliases = {};
+    try {
+      const rawA = safeLsGet('oasis_gacha_outfit_aliases_v1');
+      if (rawA) gachaAliases = JSON.parse(rawA) || {};
+    } catch (_) {}
     const legendaryIds = new Set(LEGENDARY_SSR_OUTFIT_CATALOG.map(x => x.id));
     const ownedCatalogItems = catalog.length > 0
       ? catalog.filter(it => it && unlockedSet.has(it.id) && !legendaryIds.has(it.id))
       : Array.from(unlockedSet).filter(id => !legendaryIds.has(id)).map(id => ({ id, name: `日常穿搭 ${id.replace('outfit_', '#')}` }));
     const sortedOwnedOutfits = ownedCatalogItems.slice().sort((a, b) => {
+      const ta = Number(gachaAliases[a.id]?.tsMs || 0);
+      const tb = Number(gachaAliases[b.id]?.tsMs || 0);
+      if (ta !== tb) return tb - ta;
       const na = parseInt(String(a.id).replace(/\D+/g, ''), 10) || 1;
       const nb = parseInt(String(b.id).replace(/\D+/g, ''), 10) || 1;
       return nb - na;
@@ -1784,31 +1894,36 @@
 
     const otherCardsHtml = sortedOwnedOutfits.map(meta => {
       const oid = meta.id;
+      const gAlias = gachaAliases[oid] || null;
       const num = parseInt(String(oid).replace(/\D+/g, ''), 10) || 1;
       const isSsr = num >= 91;
-      const isSr = !isSsr && num >= 69;
+      const isSr = !isSsr && (num >= 69 || (gAlias && gAlias.rarity === 'SR'));
       const rTheme = isSsr ? RARITY_THEME.SSR : (isSr ? RARITY_THEME.SR : RARITY_THEME.R);
       const isEq = !equippedCustom && equippedId === oid;
-      const artSrc = meta.artSrc || OUTFIT_ART_MAP[oid] || '';
+      const artSrc = (gAlias && gAlias.artSrc) || meta.artSrc || OUTFIT_ART_MAP[oid] || '';
+      const primaryTitle = (gAlias && gAlias.gachaName) ? gAlias.gachaName : (meta.name || meta.title || oid);
+      const subTitle = (gAlias && gAlias.gachaName && meta.name && !gAlias.gachaName.includes(meta.name))
+        ? `衣橱款：${meta.name} · ${meta.seriesName || '抽卡已解锁'}`
+        : (meta.seriesName || meta.theme || meta.series || '绿洲随身衣橱穿搭');
       return `
         <div class="obp-card ${isSsr ? 'ssr-foil' : ''}">
           <div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${num <= 4 ? '日常初始穿搭' : rTheme.label}</span>
+              <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${gAlias ? '🎰 抽卡获得穿搭' : (num <= 4 ? '日常初始穿搭' : rTheme.label)}</span>
               <span style="font-size:11px;color:#86EFAC;font-weight:800">✓ 已拥有 · ${escHtml(oid.replace('outfit_', '#'))}</span>
             </div>
             <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
               ${artSrc
-                ? `<img src="${escHtml(artSrc)}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1.5px solid ${rTheme.border};background:#0F172A;flex-shrink:0" alt="${escHtml(meta.name || meta.title || oid)}"/>`
+                ? `<img src="${escHtml(artSrc)}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1.5px solid ${rTheme.border};background:#0F172A;flex-shrink:0" alt="${escHtml(primaryTitle)}"/>`
                 : `<div style="width:42px;height:42px;border-radius:10px;background:rgba(15,23,42,0.75);border:1.5px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${escHtml(meta.icon || '👗')}</div>`
               }
               <div style="min-width:0;flex:1">
-                <div style="font-size:13px;font-weight:800;color:#F8FAFC">${escHtml(meta.name || meta.title || oid)}</div>
-                <div style="font-size:11px;color:#94A3B8;margin-top:2px">${escHtml(meta.seriesName || meta.theme || meta.series || '绿洲随身衣橱穿搭')}</div>
+                <div style="font-size:13px;font-weight:800;color:#F8FAFC">${escHtml(primaryTitle)}</div>
+                <div style="font-size:11px;color:#94A3B8;margin-top:2px">${escHtml(subTitle)}</div>
               </div>
             </div>
           </div>
-          <button type="button" class="obp-act-btn ${isEq ? 'emerald' : 'ghost'}" data-bp-equip-outfit="${escHtml(oid)}">${isEq ? '✓ 已穿戴' : '✨ 立即穿戴'}</button>
+          <button type="button" class="obp-act-btn ${isEq ? 'emerald' : 'ghost'}" data-bp-equip-outfit="${escHtml(oid)}">${isEq ? '✓ 已穿戴' : '👕 立即穿上'}</button>
         </div>
       `;
     }).join('');
@@ -1959,7 +2074,8 @@
 
   function buildBackpackMaterialsTabHtml() {
     const DS = global.DioramaState;
-    const mats = (DS && DS.state && (DS.state.mats || DS.state.materials)) || {};
+    const st = (DS && DS.state) || {};
+    const mats = st.mats || st.materials || {};
     const matDefs = [
       { key: 'wood', icon: '🪵', name: '结实木头', count: Number(mats.wood) || 0, desc: '基地扩建与鲁班合成基础建材' },
       { key: 'leaf', icon: '🍃', name: '新鲜绿叶', count: Number(mats.leaf) || 0, desc: '世界树共鸣与灵宠温养绿叶' },
@@ -1978,30 +2094,214 @@
       </div>
     `).join('');
 
+    // Owned consumables, tickets, boosts, stacked mall purchases & vouchers
+    const potionsCount = Math.max(0, Math.floor(Number(st.potions) || 0));
+    const ticketCount = (DS && typeof DS.getLegendaryPetTickets === 'function')
+      ? Math.max(0, Math.floor(Number(DS.getLegendaryPetTickets()) || 0))
+      : Math.max(0, Math.floor(Number(st.legendaryPetTickets) || 0));
+    const friendTokenCount = Math.max(0, Math.floor(Number(st.friendTokens) || 0));
+    const deerBoostCount = Math.max(
+      0,
+      Math.floor(Number(st.deerBoosts ?? st.speedGears ?? st.boostStock ?? 0) || 0)
+    );
+    const boostUsedCount = Math.max(
+      0,
+      Math.floor(Number(st.boostUsedTotal ?? st.dailyBoostCount ?? 0) || 0)
+    );
+    const vouchers = getAggregatedVouchers();
+    const voucherQtyByName = new Map();
+    const voucherQtyByGoodId = new Map();
+    vouchers.forEach(v => {
+      const vName = String(v.name || '实物好礼兑换券').trim();
+      const vGid = String(v.goodId || v.id || '').trim();
+      if (vName) {
+        const prev = voucherQtyByName.get(vName) || { icon: v.icon || '🎁', name: vName, qty: 0 };
+        prev.qty += 1;
+        voucherQtyByName.set(vName, prev);
+      }
+      if (vGid) {
+        voucherQtyByGoodId.set(vGid, (voucherQtyByGoodId.get(vGid) || 0) + 1);
+      }
+    });
+
+    const ownedCards = [
+      {
+        key: 'g_potion',
+        icon: '🧪',
+        name: '摸鱼替身药水',
+        qty: potionsCount,
+        qtyText: `×${potionsCount}`,
+        desc: '按 [P] 释放假人替身，真身隐身溜去串门淘宝',
+        accent: '#A78BFA',
+        actionHtml: potionsCount > 0
+          ? `<button type="button" class="obp-act-btn violet" style="padding:3px 9px;font-size:11px" data-bp-action="use-decoy-potion">🧪 使用 [P]</button>`
+          : '',
+      },
+      {
+        key: 'legendary_pet_ticket',
+        icon: '📜',
+        name: '传说宠物自制券',
+        qty: ticketCount,
+        qtyText: `×${ticketCount}`,
+        desc: '100% 保底 SR/SSR 源码锻造神宠',
+        accent: '#F59E0B',
+        actionHtml: ticketCount > 0
+          ? `<button type="button" class="obp-act-btn" style="padding:3px 9px;font-size:11px" data-bp-action="use-legendary-ticket">🔮 去锻造</button>`
+          : '',
+      },
+      {
+        key: 'g_boost',
+        icon: deerBoostCount > 0 ? '🦌' : '⚡',
+        name: deerBoostCount > 0 ? '小鹿加速发条' : '小院加速发条',
+        qty: deerBoostCount > 0 ? deerBoostCount : boostUsedCount,
+        qtyText: deerBoostCount > 0 ? `×${deerBoostCount}` : `已用 ×${boostUsedCount}`,
+        desc: deerBoostCount > 0 ? '可用库存，拧动即刻收获额外星光' : '即买即生效加速道具（今日上限 2 次）',
+        accent: '#38BDF8',
+        actionHtml: '',
+      },
+      {
+        key: 'friend_token',
+        icon: '🤝',
+        name: '好友纪念信物',
+        qty: friendTokenCount,
+        qtyText: `×${friendTokenCount}`,
+        desc: '与绿洲好友互赠增进默契',
+        accent: '#34D399',
+        actionHtml: '',
+      },
+    ];
+
+    // Also include any stacked consumables/mall goods from st.inventory or st.mallOrders / st.mallPurchases
+    const extraOwnedMap = new Map();
+    const pushExtraOwned = (key, icon, name, qty, desc) => {
+      const cleanName = String(name || '').trim();
+      const n = Math.max(0, Math.floor(Number(qty) || 0));
+      if (!cleanName || n <= 0) return;
+      if (/摸鱼替身药水|传说.*自制券|好友.*信物|加速发条/.test(cleanName)) return;
+      const k = String(key || cleanName);
+      const prev = extraOwnedMap.get(k);
+      if (prev) prev.qty += n;
+      else extraOwnedMap.set(k, { key: k, icon: icon || '🎁', name: cleanName, qty: n, desc: desc || '已入背包道具/礼券' });
+    };
+    if (st.inventory && typeof st.inventory === 'object') {
+      if (Array.isArray(st.inventory)) {
+        st.inventory.forEach(it => {
+          if (it && typeof it === 'object') pushExtraOwned(it.id || it.goodId || it.name, it.icon, it.name || it.title, it.qty ?? it.count ?? 1, it.desc);
+        });
+      } else {
+        Object.keys(st.inventory).forEach(k => {
+          const val = st.inventory[k];
+          if (typeof val === 'number') pushExtraOwned(k, '📦', k, val, '随身背包库存');
+          else if (val && typeof val === 'object') pushExtraOwned(val.id || k, val.icon, val.name || k, val.qty ?? val.count ?? 1, val.desc);
+        });
+      }
+    }
+    const mallList = Array.isArray(st.mallOrders) ? st.mallOrders : (Array.isArray(st.mallPurchases) ? st.mallPurchases : []);
+    mallList.forEach(ord => {
+      if (ord && typeof ord === 'object') {
+        pushExtraOwned(ord.goodId || ord.id || ord.name, ord.icon, ord.name || ord.title, ord.qty ?? ord.count ?? 1, '皇室圣殿已购臻品');
+      }
+    });
+    voucherQtyByName.forEach(v => {
+      pushExtraOwned(`voucher:${v.name}`, v.icon, v.name, v.qty, '实物兑换券 · 可在「实物兑换码」页复制领奖');
+    });
+    extraOwnedMap.forEach(extra => {
+      ownedCards.push({
+        key: extra.key,
+        icon: extra.icon,
+        name: extra.name,
+        qty: extra.qty,
+        qtyText: `×${extra.qty}`,
+        desc: extra.desc,
+        accent: '#FBBF24',
+        actionHtml: '',
+      });
+    });
+
+    const ownedItemsHtml = ownedCards.map(item => `
+      <div data-bp-owned-item="${escHtml(item.key)}" style="padding:10px 12px;border-radius:14px;background:rgba(15,23,42,0.92);border:1.5px solid ${item.qty > 0 ? item.accent : 'rgba(148,163,184,0.28)'};display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+          <span style="font-size:22px;line-height:1;flex-shrink:0">${escHtml(item.icon)}</span>
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:12.5px;font-weight:900;color:#F8FAFC">${escHtml(item.name)}</span>
+              <span style="display:inline-flex;align-items:center;padding:1.5px 8px;border-radius:999px;background:${item.qty > 0 ? '#FEF3C7' : 'rgba(148,163,184,0.2)'};color:${item.qty > 0 ? '#78350F' : '#CBD5E1'};border:1.5px solid ${item.qty > 0 ? '#D97706' : 'rgba(148,163,184,0.35)'};font-size:11.5px;font-weight:900">${escHtml(item.qtyText)}</span>
+            </div>
+            <div style="font-size:10.5px;color:#94A3B8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(item.desc)}</div>
+          </div>
+        </div>
+        ${item.actionHtml ? `<div style="flex-shrink:0">${item.actionHtml}</div>` : ''}
+      </div>
+    `).join('');
+
+    const resolveLiveOwnedBadgeForDrop = (d) => {
+      const idStr = String(d.goodId || d.id || '').toLowerCase();
+      const nameStr = String(d.name || '');
+      const kindStr = String(d.kind || '').toLowerCase();
+      if (idStr === 'g_potion' || /potion/.test(idStr) || /摸鱼替身药水/.test(nameStr)) {
+        return potionsCount > 0 ? `当前持有 ×${potionsCount}` : '';
+      }
+      if (kindStr === 'legendary_pet_ticket' || kindStr === 'ticket' || /自制券/.test(nameStr)) {
+        return ticketCount > 0 ? `当前持有 ×${ticketCount}` : '';
+      }
+      if (idStr === 'g_boost' || /boost|speed_gear|deer/.test(idStr) || /加速发条/.test(nameStr)) {
+        if (deerBoostCount > 0) return `当前持有 ×${deerBoostCount}`;
+        return boostUsedCount > 0 ? `已使用 ×${boostUsedCount}` : '';
+      }
+      if (idStr === 'friend_token' || /信物/.test(nameStr)) {
+        return friendTokenCount > 0 ? `当前持有 ×${friendTokenCount}` : '';
+      }
+      if (kindStr === 'voucher' || d.code) {
+        const byGid = d.goodId ? (voucherQtyByGoodId.get(String(d.goodId)) || 0) : 0;
+        const byName = voucherQtyByName.get(nameStr)?.qty || 0;
+        const vQty = Math.max(byGid, byName);
+        return vQty > 0 ? `当前持有 ×${vQty}` : '';
+      }
+      if (Number.isFinite(Number(d.ownedQty)) && Number(d.ownedQty) > 0) {
+        return `当前持有 ×${Math.floor(Number(d.ownedQty))}`;
+      }
+      return '';
+    };
+
     const drops = loadRecentDrops();
     const dropRowsHtml = drops.length
       ? drops.slice(0, MAX_RECENT_DROPS).map(d => {
           const rTheme = RARITY_THEME[d.rarity] || RARITY_THEME.SR;
           const matsInfo = d.matsSummary || formatMatsSummary(d.mats);
+          const itemQty = Math.max(1, Math.floor(Number(d.count ?? d.qty) || 1));
+          const ownedLabel = resolveLiveOwnedBadgeForDrop(d);
+          const normSource = normalizeDropSourceLabel(d.source);
+          const showQtyPill = itemQty > 1 || d.kind === 'prop' || d.kind === 'ticket' || d.kind === 'legendary_pet_ticket' || d.kind === 'voucher' || normSource.includes('圣殿');
           const thumbHtml = d.artSrc
             ? `<img src="${escHtml(d.artSrc)}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;border:1.5px solid ${rTheme.border};background:#0F172A;flex-shrink:0" alt="${escHtml(d.name)}"/>`
             : `<span style="font-size:19px;flex-shrink:0">${escHtml(d.icon || '✨')}</span>`;
           return `
             <div style="padding:8px 12px;border-radius:12px;background:rgba(15,23,42,0.82);border:1.5px solid rgba(148,163,184,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap">
                 ${thumbHtml}
                 <span class="obp-rarity-chip" style="background:${rTheme.bg};color:${rTheme.fg}">${escHtml(d.rarity)}</span>
-                <b style="font-size:12.5px;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(d.name)}${d.count > 1 ? ` ×${d.count}` : ''}</b>
+                <b style="font-size:12.5px;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(d.name)}</b>
+                ${showQtyPill ? `<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#FEF3C7;color:#78350F;border:1.5px solid #D97706;font-size:11px;font-weight:900;white-space:nowrap">×${itemQty}</span>` : ''}
+                ${ownedLabel ? `<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#DCFCE7;color:#14532D;border:1.5px solid #16A34A;font-size:10.5px;font-weight:800;white-space:nowrap">${escHtml(ownedLabel)}</span>` : ''}
                 ${matsInfo ? `<span style="font-size:11px;color:#A7F3D0;font-weight:800;white-space:nowrap">（${escHtml(matsInfo)}）</span>` : ''}
                 ${d.isNew ? `<span style="padding:1px 6px;border-radius:999px;background:#EF4444;color:#FEF08A;font-size:10px;font-weight:900">NEW</span>` : ''}
               </div>
-              <div style="font-size:11px;color:#94A3B8;flex-shrink:0">${escHtml(d.source)} · ${escHtml(d.timeStr || '')}</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+                ${d.outfitId ? `<button type="button" class="obp-act-btn emerald" style="padding:3px 9px;font-size:11.5px" data-bp-equip-outfit="${escHtml(d.outfitId)}">👕 立即穿上</button>` : ''}
+                <div style="font-size:11px;color:#94A3B8">${escHtml(normSource)} · ${escHtml(d.timeStr || '')}</div>
+              </div>
             </div>
           `;
         }).join('')
       : `<div style="padding:16px;border-radius:12px;background:rgba(30,41,59,0.5);border:1.5px dashed rgba(148,163,184,0.35);text-align:center;color:#94A3B8;font-size:12px">还没有新的抽卡或圣殿兑换掉落记录哦～去抽一发十连试试手气吧！</div>`;
 
     return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13.5px;font-weight:900;color:#FEF08A">🎒 已拥有道具与随身库存（实时数量）</span>
+        <button type="button" class="obp-act-btn ghost" style="padding:4px 10px;font-size:11.5px" data-bp-action="open-palace-all">👑 前往皇室兑奖圣殿</button>
+      </div>
+      <div data-bp-owned-items="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px;margin-bottom:16px">${ownedItemsHtml}</div>
+
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap">
         <span style="font-size:13.5px;font-weight:900;color:#FEF08A">🌳 世界树五种纯建材库存</span>
         <button type="button" class="obp-act-btn ghost" style="padding:4px 10px;font-size:11.5px" data-bp-action="go-workshop">🏡 前往本部门 Skill 基地</button>
@@ -2490,9 +2790,23 @@
 
       if (forged) {
         forged.name = cleanCharacterOrPetNameLocal(forged.name || cleanPrompt, '星枢神宠');
+        if (!forged.id || String(forged.id).length < 6) {
+          forged.id = `pet_code_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        }
         if (useTicket && !unlimited && DS && typeof DS.consumeLegendaryPetTicket === 'function') {
           DS.consumeLegendaryPetTicket();
         }
+        // Explicitly persist compact forged pet into FORGED_CODE_PETS_LS_KEY so multiple AI-forged pets NEVER disappear!
+        try {
+          const compact = Object.assign({}, forged);
+          if (compact.palette && Array.isArray(compact.pixelFrames) && compact.pixelFrames.length > 0) {
+            delete compact.spriteDataUrls;
+          }
+          const prevRaw = safeLsGet(FORGED_CODE_PETS_LS_KEY);
+          const prevList = prevRaw ? JSON.parse(prevRaw) : [];
+          const nextList = [compact, ...(Array.isArray(prevList) ? prevList.filter(x => x && x.id !== compact.id) : [])].slice(0, 24);
+          safeLsSet(FORGED_CODE_PETS_LS_KEY, JSON.stringify(nextList));
+        } catch (_) {}
         deployPetAsActiveCompanion(forged, { silentToast: true });
         state.lastForgedPet = forged;
         recordRewardDrop({
@@ -2963,7 +3277,12 @@
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('oasis:gacha-rewards-claimed', ev => {
         const items = ev && ev.detail && ev.detail.items;
-        if (Array.isArray(items)) recordGachaBatch(items);
+        if (Array.isArray(items)) {
+          if (ev && ev.detail && typeof ev.detail === 'object') {
+            ev.detail.handled = true;
+          }
+          recordGachaBatch(items);
+        }
       });
       global.addEventListener('oasis:new-pet-obtained', ev => {
         const d = (ev && ev.detail) || {};
@@ -3027,9 +3346,11 @@
             dedupeKey: `voucher:${v.code || v.id || ''}`,
             kind: 'voucher',
             id: v.id || v.goodId || '',
+            goodId: v.goodId || '',
             name: v.name || '实物好礼匿名兑换券',
             icon: v.icon || '🎁',
             rarity: 'SSR',
+            count: 1,
             code: v.code || '',
             source: '👑 皇室兑奖圣殿',
           });
@@ -3044,6 +3365,7 @@
             dedupeKey: `outfit:${oid}`,
             kind: 'legendary_outfit',
             id: oid,
+            outfitId: oid,
             name: ssrHit.nameZh,
             icon: ssrHit.icon,
             rarity: 'SSR',
@@ -3054,16 +3376,24 @@
       DS.on('gacha:legendaryTicketChanged', payload => {
         if (payload && Number(payload.delta) > 0) {
           recordRewardDrop({
+            dedupeKey: `ticket_delta_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            stackGroup: 'palace:legendary_pet_ticket',
             kind: 'legendary_pet_ticket',
             id: 'legendary_pet_ticket',
+            goodId: 'legendary_pet_ticket',
             name: '📜 传说级 SR/SSR 宠物自制券',
             icon: '📜',
             rarity: 'SSR',
             count: Number(payload.delta) || 1,
-            source: '👑 星光圣殿契约',
+            ownedQty: Number(payload.tickets) || undefined,
+            source: '👑 皇室兑奖圣殿',
           });
         }
         syncFloatingButtons();
+      });
+      DS.on('economy:redeemed', () => {
+        syncFloatingButtons();
+        if (state.backpackOpen) renderBackpackModal();
       });
       DS.on('economy:mats', () => {
         if (state.backpackOpen && state.backpackTab === 'materials') renderBackpackModal();
