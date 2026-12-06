@@ -18086,8 +18086,7 @@
         } else if (unlimitedPts || pts >= effCost) {
           btnHtml = `
             <button type="button"
-                    class="econ-btn-redeem"
-                    style="background:#FEF3C7;color:#78350F;border:2px solid #D97706;font-weight:900;box-shadow:0 2px 0 #92400E"
+                    class="royal-redeem-btn"
                     data-econ-action="store-redeem"
                     data-good-id="${esc(g.id)}">
               👑 立即兑换
@@ -18096,7 +18095,7 @@
         } else {
           btnHtml = `
             <button type="button"
-                    class="econ-btn-muted"
+                    class="royal-redeem-btn is-short"
                     data-econ-action="store-redeem"
                     data-good-id="${esc(g.id)}"
                     title="还差 ✨${formatPointsNum(effCost - pts)}">
@@ -18105,18 +18104,21 @@
           `;
         }
 
+        const iconStr = String(g.icon || '🎁');
+        const titleNoDupIcon = fullGoodName.startsWith(iconStr) ? fullGoodName.slice(iconStr.length).trim() : fullGoodName;
         return `
           <div class="royal-good-card cat-${esc(cat)}" data-good-card="${esc(g.id)}" data-good-category="${esc(cat)}">
+            <span class="royal-good-shine" aria-hidden="true"></span>
             <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
-                <span style="font-size:26px;line-height:1">${esc(g.icon)}</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+                <span class="royal-good-medal">${esc(iconStr)}</span>
                 ${rarityPill}
               </div>
-              <div style="font-size:14px;font-weight:900;color:#0F172A;line-height:1.35">${esc(fullGoodName)}</div>
-              <div style="font-size:11.5px;color:#334155;margin-top:5px;line-height:1.45">${esc(g.desc || '线下凭 OASIS 唯一匿名兑换码找行政/BP 领奖，全程不问姓名工号')}</div>
+              <div class="royal-good-title">${esc(titleNoDupIcon)}</div>
+              <div class="royal-good-desc">${esc(g.desc || '线下凭 OASIS 唯一匿名兑换码找行政/BP 领奖，全程不问姓名工号')}</div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1.5px dashed rgba(15,23,42,0.16)">
-              <span style="font-size:15px;font-weight:900;color:#92400E">
+            <div class="royal-good-foot">
+              <span class="royal-good-price">
                 ✨ ${isOutfitOwned ? '已典藏' : formatPointsNum(effCost)}
               </span>
               ${btnHtml}

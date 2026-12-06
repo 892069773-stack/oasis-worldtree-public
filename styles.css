@@ -4861,3 +4861,180 @@ body.dialogue-open #hud-quick-teleport .quick-tp-drawer {
 
 
 
+
+/* ============================================================================
+ * v34.0 Starlight Royal Treasury · Art-upgraded redemption cards
+ * Gold-foil parchment cards, rarity aurora, medallion icons, shimmering CTA.
+ * (Fixes v33.9 bug: "立即兑换" rendered white-on-cream inside .econ-slot-wrap.)
+ * ============================================================================ */
+@keyframes royalShineSweep {
+  0%   { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+  20%  { opacity: 0.85; }
+  60%  { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+}
+@keyframes royalMedalGlow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 4px 10px rgba(120, 53, 15, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
+  50%      { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 6px 18px rgba(217, 119, 6, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
+}
+.econ-slot-wrap .royal-store-grid,
+#oasis-palace-store-modal .royal-store-grid {
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 14px;
+}
+.econ-slot-wrap .royal-good-card,
+#oasis-palace-store-modal .royal-good-card {
+  overflow: hidden;
+  padding: 15px 16px 13px;
+  border-radius: 18px;
+  border: 2px solid #C9A227 !important;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(253, 230, 138, 0.38) 0%, rgba(253, 230, 138, 0) 55%),
+    linear-gradient(180deg, #FFFCF2 0%, #FFF6E0 100%) !important;
+  box-shadow: inset 0 0 0 3px #FFFDF6, inset 0 0 0 4px rgba(201, 162, 39, 0.35), 0 4px 0 rgba(120, 53, 15, 0.22), 0 10px 22px rgba(120, 53, 15, 0.10) !important;
+}
+.econ-slot-wrap .royal-good-card.cat-outfits,
+#oasis-palace-store-modal .royal-good-card.cat-outfits {
+  border-color: #9F67FF !important;
+  background:
+    radial-gradient(110% 80% at 100% 0%, rgba(196, 181, 253, 0.55) 0%, rgba(196, 181, 253, 0) 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(244, 114, 182, 0.18) 0%, rgba(244, 114, 182, 0) 60%),
+    linear-gradient(180deg, #FDFAFF 0%, #F5EEFF 100%) !important;
+  box-shadow: inset 0 0 0 3px #FEFBFF, inset 0 0 0 4px rgba(159, 103, 255, 0.35), 0 4px 0 rgba(76, 29, 149, 0.22), 0 10px 24px rgba(124, 58, 237, 0.16) !important;
+}
+.econ-slot-wrap .royal-good-card.cat-tickets,
+#oasis-palace-store-modal .royal-good-card.cat-tickets {
+  border-color: #E8A33A !important;
+  background:
+    radial-gradient(110% 80% at 100% 0%, rgba(251, 191, 36, 0.40) 0%, rgba(251, 191, 36, 0) 60%),
+    linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+}
+.econ-slot-wrap .royal-good-card.cat-physical,
+#oasis-palace-store-modal .royal-good-card.cat-physical {
+  border-color: #3FA58C !important;
+  background:
+    radial-gradient(110% 80% at 100% 0%, rgba(110, 231, 183, 0.32) 0%, rgba(110, 231, 183, 0) 60%),
+    linear-gradient(180deg, #FCFFFD 0%, #F0FBF6 100%) !important;
+  box-shadow: inset 0 0 0 3px #FCFFFD, inset 0 0 0 4px rgba(63, 165, 140, 0.30), 0 4px 0 rgba(6, 78, 59, 0.20), 0 10px 22px rgba(13, 148, 136, 0.10) !important;
+}
+.econ-slot-wrap .royal-good-card:hover,
+#oasis-palace-store-modal .royal-good-card:hover {
+  transform: translateY(-3px);
+}
+.royal-good-card .royal-good-shine {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 38%;
+  height: 140%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-130%) skewX(-18deg);
+  opacity: 0;
+}
+.royal-good-card:hover .royal-good-shine {
+  animation: royalShineSweep 1.15s ease-out 1;
+}
+.royal-good-card .royal-good-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 27px;
+  line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #FEF3C7 45%, #F5C451 100%);
+  border: 2px solid #8A5A12;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 4px 10px rgba(120, 53, 15, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.royal-good-card.cat-outfits .royal-good-medal {
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EDE9FE 45%, #A78BFA 100%);
+  border-color: #4C1D95;
+  animation: royalMedalGlow 2.6s ease-in-out infinite;
+}
+.royal-good-card.cat-physical .royal-good-medal {
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #D1FAE5 45%, #5EC7A8 100%);
+  border-color: #065F46;
+}
+.royal-good-card .royal-good-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #1E1B18 !important;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+.royal-good-card .royal-good-desc {
+  font-size: 11.8px;
+  color: #574B3F !important;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.royal-good-card .royal-good-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1.5px dashed rgba(138, 90, 18, 0.28);
+}
+.royal-good-card .royal-good-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #7C2D12 !important;
+  background: rgba(254, 243, 199, 0.85);
+  border: 1.5px solid rgba(217, 119, 6, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+.econ-slot-wrap .royal-redeem-btn,
+#oasis-palace-store-modal .royal-redeem-btn,
+.royal-redeem-btn {
+  appearance: none;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 2px solid #78350F !important;
+  background: linear-gradient(180deg, #FFF3B0 0%, #FBBF24 55%, #F59E0B 100%) !important;
+  color: #3B1A06 !important;
+  -webkit-text-fill-color: #3B1A06 !important;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 3px 0 #78350F, 0 6px 14px rgba(217, 119, 6, 0.30);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.royal-redeem-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06) saturate(1.08);
+}
+.royal-redeem-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #78350F;
+}
+.econ-slot-wrap .royal-redeem-btn.is-short,
+#oasis-palace-store-modal .royal-redeem-btn.is-short,
+.royal-redeem-btn.is-short {
+  border-color: #A8A29E !important;
+  background: linear-gradient(180deg, #FAF7F0 0%, #EFE8DA 100%) !important;
+  color: #57534E !important;
+  -webkit-text-fill-color: #57534E !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #A8A29E;
+}
+@media (prefers-reduced-motion: reduce) {
+  .royal-good-card:hover .royal-good-shine,
+  .royal-good-card.cat-outfits .royal-good-medal { animation: none; }
+}

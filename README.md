@@ -20,6 +20,13 @@
 
 ## ✨ Core Highlights (`v33.9` Latest)
 
+### 🆕 v34.0 — Art & Backend Upgrade
+- **7 unique hand-painted Skill Gardens**: every Skill Plaza archway now leads to its own garden (SynClub crystal greenhouse, Gravity floating moon observatory, MediaGo Mediterranean riad, InApp Santorini cliff terrace, Facemoji rose & macaron fairytale, Simeji autumn maple shrine, Voiskey moonlit wisteria conservatory). The CN/US/SG/JP toggle becomes a living atmosphere grade with themed particles, and plot frames take on each garden's material.
+- **Starlight Royal Treasury repaint** + redesigned redemption cards (fixes the unreadable “立即兑换” button).
+- **Lazy map loading**: first paint fetches 1–2 maps instead of all 48 (~20 MB → ~1.2 MB).
+- **Oasis Edge backend** (`server/oasis_edge_server.py`, zero dependencies): gzip + immutable caching for static assets and a guarded server-side **Volcano Engine Ark (Doubao)** proxy so NPCs chat with real AI while the API key never reaches the browser. Run: `VOLC_ARK_API_KEY=... python3 server/oasis_edge_server.py`.
+- **Tests**: `python3 -m pytest -q tests` (backend unit tests + headless-Chrome E2E).
+
 - **🌾 Redesigned 7-Archway Skill Garden Plaza & 4 Orthographic Country Gardens**:
   - Brand-new hand-painted horseshoe Skill Garden Plaza featuring 7 distinct themed archways (`SynClub` / `Gravity` / `MediaGo` / `InApp` / `Facemoji` / `Simeji` / `Voiskey`) leading into 4 strictly orthographic 2.5D country gardens (`CN` / `US` / `SG` / `JP`) with 16 aligned skill plots (`P-01..P-16`), AI semantic dedup, and friendly zero-loss pet visits.
 - **👑 Full-Bleed Rectangular Royal Starlight Treasury Hall (`palace`)**:

@@ -36,3 +36,8 @@ scripts/
 *org_roster*.local.*
 *org_roster*.runtime.*
 CNAME
+server
+server/
+railway.json
+.railwayignore
+pytest.ini

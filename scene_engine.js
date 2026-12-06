@@ -310,6 +310,89 @@
   });
   const SKILL_GARDEN_MAP_ORDER = Object.freeze(['cn', 'us', 'sg', 'jp']);
 
+  // v34.0 Each Skill Plaza archway (business line) owns a unique hand-painted garden;
+  // the CN/US/SG/JP toggle becomes an atmosphere grade on top of that garden.
+  const ROLE_GARDEN_THEMES = Object.freeze({
+    synclub:  Object.freeze({ bgKey: 'skill_garden_role_synclub',  bg: 'maps/map_skill_garden_role_synclub.webp?v=34.0',  motes: 'firefly', moteColor: '153, 246, 228' }),
+    gravity:  Object.freeze({ bgKey: 'skill_garden_role_gravity',  bg: 'maps/map_skill_garden_role_gravity.webp?v=34.0',  motes: 'star',    moteColor: '199, 210, 254' }),
+    mediago:  Object.freeze({ bgKey: 'skill_garden_role_mediago',  bg: 'maps/map_skill_garden_role_mediago.webp?v=34.0',  motes: 'dust',    moteColor: '253, 230, 138' }),
+    inapp:    Object.freeze({ bgKey: 'skill_garden_role_inapp',    bg: 'maps/map_skill_garden_role_inapp.webp?v=34.0',    motes: 'sparkle', moteColor: '186, 230, 253' }),
+    facemoji: Object.freeze({ bgKey: 'skill_garden_role_facemoji', bg: 'maps/map_skill_garden_role_facemoji.webp?v=34.0', motes: 'petal',   moteColor: '251, 207, 232' }),
+    simeji:   Object.freeze({ bgKey: 'skill_garden_role_simeji',   bg: 'maps/map_skill_garden_role_simeji.webp?v=34.0',   motes: 'leaf',    moteColor: '251, 146, 60' }),
+    voiskey:  Object.freeze({ bgKey: 'skill_garden_role_voiskey',  bg: 'maps/map_skill_garden_role_voiskey.webp?v=34.0',  motes: 'note',    moteColor: '221, 214, 254' }),
+  });
+  // Country atmosphere grades: soft-light wash + sky gradient (subtle, keeps plots readable)
+  const GARDEN_COUNTRY_GRADES = Object.freeze({
+    cn: Object.freeze({ wash: 'rgba(167, 243, 208, 0.16)', top: 'rgba(236, 253, 245, 0.22)', bottom: 'rgba(6, 78, 59, 0.10)' }),
+    us: Object.freeze({ wash: 'rgba(253, 186, 116, 0.18)', top: 'rgba(255, 237, 213, 0.20)', bottom: 'rgba(124, 45, 18, 0.10)' }),
+    sg: Object.freeze({ wash: 'rgba(110, 231, 183, 0.14)', top: 'rgba(204, 251, 241, 0.18)', bottom: 'rgba(19, 78, 74, 0.10)' }),
+    jp: Object.freeze({ wash: 'rgba(249, 168, 212, 0.18)', top: 'rgba(253, 242, 248, 0.22)', bottom: 'rgba(80, 7, 36, 0.12)' }),
+  });
+
+  function getRoleGardenTheme(roleZone) {
+    return ROLE_GARDEN_THEMES[String(roleZone || '').toLowerCase()] || null;
+  }
+
+  const gardenMotes = [];
+  function drawSkillGardenAtmosphere(ctx, zone, w, h, t) {
+    if (!ctx || !zone) return;
+    const grade = GARDEN_COUNTRY_GRADES[zone.gardenMap] || GARDEN_COUNTRY_GRADES.cn;
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.fillStyle = grade.wash;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, grade.top);
+    sky.addColorStop(0.32, 'rgba(255, 255, 255, 0)');
+    sky.addColorStop(0.82, 'rgba(255, 255, 255, 0)');
+    sky.addColorStop(1, grade.bottom);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    const theme = getRoleGardenTheme(zone.roleZone);
+    if (theme) {
+      if (gardenMotes.length < 26) {
+        for (let i = gardenMotes.length; i < 26; i++) {
+          gardenMotes.push({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.9, p: Math.random() * Math.PI * 2, v: 0.004 + Math.random() * 0.01 });
+        }
+      }
+      const kind = theme.motes;
+      const rgb = theme.moteColor;
+      for (const m of gardenMotes) {
+        const fall = (kind === 'petal' || kind === 'leaf');
+        const rise = (kind === 'firefly' || kind === 'note' || kind === 'dust');
+        const yy = fall ? ((m.y + t * m.v) % 1) : rise ? (1 - ((m.y + t * m.v * 0.6) % 1)) : m.y;
+        const xx = (m.x + Math.sin(t * 0.6 + m.p) * 0.012 + 1) % 1;
+        const px = xx * w;
+        const py = yy * h;
+        const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.6 + m.p));
+        ctx.globalAlpha = 0.55 * tw;
+        if (kind === 'petal' || kind === 'leaf') {
+          ctx.fillStyle = `rgba(${rgb}, 0.9)`;
+          ctx.beginPath();
+          ctx.ellipse(px, py, 4.2 * m.s, 2.2 * m.s, t * 1.4 + m.p, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (kind === 'note') {
+          ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+          ctx.font = `${Math.round(11 + 6 * m.s)}px serif`;
+          ctx.fillText(m.p > 3 ? '♪' : '♫', px, py);
+        } else {
+          const r = (kind === 'star' || kind === 'sparkle' ? 1.6 : 2.2) * m.s;
+          const g = ctx.createRadialGradient(px, py, 0, px, py, r * 4);
+          g.addColorStop(0, `rgba(${rgb}, 0.95)`);
+          g.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, r * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   function getActiveSkillGardenZone(dsOpt, stOpt) {
     const ds = dsOpt || getDS();
     const st = stOpt || getState();
@@ -374,8 +457,10 @@
     if (!ds || !ds.MAPS) return null;
     const z = getActiveSkillGardenZone(ds, st);
     const { roleMeta, mapMeta } = z;
+    const roleTheme = getRoleGardenTheme(z.roleZone);
+    const zoneBg = (roleTheme && roleTheme.bg) || mapMeta.bg;
     if (ds.MAPS.workshop) {
-      ds.MAPS.workshop.bg = mapMeta.bg;
+      ds.MAPS.workshop.bg = zoneBg;
       ds.MAPS.workshop.icon = roleMeta.icon || '🌾';
       ds.MAPS.workshop.shortZh = `${roleMeta.shortZh || roleMeta.labelZh} · ${mapMeta.shortZh}`;
       ds.MAPS.workshop.shortEn = `${roleMeta.labelEn} · ${mapMeta.shortEn}`;
@@ -385,7 +470,7 @@
       ds.MAPS.workshop.titleJa = `${roleMeta.icon} ${roleMeta.labelJa} · ${mapMeta.labelJa}`;
     }
     if (ds.MAPS.neighbor) {
-      ds.MAPS.neighbor.bg = mapMeta.bg;
+      ds.MAPS.neighbor.bg = zoneBg;
       ds.MAPS.neighbor.icon = mapMeta.flag || '🌾';
       ds.MAPS.neighbor.shortZh = `${roleMeta.shortZh || roleMeta.labelZh} · ${mapMeta.shortZh}`;
       ds.MAPS.neighbor.shortEn = `${roleMeta.labelEn} · ${mapMeta.shortEn}`;
@@ -1150,6 +1235,14 @@
     skill_garden_us:      'maps/map_skill_garden_us.webp?v=33.6',
     skill_garden_sg:      'maps/map_skill_garden_sg.webp?v=33.6',
     skill_garden_jp:      'maps/map_skill_garden_jp.webp?v=33.6',
+    // v34.0 Unique hand-painted garden per Skill Plaza archway (7 business-line entrances)
+    skill_garden_role_synclub:  'maps/map_skill_garden_role_synclub.webp?v=34.0',
+    skill_garden_role_gravity:  'maps/map_skill_garden_role_gravity.webp?v=34.0',
+    skill_garden_role_mediago:  'maps/map_skill_garden_role_mediago.webp?v=34.0',
+    skill_garden_role_inapp:    'maps/map_skill_garden_role_inapp.webp?v=34.0',
+    skill_garden_role_facemoji: 'maps/map_skill_garden_role_facemoji.webp?v=34.0',
+    skill_garden_role_simeji:   'maps/map_skill_garden_role_simeji.webp?v=34.0',
+    skill_garden_role_voiskey:  'maps/map_skill_garden_role_voiskey.webp?v=34.0',
     studio_wing2:         'maps/map_studio_wing2.webp?v=31.0',
     studio_wing3:         'maps/map_studio_wing3.webp?v=31.0',
     studio_wing4:         'maps/map_studio_wing4.webp?v=31.0',
@@ -1159,7 +1252,7 @@
     gallery:              'maps/map_gallery.webp?v=33.0',
     gallery_futuristic:   'maps/map_gallery_futuristic.webp?v=31.0',
     gallery_pizza_museum: 'maps/map_gallery_pizza_museum.webp?v=31.0',
-    palace:               'maps/map_palace.webp?v=33.9',
+    palace:               'maps/map_palace.webp?v=34.0',
     sanctuary:            'maps/map_sanctuary.webp?v=31.0',
     sanctuary_withered:   'maps/map_sanctuary_withered.webp?v=32.1',
     sanctuary_frozen:     'maps/map_sanctuary_frozen.webp?v=32.1',
@@ -1485,9 +1578,46 @@
     }
   }
 
-  const bgImages = {};
+  // v34.0 Lazy map loading: any read of bgImages[id] / bgReady[id] kicks off that single map's
+  // download on demand, so first paint fetches ~1 map instead of all 48 (~20 MB).
+  const bgImagesRaw = {};
+  const bgReadyRaw = {};
+  function isBgLoaded(id) {
+    return Boolean(id && bgReadyRaw[id] && bgImagesRaw[id] && bgImagesRaw[id].naturalWidth);
+  }
+  function ensureMapBgLoaded(id, opts = {}) {
+    if (!id || typeof id !== 'string' || !MAP_BG_FILES[id]) return null;
+    if (bgImagesRaw[id]) return bgImagesRaw[id];
+    if (typeof Image === 'undefined') return null;
+    const img = new Image();
+    img.decoding = 'async';
+    try { img.fetchPriority = opts.low ? 'low' : 'high'; } catch (_) {}
+    img.onload = () => { bgReadyRaw[id] = true; };
+    img.onerror = () => { bgReadyRaw[id] = false; };
+    img.src = MAP_BG_FILES[id];
+    bgImagesRaw[id] = img;
+    if (id.startsWith('dept_farm_')) {
+      sprites[id] = img;
+    }
+    return img;
+  }
+  const bgImages = (typeof Proxy === 'function')
+    ? new Proxy(bgImagesRaw, {
+        get(target, id) {
+          if (typeof id === 'string' && !(id in target) && MAP_BG_FILES[id]) ensureMapBgLoaded(id);
+          return target[id];
+        },
+      })
+    : bgImagesRaw;
   const mapImages = bgImages;
-  const bgReady = {};
+  const bgReady = (typeof Proxy === 'function')
+    ? new Proxy(bgReadyRaw, {
+        get(target, id) {
+          if (typeof id === 'string' && !(id in bgImagesRaw) && MAP_BG_FILES[id]) ensureMapBgLoaded(id);
+          return target[id];
+        },
+      })
+    : bgReadyRaw;
   const sprites = {};
   let gramophonePropImg = null;
   let gramophoneImgReady = false;
@@ -1496,17 +1626,13 @@
   let bpHoodedElderImgReady = false;
 
   function preloadAssets() {
-    Object.entries(MAP_BG_FILES).forEach(([id, src]) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => { bgReady[id] = true; };
-      img.onerror = () => { bgReady[id] = false; };
-      img.src = src;
-      bgImages[id] = img;
-      if (id.startsWith('dept_farm_')) {
-        sprites[id] = img;
-      }
-    });
+    // Maps are now fetched lazily by the render loop (see bgImages Proxy above).
+    // After first paint, gently warm the 2 most common next hops at low priority.
+    if (typeof setTimeout === 'function') {
+      setTimeout(() => {
+        ['plaza', 'skill_plaza'].forEach(k => { try { ensureMapBgLoaded(k, { low: true }); } catch (_) {} });
+      }, 3500);
+    }
 
     SPRITE_KEYS.forEach(key => {
       const img = new Image();
@@ -3319,7 +3445,7 @@
     if (!ds.MAPS.palace) {
       ds.MAPS.palace = {
         id: 'palace',
-        bg: 'maps/map_palace.webp?v=33.9',
+        bg: 'maps/map_palace.webp?v=34.0',
         worldScale: 2.0,
         worldWidth: PALACE_WORLD_W,
         worldHeight: PALACE_WORLD_H,
@@ -3338,7 +3464,7 @@
         portals: [],
       };
     }
-    ds.MAPS.palace.bg = 'maps/map_palace.webp?v=33.9';
+    ds.MAPS.palace.bg = 'maps/map_palace.webp?v=34.0';
     ds.MAPS.palace.worldScale = 2.0;
     ds.MAPS.palace.worldWidth = PALACE_WORLD_W;
     ds.MAPS.palace.worldHeight = PALACE_WORLD_H;
@@ -14115,6 +14241,18 @@
   }
 
   // Warm 3D-Isometric Raised Timber Soil Bed (`P-01..P-16` / `T-01..T-16`)
+  // v34.0: bed frame material follows the active business-line garden theme.
+  const DEFAULT_BED_PALETTE = Object.freeze({ front: '#6b3f1d', frontStroke: '#3e220d', rim: '#9c602b', rimHov: '#b97738', rimStroke: '#4a2a12', post: '#ba7a3b', postStroke: '#43240d' });
+  const ROLE_BED_PALETTES = Object.freeze({
+    synclub:  Object.freeze({ front: '#115e59', frontStroke: '#042f2e', rim: '#5eead4', rimHov: '#99f6e4', rimStroke: '#0f766e', post: '#fef3c7', postStroke: '#0f766e' }),
+    gravity:  Object.freeze({ front: '#3b4a7a', frontStroke: '#1e1b4b', rim: '#94a3d8', rimHov: '#c7d2fe', rimStroke: '#312e81', post: '#fde68a', postStroke: '#312e81' }),
+    mediago:  Object.freeze({ front: '#9a3412', frontStroke: '#431407', rim: '#e08a4f', rimHov: '#f4a96c', rimStroke: '#7c2d12', post: '#2dd4bf', postStroke: '#134e4a' }),
+    inapp:    Object.freeze({ front: '#1e5fa8', frontStroke: '#0c2d55', rim: '#f8fafc', rimHov: '#e0f2fe', rimStroke: '#1e3a8a', post: '#38bdf8', postStroke: '#0c4a6e' }),
+    facemoji: Object.freeze({ front: '#be5a86', frontStroke: '#6b1d42', rim: '#fbcfe8', rimHov: '#fde3f1', rimStroke: '#9d174d', post: '#fef9c3', postStroke: '#9d174d' }),
+    simeji:   Object.freeze({ front: '#7c2d12', frontStroke: '#3b0f05', rim: '#c2410c', rimHov: '#ea580c', rimStroke: '#431407', post: '#fbbf24', postStroke: '#78350f' }),
+    voiskey:  Object.freeze({ front: '#5b3f8c', frontStroke: '#2e1065', rim: '#c4b5fd', rimHov: '#ddd6fe', rimStroke: '#4c1d95', post: '#fde68a', postStroke: '#4c1d95' }),
+  });
+  let activeBedPalette = null;
   function drawRaisedTimberFarmBed(px, py, t, opts = {}) {
     const halfW = opts.halfW || 62;
     const halfH = opts.halfH || 30;
@@ -14143,16 +14281,17 @@
     }
 
     // 3D front oak timber wall (vertical bevel face)
-    ctx.fillStyle = '#6b3f1d';
-    ctx.strokeStyle = '#3e220d';
+    const BP = activeBedPalette || DEFAULT_BED_PALETTE;
+    ctx.fillStyle = BP.front;
+    ctx.strokeStyle = BP.frontStroke;
     ctx.lineWidth = 1.6;
     roundedPath(ctx, -halfW, -halfH + depth, halfW * 2, halfH * 2, 11);
     ctx.fill();
     ctx.stroke();
 
     // Sunlit top oak timber rim
-    ctx.fillStyle = isHov ? '#b97738' : '#9c602b';
-    ctx.strokeStyle = isHov ? '#fde047' : '#4a2a12';
+    ctx.fillStyle = isHov ? BP.rimHov : BP.rim;
+    ctx.strokeStyle = isHov ? '#fde047' : BP.rimStroke;
     ctx.lineWidth = 1.6;
     roundedPath(ctx, -halfW, -halfH, halfW * 2, halfH * 2, 11);
     ctx.fill();
@@ -14195,8 +14334,8 @@
       [halfW - 4, halfH - 4],
     ];
     postOffsets.forEach(([cxp, cyp]) => {
-      ctx.fillStyle = '#ba7a3b';
-      ctx.strokeStyle = '#43240d';
+      ctx.fillStyle = BP.post;
+      ctx.strokeStyle = BP.postStroke;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.arc(cxp, cyp, 3.6, 0, Math.PI * 2);
@@ -18478,43 +18617,48 @@
     // 1. Crisp 16:9 Sunlit Background Layer (4 Mega Country Wings CN/US/SG/JP, Plaza, Extreme World Tree Ash/Frozen, Moonlit BP Temple, Museum Sub-Galleries, 11 Dept Skill Bases!)
     let bgKey = mapId;
     let activeFarmIdx = 0;
+    let sgZoneForFx = null;
+    activeBedPalette = null;
     const activeSanctuaryTreeVis = mapId === 'sanctuary' ? resolveSanctuaryTreeVisualState(st) : 'thriving';
     if (mapId === 'studio') {
       if (isMvpMode()) {
         const wingBgKey = getCountryWingMeta(null, st).bgKey;
-        bgKey = (wingBgKey && bgReady[wingBgKey]) ? wingBgKey : 'studio';
+        bgKey = (wingBgKey && (bgReady[wingBgKey] || !isBgLoaded('studio'))) ? wingBgKey : 'studio';
       } else if (global.OasisModules && global.OasisModules.OfficeZones && typeof global.OasisModules.OfficeZones.getStudioBgKey === 'function') {
         const zBgKey = global.OasisModules.OfficeZones.getStudioBgKey();
         if (zBgKey && bgReady[zBgKey]) bgKey = zBgKey;
       }
     } else if (mapId === 'courtyard') {
       const ctBgKey = getCourtyardThemeMeta(null, st).bgKey;
-      bgKey = (ctBgKey && bgReady[ctBgKey]) ? ctBgKey : 'courtyard';
+      bgKey = (ctBgKey && (bgReady[ctBgKey] || !isBgLoaded('courtyard'))) ? ctBgKey : 'courtyard';
     } else if (mapId === 'sanctuary') {
       if (sanctuaryMode === 'bp_healing') {
         bgKey = 'sanctuary_bp_temple';
       } else if (activeSanctuaryTreeVis === 'withered') {
-        bgKey = bgReady.sanctuary_withered ? 'sanctuary_withered' : 'sanctuary';
+        bgKey = (bgReady.sanctuary_withered || !isBgLoaded('sanctuary')) ? 'sanctuary_withered' : 'sanctuary';
       } else if (activeSanctuaryTreeVis === 'petrified') {
-        bgKey = bgReady.sanctuary_frozen ? 'sanctuary_frozen' : 'sanctuary';
+        bgKey = (bgReady.sanctuary_frozen || !isBgLoaded('sanctuary')) ? 'sanctuary_frozen' : 'sanctuary';
       } else {
         bgKey = 'sanctuary';
       }
     } else if (isGallerySubMap(mapId)) {
       const wing = GALLERY_SUB_WINGS[mapId] || GALLERY_SUB_WINGS.gallery_architect;
-      bgKey = (wing.bgKey && bgReady[wing.bgKey]) ? wing.bgKey : 'gallery';
+      bgKey = (wing.bgKey && (bgReady[wing.bgKey] || !isBgLoaded('gallery'))) ? wing.bgKey : 'gallery';
     } else if (mapId === 'skill_plaza') {
       bgKey = (bgImages.skill_plaza && bgReady.skill_plaza && bgImages.skill_plaza.naturalWidth)
         ? 'skill_plaza'
-        : ((bgImages.plaza && bgReady.plaza && bgImages.plaza.naturalWidth) ? 'plaza' : 'skill_plaza');
+        : (isBgLoaded('plaza') ? 'plaza' : 'skill_plaza');
     } else if (mapId === 'workshop' || mapId === 'neighbor') {
       const sgZoneBg = getActiveSkillGardenZone(ds, st);
-      const primaryBgKey = sgZoneBg.mapMeta.bgKey || 'skill_garden_cn';
-      const fallbackBgKey = sgZoneBg.mapMeta.fallbackBgKey || 'dept_farm_01';
+      sgZoneForFx = sgZoneBg;
+      activeBedPalette = ROLE_BED_PALETTES[sgZoneBg.roleZone] || null;
+      const roleTheme = getRoleGardenTheme(sgZoneBg.roleZone);
+      const primaryBgKey = (roleTheme && roleTheme.bgKey) || sgZoneBg.mapMeta.bgKey || 'skill_garden_cn';
+      const fallbackBgKey = sgZoneBg.mapMeta.bgKey || sgZoneBg.mapMeta.fallbackBgKey || 'dept_farm_01';
       activeFarmIdx = sgZoneBg.gardenMap === 'us' ? 7 : (sgZoneBg.gardenMap === 'sg' ? 0 : (sgZoneBg.gardenMap === 'jp' ? 10 : 6));
       bgKey = (bgImages[primaryBgKey] && bgReady[primaryBgKey] && bgImages[primaryBgKey].naturalWidth)
         ? primaryBgKey
-        : fallbackBgKey;
+        : (isBgLoaded(fallbackBgKey) ? fallbackBgKey : primaryBgKey);
       syncSkillGardenMapMeta(ds, st);
     }
     const bg = sprites[bgKey] || mapImages[bgKey] || bgImages[bgKey] || (mapId !== 'workshop' && mapId !== 'neighbor' && mapId !== 'sanctuary' ? bgImages[mapId] : null);
@@ -18558,6 +18702,29 @@
       drawManorFarmFallbackBg(activeFarmIdx);
     } else if (bgImages[mapId] && bgReady[mapId] && bgImages[mapId].naturalWidth) {
       ctx.drawImage(bgImages[mapId], 0, 0, curMapW, curMapH);
+    } else {
+      // Warm storybook parchment placeholder while the HD scene streams in (lazy-loaded on demand)
+      ctx.fillStyle = '#F5EBD6';
+      ctx.fillRect(0, 0, curMapW, curMapH);
+      ctx.save();
+      ctx.fillStyle = '#FFF8EA';
+      ctx.strokeStyle = '#1E1B18';
+      ctx.lineWidth = 3;
+      const bw = 340, bh = 56, bx = Math.round((curMapW - bw) / 2), by = Math.round((curMapH - bh) / 2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 14); else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1E1B18';
+      ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ 正在加载高清场景，马上就好…', curMapW / 2, curMapH / 2);
+      ctx.restore();
+    }
+
+    if (sgZoneForFx) {
+      try { drawSkillGardenAtmosphere(ctx, sgZoneForFx, curMapW, curMapH, t); } catch (_) {}
     }
 
     if (mapId === 'neighbor' && activeDept && isNeighborGardenNightMode(ds, st)) {

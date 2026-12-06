@@ -36,7 +36,7 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=33.8.3">
+  <link rel="stylesheet" href="styles.css?v=34.0">
   <style>
     @keyframes oasisCurtainAutoFade {
       0%, 82% { opacity: 1; visibility: visible; }
@@ -564,7 +564,7 @@
   <script src="modules/cloud_runtime_bridge.js?v=33.8"></script>
   <script src="modules/i18n.js?v=33.5"></script>
   <!-- Core First-Paint Modules (Secondary heavy modules deferred off critical path via OasisLazyLoader!) -->
-  <script src="core_state.js?v=33.8.2"></script>
+  <script src="core_state.js?v=34.0"></script>
   <script>
     (function () {
       try {
@@ -598,8 +598,37 @@
     })();
   </script>
   <script src="ai_gateway.js?v=33.8"></script>
+  <!-- v34.0 Oasis Edge backend: server-side Volcano Ark (Doubao) NPC AI. The key never reaches the browser. -->
+  <meta name="oasis-edge-api" content="">
+  <script>
+    (function () {
+      try {
+        var loc = window.location || {};
+        var host = loc.hostname || '';
+        var meta = document.querySelector('meta[name="oasis-edge-api"]');
+        var configured = (window.OASIS_EDGE_API || (meta && meta.getAttribute('content')) || '').trim().replace(/\/+$/, '');
+        var isStatic = loc.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(host);
+        var base = configured || (isStatic ? '' : (loc.origin || ''));
+        if (!base || typeof window.fetch !== 'function') return;
+        window.fetch(base + '/api/oasis/health', { cache: 'no-store', mode: 'cors' })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .then(function (info) {
+            if (!info || !info.ai || !window.DioramaAI || typeof window.DioramaAI.configureGateway !== 'function') return;
+            window.DioramaAI.configureGateway({
+              baseUrl: base + '/api/llm/v1',
+              model: info.model || 'doubao-seed-2-1-lite',
+              apiKey: 'oasis-edge-proxy-session',
+              preferLive: true,
+            });
+            window.__OASIS_EDGE__ = { base: base, model: info.model, provider: info.aiProvider };
+            try { window.dispatchEvent(new CustomEvent('oasis:edge-ai-ready', { detail: window.__OASIS_EDGE__ })); } catch (_) {}
+          })
+          .catch(function () {});
+      } catch (_) {}
+    })();
+  </script>
   <script src="particle_vfx.js?v=33.2"></script>
-  <script src="economy_bazaar.js?v=33.8"></script>
+  <script src="economy_bazaar.js?v=34.0"></script>
   <script src="biz_workbench.js?v=33.8"></script>
   <script src="wardrobe_system.js?v=33.8"></script>
   <script src="modules/oasis_backpack_and_pets_ui.js?v=33.8"></script>
@@ -609,7 +638,7 @@
   <script src="modules/cameo_ult_vfx_52.js?v=33.2"></script>
   <script src="modules/courtyard_cameos.js?v=33.2"></script>
   <script src="modules/oasis_bgm_engine.js?v=33.8"></script>
-  <script src="scene_engine.js?v=33.8.2"></script>
+  <script src="scene_engine.js?v=34.0"></script>
   <script src="modules/world_pathfinder.js?v=33.6"></script>
   <script src="modules/storybook_renderer.js?v=33.2"></script>
   <script src="modules/pet_garden_ai.js?v=33.8"></script>

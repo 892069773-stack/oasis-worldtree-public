@@ -1,0 +1,13 @@
+# Keep the Railway upload lean: tests, docs and local artifacts are not needed at runtime.
+.git
+tests/
+docs/
+*.md
+!README.md
+.env
+.env.*
+local_env.js
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

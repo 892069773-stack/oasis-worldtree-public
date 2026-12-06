@@ -2840,7 +2840,7 @@
 
     palace: {
       id: 'palace',
-      bg: 'maps/map_palace.webp?v=33.9',
+      bg: 'maps/map_palace.webp?v=34.0',
       worldScale: 2.0,
       worldWidth: 2752,
       worldHeight: 1536,
