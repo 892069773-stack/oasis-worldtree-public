@@ -599,16 +599,25 @@
   </script>
   <script src="ai_gateway.js?v=33.8"></script>
   <!-- v34.0 Oasis Edge backend: server-side Volcano Ark (Doubao) NPC AI. The key never reaches the browser. -->
-  <meta name="oasis-edge-api" content="">
+  <meta name="oasis-edge-api" content="https://oasis-edge-production.up.railway.app">
   <script>
     (function () {
       try {
+        window.__resolveOasisEdgeBase = function (locObj, rawOverride, rawMeta) {
+          var l = locObj || window.location || {};
+          var h = l.hostname || '';
+          var eo = (rawOverride !== undefined ? String(rawOverride || '') : (window.OASIS_EDGE_API || '')).trim().replace(/\/+$/, '');
+          var ma = (rawMeta !== undefined ? String(rawMeta || '') : '').trim().replace(/\/+$/, '');
+          var st = l.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(h);
+          return eo || (st ? ma : (l.origin || ma));
+        };
         var loc = window.location || {};
         var host = loc.hostname || '';
         var meta = document.querySelector('meta[name="oasis-edge-api"]');
-        var configured = (window.OASIS_EDGE_API || (meta && meta.getAttribute('content')) || '').trim().replace(/\/+$/, '');
+        var explicitOverride = (window.OASIS_EDGE_API || '').trim().replace(/\/+$/, '');
+        var metaApi = ((meta && meta.getAttribute('content')) || '').trim().replace(/\/+$/, '');
         var isStatic = loc.protocol === 'file:' || /\.(surge\.sh|vercel\.app|netlify\.app|github\.io|pages\.dev)$/i.test(host);
-        var base = configured || (isStatic ? '' : (loc.origin || ''));
+        var base = explicitOverride || (isStatic ? metaApi : (loc.origin || metaApi));
         if (!base || typeof window.fetch !== 'function') return;
         window.fetch(base + '/api/oasis/health', { cache: 'no-store', mode: 'cors' })
           .then(function (r) { return r && r.ok ? r.json() : null; })

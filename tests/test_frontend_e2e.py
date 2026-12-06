@@ -1,10 +1,12 @@
 """v34 frontend E2E (headless Chrome via CDP) served by the Oasis Edge backend with a fake Ark upstream."""
+from pathlib import Path
 import time
 
 import pytest
 
 from helpers.browser_cdp import BrowserCDP
 
+REPO = Path(__file__).resolve().parents[1]
 ROLES = ["synclub", "gravity", "mediago", "inapp", "facemoji", "simeji", "voiskey"]
 
 
@@ -26,15 +28,87 @@ def _asset_404s(p):
             if "/api/" not in str(r.get("url", "")) and "local_env" not in str(r.get("url", "")) and "favicon" not in str(r.get("url", ""))]
 
 
-def test_boot_lazy_maps_and_edge_ai(page):
+def test_boot_lazy_maps_and_edge_ai(page, edge_e2e):
     stats = page.eval("""(() => { const es = performance.getEntriesByType('resource');
         return { maps: es.filter(e => e.name.includes('/maps/')).length,
                  audio: es.filter(e => e.name.includes('/media/')).length }; })()""")
     assert stats["maps"] <= 3, f"first paint should lazy-load maps, got {stats}"
     assert stats["audio"] == 0
     page.wait_for("!!window.__OASIS_EDGE__", timeout=15)
+    assert page.eval("document.querySelector('meta[name=\"oasis-edge-api\"]').getAttribute('content')") == "https://oasis-edge-production.up.railway.app"
+    assert page.eval("window.__OASIS_EDGE__.base") == edge_e2e
+    assert page.eval("window.__OASIS_EDGE__.base === window.location.origin") is True
     assert page.eval("window.__OASIS_EDGE__.model") == "doubao-test-model"
     assert page._buffers.page_errors == []
+
+
+def test_edge_url_selection_across_environments(page, edge, edge_e2e):
+    # Strict invariants: 200.html === index.html, zero backdrop-filter in index.html / 200.html
+    idx_bytes = (REPO / "index.html").read_bytes()
+    assert idx_bytes == (REPO / "200.html").read_bytes(), "200.html must match index.html"
+    assert b"backdrop-filter" not in idx_bytes
+
+    # 1) Local 127.0.0.1 binds __OASIS_EDGE__.base to loc.origin even when <meta name="oasis-edge-api"> is non-empty
+    p_meta = page._cdp.create_page(width=1280, height=800, dpr=1.0)
+    try:
+        p_meta.call("Page.addScriptToEvaluateOnNewDocument", {"source": """
+            const _origGetAttr = Element.prototype.getAttribute;
+            Element.prototype.getAttribute = function(name) {
+              if (this.tagName === 'META' && _origGetAttr.call(this, 'name') === 'oasis-edge-api') {
+                return 'https://railway-meta.up.railway.app///';
+              }
+              return _origGetAttr.call(this, name);
+            };
+        """})
+        p_meta.goto(f"{edge_e2e}/index.html?skipOnboard=1&skipCheckin=1", timeout=30)
+        p_meta.wait_for("!!window.__OASIS_EDGE__", timeout=15)
+        assert p_meta.eval("window.__OASIS_EDGE__.base") == edge_e2e
+        assert p_meta._buffers.page_errors == []
+    finally:
+        p_meta.close()
+
+    # 2) Explicit window.OASIS_EDGE_API override wins on all hosts and strips trailing slashes
+    p_ovr = page._cdp.create_page(width=1280, height=800, dpr=1.0)
+    try:
+        assert edge != edge_e2e
+        p_ovr.call("Page.addScriptToEvaluateOnNewDocument", {"source": f"""
+            window.OASIS_EDGE_API = {f"{edge}///"!r};
+        """})
+        p_ovr.goto(f"{edge_e2e}/index.html?skipOnboard=1&skipCheckin=1", timeout=30)
+        p_ovr.wait_for("!!window.__OASIS_EDGE__", timeout=15)
+        assert p_ovr.eval("window.__OASIS_EDGE__.base") == edge
+        assert p_ovr._buffers.page_errors == []
+    finally:
+        p_ovr.close()
+
+    # 3) Static-host (Surge/Vercel/Netlify/GitHub Pages/Cloudflare Pages/file:) vs Railway/local origin matrix
+    matrix = page.eval("""(() => {
+      const fn = window.__resolveOasisEdgeBase;
+      const meta = 'https://oasis-worldtree-edge.up.railway.app///';
+      return {
+        surge: fn({ protocol: 'https:', hostname: 'pixel-oasis-worldtree.surge.sh', origin: 'https://pixel-oasis-worldtree.surge.sh' }, '', meta),
+        surgeEmptyMeta: fn({ protocol: 'https:', hostname: 'pixel-oasis-worldtree.surge.sh', origin: 'https://pixel-oasis-worldtree.surge.sh' }, '', ''),
+        vercel: fn({ protocol: 'https:', hostname: 'oasis.vercel.app', origin: 'https://oasis.vercel.app' }, '', meta),
+        netlify: fn({ protocol: 'https:', hostname: 'oasis.netlify.app', origin: 'https://oasis.netlify.app' }, '', meta),
+        ghPages: fn({ protocol: 'https:', hostname: 'team.github.io', origin: 'https://team.github.io' }, '', meta),
+        cfPages: fn({ protocol: 'https:', hostname: 'oasis.pages.dev', origin: 'https://oasis.pages.dev' }, '', meta),
+        fileProto: fn({ protocol: 'file:', hostname: '', origin: 'null' }, '', meta),
+        local127: fn({ protocol: 'http:', hostname: '127.0.0.1', origin: 'http://127.0.0.1:9999' }, '', meta),
+        railwayDirect: fn({ protocol: 'https:', hostname: 'self-host.up.railway.app', origin: 'https://self-host.up.railway.app' }, '', 'https://other.example.com'),
+        surgeOverride: fn({ protocol: 'https:', hostname: 'pixel-oasis-worldtree.surge.sh', origin: 'https://pixel-oasis-worldtree.surge.sh' }, 'https://custom-edge.example.com//', meta),
+      };
+    })()""")
+    expected_meta = "https://oasis-worldtree-edge.up.railway.app"
+    assert matrix["surge"] == expected_meta
+    assert matrix["surgeEmptyMeta"] == ""
+    assert matrix["vercel"] == expected_meta
+    assert matrix["netlify"] == expected_meta
+    assert matrix["ghPages"] == expected_meta
+    assert matrix["cfPages"] == expected_meta
+    assert matrix["fileProto"] == expected_meta
+    assert matrix["local127"] == "http://127.0.0.1:9999"
+    assert matrix["railwayDirect"] == "https://self-host.up.railway.app"
+    assert matrix["surgeOverride"] == "https://custom-edge.example.com"
 
 
 def test_each_archway_has_unique_garden(page):
